@@ -1,4 +1,0 @@
-{
-  "preset": "default",
-  "overrides": {"colorScheme": "dark", "primaryColor": "grape", "defaultRadius": "xl", "scale": 1.1}
-}
