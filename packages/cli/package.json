@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@texo/eslint-plugin": "workspace:*",
     "@texo/tokens": "workspace:*"
   }
 }
