@@ -324,7 +324,7 @@ export function AccountMenu({
               <Menu.Item
                 key={u.id}
                 leftSection={
-                  <Avatar size={20} radius="xl" color="initials" name={u.name}>
+                  <Avatar size={16} radius="xl" color="initials" name={u.name}>
                     {initials(u.name)}
                   </Avatar>
                 }
@@ -490,6 +490,7 @@ export function TopBar({
           <ActionIcon
             variant="subtle"
             color="gray"
+            size="input-xs"
             aria-label="Search"
             onClick={() => Spotlight.open()}
           >
@@ -512,6 +513,7 @@ export function TopBar({
             <ActionIcon
               variant="subtle"
               color="gray"
+              size="input-xs"
               aria-label="History"
               onClick={onHistory}
             >
@@ -543,6 +545,8 @@ type PaletteItem = {
   id: string;
   label: string;
   description?: string;
+  /** A short note on the row's right, in secondary ink (shortcut keys win when both are set). */
+  hint?: string;
   icon?: ReactNode;
   keys?: string;
   run(): void;
@@ -580,6 +584,22 @@ export function Palette({
       <Spotlight.Search
         placeholder="Search pages, records and actions"
         leftSection={<IconSearch size={16} stroke={1.75} />}
+        // Open with the first row selected so Enter runs it (Spotlight selects the first row only after typing);
+        // Spotlight's own ArrowDown handler moves the selection, so its store stays in step.
+        onFocus={(e) => {
+          if (
+            !e.currentTarget
+              .closest('[role="dialog"]')
+              ?.querySelector('[data-selected]')
+          )
+            e.currentTarget.dispatchEvent(
+              new KeyboardEvent('keydown', {
+                key: 'ArrowDown',
+                code: 'ArrowDown',
+                bubbles: true,
+              }),
+            );
+        }}
       />
       <Spotlight.ActionsList>
         {groups
@@ -593,7 +613,13 @@ export function Palette({
                   description={item.description}
                   leftSection={item.icon}
                   rightSection={
-                    item.keys ? <Keys keys={item.keys} /> : undefined
+                    item.keys ? (
+                      <Keys keys={item.keys} />
+                    ) : item.hint ? (
+                      <Text size="xs" c="dimmed">
+                        {item.hint}
+                      </Text>
+                    ) : undefined
                   }
                   onClick={item.run}
                 />

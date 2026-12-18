@@ -61,6 +61,7 @@
    "fontSizes": "Record<TexoSize, string> (required)",
    "lineHeights": "Record<TexoSize, string> (required)",
    "headingSizes": "Record< TexoHeading, { fontSize: string; lineHeight: string; fontWeight: string } > (required)",
+   "fontWeightMedium": "string (required) - Mantine's `medium` weight (button, tab and field labels): one step under semibold titles, else Mantine's 600.",
    "spacing": "Record<TexoSpacingKey, string> (required)",
    "radius": "Record<TexoSize, string> (required)",
    "defaultRadius": "TexoSize (required)",

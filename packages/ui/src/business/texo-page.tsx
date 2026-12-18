@@ -121,7 +121,7 @@ export function TexoSection({
   );
   if (variant === 'plain') {
     return (
-      <BaseStack gap="sm" data-texo="section">
+      <BaseStack gap="xs" data-texo="section">
         {header}
         {children}
       </BaseStack>

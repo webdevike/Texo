@@ -66,6 +66,9 @@ function schemeVariables(
     '--texo-color-popover': semantic.popover,
     '--texo-color-input': semantic.input,
     '--texo-color-muted': semantic.muted,
+    // The neutral highlight (current sidebar item): a 5% ink wash, measured on Linear, readable on any surface.
+    '--texo-color-highlight':
+      scheme === 'light' ? 'rgba(0, 0, 0, 0.055)' : 'rgba(255, 255, 255, 0.05)',
     '--texo-chat-context-background': semantic.surface,
   };
   // `primary` is the stable alias consumers use (`c="primary"`), whatever the primary color is.
@@ -99,7 +102,7 @@ export function toMantineCssVariables(
         : sidebar.activeIndicator === 'fill'
           ? 'var(--mantine-primary-color-filled)'
           : sidebar.activeIndicator === 'neutral'
-            ? 'var(--mantine-color-default-hover)'
+            ? 'var(--texo-color-highlight)'
             : 'var(--mantine-primary-color-light)',
     '--texo-sidebar-active-color':
       sidebar.activeIndicator === 'fill'
@@ -107,10 +110,11 @@ export function toMantineCssVariables(
         : sidebar.activeIndicator === 'neutral'
           ? 'var(--mantine-color-text)'
           : 'var(--mantine-primary-color-light-color)',
-    // With a neutral highlight the current item stands out by ink alone, so the others step back to secondary ink.
+    // With a neutral highlight the current item stands out by ink, so the others step back halfway to secondary ink
+    // (a mix of two readable inks stays readable).
     '--texo-sidebar-color':
       sidebar.activeIndicator === 'neutral'
-        ? 'var(--mantine-color-dimmed)'
+        ? 'color-mix(in srgb, var(--mantine-color-text), var(--mantine-color-dimmed))'
         : 'var(--mantine-color-text)',
     '--texo-sidebar-indent':
       sidebar.hierarchy === 'flat'
@@ -241,6 +245,7 @@ export function toMantineTheme(config: TexoThemeConfig): MantineThemeOverride {
       sizes: config.headingSizes,
     },
     fontSizes: config.fontSizes,
+    fontWeights: { medium: config.fontWeightMedium },
     lineHeights: config.lineHeights,
     spacing: config.spacing,
     radius: config.radius,

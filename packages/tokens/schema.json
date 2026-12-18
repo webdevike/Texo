@@ -145,7 +145,7 @@
       ]
     },
     "headingWeight": {
-      "description": "Weight of titles: semibold (quieter) or bold.",
+      "description": "Weight of titles: semibold (quieter; button and field labels drop to 500 beneath them) or bold.",
       "enum": [
         "semibold",
         "bold"

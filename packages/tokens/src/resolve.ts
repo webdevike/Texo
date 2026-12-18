@@ -104,6 +104,8 @@ export interface TexoThemeConfig {
     TexoHeading,
     { fontSize: string; lineHeight: string; fontWeight: string }
   >;
+  /** Mantine's `medium` weight (button, tab and field labels): one step under semibold titles, else Mantine's 600. */
+  fontWeightMedium: string;
   spacing: Record<TexoSpacingKey, string>;
   radius: Record<TexoSize, string>;
   defaultRadius: TexoSize;
@@ -466,6 +468,7 @@ export function resolveTokens(tokens: TexoTokens): TexoThemeConfig {
             ? '650'
             : '700',
     })),
+    fontWeightMedium: values.headingWeight === 'semibold' ? '500' : '600',
     spacing: map(SPACING[values.density], rem),
     radius: map(radius.scale, rem),
     defaultRadius: radius.default,

@@ -83,6 +83,7 @@
 .accountName {
   flex: 1;
   min-width: 0;
+  color: var(--texo-sidebar-color);
 }
 
 .accountChevron {

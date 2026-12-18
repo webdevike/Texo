@@ -725,7 +725,7 @@ function Shell({
         ...others.map((id) => ({
           id: 'user:' + id,
           label: `Switch to ${users[id]!.name}`,
-          description: users[id]!.title,
+          hint: users[id]!.title,
           icon: <IconUser size={16} stroke={1.75} />,
           run: () => signIn(id),
         })),
