@@ -42,7 +42,7 @@ Blind agent test (fresh Claude, only the manifest, "a fleet savings dashboard, m
 ## Start an app
 
 ```sh
-npx github:webdevike/Texo#ui-v0.3.0 init my-app    # or: pnpm texo init my-app from this repo
+npx -p github:webdevike/Texo#ui-v0.3.0 texo init my-app    # or: pnpm texo init my-app from this repo
 cd my-app && npm install && npm run dev
 npm run check        # typecheck + guardrails + build
 npm run quality      # quality gate against the running app

@@ -4,7 +4,7 @@
  *   dist/                 the component library (Vite lib build, @texo/tokens bundled in) + .d.ts
  *   dist/eslint.js        @texo/eslint-plugin        -> import texo from '@texo/ui/eslint'
  *   dist/quality*.js      @texo/quality + CLI        -> texo-quality <url>
- *   dist/cli.js           texo init                  -> npx github:webdevike/Texo#ui-v<version> init my-app
+ *   dist/cli.js           texo init                  -> npx -p github:webdevike/Texo#ui-v<version> texo init my-app
  *   manifest.json         @texo/manifest index       -> node_modules/@texo/ui/manifest.json
  *   components/*.json     one file per component (full props, do/don't, example), read on demand
  *   tokens.schema.json    the theme file JSON Schema
