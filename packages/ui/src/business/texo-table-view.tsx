@@ -371,9 +371,9 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
               verticalSpacing="xs"
               horizontalSpacing="md"
               stickyHeader
+              aria-label={caption}
               aria-busy={loading || undefined}
             >
-              {caption && <BaseTable.Caption>{caption}</BaseTable.Caption>}
               <BaseTable.Thead>
                 <BaseTable.Tr>
                   {shownColumns.map((column) => {
