@@ -91,6 +91,8 @@ export function toMantineCssVariables(config: TexoThemeConfig): CSSVariablesReso
     '--texo-table-header-background':
       table.header === 'primary' ? 'var(--mantine-primary-color-light)'
         : table.header === 'muted' ? 'var(--texo-color-muted)' : 'transparent',
+    // On the primary tint, header text takes the tint's own readable color.
+    '--texo-table-header-color': table.header === 'primary' ? 'var(--mantine-primary-color-light-color)' : 'var(--mantine-color-dimmed)',
     '--texo-table-row-height': table.density === 'compact' ? '36px' : '46px',
   };
   config.chartColors.forEach((color, i) => (variables[`--texo-chart-${i + 1}`] = color));

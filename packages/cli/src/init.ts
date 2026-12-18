@@ -31,7 +31,7 @@ function packageJson(name: string, ui: string) {
       typecheck: 'tsc --noEmit',
       lint: 'eslint .',
       quality: 'texo-quality http://localhost:4173',
-      check: 'npm run typecheck && npm run lint && npm run build',
+      check: 'npm run typecheck && npm run lint && texo theme && npm run build',
     },
     dependencies: {
       '@texo/ui': ui,
@@ -95,7 +95,8 @@ export default defineConfig({
 // Texo guardrails: only @texo/ui, Mantine, Tabler icons and your API client may be imported;
 // no raw colors or pixel values (use theme tokens); no raw HTML, scripts or foreign network calls.
 // Add your API client module to \`api\` (for example ['@acme/api']).
-export default [{ ignores: ['dist'] }, ...texo.recommended({ api: [] })];
+// They cover everything under src/ except the app's bootstrap (src/main.tsx).
+export default [{ ignores: ['dist'] }, ...texo.recommended({ api: [], files: ['src/**/*.{ts,tsx}'], ignores: ['src/main.tsx'] })];
 `,
   'index.html': `<!doctype html>
 <html lang="en">

@@ -17,7 +17,7 @@
 .header {
   height: var(--texo-table-row-height);
   background: var(--texo-table-header-background);
-  color: var(--mantine-color-dimmed);
+  color: var(--texo-table-header-color);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
   white-space: nowrap;

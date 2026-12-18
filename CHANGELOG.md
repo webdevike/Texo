@@ -1,0 +1,28 @@
+# Changelog
+
+`@texo/ui` releases, tagged `ui-v<version>` on the `ui-release` branch.
+
+## 0.3.0 (2026-12-18)
+
+Texo is now a monorepo and the whole product: the component system plus the managed platform.
+
+### Theme tokens (`@texo/tokens`, bundled)
+- One typed token contract replaces the raw theme config: preset, primary and accent colors, font, type scale, spacing, radius, density, surfaces, borders, sidebar, table, color scheme. Every value comes from a closed set; `parseTokens` rejects anything else with a readable message; JSON Schema in `tokens.schema.json`.
+- Five presets: Calm, Bold, Fun, Compact, Dark.
+- Contrast is resolved, not hoped for: in every preset, scheme, primary color and surface, body text reaches 7:1 and secondary, palette, filled and light-variant text 4.5:1. Mantine texts drawn in fixed shades (input errors, notification descriptions, slider marks, weekend and outside calendar days, progress labels, the active page, diff gutters, JSON viewer) use the safe colors too.
+- The header color-scheme toggle now persists and undoes (the scheme lives in the tokens).
+
+### Components (`@texo/ui`)
+- Every Mantine 9 component and hook as `Base*` / `useBase*`: core, charts, dates, notifications, modals, spotlight (`createBaseSpotlight` for an own store), dropzone, carousel, form, code highlight.
+- Business composites: `TexoPageShell`, `TexoSection`, `TexoKpiRow`, `TexoStat`, `TexoTableView` (search, filters, date range, sort, pagination, states), `TexoRecordDetail`, `TexoListDetail`, `TexoFilterBar`, `TexoDateRangePicker`, `TexoAsync` with empty, loading and error states.
+- Badges and nav section labels in sentence case; grouped avatars overlap 8px so initials stay readable.
+
+### For agents
+- `manifest.json`: a ~9k-token index (rules, allowed imports, tokens, every component as purpose and key props) plus `components/<Name>.json` per component (full props, do/don't, a complete example, the Texo types it needs), read only for the components a change uses.
+- Guardrails (`@texo/ui/eslint`): allowed imports only, no raw colors or px, no raw HTML or scripts, no foreign network.
+- Quality gate (`@texo/ui/quality`, `texo-quality <url>`): overlap (including text hidden under stacked boxes), clipped text, WCAG contrast, spacing drift, tiny targets, horizontal overflow.
+- `texo init <dir>`: a ready app with the theme file, guardrails, the manifest wired into `AGENTS.md` and a first page.
+
+### Breaking
+- `TexoThemeProvider` takes `tokens` (a theme file) instead of a raw theme config.
+- The release tool moved to `packages/ui/release.mts`.

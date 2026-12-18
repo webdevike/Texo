@@ -37,7 +37,7 @@ describe('manifest', () => {
   });
 
   it('keeps the index an agent always reads near 10k tokens', () => {
-    expect(readFileSync(new URL('manifest.json', dir)).byteLength).toBeLessThan(40_000);
+    expect(readFileSync(new URL('manifest.json', dir)).byteLength).toBeLessThan(26_000);
   });
 
   it('every example passes the Texo guardrails, so agents copy compliant code', async () => {

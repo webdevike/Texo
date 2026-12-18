@@ -48,14 +48,23 @@ function ruleSettings(options: TexoLintOptions): Linter.RulesRecord {
  * Flat config for app pages. Theme and token files define the raw values the
  * other files must not use, so the color and pixel rules are off there.
  */
-export function recommended(options: TexoLintOptions = { api: [] }): Linter.Config[] {
+export function recommended(
+  options: TexoLintOptions & {
+    /** What the guardrails cover (default every .ts/.tsx file), e.g. `['src/**\/*.{ts,tsx}']`. */
+    files?: string[];
+    /** Files inside `files` they skip, e.g. the app's bootstrap `src/main.tsx`. */
+    ignores?: string[];
+  } = { api: [] },
+): Linter.Config[] {
+  const { files = ['**/*.{ts,tsx}'], ignores, ...lint } = options;
   return [
     {
       name: 'texo/recommended',
-      files: ['**/*.{ts,tsx}'],
+      files,
+      ...(ignores ? { ignores } : {}),
       plugins: { texo: plugin },
       languageOptions,
-      rules: ruleSettings(options),
+      rules: ruleSettings(lint),
     },
     {
       name: 'texo/theme-files',

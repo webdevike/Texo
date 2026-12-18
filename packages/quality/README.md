@@ -23,14 +23,17 @@ What is intended, and ignored:
   menus, input sections, `Overlay`, `LoadingOverlay`, corner badges) forms its own layer. Also skipped: parents
   and their children (a badge inside a button), text within one block, shapes inside an `<svg>` (chart internals),
   `pointer-events: none`, `aria-hidden`/`inert`, sticky bars, items sharing a grid cell, and boxes stacked with
-  negative margins or transforms (avatar groups). Text over text is never intended.
+  negative margins or transforms (avatar groups) as long as the box on top does not cover the text of the one
+  under it (a painted avatar hiding the initials of the previous one is an error). Text over text is never intended.
 - **Clipped text**: scroll containers, form fields, a box showing only the top of a much longer text (more than
-  three lines cut and less than half visible: a preview or a collapsing panel).
+  three lines cut and less than half visible: a preview or a collapsing panel), a collapsed disclosure region (an
+  `aria-expanded="false"` control whose `aria-controls` names it, e.g. Spoiler) and carousel slides
+  (`aria-roledescription="carousel"`).
 - **Contrast**: disabled controls (`:disabled`, `aria-disabled`, `data-disabled`), `aria-hidden` text, gradient
   text. The background is the first opaque one up the ancestors, with translucent layers and the element's
   opacity composited; a gradient is judged on its worst color stop. Colors are read from `rgb()`, `rgba()` and the
   `color(srgb ...)` form Chrome emits for `color-mix()`, any other format through a canvas.
-- **Spacing**: a child pushed away with an `auto` margin, wrapped flex lines, grid items that do not stretch.
+- **Spacing**: negative margins (they stack boxes; overlap judges them), a child pushed away with an `auto` margin, wrapped flex lines, grid items that do not stretch.
   The scale is every `--mantine-spacing-*` on `:root` (resolved to px) plus `0` and `2xs` (0.25rem if the page
   does not define it); without those variables (and without `spacingScale`) the scale check is off. Values under
   3px (optical nudges) or over 96px (layout offsets) and the internals of Mantine components

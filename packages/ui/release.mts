@@ -58,7 +58,7 @@ sh(bin('tsc'), [
   '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--jsx', 'react-jsx',
   '--rootDir', join(root, 'packages/tokens/src'), '--outDir', tokensTypes,
   join(root, 'packages/tokens/src/index.ts'), join(root, 'packages/tokens/src/mantine.ts'),
-]);
+], tmpdir()); // outside any tsconfig.json: tsc refuses file arguments next to one (TS5112)
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]));
 for (const file of walk(join(pkgDir, 'dist')).filter((f) => f.endsWith('.d.ts') && !f.startsWith(tokensTypes))) {
@@ -91,8 +91,9 @@ const work = mkdtempSync(join(tmpdir(), 'texo-ui-release-'));
 sh('git', ['init', '-q', '-b', BRANCH], work);
 try {
   sh('git', ['fetch', '-q', remote, BRANCH], work);
+  // The new commit sits on the previous release; the fresh index is empty, so `git add -A` below
+  // stages exactly this release's tree (files dropped since then show as deleted).
   sh('git', ['reset', '-q', '--soft', 'FETCH_HEAD'], work);
-  sh('git', ['rm', '-rq', '--cached', '.'], work);
 } catch {
   console.log(`${BRANCH} does not exist yet; creating it`);
 }

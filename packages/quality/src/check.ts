@@ -64,6 +64,10 @@ export async function checkUrl(url: string, options: CheckUrlOptions = {}): Prom
   try {
     const page = await context.newPage();
     await page.goto(normalizeUrl(url), { waitUntil: 'networkidle' });
+    // Measure the settled page: finite transitions (a color scheme fading in) end first.
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+    );
     if (typeof waitFor === 'string') await page.waitForSelector(waitFor);
     else if (typeof waitFor === 'number') await page.waitForTimeout(waitFor);
     const report = await checkPage(page, checkOptions);

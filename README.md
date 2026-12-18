@@ -1,68 +1,74 @@
 # Texo
 
-A design system and a live design workspace for React apps.
+Texo (Latin "I weave") is a managed platform for business apps plus the component system its AI composes from. A business gets a base app on its data; each user reshapes their own views by asking for changes in plain words ("make this dashboard more fun"), and every result stays on-brand and readable because the AI can only compose documented components and change looks through theme tokens.
 
-- `packages/ui` is `@texo/ui`: Mantine 9 under stable `Base*` names, `Texo*` composites, theme presets, and the bridge that lets the workspace frame an app.
-- The root app is the workspace (`:4200`): pages, Prototype requests, theme editing, a canvas, and chat threads that run an `omp` agent inside your project.
+## Repository
 
-## Use it in a project
+pnpm monorepo (`pnpm install`, Node 22+, Bun for the platform and the manifest generator).
 
-Install the design system from a release tag (no registry):
+| Path | Package | What it is |
+|---|---|---|
+| `packages/ui` | `@texo/ui` | Every Mantine 9 component and hook under stable `Base*` / `useBase*` names (core, charts, dates, notifications, modals, spotlight, dropzone, carousel, form, code highlight), `Texo*` business composites (page shell, section, KPI row, stat, table view with filters/sort/pagination, record detail, list-detail, filter bar with date range, async/empty/loading/error states), `TexoThemeProvider`. The only package apps install. |
+| `packages/tokens` | `@texo/tokens` | The theme contract: closed token sets (preset, primary color, font, type scale, spacing, radius, density, surfaces, color scheme...), five presets (Calm, Bold, Fun, Compact, Dark), contrast-safe color resolution, the Mantine mapping and the theme-file JSON Schema. |
+| `packages/manifest` | `@texo/manifest` | The agent-facing manifest, generated from the ui types and `docs/*.docs.tsx`: `manifest.json` (index, ~9k tokens) and `components/<Name>.json` (one per component). |
+| `packages/eslint-plugin` | `@texo/eslint-plugin` | Guardrails for AI-written pages: allowed imports only, no raw colors or px, no raw HTML or scripts, no foreign network. `lintSource()` for checking a page in memory. |
+| `packages/quality` | `@texo/quality` | The quality gate: overlap, clipped text, WCAG contrast, spacing drift, tiny targets and horizontal overflow, measured on the rendered page (Playwright). CLI `texo-quality <url>`. |
+| `packages/cli` | `@texo/cli` | `texo init` (a ready app: theme file, guardrails, manifest wired into `AGENTS.md`, a first page) and `texo dev`. |
+| `apps/catalog` | | Every component's examples in every preset, from the same docs. Playwright visual snapshots plus the quality gate per preset and category. |
+| `apps/workspace` | | The Texo design workspace (`:4200`): pages, prototype requests, the token editor, canvas and agent chats. |
+| `apps/platform` | `@texo/platform` | The managed-app engine: one base app, one layer per user, the `claude -p` change loop, preview, publish and promote. See its README. |
+| `examples/fuel` | | Fleet fuel audit, a platform app (Cloudflare Worker + D1 via Alchemy). |
 
-```sh
-npm i "@texo/ui@github:webdevike/Texo#ui-v0.2.1"
-```
+## The theme contract
 
-Then plug the workspace in. TanStack Start:
-
-```ts
-// vite.config.ts
-import { texo } from '@texo/ui/tanstack-start/vite'
-export default defineConfig({ plugins: [texo(), tanstackStart(), viteReact()] })
-```
-
-```tsx
-// root route
-import { TexoColorSchemeScript, TexoThemeProvider, TexoThemeSync } from '@texo/ui'
-import { TexoBridge } from '@texo/ui/tanstack-start'
-import theme from '../texo.theme.json'
-
-<TexoThemeProvider initial={theme}>
-  <TexoThemeSync />
-  <TexoBridge pages={[{ id: 'customers', label: 'Customers', path: '/customers', sourcePath: 'src/routes/customers.tsx' }]} />
-  ...
-</TexoThemeProvider>
-```
-
-Next.js: `withTexo()` from `@texo/ui/next/config` in `next.config` and `<TexoBridge pages />` from `@texo/ui/next` in the root layout.
-
-Add a `texo.json` beside the app:
+Looks change only through tokens. A theme file is a preset plus overrides, and layers merge by spreading:
 
 ```json
-{
-  "url": "http://localhost:3000",
-  "agentRoot": "../..",
-  "components": "src/components/texo/*/definition.ts"
-}
+{ "preset": "fun", "primaryColor": "orange", "colorScheme": "dark" }
 ```
 
-Run the app with `TEXO_PREVIEW=1` (it serves itself under `/preview/`), then from this repo:
+Every value comes from a closed set (`parseTokens` rejects anything else, with a message an agent can act on). Resolution enforces contrast in every preset, scheme, primary color and surface: body text 7:1 and secondary, palette and filled text 4.5:1 (WCAG AA), including Mantine's `light`, `filled`, `outline` and `subtle` variants and the texts Mantine draws in fixed shades. Presets: **Calm** (neutral, Inter), **Bold** (strong borders, Space Grotesk), **Fun** (rounded Nunito, tinted surfaces), **Compact** (dense), **Dark**.
+
+## The agent manifest
+
+An agent reads `manifest.json` first: the rules (hierarchy first, no card soup, tokens only, Tabler icons only), the allowed imports, the tokens and every component as `Name: purpose [key props]`. It then reads `components/<Name>.json` only for the components it uses: full props (`type = default (required) - description`), do/don't and a complete example file. Regenerate after changing ui or docs:
 
 ```sh
-pnpm install
-pnpm texo dev ../my-app
+cd packages/manifest && bun src/generate.ts --check   # fails on undocumented components
 ```
 
-Open http://localhost:4200. The workspace proxies `/preview/` to your dev server on its own origin, lists the pages your bridge declares, edits the theme (saved to your project's `texo.theme.json`), highlights `data-target` elements in Prototype mode, shows your `defineTexoComponent` modules on the Custom page, and runs chat agents in `agentRoot` with transcripts under `.texo/threads/` (gitignore it).
+Blind agent test (fresh Claude, only the manifest, "a fleet savings dashboard, make it fun"): four runs, every page built, passed the guardrails and passed the quality gate on the first try once the theme file was valid. Pages, screenshots, token counts and costs are in `apps/catalog/proof/blind-test/`.
 
-Details: `docs/pages-prototype.md`. Conventions for agents working in a Texo project: see `AGENTS.md` here and write one in your project.
-
-## Develop the design system
+## Start an app
 
 ```sh
-pnpm texo dev            # workspace framing the bundled preview/ app
-TEXO_UI_SRC=/path/to/Texo npm run dev   # in a consumer: use this checkout's packages/ui source with HMR
-node tools/release-ui.mts               # build packages/ui and push ui-release + ui-v<version>
+npx github:webdevike/Texo#ui-v0.3.0 init my-app    # or: pnpm texo init my-app from this repo
+cd my-app && npm install && npm run dev
+npm run check        # typecheck + guardrails + build
+npm run quality      # quality gate against the running app
 ```
 
-Bump `packages/ui/package.json` before releasing; the script refuses to reuse a tag.
+Consumers install `@texo/ui` from a release tag (no registry): `"@texo/ui": "github:webdevike/Texo#ui-v0.3.0"`. The package carries the library, `@texo/ui/eslint`, `@texo/ui/quality`, the CLI, `manifest.json`, `components/` and `tokens.schema.json`.
+
+## Develop
+
+```sh
+pnpm typecheck && pnpm lint && pnpm test                 # everything
+pnpm --filter @texo/catalog dev                          # catalog on :4400
+cd apps/catalog && npx playwright test                   # catalog visual snapshots + quality gate (65 pages)
+node packages/quality/src/cli.mts "http://localhost:4400/?preset=fun&view=all&category=Charts"
+pnpm texo dev                                            # the workspace
+```
+
+The catalog takes `&primary=<color>&scheme=dark` to check other primary colors and schemes.
+
+## Release
+
+Bump `packages/ui/package.json`, add a `CHANGELOG.md` entry, then:
+
+```sh
+node packages/ui/release.mts --dry-run   # build the artifact into a temp dir, print it
+node packages/ui/release.mts             # commit it to the ui-release branch and push tag ui-v<version>
+```
+
+The script regenerates the manifest, bundles the workspace packages into `@texo/ui` and refuses to reuse a tag.

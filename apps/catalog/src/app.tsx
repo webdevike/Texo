@@ -17,10 +17,12 @@ import {
   BaseTextInput,
   BaseTitle,
   TEXO_PRESETS,
+  parseTokens,
   TEXO_PRESET_DEFINITIONS,
   TexoThemeProvider,
   useBaseInputState,
   type TexoPresetName,
+  type TexoTokens,
 } from '@texo/ui';
 import { Component, useEffect, useState, type ReactNode } from 'react';
 
@@ -39,9 +41,14 @@ interface ManifestEntry {
 const details = import.meta.glob<ManifestEntry>(['../../../packages/manifest/components/*.json', '!**/hooks.json'], { eager: true, import: 'default' });
 const entriesByName = new Map(Object.values(details).flatMap((e) => [e, ...(e.related ?? [])]).map((e) => [e.name, e]));
 
-/** Location state: `?preset=fun&c=BaseButton` or `?preset=fun&view=all&category=Charts`. */
+/**
+ * Location state: `?preset=fun&c=BaseButton` or `?preset=fun&view=all&category=Charts`. `primary` and
+ * `scheme` override the preset's primary color and color scheme (`&primary=orange&scheme=dark`), so
+ * the quality gate can sweep every color a user can pick.
+ */
 interface Route {
   preset: TexoPresetName;
+  overrides: TexoTokens;
   component?: string;
   category?: string;
   all: boolean;
@@ -50,15 +57,21 @@ interface Route {
 function readRoute(): Route {
   const params = new URLSearchParams(location.search);
   const preset = params.get('preset');
+  const overrides = parseTokens({
+    preset: 'calm',
+    ...(params.get('primary') ? { primaryColor: params.get('primary') } : {}),
+    ...(params.get('scheme') ? { colorScheme: params.get('scheme') } : {}),
+  });
   return {
     preset: (TEXO_PRESETS as readonly string[]).includes(preset ?? '') ? (preset as TexoPresetName) : 'calm',
+    overrides: overrides.ok ? overrides.tokens : { preset: 'calm' },
     component: params.get('c') ?? undefined,
     category: params.get('category') ?? undefined,
     all: params.get('view') === 'all' || !params.get('c'),
   };
 }
 
-function href(route: Partial<Route> & { preset: TexoPresetName }) {
+function href(route: Partial<Omit<Route, 'overrides'>> & { preset: TexoPresetName }) {
   const params = new URLSearchParams({ preset: route.preset });
   if (route.component) params.set('c', route.component);
   else params.set('view', 'all');
@@ -286,7 +299,7 @@ export function App() {
   }, []);
   const docs = route.component ? TEXO_DOCS.find((d) => d.name === route.component) : undefined;
   return (
-    <TexoThemeProvider key={route.preset} tokens={{ preset: route.preset }}>
+    <TexoThemeProvider key={route.preset} tokens={{ ...route.overrides, preset: route.preset }}>
       <BaseBox className={classes.shell} data-preset={route.preset}>
         <Sidebar route={route} />
         <BaseBox component="main" className={classes.main}>

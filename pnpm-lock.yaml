@@ -311,6 +311,9 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
+      '@texo/eslint-plugin':
+        specifier: workspace:*
+        version: link:../../packages/eslint-plugin
       '@texo/quality':
         specifier: workspace:*
         version: link:../../packages/quality

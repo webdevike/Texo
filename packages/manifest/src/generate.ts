@@ -300,6 +300,14 @@ const inputProps = Object.fromEntries(Object.entries(propsOf('BaseTextInput') ??
 const componentFile = new Map(entries.filter((e) => e.kind === 'component').map((e) => [e.name.toLowerCase(), e.name]));
 const fileOf = (entry: ManifestEntry) => (entry.kind === 'component' ? entry.name : componentFile.get(entry.name.toLowerCase()) ?? entry.name);
 
+/** The index's one-line purpose: the summary without parentheticals, cut at its first clause once it has said enough. */
+function brief(summary: string): string {
+  let text = summary.replace(/\s*\([^)]*\)/g, '').replace(/[.]$/, '');
+  const clause = text.slice(40).search(/[;:]\s|\s(for|when|so|with|that|instead|and|or|in)\s/);
+  if (text.length > 90 && clause >= 0) text = text.slice(0, 40 + clause);
+  return text;
+}
+
 /** Required props, then the props the examples set (`size=`), in order of use: what a first draft needs. */
 function keyProps(entry: ManifestEntry): string[] {
   const names = Object.keys({ ...entry.props, ...(entry.inputProps ? inputProps : {}) });
@@ -317,14 +325,15 @@ const index = {
   name: '@texo/ui',
   version: pkg.version,
   about:
-    'Texo is the component system an AI composes business app pages from. Read `rules`, pick components from `components` (by category: "Name: purpose [key props]"), then read `components/<Name>.json` next to this file for each one you use: full props (`type = default (required) - description`), do/don\'t, a complete example file and the Texo types it needs. Hook signatures: `components/hooks.json`. Everything imports from `@texo/ui`; `Base*` is Mantine under a `Base` prefix (BaseButton = Mantine Button) with Mantine\'s props.',
+    'Texo is the component system an AI composes business app pages from. Read `rules`, pick components from `components` (by category: "Name: purpose [key props]"), then read `components/<Name>.json` next to this file for each one you use, all in one batch (parallel reads, not one per step): full props (`type = default (required) - description`), do/don\'t, a complete example file and the Texo types it needs. Hook signatures: `components/hooks.json`. Everything imports from `@texo/ui`; `Base*` is Mantine under a `Base` prefix (BaseButton = Mantine Button) with Mantine\'s props.',
   rules: TEXO_AGENT_RULES,
   imports: TEXO_ALLOWED_IMPORTS,
   tokens: {
     about:
       'The only way to change how the app looks: a theme file {"preset": ..., plus any tokens to override}, e.g. {"preset":"fun","primaryColor":"orange"}. Raw colors, fonts or pixel values are refused.',
     presets: Object.fromEntries(Object.values(TEXO_PRESET_DEFINITIONS).map((p) => [p.name, p.description])),
-    values: TEXO_TOKEN_VALUES,
+    // Each token takes one of its values, except accentColors: a list of exactly four.
+    values: { ...TEXO_TOKEN_VALUES, accentColors: `array of exactly 4: ${TEXO_TOKEN_VALUES.accentColors.join(', ')}` },
   },
   components: Object.fromEntries(
     [...new Set(entries.map((e) => e.category))].map((category) => [
@@ -332,9 +341,10 @@ const index = {
       entries
         .filter((e) => e.category === category)
         .map((e) => {
-          const props = e.kind === 'component' ? keyProps(e) : [];
+          // Key props only for Texo's own composites: agents already know Mantine's props by name.
+          const props = e.kind === 'component' && e.name.startsWith('Texo') ? keyProps(e) : [];
           const file = fileOf(e) === e.name ? '' : ` (in ${fileOf(e)}.json)`;
-          return `${e.name}: ${e.summary}${props.length ? ` [${props.join(', ')}]` : ''}${file}`;
+          return `${e.name}: ${brief(e.summary)}${props.length ? ` [${props.join(', ')}]` : ''}${file}`;
         }),
     ]),
   ),
