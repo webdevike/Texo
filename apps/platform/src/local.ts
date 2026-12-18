@@ -1,11 +1,13 @@
 // The local stage (`texo dev`, `texo load --stage local`), cwd = the app: the app's Worker on 127.0.0.1 with its
-// database in .texo/local.sqlite, and the watcher target that builds on this machine. A preview is a kept build
-// (builds/<id>/) served from the same origin at /v/<id>/; Publish rebuilds dist/, which the server serves as it is.
+// database in .texo/local.sqlite (or where texo.dev.ts says), and the watcher target that builds on this machine. A
+// preview is a kept build (builds/<id>/) served from the same origin at /v/<id>/; Publish rebuilds dist/, which the
+// server serves as it is.
 // Nothing here talks to the network beyond 127.0.0.1.
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
-import { join, resolve, sep } from 'node:path';
+import { homedir } from 'node:os';
+import { dirname, join, resolve, sep } from 'node:path';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { TexoAppConfig } from './app';
 import { buildId, buildLayers } from './build';
@@ -18,6 +20,39 @@ import { createWorker, type Env } from './worker';
 export const localDir = '.texo';
 export const localDatabase = join(localDir, 'local.sqlite');
 const previewDir = join(localDir, 'preview');
+
+/**
+ * An app's optional `texo.dev.ts` default export (next to texo.app.ts; Node only, never bundled): how the local stage
+ * and the change loop run on this machine. `texo dev`, `texo load` and `texo watch` read it.
+ */
+export type TexoDevConfig = {
+  /**
+   * The local database file, relative to the app or absolute; a leading `~` is the home directory. Default
+   * `.texo/local.sqlite`. Real rows live here: keep it gitignored or outside the checkout (a private data directory).
+   */
+  database?: string;
+  /**
+   * Called with the exact input of every agent call Ask AI makes, before the call (`WatchOptions.onAgentInput`), e.g.
+   * to append it to an audit log. Default: written next to the change's draft, `git rev-parse --git-path
+   * texo-<id>.input.txt`.
+   */
+  onAgentInput?(changeId: string, input: string): void;
+};
+
+/** The app's texo.dev.ts, or `{}` when it has none. */
+export async function loadDevConfig(appDir: string): Promise<TexoDevConfig> {
+  const file = resolve(appDir, 'texo.dev.ts');
+  if (!existsSync(file)) return {};
+  // The app's module, located by its directory at run time.
+  return ((await import(file)).default ?? {}) as TexoDevConfig;
+}
+
+/** The local database file: `database` (texo.dev.ts) or .texo/local.sqlite, from the app directory. */
+function databaseFile(appDir: string, database = localDatabase) {
+  const file = resolve(appDir, database.replace(/^~(?=$|\/)/, homedir()));
+  mkdirSync(dirname(file), { recursive: true });
+  return file;
+}
 
 /**
  * An app's `load.ts` default export: puts real rows into a stage's database, outside migrations, from files in the
@@ -61,7 +96,10 @@ export type LocalServer = {
   stop(): void;
 };
 
-/** Serves the app's Worker on 127.0.0.1 (`port` 0 = any free port) with the file-backed database. */
+/**
+ * Serves the app's Worker on 127.0.0.1 (`port` 0 = any free port) with the file-backed database (`database`, as in
+ * `TexoDevConfig`).
+ */
 export function serveLocal(
   app: TexoAppConfig,
   data: DataConfig,
@@ -69,12 +107,12 @@ export function serveLocal(
     appDir = process.cwd(),
     port = 8787,
     token = randomBytes(24).toString('hex'),
-  }: { appDir?: string; port?: number; token?: string } = {},
+    database,
+  }: { appDir?: string; port?: number; token?: string; database?: string } = {},
 ): LocalServer {
-  mkdirSync(join(appDir, localDir), { recursive: true });
   const worker = createWorker(app, data);
   const env: Env = {
-    DB: memoryD1(appDir, join(appDir, localDatabase)),
+    DB: memoryD1(appDir, databaseFile(appDir, database)),
     ASSETS: localAssets(appDir),
     WATCHER: token,
     STAGE: 'local',
@@ -119,10 +157,14 @@ export function localTarget(
 }
 
 /**
- * `texo load --stage local`: runs the app's load.ts against the local database, from `dataDir`. Refuses a data
- * directory Git would track.
+ * `texo load --stage local`: runs the app's load.ts against the local database (`database`, as in `TexoDevConfig`),
+ * from `dataDir`. Refuses a data directory Git would track.
  */
-export async function runLoad(appDir: string, dataDir: string) {
+export async function runLoad(
+  appDir: string,
+  dataDir: string,
+  database?: string,
+) {
   const hook = join(appDir, 'load.ts');
   if (!existsSync(hook))
     throw Error(
@@ -141,8 +183,7 @@ export async function runLoad(appDir: string, dataDir: string) {
         `${dataDir} is not gitignored: customer data never goes in Git (add it to .gitignore)`,
       );
   }
-  mkdirSync(join(appDir, localDir), { recursive: true });
-  const db = memoryD1(appDir, join(appDir, localDatabase));
+  const db = memoryD1(appDir, databaseFile(appDir, database));
   // The app's module, located by its directory at run time.
   const load = (await import(hook)).default as TexoLoad;
   return load(db, { dataDir: resolve(appDir, dataDir) });

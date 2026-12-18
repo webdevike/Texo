@@ -15,6 +15,8 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { buildLayers } from '@texo/platform/build';
 import {
@@ -190,6 +192,24 @@ test('texo load: rows from a gitignored data directory go into the local databas
   mkdirSync(copy + 'exports');
   await expect(runLoad(copy, 'exports')).rejects.toThrow('not gitignored');
   rmSync(copy + 'exports', { recursive: true });
+});
+
+test('a texo.dev.ts database outside the checkout is the one the server and texo load share', async () => {
+  const outside = mkdtempSync(join(tmpdir(), 'texo-db-'));
+  const database = join(outside, 'private', 'app.sqlite');
+  const other = serveLocal(app, config, { appDir: copy, port: 0, database });
+  try {
+    expect(await runLoad(copy, 'data', database)).toEqual({ trucks: 1 });
+    const res = await fetch(other.origin + '/api/t/trucks/900', {
+      headers: { 'X-User': 'dana' },
+    });
+    expect(await res.json()).toMatchObject({ name: 'Loaded truck' });
+    expect(existsSync(database)).toBe(true);
+    expect(git('status', '--porcelain')).toBe('');
+  } finally {
+    other.stop();
+    rmSync(outside, { recursive: true, force: true });
+  }
 });
 
 type Found = Record<string, { name: string }[]>;

@@ -7,5 +7,5 @@ proof/
 dist/
 builds/
 .test-*/
-.texo/
+.texo
 data/

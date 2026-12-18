@@ -8,6 +8,7 @@
 //   load [--stage local] [--data data]   the app's load.ts puts real rows into the stage's database (gitignored dir)
 //   watch                        the change loop against production on workers.dev
 //   deploy --stage preview|prod
+// An optional texo.dev.ts (`TexoDevConfig`) sets dev, load and watch's local database file and agent-input audit hook.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -17,7 +18,7 @@ import { buildLayers } from './build';
 import type { DataConfig } from './data';
 import { deployStage } from './deploy';
 import { generate } from './gen';
-import { localTarget, runLoad, serveLocal } from './local';
+import { loadDevConfig, localTarget, runLoad, serveLocal } from './local';
 import { startWatcher } from './watch';
 
 const [command, ...args] = process.argv.slice(2);
@@ -31,6 +32,7 @@ if (!existsSync('texo.app.ts'))
   );
 // The app's config, located by cwd at run time.
 const app = (await import(resolve('texo.app.ts'))).default as TexoAppConfig;
+const dev = await loadDevConfig(process.cwd());
 const usage =
   'Usage: texo gen | build | dev [--port N] | load [--stage local] [--data <dir>] | watch | deploy --stage preview|prod';
 
@@ -47,7 +49,7 @@ if (command === 'gen') {
   const { config } = (await import(resolve('config/tables.gen.ts'))) as {
     config: DataConfig;
   };
-  const server = serveLocal(app, config, { port });
+  const server = serveLocal(app, config, { port, database: dev.database });
   console.log(`${app.title}: ${server.origin} (local stage)`);
   const tracked = Bun.spawnSync(['git', 'rev-parse', '--is-inside-work-tree'], {
     stderr: 'ignore',
@@ -82,16 +84,18 @@ if (command === 'gen') {
     throw Error(
       'texo load runs against the local stage (--stage local); load a cloud stage from a local database with wrangler d1',
     );
-  console.log(await runLoad(process.cwd(), option('data') ?? 'data'));
+  console.log(
+    await runLoad(process.cwd(), option('data') ?? 'data', dev.database),
+  );
 } else if (command === 'watch') {
   const local = option('local');
   const token = process.env.TEXO_WATCHER_TOKEN;
   if (local && !token)
     throw Error('texo watch --local needs TEXO_WATCHER_TOKEN');
-  await startWatcher(
-    app,
-    local && token ? { target: localTarget(app, local, token) } : {},
-  );
+  await startWatcher(app, {
+    onAgentInput: dev.onAgentInput,
+    ...(local && token ? { target: localTarget(app, local, token) } : {}),
+  });
 } else if (command === 'deploy') {
   const stage = option('stage');
   if (stage !== 'preview' && stage !== 'prod')
