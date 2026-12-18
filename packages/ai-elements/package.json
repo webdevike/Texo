@@ -50,9 +50,8 @@
     "@testing-library/react": "^16.3.0",
     "@texo/eslint-plugin": "workspace:*",
     "@texo/ui": "workspace:*",
-    "@typescript-eslint/parser": "^8.76.0",
     "ai": "~7.1.7",
-    "eslint": "^9.39.5",
+    "oxlint": "^1.98.0",
     "react": "catalog:",
     "react-dom": "catalog:"
   }

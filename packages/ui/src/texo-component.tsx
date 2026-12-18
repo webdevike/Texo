@@ -30,7 +30,7 @@ export interface TexoComponentDefinition<Props extends Record<string, unknown> =
   targets?: Record<string, { label: string; selector: string }>;
 }
 // Each definition has its own Props; `unknown` would reject them since Props appears in parameter positions.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export type TexoComponentRegistry = Record<string, TexoComponentDefinition<any>>;
 
 export function defineTexoComponent<Props extends Record<string, unknown>>(

@@ -1,12 +1,13 @@
 /**
  * `texo init <dir>`: a ready Texo app. Vite + React + @texo/ui with the theme file (tokens),
- * the guardrails (ESLint), the agent manifest wired into AGENTS.md, a first page, and scripts
+ * the guardrails (Oxlint), the agent manifest wired into AGENTS.md, a first page, and scripts
  * for dev, build, typecheck, lint and the quality gate.
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+import { recommended } from '@texo/eslint-plugin';
 
-export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.3.0';
+export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.4.0';
 
 const MANTINE = '9.9.1';
 
@@ -29,7 +30,7 @@ function packageJson(name: string, ui: string) {
       build: 'tsc --noEmit && vite build',
       preview: 'vite preview --port 4173 --strictPort',
       typecheck: 'tsc --noEmit',
-      lint: 'eslint .',
+      lint: 'oxlint',
       quality: 'texo-quality http://localhost:4173',
       check: 'npm run typecheck && npm run lint && texo theme && npm run build',
     },
@@ -53,14 +54,29 @@ function packageJson(name: string, ui: string) {
     devDependencies: {
       '@types/react': '^19.3.4',
       '@types/react-dom': '^19.3.0',
-      '@typescript-eslint/parser': '^8.76.0',
       '@vitejs/plugin-react': '^6.3.1',
-      eslint: '^9.39.5',
+      oxlint: '^1.98.0',
       playwright: '^1.66.1',
-      typescript: '~6.0.3',
+      typescript: '~7.1.2',
       vite: '^8.4.4',
     },
   };
+}
+
+/** `.oxlintrc.json`: the Texo guardrails only, over src/ without the bootstrap. */
+function oxlintConfig(): string {
+  const config = {
+    $schema: './node_modules/oxlint/configuration_schema.json',
+    ignorePatterns: ['dist'],
+    categories: { correctness: 'off' },
+    ...recommended({ api: [], files: ['src/**/*.{ts,tsx}'], ignores: ['src/main.tsx'], specifier: '@texo/ui/eslint' }),
+  };
+  return `// Texo guardrails (Oxlint): only @texo/ui, Mantine, Tabler icons and your API client may be imported;
+// no raw colors or pixel values (use theme tokens); no raw HTML, scripts or foreign network calls.
+// Add your API client module to \`api\` (for example ["@acme/api"]).
+// They cover everything under src/ except the app's bootstrap (src/main.tsx).
+${JSON.stringify(config, null, 2)}
+`;
 }
 
 const FILES: Record<string, string> = {
@@ -90,14 +106,7 @@ export default defineConfig({
   plugins: [react()],
 });
 `,
-  'eslint.config.js': `import texo from '@texo/ui/eslint';
-
-// Texo guardrails: only @texo/ui, Mantine, Tabler icons and your API client may be imported;
-// no raw colors or pixel values (use theme tokens); no raw HTML, scripts or foreign network calls.
-// Add your API client module to \`api\` (for example ['@acme/api']).
-// They cover everything under src/ except the app's bootstrap (src/main.tsx).
-export default [{ ignores: ['dist'] }, ...texo.recommended({ api: [], files: ['src/**/*.{ts,tsx}'], ignores: ['src/main.tsx'] })];
-`,
+  '.oxlintrc.json': oxlintConfig(),
   'index.html': `<!doctype html>
 <html lang="en">
   <head>

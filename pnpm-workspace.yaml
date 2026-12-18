@@ -25,10 +25,18 @@ catalog:
   recharts: ^3.11.3
   '@types/react': ^19.3.4
   '@types/react-dom': ^19.3.0
-  typescript: ~6.0.3
+  typescript: ~7.1.2
   vite: ^8.4.4
   '@vitejs/plugin-react': ^6.3.1
   playwright: ^1.66.1
+
+# TypeScript 7 ships `tsc` only; its new API (typescript/sync) is not the 6.x JS API. Packages that load
+# the 6.x API in-process get it under the `typescript` name: @texo/manifest (generator reads @texo/ui's
+# types), @texo/platform (guard.ts parses user pages), @texo/eslint-plugin (typescript-eslint parser in
+# the rule tests). Their `tsc` still comes from the root (7.1): this package only ships `tsc6`.
+catalogs:
+  typescript6:
+    typescript: npm:@typescript/typescript6@~6.0.2
 
 allowBuilds:
   esbuild: true
@@ -42,3 +50,26 @@ minimumReleaseAgeExclude:
   - playwright@1.66.1
   - wrangler@4.176.0
   - '@playwright/test@1.66.1'
+  # TypeScript 7.1.2 (2026-12-17) and its native binaries
+  - typescript@7.1.2
+  - '@typescript/typescript-aix-ppc64@7.1.2'
+  - '@typescript/typescript-android-arm64@7.1.2'
+  - '@typescript/typescript-darwin-arm64@7.1.2'
+  - '@typescript/typescript-darwin-x64@7.1.2'
+  - '@typescript/typescript-freebsd-arm64@7.1.2'
+  - '@typescript/typescript-freebsd-x64@7.1.2'
+  - '@typescript/typescript-linux-arm64@7.1.2'
+  - '@typescript/typescript-linux-arm@7.1.2'
+  - '@typescript/typescript-linux-loong64@7.1.2'
+  - '@typescript/typescript-linux-mips64el@7.1.2'
+  - '@typescript/typescript-linux-ppc64@7.1.2'
+  - '@typescript/typescript-linux-riscv64@7.1.2'
+  - '@typescript/typescript-linux-s390x@7.1.2'
+  - '@typescript/typescript-linux-x64@7.1.2'
+  - '@typescript/typescript-netbsd-arm64@7.1.2'
+  - '@typescript/typescript-netbsd-x64@7.1.2'
+  - '@typescript/typescript-openbsd-arm64@7.1.2'
+  - '@typescript/typescript-openbsd-x64@7.1.2'
+  - '@typescript/typescript-sunos-x64@7.1.2'
+  - '@typescript/typescript-win32-arm64@7.1.2'
+  - '@typescript/typescript-win32-x64@7.1.2'

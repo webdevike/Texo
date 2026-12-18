@@ -1,8 +1,23 @@
-import { ESLintUtils, type TSESTree } from '@typescript-eslint/utils';
+import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 
-export const createRule = ESLintUtils.RuleCreator(
-  (name) => `https://github.com/webdevike/Texo/blob/main/packages/eslint-plugin/README.md#${name}`,
-);
+/**
+ * A rule whose options are merged over `defaultOptions`, like typescript-eslint's `RuleCreator`, but
+ * with no runtime imports: Oxlint loads the plugin in apps that install neither ESLint nor TypeScript.
+ */
+export function createRule<Options extends readonly object[], MessageIds extends string>(rule: {
+  name: string;
+  meta: Omit<TSESLint.RuleMetaData<MessageIds, unknown, Options>, 'docs'> & { docs: { description: string } };
+  defaultOptions: Options;
+  create: (context: Readonly<TSESLint.RuleContext<MessageIds, Options>>, options: Options) => TSESLint.RuleListener;
+}): TSESLint.RuleModule<MessageIds, Options> {
+  const url = `https://github.com/webdevike/Texo/blob/main/packages/eslint-plugin/README.md#${rule.name}`;
+  return {
+    meta: { ...rule.meta, docs: { ...rule.meta.docs, url } },
+    defaultOptions: rule.defaultOptions,
+    create: (context) =>
+      rule.create(context, rule.defaultOptions.map((defaults, i) => ({ ...defaults, ...context.options[i] })) as unknown as Options),
+  };
+}
 
 /** JSX attributes and object keys whose value is raw CSS (Mantine `styles`, `sx`, React `style`). */
 const STYLE_KEYS: Record<string, true> = { style: true, styles: true, sx: true };

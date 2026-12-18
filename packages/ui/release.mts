@@ -2,7 +2,7 @@
  * Publish @texo/ui as a git-installable package: one artifact with everything an app needs.
  *
  *   dist/                 the component library (Vite lib build, @texo/tokens bundled in) + .d.ts
- *   dist/eslint.js        @texo/eslint-plugin        -> import texo from '@texo/ui/eslint'
+ *   dist/eslint.js        @texo/eslint-plugin        -> .oxlintrc.json jsPlugins: "@texo/ui/eslint"
  *   dist/quality*.js      @texo/quality + CLI        -> texo-quality <url>
  *   dist/cli.js           texo init                  -> npx -p github:webdevike/Texo#ui-v<version> texo init my-app
  *   manifest.json         @texo/manifest index       -> node_modules/@texo/ui/manifest.json
@@ -10,7 +10,7 @@
  *   tokens.schema.json    the theme file JSON Schema
  *
  * The tree is committed to the orphan branch `ui-release` and tagged `ui-v<version>`. Consumers:
- *   "@texo/ui": "github:webdevike/Texo#ui-v0.3.0"
+ *   "@texo/ui": "github:webdevike/Texo#ui-v0.4.0"
  *
  * Usage: node packages/ui/release.mts [--dry-run]   (bump packages/ui/package.json first)
  */
@@ -75,7 +75,7 @@ for (const file of walk(join(pkgDir, 'dist')).filter((f) => f.endsWith('.d.ts') 
 // Node-side tools, bundled so consumers need no workspace packages.
 const bunBuild = (entry: string, out: string, externals: string[]) =>
   sh('bun', ['build', entry, '--target', 'node', '--format', 'esm', '--outfile', join(pkgDir, 'dist', out), ...externals.flatMap((e) => ['--external', e])]);
-bunBuild(join(root, 'packages/eslint-plugin/src/index.ts'), 'eslint.js', ['eslint', '@typescript-eslint/parser', 'typescript']);
+bunBuild(join(root, 'packages/eslint-plugin/src/index.ts'), 'eslint.js', []);
 bunBuild(join(root, 'packages/quality/src/index.ts'), 'quality.js', ['playwright']);
 bunBuild(join(root, 'packages/quality/src/cli.mts'), 'quality-cli.js', ['playwright']);
 bunBuild(join(root, 'packages/cli/src/texo.mts'), 'cli.js', []);
@@ -130,14 +130,12 @@ const published = {
   dependencies: Object.fromEntries(Object.entries(dependencies as Record<string, string>).filter(([name]) => !name.startsWith('@texo/'))),
   peerDependencies: {
     ...resolveVersions(peerDependencies),
-    eslint: '>=9',
-    '@typescript-eslint/parser': '>=8',
+    oxlint: '>=1.98',
     playwright: '>=1.50',
   },
   peerDependenciesMeta: {
     ...pkg.peerDependenciesMeta,
-    eslint: { optional: true },
-    '@typescript-eslint/parser': { optional: true },
+    oxlint: { optional: true },
     playwright: { optional: true },
   },
 };
