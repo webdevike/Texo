@@ -26,6 +26,11 @@ import { commitLayer, createWatcher, type Agent } from '@texo/platform/watch';
 import app from '../texo.app';
 import { config } from '../config/tables.gen';
 
+// Git hooks (the pre-push hook runs these tests) export GIT_DIR and friends, which would point every git call here,
+// the watcher's included, at the repository running the hook instead of the throwaway checkout.
+for (const key of Object.keys(process.env))
+  if (key.startsWith('GIT_')) delete process.env[key];
+
 const appDir = new URL('..', import.meta.url).pathname;
 const copy = mkdtempSync(appDir + '.test-') + '/';
 for (const path of [
