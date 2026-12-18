@@ -44,7 +44,7 @@ Enforced by hooks and CI (`README.md` § Guardrails); `--no-verify` only moves t
 - Fleet fuel is one example app: nothing fuel-specific outside `examples/`.
 - Shared dependency versions come from the catalog in `pnpm-workspace.yaml` (`"x": "catalog:"`).
 - Generated files change only through their generators: `packages/manifest/manifest.json`, `packages/manifest/components/`, `packages/tokens/schema.json`, `packages/ui/src/mantine-base.ts`.
-- Code is Prettier-formatted; `scripts/format-baseline.txt` lists older files and only shrinks.
+- Code is Prettier-formatted, every file (`scripts/format-baseline.txt` is empty and only shrinks).
 - No unused files, exports or dependencies (`knip.jsonc`). A new app or package gets a `CONTEXT.md` and a row in the map above.
 - No secrets in the repo (gitleaks).
 

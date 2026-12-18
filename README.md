@@ -44,13 +44,13 @@ Blind agent test (fresh Claude, only the manifest, "a sales savings dashboard, m
 ## Start an app
 
 ```sh
-npx -p github:webdevike/Texo#ui-v0.4.0 texo init my-app    # or: pnpm texo init my-app from this repo
+npx -p github:webdevike/Texo#ui-v0.5.0 texo init my-app    # or: pnpm texo init my-app from this repo
 cd my-app && npm install && npm run dev
 npm run check        # typecheck + guardrails + build
 npm run quality      # quality gate against the running app
 ```
 
-Consumers install `@texo/ui` from a release tag (no registry): `"@texo/ui": "github:webdevike/Texo#ui-v0.4.0"`. The package carries the library, `@texo/ui/ai-elements` and `@texo/ui/markdown` (apps import them as `@texo/ai-elements` and `@texo/markdown`: `texo init` aliases both in `vite.config.ts` and `tsconfig.json`), `@texo/ui/eslint`, `@texo/ui/quality`, the CLI, `manifest.json`, `components/` and `tokens.schema.json`.
+Consumers install `@texo/ui` from a release tag (no registry): `"@texo/ui": "github:webdevike/Texo#ui-v0.5.0"`. The package carries the library, `@texo/ui/ai-elements` and `@texo/ui/markdown` (apps import them as `@texo/ai-elements` and `@texo/markdown`: `texo init` aliases both in `vite.config.ts` and `tsconfig.json`), `@texo/ui/eslint`, `@texo/ui/quality`, the CLI, `manifest.json`, `components/` and `tokens.schema.json`.
 
 ## Develop
 
@@ -89,7 +89,7 @@ Agents and people cannot commit or merge what the rules forbid. Every gate is pa
 | `catalog` | a package pinning its own version of a catalog dependency; one dependency at different ranges | when a manifest changes |
 | `icm` | `AGENTS.md` over 60 lines or missing a package; `CLAUDE.md` not `@AGENTS.md`; a package without `CONTEXT.md` or over ~600 tokens; a doc without an H1; a backticked path that does not resolve | yes |
 | `commits` | a commit on the branch that is not a Conventional Commit | commit-msg hook |
-| `format` | a file Prettier would change; `scripts/format-baseline.txt` lists older files and only shrinks | yes |
+| `format` | a file Prettier would change (`scripts/format-baseline.txt`, now empty, only shrinks) | yes |
 | `lint` | Oxlint errors (`.oxlintrc.json`) | yes |
 | `typecheck` | TypeScript 7.1 errors | the touched packages (deletions too) and their dependents |
 | `boundaries` | `packages/*` importing `apps/*`; anything outside `examples/` importing it; `@mantine/*` outside `packages/ui`; relative imports into another package; unresolvable imports (`.dependency-cruiser.cjs`); workspace package cycles | yes |
@@ -100,9 +100,9 @@ Agents and people cannot commit or merge what the rules forbid. Every gate is pa
 
 An allowlist entry (Mantine importers in `.dependency-cruiser.cjs`, ignores in `knip.jsonc`, `scripts/format-baseline.txt`) carries its reason; stale `knip.jsonc` ignores and formatted baseline files fail the gate, so these lists only shrink.
 
-### Branch protection for `main` (not applied yet; needs Isaac's approval)
+### Branch protection for `main`
 
-GitHub, Settings, Branches, add a classic branch protection rule for `main`:
+`main` has a classic branch protection rule (applied 2026-12-18):
 
 - Require a pull request before merging; required approvals: 0 (agents open the PRs; CI is the reviewer of record).
 - Require status checks to pass before merging: `guard`; require branches to be up to date before merging.
