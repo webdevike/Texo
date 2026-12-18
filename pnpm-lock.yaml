@@ -305,9 +305,6 @@ importers:
       '@texo/manifest':
         specifier: workspace:*
         version: link:../../packages/manifest
-      '@texo/markdown':
-        specifier: workspace:*
-        version: link:../../packages/markdown
       '@texo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -544,9 +541,6 @@ importers:
       '@texo/platform':
         specifier: workspace:*
         version: link:../../apps/platform
-      '@texo/tokens':
-        specifier: workspace:*
-        version: link:../../packages/tokens
       '@texo/ui':
         specifier: workspace:*
         version: link:../../packages/ui

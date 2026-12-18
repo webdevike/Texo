@@ -41,9 +41,6 @@
         "base/*.tsx",
         "users/*/*.tsx",
       ],
-      // Declared by examples/fuel but imported nowhere. Shrink: drop it from examples/fuel/package.json
-      // once eva/ask-ai-panel (which edits that file) has merged.
-      "ignoreDependencies": ["@texo/tokens"],
     },
     "packages/manifest": {
       // manifest.test.ts runs `bun src/generate.ts` with cwd = this package; knip resolves it from the test's folder.

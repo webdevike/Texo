@@ -3,9 +3,14 @@
  * markdown reply (headings, lists, a table, code, links, a task list) and its sources, played back
  * as AI SDK `UIMessage` parts one token at a time.
  */
-import type { TexoToolPart, TexoUIMessage, TexoUIMessageAnyPart } from '@texo/ai-elements';
+import type {
+  TexoToolPart,
+  TexoUIMessage,
+  TexoUIMessageAnyPart,
+} from '@texo/ai-elements';
 
-export const QUESTION = 'Why did fuel spend drop in November, and which truck should we fix first?';
+export const QUESTION =
+  'Why did fuel spend drop in November, and which truck should we fix first?';
 
 const REASONING = `The user wants the cause of the November drop and a priority. I should pull the November fuel report per truck, compare it with October, then look at idle time and the supplier contract. T-11 looks like the outlier, so check its route changes before recommending anything.`;
 
@@ -55,7 +60,11 @@ order by truck;
 Questions? See the ~~old~~ new [fuel policy](https://example.com/policies/fuel) or reply here.
 `;
 
-const TOOL_INPUT = { report: 'fuel_by_truck', month: '2026-11', compareTo: '2026-10' };
+const TOOL_INPUT = {
+  report: 'fuel_by_truck',
+  month: '2026-11',
+  compareTo: '2026-10',
+};
 const TOOL_OUTPUT = {
   rows: 3,
   totals: { gallons: 1901, spend: 48210, budget: 51500 },
@@ -67,7 +76,7 @@ const TOOL_OUTPUT = {
 };
 
 /** Model-like tokens: a word piece of up to 4 characters with the whitespace before it. */
-export const tokenize = (text: string) => text.match(/\s*[^\s]{1,4}/g) ?? [];
+const tokenize = (text: string) => text.match(/\s*[^\s]{1,4}/g) ?? [];
 
 const reasoningTokens = tokenize(REASONING);
 const replyTokens = tokenize(REPLY);
@@ -75,7 +84,12 @@ const TOOL_STREAMING_TICKS = 12;
 const TOOL_RUNNING_TICKS = 30;
 
 /** Ticks from the first reasoning token to the last source. */
-export const TOTAL_TICKS = reasoningTokens.length + TOOL_STREAMING_TICKS + TOOL_RUNNING_TICKS + replyTokens.length + 1;
+export const TOTAL_TICKS =
+  reasoningTokens.length +
+  TOOL_STREAMING_TICKS +
+  TOOL_RUNNING_TICKS +
+  replyTokens.length +
+  1;
 
 /** The assistant message after `tick` ticks of the stream. */
 export function messageAt(tick: number): TexoUIMessage {
@@ -87,27 +101,53 @@ export function messageAt(tick: number): TexoUIMessage {
     return used;
   };
   const reasoning = take(reasoningTokens.length);
-  parts.push({ type: 'reasoning', text: reasoningTokens.slice(0, reasoning).join(''), state: t < 0 ? 'streaming' : 'done' });
+  parts.push({
+    type: 'reasoning',
+    text: reasoningTokens.slice(0, reasoning).join(''),
+    state: t < 0 ? 'streaming' : 'done',
+  });
   if (t >= 0) {
     const streamingInput = take(TOOL_STREAMING_TICKS);
     const running = t >= 0 ? take(TOOL_RUNNING_TICKS) : 0;
-    const state: TexoToolPart['state'] = t >= 0 ? 'output-available' : running > 0 ? 'input-available' : 'input-streaming';
+    const state: TexoToolPart['state'] =
+      t >= 0
+        ? 'output-available'
+        : running > 0
+          ? 'input-available'
+          : 'input-streaming';
     parts.push({
       type: 'tool-runReport',
       toolCallId: 'call-1',
       state,
-      input: streamingInput < TOOL_STREAMING_TICKS ? { report: TOOL_INPUT.report } : TOOL_INPUT,
+      input:
+        streamingInput < TOOL_STREAMING_TICKS
+          ? { report: TOOL_INPUT.report }
+          : TOOL_INPUT,
       ...(state === 'output-available' ? { output: TOOL_OUTPUT } : {}),
     });
   }
   if (t >= 0) {
     const reply = take(replyTokens.length);
-    parts.push({ type: 'text', text: replyTokens.slice(0, reply).join(''), state: t < 0 ? 'streaming' : 'done' });
+    parts.push({
+      type: 'text',
+      text: replyTokens.slice(0, reply).join(''),
+      state: t < 0 ? 'streaming' : 'done',
+    });
   }
   if (t >= 0) {
     parts.push(
-      { type: 'source-url', sourceId: 'quickfill', url: 'https://example.com/contracts/quickfill', title: 'QuickFill supply contract' },
-      { type: 'source-url', sourceId: 'policy', url: 'https://example.com/policies/fuel', title: 'Fleet fuel policy' },
+      {
+        type: 'source-url',
+        sourceId: 'quickfill',
+        url: 'https://example.com/contracts/quickfill',
+        title: 'QuickFill supply contract',
+      },
+      {
+        type: 'source-url',
+        sourceId: 'policy',
+        url: 'https://example.com/policies/fuel',
+        title: 'Fleet fuel policy',
+      },
     );
   }
   return { id: 'reply', role: 'assistant', parts };

@@ -15,7 +15,6 @@
     "@tabler/icons-react": "catalog:",
     "@texo/ai-elements": "workspace:*",
     "@texo/manifest": "workspace:*",
-    "@texo/markdown": "workspace:*",
     "@texo/ui": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
