@@ -1,10 +1,20 @@
-import { IconCircle, IconCircleCheck, IconCircleDot, IconCircleX } from '@tabler/icons-react';
+import {
+  IconCircle,
+  IconCircleCheck,
+  IconCircleDot,
+  IconCircleX,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 
 import type { TexoTraceStatus } from '../trace';
 
 /** Open while `auto` (a step that is running), unless the caller controls it or the reader toggled it. */
-export function useAutoOpen(auto: boolean, open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
+export function useAutoOpen(
+  auto: boolean,
+  open: boolean | undefined,
+  defaultOpen: boolean | undefined,
+  onOpenChange: ((open: boolean) => void) | undefined,
+) {
   const [choice, setChoice] = useState(defaultOpen);
   const opened = open ?? choice ?? auto;
   const setOpened = (next: boolean) => {
@@ -42,6 +52,7 @@ export function formatSeconds(seconds: number): string {
 export function rollupStatus(statuses: TexoTraceStatus[]): TexoTraceStatus {
   if (statuses.includes('running')) return 'running';
   if (statuses.includes('error')) return 'error';
-  if (statuses.length > 0 && statuses.every((s) => s === 'pending')) return 'pending';
+  if (statuses.length > 0 && statuses.every((s) => s === 'pending'))
+    return 'pending';
   return 'done';
 }

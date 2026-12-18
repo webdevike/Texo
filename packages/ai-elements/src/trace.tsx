@@ -1,5 +1,15 @@
 import { IconArrowUpRight, IconChevronRight } from '@tabler/icons-react';
-import { BaseBox, BaseCollapse, BaseGroup, BaseLoader, BaseStack, BaseText, BaseUnstyledButton, BaseVisuallyHidden, useBaseUncontrolled } from '@texo/ui';
+import {
+  BaseBox,
+  BaseCollapse,
+  BaseGroup,
+  BaseLoader,
+  BaseStack,
+  BaseText,
+  BaseUnstyledButton,
+  BaseVisuallyHidden,
+  useBaseUncontrolled,
+} from '@texo/ui';
 import type { ReactNode } from 'react';
 
 import classes from './trace.module.css';
@@ -49,19 +59,51 @@ export interface TexoTraceStepProps {
  * One step an agent took: an icon, a title, an optional description, and detail that expands.
  * Every agent step (reasoning, tool calls, plan and queue items, tasks, sources) has this shape.
  */
-export function TexoTraceStep({ title, icon, description, status = 'done', children, defaultOpen = false, open, onOpenChange, href }: TexoTraceStepProps) {
-  const [opened, setOpened] = useBaseUncontrolled({ value: open, defaultValue: defaultOpen, finalValue: false, onChange: onOpenChange });
-  const collapsible = children !== undefined && children !== null && children !== false;
+export function TexoTraceStep({
+  title,
+  icon,
+  description,
+  status = 'done',
+  children,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+  href,
+}: TexoTraceStepProps) {
+  const [opened, setOpened] = useBaseUncontrolled({
+    value: open,
+    defaultValue: defaultOpen,
+    finalValue: false,
+    onChange: onOpenChange,
+  });
+  const collapsible =
+    children !== undefined && children !== null && children !== false;
   const line = (
-    <BaseGroup gap="xs" wrap="nowrap" className={classes.line} data-status={status}>
+    <BaseGroup
+      gap="xs"
+      wrap="nowrap"
+      className={classes.line}
+      data-status={status}
+    >
       <BaseBox component="span" className={classes.icon} aria-hidden>
         {status === 'running' ? <BaseLoader size={14} /> : icon}
       </BaseBox>
-      <BaseText component="span" size="sm" truncate className={classes.title} title={typeof title === 'string' ? title : undefined}>
+      <BaseText
+        component="span"
+        size="sm"
+        truncate
+        className={classes.title}
+        title={typeof title === 'string' ? title : undefined}
+      >
         {title}
       </BaseText>
       {description !== undefined && (
-        <BaseText component="span" size="sm" c="dimmed" className={classes.description}>
+        <BaseText
+          component="span"
+          size="sm"
+          c="dimmed"
+          className={classes.description}
+        >
           {description}
         </BaseText>
       )}
@@ -74,7 +116,12 @@ export function TexoTraceStep({ title, icon, description, status = 'done', child
         </>
       )}
       {collapsible && !href && (
-        <BaseBox component="span" className={classes.chevron} aria-hidden data-open={opened || undefined}>
+        <BaseBox
+          component="span"
+          className={classes.chevron}
+          aria-hidden
+          data-open={opened || undefined}
+        >
           <IconChevronRight size={16} />
         </BaseBox>
       )}
@@ -82,7 +129,14 @@ export function TexoTraceStep({ title, icon, description, status = 'done', child
   );
   if (href) {
     return (
-      <BaseUnstyledButton component="a" href={href} target="_blank" rel="noopener noreferrer" className={classes.trigger} data-trace-step>
+      <BaseUnstyledButton
+        component="a"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={classes.trigger}
+        data-trace-step
+      >
         {line}
       </BaseUnstyledButton>
     );
@@ -96,7 +150,11 @@ export function TexoTraceStep({ title, icon, description, status = 'done', child
   }
   return (
     <BaseBox data-trace-step>
-      <BaseUnstyledButton className={classes.trigger} aria-expanded={opened} onClick={() => setOpened(!opened)}>
+      <BaseUnstyledButton
+        className={classes.trigger}
+        aria-expanded={opened}
+        onClick={() => setOpened(!opened)}
+      >
         {line}
       </BaseUnstyledButton>
       <BaseCollapse expanded={opened}>

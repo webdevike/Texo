@@ -33,7 +33,9 @@
     "        <IconPackage size={18} />",
     "        <BaseText fw={600}>SO-105, Boise to Tulsa</BaseText>",
     "      </BaseGroup>",
-    "      <BaseBadge variant=\"light\" color=\"teal\">Shipped</BaseBadge>",
+    "      <BaseBadge variant=\"light\" color=\"teal\">",
+    "        Shipped",
+    "      </BaseBadge>",
     "    </BaseGroup>",
     "  );",
     "}"

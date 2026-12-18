@@ -43,7 +43,9 @@
     "      withBorder",
     "      radius=\"md\"",
     "      language=\"bash\"",
-    "      code={'curl https://api.example.com/v1/orders \\\\\\n  -H \"Authorization: Bearer $API_TOKEN\" \\\\\\n  -d region=West'}",
+    "      code={",
+    "        'curl https://api.example.com/v1/orders \\\\\\n  -H \"Authorization: Bearer $API_TOKEN\" \\\\\\n  -d region=West'",
+    "      }",
     "    />",
     "  );",
     "}"

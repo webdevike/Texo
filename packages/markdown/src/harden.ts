@@ -11,7 +11,10 @@ export interface TexoMarkdownSafety {
 }
 
 /** `['*']` -> any; otherwise each prefix as a normalized absolute URL (`https://a.com` -> `https://a.com/`). */
-function normalize(prefixes: string[] | undefined, origin: string | undefined): string[] | undefined {
+function normalize(
+  prefixes: string[] | undefined,
+  origin: string | undefined,
+): string[] | undefined {
   if (!prefixes || prefixes.includes('*')) return undefined;
   return prefixes.flatMap((prefix) => {
     try {
@@ -22,7 +25,11 @@ function normalize(prefixes: string[] | undefined, origin: string | undefined): 
   });
 }
 
-function allowed(value: unknown, prefixes: string[] | undefined, origin: string | undefined) {
+function allowed(
+  value: unknown,
+  prefixes: string[] | undefined,
+  origin: string | undefined,
+) {
   if (typeof value !== 'string') return false;
   // Protocols were already limited by the sanitizer (http, https, mailto for links; http, https for images).
   if (!prefixes) return true;
@@ -44,9 +51,17 @@ export function hardenUrls(safety: TexoMarkdownSafety) {
   const visit = (children: ElementContent[]): ElementContent[] =>
     children.flatMap((node) => {
       if (node.type !== 'element') return [node];
-      if (node.tagName === 'img' && !allowed(node.properties.src, images, safety.defaultOrigin)) return [];
+      if (
+        node.tagName === 'img' &&
+        !allowed(node.properties.src, images, safety.defaultOrigin)
+      )
+        return [];
       node.children = visit(node.children);
-      if (node.tagName === 'a' && !allowed(node.properties.href, links, safety.defaultOrigin)) return node.children;
+      if (
+        node.tagName === 'a' &&
+        !allowed(node.properties.href, links, safety.defaultOrigin)
+      )
+        return node.children;
       return [node];
     });
   return (tree: Root) => {

@@ -15,12 +15,31 @@ export interface TexoSuggestionProps {
 }
 
 /** A row of prompts the person can send in one click, above the prompt input or in an empty thread. */
-export function TexoSuggestion({ suggestions, onSelect, wrap = false, disabled = false }: TexoSuggestionProps) {
+export function TexoSuggestion({
+  suggestions,
+  onSelect,
+  wrap = false,
+  disabled = false,
+}: TexoSuggestionProps) {
   return (
-    <BaseGroup gap="xs" wrap={wrap ? 'wrap' : 'nowrap'} className={classes.row} data-wrap={wrap || undefined} role="list" aria-label="Suggestions">
+    <BaseGroup
+      gap="xs"
+      wrap={wrap ? 'wrap' : 'nowrap'}
+      className={classes.row}
+      data-wrap={wrap || undefined}
+      role="list"
+      aria-label="Suggestions"
+    >
       {suggestions.map((suggestion) => (
         <BaseBox key={suggestion} role="listitem" className={classes.item}>
-          <BaseButton variant="default" radius="xl" size="sm" fw={400} disabled={disabled} onClick={() => onSelect(suggestion)}>
+          <BaseButton
+            variant="default"
+            radius="xl"
+            size="sm"
+            fw={400}
+            disabled={disabled}
+            onClick={() => onSelect(suggestion)}
+          >
             {suggestion}
           </BaseButton>
         </BaseBox>

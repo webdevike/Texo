@@ -1,7 +1,19 @@
 import type { ReactNode } from 'react';
 
-import { BaseBadge, BaseDivider, BaseGroup, BaseSimpleGrid, BaseStack, BaseText, BaseTitle } from '../components';
-import { formatTexoValue, type TexoFormat, type TexoFormatOptions } from './format';
+import {
+  BaseBadge,
+  BaseDivider,
+  BaseGroup,
+  BaseSimpleGrid,
+  BaseStack,
+  BaseText,
+  BaseTitle,
+} from '../components';
+import {
+  formatTexoValue,
+  type TexoFormat,
+  type TexoFormatOptions,
+} from './format';
 
 export interface TexoRecordField {
   label: ReactNode;
@@ -33,33 +45,81 @@ export interface TexoRecordDetailProps {
 }
 
 /** One record's details: header, labeled values in sections, then anything extra. For panels, drawers and modals. */
-export function TexoRecordDetail({ title, subtitle, status, actions, sections, children, columns = 2 }: TexoRecordDetailProps) {
+export function TexoRecordDetail({
+  title,
+  subtitle,
+  status,
+  actions,
+  sections,
+  children,
+  columns = 2,
+}: TexoRecordDetailProps) {
   return (
     <BaseStack gap="lg" data-texo="record-detail">
-      <BaseGroup justify="space-between" align="flex-start" wrap="nowrap" gap="md">
+      <BaseGroup
+        justify="space-between"
+        align="flex-start"
+        wrap="nowrap"
+        gap="md"
+      >
         <BaseStack gap="2xs" miw={0}>
           <BaseGroup gap="xs" wrap="nowrap">
-            <BaseTitle order={3} lineClamp={2}>{title}</BaseTitle>
+            <BaseTitle order={3} lineClamp={2}>
+              {title}
+            </BaseTitle>
             {status && (
               <BaseBadge variant="light" color={status.color} radius="sm">
                 {status.label}
               </BaseBadge>
             )}
           </BaseGroup>
-          {subtitle && <BaseText size="sm" c="dimmed">{subtitle}</BaseText>}
+          {subtitle && (
+            <BaseText size="sm" c="dimmed">
+              {subtitle}
+            </BaseText>
+          )}
         </BaseStack>
-        {actions && <BaseGroup gap="xs" wrap="nowrap">{actions}</BaseGroup>}
+        {actions && (
+          <BaseGroup gap="xs" wrap="nowrap">
+            {actions}
+          </BaseGroup>
+        )}
       </BaseGroup>
       {sections.map((section, i) => (
         <BaseStack key={i} gap="sm">
           {i > 0 && <BaseDivider />}
-          {section.title && <BaseText fw={600} size="sm">{section.title}</BaseText>}
-          <BaseSimpleGrid cols={{ base: 1, xs: Math.min(2, columns), md: columns }} spacing="lg" verticalSpacing="md">
+          {section.title && (
+            <BaseText fw={600} size="sm">
+              {section.title}
+            </BaseText>
+          )}
+          <BaseSimpleGrid
+            cols={{ base: 1, xs: Math.min(2, columns), md: columns }}
+            spacing="lg"
+            verticalSpacing="md"
+          >
             {section.fields.map((field, j) => (
-              <BaseStack key={j} gap={2} style={field.wide ? { gridColumn: '1 / -1' } : undefined}>
-                <BaseText size="xs" c="dimmed">{field.label}</BaseText>
-                <BaseText size="sm" fw={500} style={{ fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>
-                  {formatTexoValue(field.value, field.format, field.formatOptions)}
+              <BaseStack
+                key={j}
+                gap={2}
+                style={field.wide ? { gridColumn: '1 / -1' } : undefined}
+              >
+                <BaseText size="xs" c="dimmed">
+                  {field.label}
+                </BaseText>
+                <BaseText
+                  size="sm"
+                  fw={500}
+                  style={{
+                    fontVariantNumeric: 'tabular-nums',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {formatTexoValue(
+                    field.value,
+                    field.format,
+                    field.formatOptions,
+                  )}
                 </BaseText>
               </BaseStack>
             ))}

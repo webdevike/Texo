@@ -53,7 +53,9 @@
     "      withLabels",
     "      labelsType=\"percent\"",
     "      withLegend",
-    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "      valueFormatter={(v) =>",
+    "        formatTexoValue(v, 'currency', { digits: 0 })",
+    "      }",
     "    />",
     "  );",
     "}"

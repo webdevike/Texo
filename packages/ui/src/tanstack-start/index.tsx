@@ -17,12 +17,17 @@ export interface TexoBridgeProps {
  * reports without the /preview basepath.
  */
 export function TexoBridge({ pages }: TexoBridgeProps) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
   const navigate = useNavigate();
   useTexoBridge({
     pages,
     page: pages.find((page) => page.path === pathname) ?? null,
-    navigate: useCallback((page: TexoPage) => navigate({ to: page.path }), [navigate]),
+    navigate: useCallback(
+      (page: TexoPage) => navigate({ to: page.path }),
+      [navigate],
+    ),
   });
   return null;
 }

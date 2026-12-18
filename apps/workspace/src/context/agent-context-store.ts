@@ -22,7 +22,9 @@ const pendingCanvas: AgentCanvasContext = {
 };
 
 type SourceEntry<T> = { value: T; capture?: () => T };
-type SourceEntries = { [K in keyof AgentContextSources]?: SourceEntry<AgentContextSources[K]> };
+type SourceEntries = {
+  [K in keyof AgentContextSources]?: SourceEntry<AgentContextSources[K]>;
+};
 
 /** One store per workspace. Feature state remains owned by its existing provider. */
 export interface AgentContextStore {
@@ -37,13 +39,19 @@ export interface AgentContextStore {
   capture: () => AgentContextSnapshot;
 }
 
-export function createAgentContextStore(initialRoute: string, initialLabel: string): AgentContextStore {
+export function createAgentContextStore(
+  initialRoute: string,
+  initialLabel: string,
+): AgentContextStore {
   let route = initialRoute;
   let label = initialLabel;
   const sources: SourceEntries = {};
   const listeners = new Set<() => void>();
 
-  function source<K extends keyof AgentContextSources>(key: K, fresh: boolean): AgentContextSources[K] | undefined {
+  function source<K extends keyof AgentContextSources>(
+    key: K,
+    fresh: boolean,
+  ): AgentContextSources[K] | undefined {
     const entry = sources[key];
     return fresh && entry?.capture ? entry.capture() : entry?.value;
   }
@@ -55,13 +63,18 @@ export function createAgentContextStore(initialRoute: string, initialLabel: stri
       return {
         ...base,
         surface: 'preview',
-        label: preview.page.status === 'ready' ? preview.page.value.label : label,
+        label:
+          preview.page.status === 'ready' ? preview.page.value.label : label,
         preview,
         prototype: source('prototype', fresh) ?? pendingPrototype,
       };
     }
     if (route === '/canvas') {
-      return { ...base, surface: 'canvas', canvas: source('canvas', fresh) ?? pendingCanvas };
+      return {
+        ...base,
+        surface: 'canvas',
+        canvas: source('canvas', fresh) ?? pendingCanvas,
+      };
     }
     return { ...base, surface: 'workspace' };
   }
@@ -76,7 +89,9 @@ export function createAgentContextStore(initialRoute: string, initialLabel: stri
     getSnapshot: () => current,
     subscribe(listener: () => void) {
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     setRoute(nextRoute: string, nextLabel: string) {
       if (nextRoute === route && nextLabel === label) return;
@@ -84,7 +99,11 @@ export function createAgentContextStore(initialRoute: string, initialLabel: stri
       label = nextLabel;
       notify();
     },
-    publish<K extends keyof AgentContextSources>(key: K, value: AgentContextSources[K], capture?: () => AgentContextSources[K]) {
+    publish<K extends keyof AgentContextSources>(
+      key: K,
+      value: AgentContextSources[K],
+      capture?: () => AgentContextSources[K],
+    ) {
       // The generic key binds both fields; TS loses that correlation on a mapped write.
       const entry = { value, capture } as SourceEntries[K];
       sources[key] = entry;

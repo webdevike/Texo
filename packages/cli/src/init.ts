@@ -19,7 +19,19 @@ export interface InitOptions {
 }
 
 function packageJson(name: string, ui: string) {
-  const mantine = ['carousel', 'charts', 'code-highlight', 'core', 'dates', 'dropzone', 'form', 'hooks', 'modals', 'notifications', 'spotlight'];
+  const mantine = [
+    'carousel',
+    'charts',
+    'code-highlight',
+    'core',
+    'dates',
+    'dropzone',
+    'form',
+    'hooks',
+    'modals',
+    'notifications',
+    'spotlight',
+  ];
   return {
     name,
     private: true,
@@ -69,7 +81,12 @@ function oxlintConfig(): string {
     $schema: './node_modules/oxlint/configuration_schema.json',
     ignorePatterns: ['dist'],
     categories: { correctness: 'off' },
-    ...recommended({ api: [], files: ['src/**/*.{ts,tsx}'], ignores: ['src/main.tsx'], specifier: '@texo/ui/eslint' }),
+    ...recommended({
+      api: [],
+      files: ['src/**/*.{ts,tsx}'],
+      ignores: ['src/main.tsx'],
+      specifier: '@texo/ui/eslint',
+    }),
   };
   return `// Texo guardrails (Oxlint): only @texo/ui, @texo/ai-elements, @texo/markdown, Mantine, Tabler icons and your
 // API client may be imported;
@@ -96,8 +113,12 @@ const FILES: Record<string, string> = {
         types: ['vite/client'],
         // @texo/ui ships the AI packages as subpaths; pages import them by their own names (vite.config.ts too).
         paths: {
-          '@texo/ai-elements': ['./node_modules/@texo/ui/dist/ai-elements/index.d.ts'],
-          '@texo/markdown': ['./node_modules/@texo/ui/dist/markdown/index.d.ts'],
+          '@texo/ai-elements': [
+            './node_modules/@texo/ui/dist/ai-elements/index.d.ts',
+          ],
+          '@texo/markdown': [
+            './node_modules/@texo/ui/dist/markdown/index.d.ts',
+          ],
         },
       },
       include: ['src'],
@@ -214,15 +235,23 @@ This app is built from Texo. Before writing or changing a page:
 /** Writes the app into `dir` (must be empty or missing). Returns the files written. */
 export function initApp(dir: string, options: InitOptions = {}): string[] {
   const target = resolve(dir);
-  if (existsSync(target) && readdirSync(target).length) throw new Error(`${target} is not empty`);
-  const name = options.name ?? basename(target).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+  if (existsSync(target) && readdirSync(target).length)
+    throw new Error(`${target} is not empty`);
+  const name =
+    options.name ??
+    basename(target)
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-');
   const files: Record<string, string> = {
     ...FILES,
     'package.json': `${JSON.stringify(packageJson(name, options.ui ?? DEFAULT_UI_SPEC), null, 2)}\n`,
   };
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(target, path)), { recursive: true });
-    writeFileSync(join(target, path), content.endsWith('\n') ? content : `${content}\n`);
+    writeFileSync(
+      join(target, path),
+      content.endsWith('\n') ? content : `${content}\n`,
+    );
   }
   return Object.keys(files).sort();
 }

@@ -4,13 +4,23 @@ export type Rgb = [number, number, number];
 
 export function hexToRgb(hex: string): Rgb {
   const value = hex.replace('#', '');
-  const full = value.length === 3 ? [...value].map((c) => c + c).join('') : value;
+  const full =
+    value.length === 3 ? [...value].map((c) => c + c).join('') : value;
   if (!/^[0-9a-f]{6}$/i.test(full)) throw new Error(`Not a hex color: ${hex}`);
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as Rgb;
 }
 
 function rgbToHex([r, g, b]: Rgb): string {
-  return '#' + [r, g, b].map((c) => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    [r, g, b]
+      .map((c) =>
+        Math.round(Math.min(255, Math.max(0, c)))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
 }
 
 /** `amount` of `b` mixed into `a` (0 = a, 1 = b). */
@@ -42,7 +52,12 @@ export const AA_TEXT = 4.5;
  * The first color in `candidates` that reaches `ratio` on `background`; if none does, the last
  * candidate darkened (or lightened) toward `fallback` until it does.
  */
-export function firstReadable(candidates: readonly string[], background: string, fallback: string, ratio = AA_TEXT): string {
+export function firstReadable(
+  candidates: readonly string[],
+  background: string,
+  fallback: string,
+  ratio = AA_TEXT,
+): string {
   const hit = candidates.find((color) => contrast(color, background) >= ratio);
   if (hit) return hit;
   const last = candidates[candidates.length - 1];

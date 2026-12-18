@@ -4,26 +4,47 @@ import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
  * A rule whose options are merged over `defaultOptions`, like typescript-eslint's `RuleCreator`, but
  * with no runtime imports: Oxlint loads the plugin in apps that install neither ESLint nor TypeScript.
  */
-export function createRule<Options extends readonly object[], MessageIds extends string>(rule: {
+export function createRule<
+  Options extends readonly object[],
+  MessageIds extends string,
+>(rule: {
   name: string;
-  meta: Omit<TSESLint.RuleMetaData<MessageIds, unknown, Options>, 'docs'> & { docs: { description: string } };
+  meta: Omit<TSESLint.RuleMetaData<MessageIds, unknown, Options>, 'docs'> & {
+    docs: { description: string };
+  };
   defaultOptions: Options;
-  create: (context: Readonly<TSESLint.RuleContext<MessageIds, Options>>, options: Options) => TSESLint.RuleListener;
+  create: (
+    context: Readonly<TSESLint.RuleContext<MessageIds, Options>>,
+    options: Options,
+  ) => TSESLint.RuleListener;
 }): TSESLint.RuleModule<MessageIds, Options> {
   const url = `https://github.com/webdevike/Texo/blob/main/packages/eslint-plugin/README.md#${rule.name}`;
   return {
     meta: { ...rule.meta, docs: { ...rule.meta.docs, url } },
     defaultOptions: rule.defaultOptions,
     create: (context) =>
-      rule.create(context, rule.defaultOptions.map((defaults, i) => ({ ...defaults, ...context.options[i] })) as unknown as Options),
+      rule.create(
+        context,
+        rule.defaultOptions.map((defaults, i) => ({
+          ...defaults,
+          ...context.options[i],
+        })) as unknown as Options,
+      ),
   };
 }
 
 /** JSX attributes and object keys whose value is raw CSS (Mantine `styles`, `sx`, React `style`). */
-const STYLE_KEYS: Record<string, true> = { style: true, styles: true, sx: true };
+const STYLE_KEYS: Record<string, true> = {
+  style: true,
+  styles: true,
+  sx: true,
+};
 
 /** Membership in a static `Record<string, true>` table, immune to `Object.prototype` keys. */
-export function has(table: Record<string, true>, key: string | undefined): boolean {
+export function has(
+  table: Record<string, true>,
+  key: string | undefined,
+): boolean {
   return key !== undefined && table[key] === true;
 }
 
@@ -37,12 +58,15 @@ const STYLE_VARIABLE = /^(style|styles|sx)$|Styles?$/;
 
 function keyName(node: TSESTree.Node): string | undefined {
   if (node.type === 'Identifier') return node.name;
-  if (node.type === 'Literal' && typeof node.value === 'string') return node.value;
+  if (node.type === 'Literal' && typeof node.value === 'string')
+    return node.value;
   return undefined;
 }
 
 export function jsxAttrName(attr: TSESTree.JSXAttribute): string {
-  return attr.name.type === 'JSXIdentifier' ? attr.name.name : `${attr.name.namespace.name}:${attr.name.name.name}`;
+  return attr.name.type === 'JSXIdentifier'
+    ? attr.name.name
+    : `${attr.name.namespace.name}:${attr.name.name.name}`;
 }
 
 export function isStyleAttr(attr: TSESTree.JSXAttribute): boolean {
@@ -62,7 +86,12 @@ export interface LiteralContext {
 
 /** Where a literal sits: style context, nearest property key, or a plain JSX prop. */
 export function literalContext(node: TSESTree.Node): LiteralContext {
-  const result: LiteralContext = { inStyle: false, cssKey: undefined, directValue: false, inPropAttr: false };
+  const result: LiteralContext = {
+    inStyle: false,
+    cssKey: undefined,
+    directValue: false,
+    inPropAttr: false,
+  };
   let child: TSESTree.Node = node;
   let keySeen = false;
   for (let p = node.parent; p; child = p, p = p.parent) {
@@ -77,7 +106,8 @@ export function literalContext(node: TSESTree.Node): LiteralContext {
       const name = keyName(p.key);
       if (has(STYLE_KEYS, name)) result.inStyle = true;
     } else if (p.type === 'VariableDeclarator') {
-      if (p.id.type === 'Identifier' && STYLE_VARIABLE.test(p.id.name)) result.inStyle = true;
+      if (p.id.type === 'Identifier' && STYLE_VARIABLE.test(p.id.name))
+        result.inStyle = true;
     } else if (p.type === 'JSXAttribute') {
       if (isStyleAttr(p)) result.inStyle = true;
       else if (!result.inStyle) result.inPropAttr = true;
@@ -88,10 +118,16 @@ export function literalContext(node: TSESTree.Node): LiteralContext {
 }
 
 /** Text of a string or template literal; `${...}` parts read as `placeholder`. */
-export function literalText(node: TSESTree.Node, placeholder = ''): string | undefined {
-  if (node.type === 'Literal' && typeof node.value === 'string') return node.value;
+export function literalText(
+  node: TSESTree.Node,
+  placeholder = '',
+): string | undefined {
+  if (node.type === 'Literal' && typeof node.value === 'string')
+    return node.value;
   if (node.type === 'TemplateLiteral') {
-    return node.quasis.map((q) => q.value.cooked ?? q.value.raw).join(placeholder);
+    return node.quasis
+      .map((q) => q.value.cooked ?? q.value.raw)
+      .join(placeholder);
   }
   return undefined;
 }
@@ -103,22 +139,31 @@ export type Leaf = { node: TSESTree.Node; value: string | number };
  * `cond ? a : b`, `a || b`, responsive objects `{ base: 'xs', md: 'lg' }` and arrays.
  * Anything computed (variables, calls) is not judged.
  */
-export function attrLeaves(attr: TSESTree.JSXAttribute, placeholder = ''): Leaf[] {
+export function attrLeaves(
+  attr: TSESTree.JSXAttribute,
+  placeholder = '',
+): Leaf[] {
   const leaves: Leaf[] = [];
   const visit = (node: TSESTree.Node | null): void => {
     if (!node) return;
     switch (node.type) {
       case 'JSXExpressionContainer':
-        if (node.expression.type !== 'JSXEmptyExpression') visit(node.expression);
+        if (node.expression.type !== 'JSXEmptyExpression')
+          visit(node.expression);
         return;
       case 'Literal':
-        if (typeof node.value === 'string' || typeof node.value === 'number') leaves.push({ node, value: node.value });
+        if (typeof node.value === 'string' || typeof node.value === 'number')
+          leaves.push({ node, value: node.value });
         return;
       case 'TemplateLiteral':
         leaves.push({ node, value: literalText(node, placeholder) ?? '' });
         return;
       case 'UnaryExpression':
-        if (node.operator === '-' && node.argument.type === 'Literal' && typeof node.argument.value === 'number') {
+        if (
+          node.operator === '-' &&
+          node.argument.type === 'Literal' &&
+          typeof node.argument.value === 'number'
+        ) {
           leaves.push({ node, value: -node.argument.value });
         }
         return;
@@ -135,10 +180,12 @@ export function attrLeaves(attr: TSESTree.JSXAttribute, placeholder = ''): Leaf[
         visit(node.expression);
         return;
       case 'ObjectExpression':
-        for (const prop of node.properties) if (prop.type === 'Property') visit(prop.value);
+        for (const prop of node.properties)
+          if (prop.type === 'Property') visit(prop.value);
         return;
       case 'ArrayExpression':
-        for (const el of node.elements) if (el && el.type !== 'SpreadElement') visit(el);
+        for (const el of node.elements)
+          if (el && el.type !== 'SpreadElement') visit(el);
         return;
       default:
         return;
@@ -150,8 +197,14 @@ export function attrLeaves(attr: TSESTree.JSXAttribute, placeholder = ''): Leaf[
 
 /** A number written in a property value, including `-12`. */
 export function numericValue(node: TSESTree.Node): number | undefined {
-  if (node.type === 'Literal' && typeof node.value === 'number') return node.value;
-  if (node.type === 'UnaryExpression' && node.operator === '-' && node.argument.type === 'Literal' && typeof node.argument.value === 'number') {
+  if (node.type === 'Literal' && typeof node.value === 'number')
+    return node.value;
+  if (
+    node.type === 'UnaryExpression' &&
+    node.operator === '-' &&
+    node.argument.type === 'Literal' &&
+    typeof node.argument.value === 'number'
+  ) {
     return -node.argument.value;
   }
   return undefined;

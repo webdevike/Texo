@@ -10,7 +10,8 @@ import { object } from './canvas-document';
  */
 function validateThemeDocument(value: unknown): asserts value is TexoTokens {
   const parsed = parseTokens(value);
-  if (!parsed.ok) throw new Error(`texo.theme.json: ${parsed.errors.join('; ')}`);
+  if (!parsed.ok)
+    throw new Error(`texo.theme.json: ${parsed.errors.join('; ')}`);
 }
 
 export const themeFile = {

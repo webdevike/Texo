@@ -20,14 +20,23 @@ import type { TexoPaletteName, TexoThemeConfig } from './resolve';
 
 const PALETTE_NAMES = Object.keys(PALETTES) as TexoPaletteName[];
 
-function paletteName(config: TexoThemeConfig, color: string | undefined): { name: TexoPaletteName; shade?: number } | null {
+function paletteName(
+  config: TexoThemeConfig,
+  color: string | undefined,
+): { name: TexoPaletteName; shade?: number } | null {
   const [raw, shade] = (color || 'primary').split('.');
   const name = raw === 'primary' ? config.primaryColor : raw;
   if (!(name in PALETTES)) return null;
-  return { name: name as TexoPaletteName, shade: shade === undefined ? undefined : Number(shade) };
+  return {
+    name: name as TexoPaletteName,
+    shade: shade === undefined ? undefined : Number(shade),
+  };
 }
 
-function schemeVariables(config: TexoThemeConfig, scheme: TexoColorScheme): Record<string, string> {
+function schemeVariables(
+  config: TexoThemeConfig,
+  scheme: TexoColorScheme,
+): Record<string, string> {
   const semantic = config.semantic[scheme];
   const roles = config.roles[scheme];
   const primary = roles[config.primaryColor];
@@ -44,7 +53,8 @@ function schemeVariables(config: TexoThemeConfig, scheme: TexoColorScheme): Reco
     '--mantine-color-error': roles.red.text,
     // Mantine's dimmed is gray.6 (light) / dark.2 (dark), and its components also use those shades
     // directly for secondary text (notification descriptions, slider marks, breadcrumb separators).
-    [scheme === 'light' ? '--mantine-color-gray-6' : '--mantine-color-dark-2']: semantic.dimmed,
+    [scheme === 'light' ? '--mantine-color-gray-6' : '--mantine-color-dark-2']:
+      semantic.dimmed,
     '--mantine-primary-color-filled': primary.filled,
     '--mantine-primary-color-filled-hover': primary.filledHover,
     '--mantine-primary-color-contrast': primary.onFilled,
@@ -59,7 +69,10 @@ function schemeVariables(config: TexoThemeConfig, scheme: TexoColorScheme): Reco
     '--texo-chat-context-background': semantic.surface,
   };
   // `primary` is the stable alias consumers use (`c="primary"`), whatever the primary color is.
-  for (const [name, role] of [...PALETTE_NAMES.map((n) => [n, roles[n]] as const), ['primary', primary] as const]) {
+  for (const [name, role] of [
+    ...PALETTE_NAMES.map((n) => [n, roles[n]] as const),
+    ['primary', primary] as const,
+  ]) {
     vars[`--mantine-color-${name}-text`] = role.text;
     vars[`--mantine-color-${name}-outline`] = role.text;
     vars[`--mantine-color-${name}-filled`] = role.filled;
@@ -72,37 +85,66 @@ function schemeVariables(config: TexoThemeConfig, scheme: TexoColorScheme): Reco
   return vars;
 }
 
-export function toMantineCssVariables(config: TexoThemeConfig): CSSVariablesResolver {
+export function toMantineCssVariables(
+  config: TexoThemeConfig,
+): CSSVariablesResolver {
   const { sidebar, table } = config;
   const variables: Record<string, string> = {
     '--texo-border-width': config.borderWidth,
     '--texo-card-shadow': 'none',
     '--texo-control-shadow': 'none',
     '--texo-sidebar-active-background':
-      sidebar.activeIndicator === 'text' ? 'transparent'
-        : sidebar.activeIndicator === 'fill' ? 'var(--mantine-primary-color-filled)' : 'var(--mantine-primary-color-light)',
+      sidebar.activeIndicator === 'text'
+        ? 'transparent'
+        : sidebar.activeIndicator === 'fill'
+          ? 'var(--mantine-primary-color-filled)'
+          : 'var(--mantine-primary-color-light)',
     '--texo-sidebar-active-color':
-      sidebar.activeIndicator === 'fill' ? 'var(--mantine-primary-color-contrast)' : 'var(--mantine-primary-color-light-color)',
-    '--texo-sidebar-indent': sidebar.hierarchy === 'flat' ? '0px' : sidebar.nestedIndent === 'tight' ? '14px' : '24px',
-    '--texo-sidebar-section-display': sidebar.sections === 'plain' ? 'none' : 'block',
-    '--texo-sidebar-row-height': sidebar.density === 'compact' ? '28px' : '34px',
-    '--texo-sidebar-width': sidebar.width === 'compact' ? '220px' : sidebar.width === 'wide' ? '300px' : '260px',
+      sidebar.activeIndicator === 'fill'
+        ? 'var(--mantine-primary-color-contrast)'
+        : 'var(--mantine-primary-color-light-color)',
+    '--texo-sidebar-indent':
+      sidebar.hierarchy === 'flat'
+        ? '0px'
+        : sidebar.nestedIndent === 'tight'
+          ? '14px'
+          : '24px',
+    '--texo-sidebar-section-display':
+      sidebar.sections === 'plain' ? 'none' : 'block',
+    '--texo-sidebar-row-height':
+      sidebar.density === 'compact' ? '28px' : '34px',
+    '--texo-sidebar-width':
+      sidebar.width === 'compact'
+        ? '220px'
+        : sidebar.width === 'wide'
+          ? '300px'
+          : '260px',
     '--texo-table-border-style': table.borders,
     '--texo-table-header-background':
-      table.header === 'primary' ? 'var(--mantine-primary-color-light)'
-        : table.header === 'muted' ? 'var(--texo-color-muted)' : 'transparent',
+      table.header === 'primary'
+        ? 'var(--mantine-primary-color-light)'
+        : table.header === 'muted'
+          ? 'var(--texo-color-muted)'
+          : 'transparent',
     // On the primary tint, header text takes the tint's own readable color.
-    '--texo-table-header-color': table.header === 'primary' ? 'var(--mantine-primary-color-light-color)' : 'var(--mantine-color-dimmed)',
+    '--texo-table-header-color':
+      table.header === 'primary'
+        ? 'var(--mantine-primary-color-light-color)'
+        : 'var(--mantine-color-dimmed)',
     '--texo-table-row-height': table.density === 'compact' ? '36px' : '46px',
   };
-  config.chartColors.forEach((color, i) => (variables[`--texo-chart-${i + 1}`] = color));
+  config.chartColors.forEach(
+    (color, i) => (variables[`--texo-chart-${i + 1}`] = color),
+  );
   const light = schemeVariables(config, 'light');
   const dark = schemeVariables(config, 'dark');
   return () => ({ variables, light, dark });
 }
 
 /** Filled, light, outline and subtle variants read the contrast-safe roles instead of a fixed shade. */
-export function toVariantColorResolver(config: TexoThemeConfig): VariantColorsResolver {
+export function toVariantColorResolver(
+  config: TexoThemeConfig,
+): VariantColorsResolver {
   return (input) => {
     const base = defaultVariantColorsResolver(input);
     const parsed = paletteName(config, input.color);
@@ -111,8 +153,15 @@ export function toVariantColorResolver(config: TexoThemeConfig): VariantColorsRe
     if (input.variant === 'filled') {
       if (shade !== undefined) {
         const background = PALETTES[name][shade];
-        const color = contrast('#ffffff', background) >= AA_TEXT ? '#ffffff' : '#1a1b1e';
-        return { ...base, background, hover: PALETTES[name][Math.min(9, shade + 1)], color, hoverColor: color };
+        const color =
+          contrast('#ffffff', background) >= AA_TEXT ? '#ffffff' : '#1a1b1e';
+        return {
+          ...base,
+          background,
+          hover: PALETTES[name][Math.min(9, shade + 1)],
+          color,
+          hoverColor: color,
+        };
       }
       return {
         ...base,
@@ -132,10 +181,18 @@ export function toVariantColorResolver(config: TexoThemeConfig): VariantColorsRe
       };
     }
     if (input.variant === 'outline') {
-      return { ...base, color: `var(--mantine-color-${name}-text)`, border: `1px solid var(--mantine-color-${name}-text)` };
+      return {
+        ...base,
+        color: `var(--mantine-color-${name}-text)`,
+        border: `1px solid var(--mantine-color-${name}-text)`,
+      };
     }
     if (input.variant === 'subtle' || input.variant === 'transparent') {
-      return { ...base, color: `var(--mantine-color-${name}-text)`, hoverColor: `var(--mantine-color-${name}-text)` };
+      return {
+        ...base,
+        color: `var(--mantine-color-${name}-text)`,
+        hoverColor: `var(--mantine-color-${name}-text)`,
+      };
     }
     return base;
   };
@@ -144,11 +201,21 @@ export function toVariantColorResolver(config: TexoThemeConfig): VariantColorsRe
 export function toMantineTheme(config: TexoThemeConfig): MantineThemeOverride {
   const primary = config.roles;
   const shadeOf = (scheme: TexoColorScheme) =>
-    Math.max(0, config.primaryPalette.indexOf(primary[scheme][config.primaryColor].filled)) as MantineColorShade;
+    Math.max(
+      0,
+      config.primaryPalette.indexOf(
+        primary[scheme][config.primaryColor].filled,
+      ),
+    ) as MantineColorShade;
   return {
     autoContrast: false,
     colors: {
-      ...(Object.fromEntries(PALETTE_NAMES.map((name) => [name, [...PALETTES[name]] as unknown as MantineColorsTuple]))),
+      ...Object.fromEntries(
+        PALETTE_NAMES.map((name) => [
+          name,
+          [...PALETTES[name]] as unknown as MantineColorsTuple,
+        ]),
+      ),
       primary: [...config.primaryPalette] as unknown as MantineColorsTuple,
     },
     primaryColor: config.primaryColor,
@@ -160,7 +227,10 @@ export function toMantineTheme(config: TexoThemeConfig): MantineThemeOverride {
     fontSmoothing: true,
     fontFamily: config.fontFamily,
     fontFamilyMonospace: config.fontFamilyMonospace,
-    headings: { fontFamily: config.fontFamilyHeadings, sizes: config.headingSizes },
+    headings: {
+      fontFamily: config.fontFamilyHeadings,
+      sizes: config.headingSizes,
+    },
     fontSizes: config.fontSizes,
     lineHeights: config.lineHeights,
     spacing: config.spacing,

@@ -42,26 +42,51 @@ function toItems(sources: TexoSourcesProps['sources']): Item[] {
     if ('type' in source && source.type === 'source-document') {
       if (seen.has(source.sourceId)) continue;
       seen.add(source.sourceId);
-      items.push({ key: source.sourceId, title: source.title, description: source.filename ?? source.mediaType });
+      items.push({
+        key: source.sourceId,
+        title: source.title,
+        description: source.filename ?? source.mediaType,
+      });
       continue;
     }
     if (seen.has(source.url)) continue;
     seen.add(source.url);
     const host = getTexoSourceHost(source.url);
-    items.push({ key: source.url, url: source.url, title: source.title || host, description: source.title ? host : undefined });
+    items.push({
+      key: source.url,
+      url: source.url,
+      title: source.title || host,
+      description: source.title ? host : undefined,
+    });
   }
   return items;
 }
 
 /** The links an agent used for a reply: a "Used 3 sources" line that opens into one link per source. */
-export function TexoSources({ sources, withFavicons = false, getFavicon, defaultOpen, open, onOpenChange }: TexoSourcesProps) {
+export function TexoSources({
+  sources,
+  withFavicons = false,
+  getFavicon,
+  defaultOpen,
+  open,
+  onOpenChange,
+}: TexoSourcesProps) {
   const items = toItems(sources);
   if (items.length === 0) return null;
   const icon = (item: Item) => {
     if (!item.url) return <IconFileText size={16} />;
     const src = getFavicon?.(item.url);
     if (!withFavicons && !src) return <IconWorld size={16} />;
-    return <BaseAvatar size={16} radius="xl" src={src} name={getTexoSourceHost(item.url)} color="initials" alt="" />;
+    return (
+      <BaseAvatar
+        size={16}
+        radius="xl"
+        src={src}
+        name={getTexoSourceHost(item.url)}
+        color="initials"
+        alt=""
+      />
+    );
   };
   return (
     <TexoTrace>
@@ -74,7 +99,13 @@ export function TexoSources({ sources, withFavicons = false, getFavicon, default
       >
         <TexoTrace>
           {items.map((item) => (
-            <TexoTraceStep key={item.key} icon={icon(item)} title={item.title} description={item.description} href={item.url} />
+            <TexoTraceStep
+              key={item.key}
+              icon={icon(item)}
+              title={item.title}
+              description={item.description}
+              href={item.url}
+            />
           ))}
         </TexoTrace>
       </TexoTraceStep>

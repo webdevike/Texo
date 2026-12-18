@@ -5,7 +5,9 @@
 }
 
 .brand {
-  padding: calc(var(--mantine-spacing-xs) / 5) calc(var(--mantine-spacing-xs) / 2) calc(var(--mantine-spacing-xs) / 5) var(--mantine-spacing-xs);
+  padding: calc(var(--mantine-spacing-xs) / 5)
+    calc(var(--mantine-spacing-xs) / 2) calc(var(--mantine-spacing-xs) / 5)
+    var(--mantine-spacing-xs);
 }
 
 .mark {

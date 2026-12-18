@@ -55,17 +55,30 @@ export function useTexoBridge({ pages, page, navigate }: TexoBridgeOptions) {
   useEffect(() => {
     post({
       type: 'texo:pages',
-      pages: pages.map(({ id, label, sourcePath, path }) => ({ id, label, sourcePath, path })),
+      pages: pages.map(({ id, label, sourcePath, path }) => ({
+        id,
+        label,
+        sourcePath,
+        path,
+      })),
     });
   }, [pages, page]);
 
   useEffect(() => {
-    post({ type: 'texo:route', pageId: page?.id ?? null, path: page?.path ?? null });
+    post({
+      type: 'texo:route',
+      pageId: page?.id ?? null,
+      path: page?.path ?? null,
+    });
   }, [page]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<TexoAdminMessage>) => {
-      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== window.parent
+      )
+        return;
       if (event.data?.type !== 'texo:navigate') return;
       const target = pages.find((item) => item.id === event.data.pageId);
       if (target) navigate(target);

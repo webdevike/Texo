@@ -5,8 +5,12 @@
   "description": "texo init: scaffold a ready Texo app (theme tokens, guardrails, manifest, quality gate).",
   "license": "MIT",
   "type": "module",
-  "bin": { "texo": "./src/texo.mts" },
-  "exports": { ".": "./src/init.ts" },
+  "bin": {
+    "texo": "./src/texo.mts"
+  },
+  "exports": {
+    ".": "./src/init.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"

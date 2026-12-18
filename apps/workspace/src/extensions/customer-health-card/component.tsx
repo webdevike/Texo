@@ -42,14 +42,25 @@ export function CustomerHealthCard({
             <TexoIcon color={resolvedAccent} value={icon} size={18} />
             <BaseText fw={600}>{company}</BaseText>
           </BaseGroup>
-          <BaseText c="dimmed" size="sm">{status}</BaseText>
+          <BaseText c="dimmed" size="sm">
+            {status}
+          </BaseText>
         </BaseGroup>
         <div>
           <BaseTitle order={2}>{boundedScore}%</BaseTitle>
-          <BaseText c="dimmed" size="sm">Customer health score</BaseText>
+          <BaseText c="dimmed" size="sm">
+            Customer health score
+          </BaseText>
         </div>
         {showTrend && (
-          <BaseBox bg="var(--texo-color-muted)" h={8} style={{ borderRadius: 'var(--mantine-radius-xl)', overflow: 'hidden' }}>
+          <BaseBox
+            bg="var(--texo-color-muted)"
+            h={8}
+            style={{
+              borderRadius: 'var(--mantine-radius-xl)',
+              overflow: 'hidden',
+            }}
+          >
             <BaseBox bg={resolvedAccent} h="100%" w={`${boundedScore}%`} />
           </BaseBox>
         )}

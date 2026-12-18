@@ -9,7 +9,8 @@ function injectCss(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const entry = bundle['index.js'];
-      if (entry?.type === 'chunk' && bundle['styles.css']) entry.code = `import './styles.css';\n${entry.code}`;
+      if (entry?.type === 'chunk' && bundle['styles.css'])
+        entry.code = `import './styles.css';\n${entry.code}`;
     },
   };
 }
@@ -24,8 +25,16 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: true,
     minify: false,
-    lib: { entry: { index: 'src/index.ts' }, formats: ['es'], fileName: (_, name) => `${name}.js`, cssFileName: 'styles' },
-    rollupOptions: { external: (id) => !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0') },
+    lib: {
+      entry: { index: 'src/index.ts' },
+      formats: ['es'],
+      fileName: (_, name) => `${name}.js`,
+      cssFileName: 'styles',
+    },
+    rollupOptions: {
+      external: (id) =>
+        !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0'),
+    },
   },
   test: {
     name: 'ai-elements',

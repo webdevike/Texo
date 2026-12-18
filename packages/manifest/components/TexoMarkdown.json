@@ -35,7 +35,9 @@
     "| Harbor Trading | 1 | $23.00 |`;",
     "",
     "export default function Example() {",
-    "  return <TexoMarkdown size=\"sm\">{weeklySummary}</TexoMarkdown>;",
+    "  return (",
+    "    <TexoMarkdown size=\"sm\">{weeklySummary}</TexoMarkdown>",
+    "  );",
     "}"
    ]
   }

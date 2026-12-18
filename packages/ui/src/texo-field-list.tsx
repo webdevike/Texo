@@ -79,13 +79,32 @@ export interface TexoFieldListProps {
   onReorder?: (parentId: string | null, orderedIds: string[]) => void;
 }
 
-const KIND_META: Record<TexoFieldKindIcon, { color: string; icon: ReactNode; label: string }> = {
+const KIND_META: Record<
+  TexoFieldKindIcon,
+  { color: string; icon: ReactNode; label: string }
+> = {
   text: { color: 'green', icon: <IconTypography size={16} />, label: 'Text' },
-  number: { color: 'red', icon: <BaseText fw={700} size="xs">123</BaseText>, label: 'Number' },
-  boolean: { color: 'yellow', icon: <IconToggleLeft size={16} />, label: 'Boolean' },
+  number: {
+    color: 'red',
+    icon: (
+      <BaseText fw={700} size="xs">
+        123
+      </BaseText>
+    ),
+    label: 'Number',
+  },
+  boolean: {
+    color: 'yellow',
+    icon: <IconToggleLeft size={16} />,
+    label: 'Boolean',
+  },
   enum: { color: 'grape', icon: <IconList size={16} />, label: 'Enumeration' },
   date: { color: 'orange', icon: <IconCalendar size={16} />, label: 'Date' },
-  relation: { color: 'indigo', icon: <IconLink size={16} />, label: 'Relation' },
+  relation: {
+    color: 'indigo',
+    icon: <IconLink size={16} />,
+    label: 'Relation',
+  },
   group: { color: 'gray', icon: <IconSitemap size={16} />, label: 'Component' },
 };
 
@@ -102,7 +121,14 @@ function Row({
   depth: number;
   props: TexoFieldListProps;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: item.id,
   });
   const meta = KIND_META[item.kind];
@@ -167,12 +193,19 @@ function Row({
       </BaseGroup>
       {props.renderEditor && (
         <BaseCollapse expanded={open}>
-          <BaseBox className={classes.editor}>{open ? props.renderEditor(item) : null}</BaseBox>
+          <BaseBox className={classes.editor}>
+            {open ? props.renderEditor(item) : null}
+          </BaseBox>
         </BaseCollapse>
       )}
       {item.children && (
         <BaseBox className={classes.children}>
-          <List depth={depth + 1} items={item.children} parentId={item.id} props={props} />
+          <List
+            depth={depth + 1}
+            items={item.children}
+            parentId={item.id}
+            props={props}
+          />
         </BaseBox>
       )}
     </BaseBox>
@@ -192,7 +225,9 @@ function List({
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -206,8 +241,15 @@ function List({
 
   return (
     <BaseBox className={classes.list} data-depth={depth}>
-      <DndContext collisionDetection={closestCenter} onDragEnd={onDragEnd} sensors={sensors}>
-        <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+      <DndContext
+        collisionDetection={closestCenter}
+        onDragEnd={onDragEnd}
+        sensors={sensors}
+      >
+        <SortableContext
+          items={items.map((item) => item.id)}
+          strategy={verticalListSortingStrategy}
+        >
           {items.map((item) => (
             <Row depth={depth} item={item} key={item.id} props={props} />
           ))}

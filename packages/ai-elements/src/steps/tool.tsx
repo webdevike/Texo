@@ -5,7 +5,11 @@ import { BaseStack, BaseText } from '@texo/ui';
 import type { ReactNode } from 'react';
 
 import { TexoTraceStep, type TexoTraceStatus } from '../trace';
-import { getTexoToolName, getTexoToolStatus, type TexoToolPart } from '../ui-message';
+import {
+  getTexoToolName,
+  getTexoToolStatus,
+  type TexoToolPart,
+} from '../ui-message';
 import { RUN_VERBS } from './shared';
 
 export interface TexoToolTitleInfo {
@@ -73,13 +77,17 @@ export function TexoTool({
   open,
   onOpenChange,
 }: TexoToolProps) {
-  const fromPart = part ? getTexoToolStatus(part, streaming, clientSide) : undefined;
+  const fromPart = part
+    ? getTexoToolStatus(part, streaming, clientSide)
+    : undefined;
   const status = fromPart?.status ?? statusProp;
   const verb = fromPart?.verb ?? RUN_VERBS[status];
   const toolName = name ?? (part ? getTexoToolName(part) : 'tool');
   const callInput = input ?? part?.input;
-  const callOutput = output ?? (part?.state === 'output-available' ? part.output : undefined);
-  const callError = errorText ?? (part?.state === 'output-error' ? part.errorText : undefined);
+  const callOutput =
+    output ?? (part?.state === 'output-available' ? part.output : undefined);
+  const callError =
+    errorText ?? (part?.state === 'output-error' ? part.errorText : undefined);
   const finished = status === 'done' || status === 'error';
 
   const detail =
@@ -87,13 +95,21 @@ export function TexoTool({
     (finished && (callOutput !== undefined || callError) ? (
       <BaseStack gap="xs">
         {callInput !== undefined && <Block label="Input" value={callInput} />}
-        {callError ? <Block label="Error" value={callError} /> : <Block label="Output" value={callOutput} />}
+        {callError ? (
+          <Block label="Error" value={callError} />
+        ) : (
+          <Block label="Output" value={callOutput} />
+        )}
       </BaseStack>
     ) : undefined);
 
   return (
     <TexoTraceStep
-      title={title ?? formatTitle?.({ verb, name: toolName, status, input: callInput }) ?? `${verb} ${toolName}`}
+      title={
+        title ??
+        formatTitle?.({ verb, name: toolName, status, input: callInput }) ??
+        `${verb} ${toolName}`
+      }
       icon={icon ?? <IconTool size={16} />}
       description={description}
       status={status}
@@ -113,7 +129,10 @@ function Block({ label, value }: { label: string; value: unknown }) {
       <BaseText size="xs" fw={600} c="dimmed">
         {label}
       </BaseText>
-      <TexoCodeBlock language={text ? 'text' : 'json'} code={text ? value : (JSON.stringify(value, null, 2) ?? String(value))} />
+      <TexoCodeBlock
+        language={text ? 'text' : 'json'}
+        code={text ? value : (JSON.stringify(value, null, 2) ?? String(value))}
+      />
     </BaseStack>
   );
 }

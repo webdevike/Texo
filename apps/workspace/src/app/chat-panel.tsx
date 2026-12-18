@@ -41,7 +41,6 @@ const statusLabel = {
   error: 'Error',
 } as const;
 
-
 /**
  * Linear-style agent dock: a small fixed footer at the bottom right with one
  * chip per open thread, an Ask Agent button and thread history. A chip opens
@@ -156,7 +155,9 @@ export function ChatDock() {
               capture();
               setInspection({ mode: 'live' });
             }}
-            onInspectSaved={(snapshot) => setInspection({ mode: 'history', snapshot })}
+            onInspectSaved={(snapshot) =>
+              setInspection({ mode: 'history', snapshot })
+            }
           />
         </div>
       )}
@@ -248,7 +249,12 @@ function Status() {
   );
 }
 
-function ChatThreadView({ context, capture, onInspectCurrent, onInspectSaved }: {
+function ChatThreadView({
+  context,
+  capture,
+  onInspectCurrent,
+  onInspectSaved,
+}: {
   context: AgentContextSnapshot;
   capture: () => AgentContextSnapshot;
   onInspectCurrent: () => void;
@@ -281,12 +287,17 @@ function ChatThreadView({ context, capture, onInspectCurrent, onInspectSaved }: 
       </div>
       <TexoChatComposer
         className={classes.composerSlot}
-        context={chat.contextEnabled ? {
-          label: context.label,
-          source: context.preview?.page.status === 'ready'
-            ? context.preview.page.value.sourcePath
-            : undefined,
-        } : null}
+        context={
+          chat.contextEnabled
+            ? {
+                label: context.label,
+                source:
+                  context.preview?.page.status === 'ready'
+                    ? context.preview.page.value.sourcePath
+                    : undefined,
+              }
+            : null
+        }
         onChange={setDraft}
         onInspectContext={onInspectCurrent}
         onClearContext={() => chat.setContextEnabled(false)}
@@ -301,7 +312,10 @@ function ChatThreadView({ context, capture, onInspectCurrent, onInspectSaved }: 
   );
 }
 
-function Item({ item, onInspectContext }: {
+function Item({
+  item,
+  onInspectContext,
+}: {
   item: ChatItem;
   onInspectContext: (snapshot: AgentContextSnapshot) => void;
 }) {
@@ -325,7 +339,9 @@ function Item({ item, onInspectContext }: {
             </BaseButton>
           ) : (
             <BaseText c="dimmed" size="xs">
-              {item.context === null ? 'No context attached' : 'Context not recorded'}
+              {item.context === null
+                ? 'No context attached'
+                : 'Context not recorded'}
             </BaseText>
           )}
         </div>
@@ -356,9 +372,7 @@ function Item({ item, onInspectContext }: {
               </BaseAccordion.Item>
             </BaseAccordion>
           )}
-          {item.text && (
-            <TexoMarkdown>{item.text}</TexoMarkdown>
-          )}
+          {item.text && <TexoMarkdown>{item.text}</TexoMarkdown>}
         </div>
       );
     case 'tool':

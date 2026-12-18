@@ -73,7 +73,9 @@
     "        { name: 'south', label: 'South warehouse', color: colors[1] },",
     "        { name: 'harbor', label: 'Harbor warehouse', color: colors[2] },",
     "      ]}",
-    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "      valueFormatter={(v) =>",
+    "        formatTexoValue(v, 'currency', { digits: 0 })",
+    "      }",
     "    />",
     "  );",
     "}"

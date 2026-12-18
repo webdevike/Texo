@@ -39,7 +39,9 @@
     "      <BaseHighlight highlight=\"acme\" size=\"sm\" fw={500}>",
     "        Acme Supply, 1820 Blackstone Ave, Austin",
     "      </BaseHighlight>",
-    "      <BaseText size=\"xs\" c=\"dimmed\">14 orders in December</BaseText>",
+    "      <BaseText size=\"xs\" c=\"dimmed\">",
+    "        14 orders in December",
+    "      </BaseText>",
     "    </BaseStack>",
     "  );",
     "}"

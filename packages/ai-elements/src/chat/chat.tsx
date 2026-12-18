@@ -3,7 +3,10 @@ import { BaseBox, type BaseBoxProps } from '@texo/ui';
 import { Children, type ReactNode, type Ref } from 'react';
 
 import classes from './chat.module.css';
-import { TexoMessageScroller, type TexoMessageScrollerHandle } from './message-scroller';
+import {
+  TexoMessageScroller,
+  type TexoMessageScrollerHandle,
+} from './message-scroller';
 
 export interface TexoChatProps {
   /** The turns: `TexoMessage`s and checkpoints, in order. */
@@ -19,7 +22,13 @@ export interface TexoChatProps {
 }
 
 /** A conversation with the agent: the thread in a message scroller and the prompt input docked under it. */
-export function TexoChat({ children, input, empty, h = '100%', scrollerRef }: TexoChatProps) {
+export function TexoChat({
+  children,
+  input,
+  empty,
+  h = '100%',
+  scrollerRef,
+}: TexoChatProps) {
   const isEmpty = Children.toArray(children).length === 0;
   return (
     <BaseBox className={classes.root} h={h}>
@@ -27,7 +36,9 @@ export function TexoChat({ children, input, empty, h = '100%', scrollerRef }: Te
         <BaseBox className={classes.empty}>{empty}</BaseBox>
       ) : (
         <BaseBox className={classes.thread}>
-          <TexoMessageScroller ref={scrollerRef}>{children}</TexoMessageScroller>
+          <TexoMessageScroller ref={scrollerRef}>
+            {children}
+          </TexoMessageScroller>
         </BaseBox>
       )}
       {input}

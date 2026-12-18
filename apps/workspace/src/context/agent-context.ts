@@ -18,7 +18,12 @@ export type AgentRequest = {
 };
 
 export type AgentPreviewContext = {
-  page: ContextState<{ id: string; label: string; sourcePath: string; previewUrl: string }>;
+  page: ContextState<{
+    id: string;
+    label: string;
+    sourcePath: string;
+    previewUrl: string;
+  }>;
   targets: ContextState<AgentTarget[]>;
 };
 

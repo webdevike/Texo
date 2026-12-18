@@ -33,26 +33,62 @@ interface Timing {
 }
 
 /** The agent's thinking as it streams: "Thinking" and open while the model thinks, "Thought for 5s" after. */
-export function TexoReasoning({ text, part, streaming, duration, icon, open, defaultOpen, onOpenChange }: TexoReasoningProps) {
+export function TexoReasoning({
+  text,
+  part,
+  streaming,
+  duration,
+  icon,
+  open,
+  defaultOpen,
+  onOpenChange,
+}: TexoReasoningProps) {
   const body = text ?? part?.text ?? '';
-  const running = part ? (streaming ?? true) && part.state === 'streaming' : !!streaming;
+  const running = part
+    ? (streaming ?? true) && part.state === 'streaming'
+    : !!streaming;
 
   // Measure the thinking time across renders: start when streaming turns on, stop when it turns off.
-  const [timing, setTiming] = useState<Timing>(() => ({ running, startedAt: running ? Date.now() : undefined }));
+  const [timing, setTiming] = useState<Timing>(() => ({
+    running,
+    startedAt: running ? Date.now() : undefined,
+  }));
   if (timing.running !== running) {
     const now = Date.now();
     setTiming(
       running
         ? { running, startedAt: now }
-        : { running, startedAt: timing.startedAt, seconds: timing.startedAt === undefined ? undefined : Math.max(1, Math.round((now - timing.startedAt) / 1000)) },
+        : {
+            running,
+            startedAt: timing.startedAt,
+            seconds:
+              timing.startedAt === undefined
+                ? undefined
+                : Math.max(1, Math.round((now - timing.startedAt) / 1000)),
+          },
     );
   }
   const seconds = duration ?? (running ? undefined : timing.seconds);
-  const [opened, setOpened] = useAutoOpen(running, open, defaultOpen, onOpenChange);
+  const [opened, setOpened] = useAutoOpen(
+    running,
+    open,
+    defaultOpen,
+    onOpenChange,
+  );
 
-  const title = running ? 'Thinking' : seconds === undefined ? 'Thought' : `Thought for ${formatSeconds(seconds)}`;
+  const title = running
+    ? 'Thinking'
+    : seconds === undefined
+      ? 'Thought'
+      : `Thought for ${formatSeconds(seconds)}`;
   return (
-    <TexoTraceStep title={title} icon={icon ?? <IconBrain size={16} />} status={running ? 'running' : 'done'} open={opened} onOpenChange={setOpened}>
+    <TexoTraceStep
+      title={title}
+      icon={icon ?? <IconBrain size={16} />}
+      status={running ? 'running' : 'done'}
+      open={opened}
+      onOpenChange={setOpened}
+    >
       {body.length > 0 && (
         <TexoStreamingMarkdown size="sm" c="dimmed" streaming={running}>
           {body}

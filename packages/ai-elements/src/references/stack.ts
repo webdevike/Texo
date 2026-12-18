@@ -26,17 +26,27 @@ const V8_FRAME = /^\s*at\s+(?:(.+?)\s+\((.+?)\)|(.+?))\s*$/;
 // SpiderMonkey and JavaScriptCore (Firefox, Safari): "fn@file:1:2", "@file:1:2", "global code@file:1:2".
 const GECKO_FRAME = /^\s*([^@]*)@(.+?)\s*$/;
 const LOCATION = /^(.*?):(\d+)(?::(\d+))?$/;
-const HEADER = /^(?:Uncaught\s+)?([A-Za-z_$][\w$.]*(?:\s\[\w+\])?)(?::\s?([\s\S]*))?$/;
+const HEADER =
+  /^(?:Uncaught\s+)?([A-Za-z_$][\w$.]*(?:\s\[\w+\])?)(?::\s?([\s\S]*))?$/;
 const ANONYMOUS = /^(<anonymous>|anonymous|global code|module code|eval code)$/;
 
 /** Whether a frame's file is code the app does not own. */
 export function isTexoInternalFrame(file: string): boolean {
-  return /(^|[/\\])node_modules[/\\]/.test(file) || /^(node:|internal\/)/.test(file) || file === 'native' || file === '[native code]' || file === '<anonymous>';
+  return (
+    /(^|[/\\])node_modules[/\\]/.test(file) ||
+    /^(node:|internal\/)/.test(file) ||
+    file === 'native' ||
+    file === '[native code]' ||
+    file === '<anonymous>'
+  );
 }
 
 function frame(fn: string | undefined, location: string): TexoStackFrame {
   // "async fn" (V8), "async*fn" and "fn/</<" (Firefox) name the same function.
-  const clean = fn?.replace(/^async(\s+|\*)/, '').replace(/(\/<)+$/, '').trim();
+  const clean = fn
+    ?.replace(/^async(\s+|\*)/, '')
+    .replace(/(\/<)+$/, '')
+    .trim();
   const name = clean && !ANONYMOUS.test(clean) ? clean : undefined;
   const at = LOCATION.exec(location);
   const file = at ? at[1] : location;
@@ -59,9 +69,11 @@ function parseFrame(line: string): TexoStackFrame | undefined {
     }
     return frame(undefined, v8[3].replace(/^async\s+/, ''));
   }
-  if (/^\s*\[native code\]\s*$/.test(line)) return frame(undefined, '[native code]');
+  if (/^\s*\[native code\]\s*$/.test(line))
+    return frame(undefined, '[native code]');
   const gecko = GECKO_FRAME.exec(line);
-  if (gecko && (LOCATION.test(gecko[2]) || gecko[2] === '[native code]')) return frame(gecko[1] || undefined, gecko[2]);
+  if (gecko && (LOCATION.test(gecko[2]) || gecko[2] === '[native code]'))
+    return frame(gecko[1] || undefined, gecko[2]);
   return undefined;
 }
 
@@ -80,13 +92,21 @@ export function parseTexoStack(stack: string): TexoParsedStack {
     else if (frames.length === 0 && line.trim()) header.push(line.trim());
   }
   const head = HEADER.exec(header[0] ?? '');
-  if (!head) return header.length ? { message: header.join('\n'), frames } : { frames };
+  if (!head)
+    return header.length ? { message: header.join('\n'), frames } : { frames };
   const message = [head[2] ?? '', ...header.slice(1)].join('\n').trim();
   return { name: head[1], ...(message ? { message } : {}), frames };
 }
 
 /** A frame as a stack line: `at fn (file:1:2)`. */
-export function formatTexoStackFrame({ fn, file, line, column }: TexoStackFrame): string {
-  const location = [file, line, column].filter((part) => part !== undefined).join(':');
+export function formatTexoStackFrame({
+  fn,
+  file,
+  line,
+  column,
+}: TexoStackFrame): string {
+  const location = [file, line, column]
+    .filter((part) => part !== undefined)
+    .join(':');
   return fn ? `at ${fn} (${location})` : `at ${location}`;
 }

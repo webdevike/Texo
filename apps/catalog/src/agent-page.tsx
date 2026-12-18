@@ -6,10 +6,17 @@ import { BaseContainer, TexoThemeProvider, parseTokens } from '@texo/ui';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 
-const pages = import.meta.glob<ComponentType>('../proof/blind-test/*/Page.tsx', { eager: true, import: 'default' });
-const themes = import.meta.glob<unknown>('../proof/blind-test/*/theme.json', { eager: true, import: 'default' });
+const pages = import.meta.glob<ComponentType>(
+  '../proof/blind-test/*/Page.tsx',
+  { eager: true, import: 'default' },
+);
+const themes = import.meta.glob<unknown>('../proof/blind-test/*/theme.json', {
+  eager: true,
+  import: 'default',
+});
 
-const attempt = new URLSearchParams(location.search).get('attempt') ?? 'attempt-1';
+const attempt =
+  new URLSearchParams(location.search).get('attempt') ?? 'attempt-1';
 const Page = pages[`../proof/blind-test/${attempt}/Page.tsx`];
 // Same as a `texo init` app's src/main.tsx: an invalid theme file stops the app.
 const tokens = parseTokens(themes[`../proof/blind-test/${attempt}/theme.json`]);

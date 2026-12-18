@@ -67,20 +67,53 @@ function hostname(url: string) {
 }
 
 /** A summary line ("Researched in 3 steps") that expands into the steps the agent took to answer. */
-export function TexoChainOfThought({ steps = [], children, title, streaming, icon, open, defaultOpen, onOpenChange }: TexoChainOfThoughtProps) {
+export function TexoChainOfThought({
+  steps = [],
+  children,
+  title,
+  streaming,
+  icon,
+  open,
+  defaultOpen,
+  onOpenChange,
+}: TexoChainOfThoughtProps) {
   const statuses = steps.map((s) => s.status ?? 'done');
   const running = streaming ?? statuses.includes('running');
   const failed = statuses.filter((s) => s === 'error').length;
-  const status = running ? 'running' : failed > 0 ? 'error' : rollupStatus(statuses) === 'pending' ? 'pending' : 'done';
-  const [opened, setOpened] = useAutoOpen(running, open, defaultOpen, onOpenChange);
+  const status = running
+    ? 'running'
+    : failed > 0
+      ? 'error'
+      : rollupStatus(statuses) === 'pending'
+        ? 'pending'
+        : 'done';
+  const [opened, setOpened] = useAutoOpen(
+    running,
+    open,
+    defaultOpen,
+    onOpenChange,
+  );
   const count = steps.length + Children.toArray(children).length;
-  const summary = title ?? (running ? 'Researching' : `Researched in ${count} ${count === 1 ? 'step' : 'steps'}${failed ? `, ${failed} failed` : ''}`);
+  const summary =
+    title ??
+    (running
+      ? 'Researching'
+      : `Researched in ${count} ${count === 1 ? 'step' : 'steps'}${failed ? `, ${failed} failed` : ''}`);
 
   return (
-    <TexoTraceStep title={summary} icon={icon ?? <IconBulb size={16} />} status={status} open={opened} onOpenChange={setOpened}>
+    <TexoTraceStep
+      title={summary}
+      icon={icon ?? <IconBulb size={16} />}
+      status={status}
+      open={opened}
+      onOpenChange={setOpened}
+    >
       <TexoTrace>
         {steps.map((step) => {
-          const hasDetail = (step.results?.length ?? 0) > 0 || step.image !== undefined || step.detail !== undefined;
+          const hasDetail =
+            (step.results?.length ?? 0) > 0 ||
+            step.image !== undefined ||
+            step.detail !== undefined;
           return (
             <TexoTraceStep
               key={step.id}
@@ -96,7 +129,13 @@ export function TexoChainOfThought({ steps = [], children, title, streaming, ico
                   {step.results && step.results.length > 0 && (
                     <BaseGroup gap="2xs">
                       {step.results.map((result) => (
-                        <BaseBadge key={result.url} variant="default" size="sm" radius="sm" title={result.title}>
+                        <BaseBadge
+                          key={result.url}
+                          variant="default"
+                          size="sm"
+                          radius="sm"
+                          title={result.title}
+                        >
                           {hostname(result.url)}
                         </BaseBadge>
                       ))}
@@ -104,7 +143,11 @@ export function TexoChainOfThought({ steps = [], children, title, streaming, ico
                   )}
                   {step.image && (
                     <BaseStack gap="2xs">
-                      <BaseImage src={step.image.src} alt={step.image.alt} className={classes.image} />
+                      <BaseImage
+                        src={step.image.src}
+                        alt={step.image.alt}
+                        className={classes.image}
+                      />
                       {step.image.caption !== undefined && (
                         <BaseText size="xs" c="dimmed">
                           {step.image.caption}

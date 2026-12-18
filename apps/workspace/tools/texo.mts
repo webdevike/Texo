@@ -25,7 +25,9 @@ const env = { ...process.env };
 if (target) {
   const file = resolveProjectFile(target);
   if (!existsSync(file)) {
-    console.error(`${file} not found. Add a texo.json ({ "url": "http://localhost:3000" }) to the project first.`);
+    console.error(
+      `${file} not found. Add a texo.json ({ "url": "http://localhost:3000" }) to the project first.`,
+    );
     process.exit(1);
   }
   env.TEXO_PROJECT = dirname(file);
@@ -35,6 +37,13 @@ if (target) {
 // Vite is a monorepo-root dev dependency: resolve its CLI instead of assuming a local .bin.
 // The runner loader evaluates vite.config.mts through Vite itself, so the config's tools can
 // import workspace packages that ship TypeScript source (@texo/tokens).
-const vite = resolve(dirname(createRequire(import.meta.url).resolve('vite/package.json')), 'bin/vite.js');
-const child = spawn(process.execPath, [vite, '--configLoader', 'runner', ...rest], { cwd: root, env, stdio: 'inherit' });
+const vite = resolve(
+  dirname(createRequire(import.meta.url).resolve('vite/package.json')),
+  'bin/vite.js',
+);
+const child = spawn(
+  process.execPath,
+  [vite, '--configLoader', 'runner', ...rest],
+  { cwd: root, env, stdio: 'inherit' },
+);
 child.on('exit', (code) => process.exit(code ?? 0));

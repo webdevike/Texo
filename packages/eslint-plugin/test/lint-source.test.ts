@@ -70,7 +70,11 @@ describe('lintSource', () => {
   });
 
   it('fails a file that does not parse', async () => {
-    const result = await lintSource('export default function (', 'src/pages/broken.tsx', options);
+    const result = await lintSource(
+      'export default function (',
+      'src/pages/broken.tsx',
+      options,
+    );
     expect(result.ok).toBe(false);
     expect(result.messages[0]?.ruleId).toBeNull();
   });

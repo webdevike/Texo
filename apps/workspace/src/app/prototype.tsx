@@ -42,7 +42,10 @@ import {
 } from './use-project-document';
 import classes from './prototype.module.css';
 import { describePreviewTarget } from './preview-targets';
-import type { AgentPrototypeContext, AgentTarget } from '../context/agent-context';
+import type {
+  AgentPrototypeContext,
+  AgentTarget,
+} from '../context/agent-context';
 import { useAgentContextSource } from '../context/agent-context-provider';
 import { previewUrl, usePreview } from './preview';
 
@@ -108,17 +111,29 @@ export function PrototypeProvider({
 }) {
   const file = useProjectDocument(prototypeFile);
   const [active, setActive] = useState(false);
-  const [focused, setFocused] = useState<{ page: string | null; id: string | null } | null>(null);
-  const [draftState, setDraftState] = useState<{ page: string | null; value: Draft } | null>(null);
+  const [focused, setFocused] = useState<{
+    page: string | null;
+    id: string | null;
+  } | null>(null);
+  const [draftState, setDraftState] = useState<{
+    page: string | null;
+    value: Draft;
+  } | null>(null);
   const focusedId = active && focused?.page === page ? focused.id : null;
   const draft = active && draftState?.page === page ? draftState.value : null;
-  const setDraft = useCallback((value: Draft | null) => {
-    setDraftState(value ? { page, value } : null);
-  }, [page]);
-  const focus = useCallback((id: string | null) => {
-    setFocused({ page, id });
-    setDraftState(null);
-  }, [page]);
+  const setDraft = useCallback(
+    (value: Draft | null) => {
+      setDraftState(value ? { page, value } : null);
+    },
+    [page],
+  );
+  const focus = useCallback(
+    (id: string | null) => {
+      setFocused({ page, id });
+      setDraftState(null);
+    },
+    [page],
+  );
   const [visibleIds, setVisibleIds] = useState<string[]>([]);
   const [panelOpen, setPanelOpen] = useState(false);
 
@@ -130,14 +145,18 @@ export function PrototypeProvider({
   const { update } = file;
   const source = useMemo<AgentPrototypeContext>(() => {
     const enabled = active && page !== null;
-    const comments = file.document?.comments.filter((comment) => comment.page === page) ?? [];
-    const selected = draft?.hit ?? comments.find((comment) => comment.id === focusedId);
-    const target: AgentTarget | null = selected ? {
-      key: selected.target,
-      label: selected.targetLabel,
-      record: selected.record ?? undefined,
-      recordLabel: selected.recordLabel ?? undefined,
-    } : null;
+    const comments =
+      file.document?.comments.filter((comment) => comment.page === page) ?? [];
+    const selected =
+      draft?.hit ?? comments.find((comment) => comment.id === focusedId);
+    const target: AgentTarget | null = selected
+      ? {
+          key: selected.target,
+          label: selected.targetLabel,
+          record: selected.record ?? undefined,
+          recordLabel: selected.recordLabel ?? undefined,
+        }
+      : null;
     const unavailable = file.error
       ? { status: 'unavailable' as const, reason: file.error }
       : !file.document
@@ -147,22 +166,24 @@ export function PrototypeProvider({
       active: enabled,
       selection: !enabled
         ? { status: 'ready', value: null }
-        : unavailable ?? { status: 'ready', value: target },
+        : (unavailable ?? { status: 'ready', value: target }),
       requests: !page
         ? { status: 'unavailable', reason: 'No preview page is selected.' }
-        : unavailable ?? {
-          status: 'ready',
-          value: comments.filter((comment) => !comment.resolved).map((comment) => ({
-            id: comment.id,
-            body: comment.body,
-            target: {
-              key: comment.target,
-              label: comment.targetLabel,
-              record: comment.record ?? undefined,
-              recordLabel: comment.recordLabel ?? undefined,
-            },
-          })),
-        },
+        : (unavailable ?? {
+            status: 'ready',
+            value: comments
+              .filter((comment) => !comment.resolved)
+              .map((comment) => ({
+                id: comment.id,
+                body: comment.body,
+                target: {
+                  key: comment.target,
+                  label: comment.targetLabel,
+                  record: comment.record ?? undefined,
+                  recordLabel: comment.recordLabel ?? undefined,
+                },
+              })),
+          }),
     };
   }, [active, page, file.document, file.error, draft, focusedId]);
   useAgentContextSource('prototype', source);
@@ -198,7 +219,18 @@ export function PrototypeProvider({
           comments: current.comments.filter((comment) => comment.id !== id),
         })),
     }),
-    [file, page, active, focusedId, focus, draft, setDraft, visibleIds, panelOpen, update],
+    [
+      file,
+      page,
+      active,
+      focusedId,
+      focus,
+      draft,
+      setDraft,
+      visibleIds,
+      panelOpen,
+      update,
+    ],
   );
 
   return (
@@ -281,20 +313,26 @@ export function PrototypeSurface({
     hit: Hit;
     box: Point & { width: number; height: number };
   } | null>(null);
-  const attachFrame = useCallback((element: HTMLIFrameElement | null) => {
-    frameRef.current = element;
-    onFrame(element);
-  }, [onFrame]);
+  const attachFrame = useCallback(
+    (element: HTMLIFrameElement | null) => {
+      frameRef.current = element;
+      onFrame(element);
+    },
+    [onFrame],
+  );
   const [pins, setPins] = useState<Record<string, Point>>({});
   const [rootWidth, setRootWidth] = useState(0);
   const content = useCallback(() => {
     try {
       const frame = frameRef.current;
       const document = frame?.contentDocument;
-      return page && framePage === page &&
-        frame?.contentWindow?.location.pathname === previewUrl(pages.find((item) => item.id === page)) &&
+      return page &&
+        framePage === page &&
+        frame?.contentWindow?.location.pathname ===
+          previewUrl(pages.find((item) => item.id === page)) &&
         document?.documentElement.dataset.texoPage === page
-        ? document.body : null;
+        ? document.body
+        : null;
     } catch {
       return null;
     }
@@ -334,10 +372,17 @@ export function PrototypeSurface({
         setDraft(null);
         return;
       }
-      if (draft && !candidates(body).some((element) => {
-        const target = describe(element, body);
-        return target.target === draft.hit.target && target.record === draft.hit.record;
-      })) setDraft(null);
+      if (
+        draft &&
+        !candidates(body).some((element) => {
+          const target = describe(element, body);
+          return (
+            target.target === draft.hit.target &&
+            target.record === draft.hit.record
+          );
+        })
+      )
+        setDraft(null);
       const next: Record<string, Point> = {};
       for (const comment of comments) {
         const rect = resolve(body, comment)?.getBoundingClientRect();

@@ -57,7 +57,14 @@
     "};",
     "",
     "export default function Example() {",
-    "  return <BaseJsonViewer value={webhookPayload} defaultExpandDepth={2} withBorder withCopyButton />;",
+    "  return (",
+    "    <BaseJsonViewer",
+    "      value={webhookPayload}",
+    "      defaultExpandDepth={2}",
+    "      withBorder",
+    "      withCopyButton",
+    "    />",
+    "  );",
     "}"
    ]
   }

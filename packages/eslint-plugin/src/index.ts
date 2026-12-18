@@ -6,7 +6,10 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import type { OxlintConfig } from 'oxlint';
-import { allowedImports, TEXO_ALLOWED_IMPORTS } from './rules/allowed-imports.ts';
+import {
+  allowedImports,
+  TEXO_ALLOWED_IMPORTS,
+} from './rules/allowed-imports.ts';
 import { noForeignNetwork } from './rules/no-foreign-network.ts';
 import { noRawColors } from './rules/no-raw-colors.ts';
 import { noRawHtml } from './rules/no-raw-html.ts';
@@ -63,14 +66,30 @@ function ruleSettings(options: TexoLintOptions) {
  * Oxlint config for app pages (`.oxlintrc.json` content). Theme and token files define the raw
  * values the other files must not use, so the color and pixel rules are off there.
  */
-export function recommended(options: RecommendedOptions = { api: [] }): OxlintConfig {
-  const { files = ['**/*.{ts,tsx}'], ignores, specifier = '@texo/eslint-plugin', ...lint } = options;
+export function recommended(
+  options: RecommendedOptions = { api: [] },
+): OxlintConfig {
+  const {
+    files = ['**/*.{ts,tsx}'],
+    ignores,
+    specifier = '@texo/eslint-plugin',
+    ...lint
+  } = options;
   return {
     jsPlugins: [{ name: 'texo', specifier }],
     overrides: [
-      { files, ...(ignores ? { excludeFiles: ignores } : {}), rules: ruleSettings(lint) },
       {
-        files: ['**/theme.{ts,tsx}', '**/*.theme.{ts,tsx}', '**/theme/**/*.{ts,tsx}', '**/tokens/**/*.{ts,tsx}'],
+        files,
+        ...(ignores ? { excludeFiles: ignores } : {}),
+        rules: ruleSettings(lint),
+      },
+      {
+        files: [
+          '**/theme.{ts,tsx}',
+          '**/*.theme.{ts,tsx}',
+          '**/theme/**/*.{ts,tsx}',
+          '**/tokens/**/*.{ts,tsx}',
+        ],
         rules: { 'texo/no-raw-colors': 'off', 'texo/no-raw-px': 'off' },
       },
     ],
@@ -90,7 +109,12 @@ export interface LintMessage {
 }
 
 interface OxlintJson {
-  diagnostics: { filename: string; message: string; code?: string; labels?: { span: { line: number; column: number } }[] }[];
+  diagnostics: {
+    filename: string;
+    message: string;
+    code?: string;
+    labels?: { span: { line: number; column: number } }[];
+  }[];
 }
 
 export interface LintResult {
@@ -103,7 +127,11 @@ export interface LintResult {
  * pipelines. `ok` is false when there is any error, including a syntax error. Needs `oxlint`
  * installed next to this package.
  */
-export async function lintSource(source: string, filename: string, options: TexoLintOptions): Promise<LintResult> {
+export async function lintSource(
+  source: string,
+  filename: string,
+  options: TexoLintOptions,
+): Promise<LintResult> {
   const [result] = await lintSources([{ source, filename }], options);
   return result!;
 }
@@ -130,7 +158,9 @@ export async function lintSources(
         await writeFile(join(dir, paths[i]!), f.source);
       }),
     );
-    const report = JSON.parse(await oxlint(['--format', 'json', ...paths], dir)) as OxlintJson;
+    const report = JSON.parse(
+      await oxlint(['--format', 'json', ...paths], dir),
+    ) as OxlintJson;
     const results = files.map((): LintResult => ({ ok: true, messages: [] }));
     for (const d of report.diagnostics) {
       const result = results[paths.indexOf(d.filename)]!;
@@ -151,11 +181,21 @@ export async function lintSources(
 
 /** Runs the oxlint CLI; exit code 1 (lint errors) still yields its report on stdout. */
 async function oxlint(args: string[], cwd: string): Promise<string> {
-  const bin = join(dirname(createRequire(import.meta.url).resolve('oxlint/package.json')), 'bin/oxlint');
+  const bin = join(
+    dirname(createRequire(import.meta.url).resolve('oxlint/package.json')),
+    'bin/oxlint',
+  );
   try {
-    return (await execFileAsync(bin, args, { cwd, maxBuffer: 16 * 1024 * 1024 })).stdout;
+    return (
+      await execFileAsync(bin, args, { cwd, maxBuffer: 16 * 1024 * 1024 })
+    ).stdout;
   } catch (error) {
-    const e = error as { code?: number; stdout?: string; stderr?: string; message: string };
+    const e = error as {
+      code?: number;
+      stdout?: string;
+      stderr?: string;
+      message: string;
+    };
     if (e.code === 1 && e.stdout) return e.stdout;
     throw new Error(`oxlint failed (${e.code}): ${e.stderr || e.message}`);
   }

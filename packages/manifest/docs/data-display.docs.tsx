@@ -47,7 +47,17 @@ const productPhoto =
 const warehousePattern =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='20' height='20' fill-opacity='0.05'/%3E%3Crect x='20' y='20' width='20' height='20' fill-opacity='0.05'/%3E%3C/svg%3E";
 
-const assignedSkus = ['SK-01', 'SK-03', 'SK-05', 'SK-07', 'SK-09', 'SK-11', 'SK-12', 'SK-14', 'SK-15'];
+const assignedSkus = [
+  'SK-01',
+  'SK-03',
+  'SK-05',
+  'SK-07',
+  'SK-09',
+  'SK-11',
+  'SK-12',
+  'SK-14',
+  'SK-15',
+];
 
 const productSpecs = [
   { sku: 'SK-01', product: 'Steel Shelving Unit', year: 2022, margin: 7.4 },
@@ -76,35 +86,68 @@ const warehouseTree = [
 ];
 
 const shipmentSlides = [
-  { shipment: 'Shipment 12, Harbor run', rep: 'Dana Ortiz', stops: 14, eta: '2:40 pm' },
-  { shipment: 'Shipment 7, North loop', rep: 'Marcus Lee', stops: 9, eta: '1:15 pm' },
-  { shipment: 'Shipment 3, Airport freight', rep: 'Priya Shah', stops: 6, eta: '4:05 pm' },
+  {
+    shipment: 'Shipment 12, Harbor run',
+    rep: 'Dana Ortiz',
+    stops: 14,
+    eta: '2:40 pm',
+  },
+  {
+    shipment: 'Shipment 7, North loop',
+    rep: 'Marcus Lee',
+    stops: 9,
+    eta: '1:15 pm',
+  },
+  {
+    shipment: 'Shipment 3, Airport freight',
+    rep: 'Priya Shah',
+    stops: 6,
+    eta: '4:05 pm',
+  },
 ];
 
 export default defineDocs([
   {
     name: 'BaseAccordion',
     category: 'Data display',
-    summary: 'Collapsible sections that hide secondary detail (policies, line items, notes) until the user asks for it.',
+    summary:
+      'Collapsible sections that hide secondary detail (policies, line items, notes) until the user asks for it.',
     do: [
       'Put the most-used item first and open it with `defaultValue`.',
       'Keep the default variant (hairline dividers); one surface around the whole list is enough.',
     ],
-    dont: ['Do not hide the main content of a page in an accordion; only optional detail.', 'Do not use `variant="separated"` inside a section; it becomes a stack of cards.'],
+    dont: [
+      'Do not hide the main content of a page in an accordion; only optional detail.',
+      'Do not use `variant="separated"` inside a section; it becomes a stack of cards.',
+    ],
     examples: {
       'Order policy': () => (
         <BaseAccordion defaultValue="limits">
           <BaseAccordion.Item value="limits">
-            <BaseAccordion.Control icon={<IconReceipt size={18} />}>Daily order limits</BaseAccordion.Control>
-            <BaseAccordion.Panel>Each account allows up to 250 units and two orders per day. Larger orders need a manager override.</BaseAccordion.Panel>
+            <BaseAccordion.Control icon={<IconReceipt size={18} />}>
+              Daily order limits
+            </BaseAccordion.Control>
+            <BaseAccordion.Panel>
+              Each account allows up to 250 units and two orders per day. Larger
+              orders need a manager override.
+            </BaseAccordion.Panel>
           </BaseAccordion.Item>
           <BaseAccordion.Item value="suppliers">
-            <BaseAccordion.Control icon={<IconPackage size={18} />}>Approved suppliers</BaseAccordion.Control>
-            <BaseAccordion.Panel>Acme Supply, Northwind Traders and Bluewater Goods. Orders placed anywhere else are flagged for review.</BaseAccordion.Panel>
+            <BaseAccordion.Control icon={<IconPackage size={18} />}>
+              Approved suppliers
+            </BaseAccordion.Control>
+            <BaseAccordion.Panel>
+              Acme Supply, Northwind Traders and Bluewater Goods. Orders placed
+              anywhere else are flagged for review.
+            </BaseAccordion.Panel>
           </BaseAccordion.Item>
           <BaseAccordion.Item value="receipts">
-            <BaseAccordion.Control icon={<IconFileInvoice size={18} />}>Receipts</BaseAccordion.Control>
-            <BaseAccordion.Panel>Sales reps upload a receipt photo within 24 hours of every order.</BaseAccordion.Panel>
+            <BaseAccordion.Control icon={<IconFileInvoice size={18} />}>
+              Receipts
+            </BaseAccordion.Control>
+            <BaseAccordion.Panel>
+              Sales reps upload a receipt photo within 24 hours of every order.
+            </BaseAccordion.Panel>
           </BaseAccordion.Item>
         </BaseAccordion>
       ),
@@ -113,12 +156,15 @@ export default defineDocs([
   {
     name: 'BaseAvatar',
     category: 'Data display',
-    summary: 'A round initials badge for a person (sales rep, owner, assignee), alone or grouped to show who is involved.',
+    summary:
+      'A round initials badge for a person (sales rep, owner, assignee), alone or grouped to show who is involved.',
     do: [
       'Pass `name` with `color="initials"` so initials and a stable color come from the name.',
       'Group several with `BaseAvatar.Group` and end with a "+N" avatar instead of showing everyone.',
     ],
-    dont: ['Do not load photos from third-party URLs; use initials or your own API-served images.'],
+    dont: [
+      'Do not load photos from third-party URLs; use initials or your own API-served images.',
+    ],
     examples: {
       'Assigned reps': () => (
         <BaseGroup gap="md">
@@ -128,7 +174,9 @@ export default defineDocs([
             <BaseAvatar name="Priya Shah" color="initials" />
             <BaseAvatar>+4</BaseAvatar>
           </BaseAvatar.Group>
-          <BaseText size="sm" c="dimmed">7 reps on Shipment 12</BaseText>
+          <BaseText size="sm" c="dimmed">
+            7 reps on Shipment 12
+          </BaseText>
         </BaseGroup>
       ),
     },
@@ -136,19 +184,24 @@ export default defineDocs([
   {
     name: 'BaseBackgroundImage',
     category: 'Data display',
-    summary: 'A box with a cover background image, for a rare banner (warehouse header, empty-state art) that holds a small panel of text.',
+    summary:
+      'A box with a cover background image, for a rare banner (warehouse header, empty-state art) that holds a small panel of text.',
     do: [
       'Put text on a solid surface (`BasePaper withBorder`) inside the image, never directly on the image.',
       'Serve images from your own app; third-party image URLs are blocked.',
     ],
-    dont: ['Do not use it for decoration on data pages; every element must earn its place.'],
+    dont: [
+      'Do not use it for decoration on data pages; every element must earn its place.',
+    ],
     examples: {
       'Warehouse banner': () => (
         <BaseBackgroundImage src={warehousePattern} radius="md" p="md" h={140}>
           <BasePaper withBorder p="sm" maw={240}>
             <BaseStack gap="2xs">
               <BaseText fw={600}>North warehouse</BaseText>
-              <BaseText size="sm" c="dimmed">12 SKUs, 3 docks, open 5am to 9pm</BaseText>
+              <BaseText size="sm" c="dimmed">
+                12 SKUs, 3 docks, open 5am to 9pm
+              </BaseText>
             </BaseStack>
           </BasePaper>
         </BaseBackgroundImage>
@@ -158,19 +211,31 @@ export default defineDocs([
   {
     name: 'BaseBadge',
     category: 'Data display',
-    summary: 'A short label for a status or category (Paid, Overdue, On hold) next to a record.',
+    summary:
+      'A short label for a status or category (Paid, Overdue, On hold) next to a record.',
     do: [
       'Use `variant="light"` for statuses: teal or green for good, red for bad, yellow or orange for attention, gray for neutral.',
       'Keep the text to one or two words and the same wording everywhere for the same status.',
     ],
-    dont: ['Do not use `variant="filled"` red for a warning; filled badges shout and pull focus from the data.', 'Do not use a badge as a button.'],
+    dont: [
+      'Do not use `variant="filled"` red for a warning; filled badges shout and pull focus from the data.',
+      'Do not use a badge as a button.',
+    ],
     examples: {
       'Invoice statuses': () => (
         <BaseGroup gap="xs">
-          <BaseBadge variant="light" color="teal">Paid</BaseBadge>
-          <BaseBadge variant="light" color="yellow">Due soon</BaseBadge>
-          <BaseBadge variant="light" color="red">Overdue</BaseBadge>
-          <BaseBadge variant="light" color="gray">Draft</BaseBadge>
+          <BaseBadge variant="light" color="teal">
+            Paid
+          </BaseBadge>
+          <BaseBadge variant="light" color="yellow">
+            Due soon
+          </BaseBadge>
+          <BaseBadge variant="light" color="red">
+            Overdue
+          </BaseBadge>
+          <BaseBadge variant="light" color="gray">
+            Draft
+          </BaseBadge>
         </BaseGroup>
       ),
     },
@@ -178,7 +243,8 @@ export default defineDocs([
   {
     name: 'BaseDataList',
     category: 'Data display',
-    summary: 'Label and value pairs for the fields of one record (a product, an invoice) in a detail panel.',
+    summary:
+      'Label and value pairs for the fields of one record (a product, an invoice) in a detail panel.',
     do: [
       'Format values (`formatTexoValue`) and show "-" for missing ones.',
       'Use `withDivider` for longer lists and `orientation="vertical"` in narrow panels.',
@@ -189,7 +255,9 @@ export default defineDocs([
         <BaseDataList withDivider>
           <BaseDataList.Item>
             <BaseDataList.ItemLabel>Product</BaseDataList.ItemLabel>
-            <BaseDataList.ItemValue>SK-03 Packing Tape Case</BaseDataList.ItemValue>
+            <BaseDataList.ItemValue>
+              SK-03 Packing Tape Case
+            </BaseDataList.ItemValue>
           </BaseDataList.Item>
           <BaseDataList.Item>
             <BaseDataList.ItemLabel>Warehouse</BaseDataList.ItemLabel>
@@ -197,11 +265,15 @@ export default defineDocs([
           </BaseDataList.Item>
           <BaseDataList.Item>
             <BaseDataList.ItemLabel>Last order</BaseDataList.ItemLabel>
-            <BaseDataList.ItemValue>{formatTexoValue('2026-12-14', 'date')}</BaseDataList.ItemValue>
+            <BaseDataList.ItemValue>
+              {formatTexoValue('2026-12-14', 'date')}
+            </BaseDataList.ItemValue>
           </BaseDataList.Item>
           <BaseDataList.Item>
             <BaseDataList.ItemLabel>Refunds, 90 days</BaseDataList.ItemLabel>
-            <BaseDataList.ItemValue>{formatTexoValue(1184.2, 'currency')}</BaseDataList.ItemValue>
+            <BaseDataList.ItemValue>
+              {formatTexoValue(1184.2, 'currency')}
+            </BaseDataList.ItemValue>
           </BaseDataList.Item>
         </BaseDataList>
       ),
@@ -210,7 +282,8 @@ export default defineDocs([
   {
     name: 'BaseImage',
     category: 'Data display',
-    summary: 'A responsive image with theme radius and object fit, for record photos such as a product or a receipt.',
+    summary:
+      'A responsive image with theme radius and object fit, for record photos such as a product or a receipt.',
     do: [
       'Set a fixed `h` with `fit="cover"` (or `fit="contain"` for receipts) so the layout does not jump while loading.',
       'Serve images from your app; third-party image URLs are blocked, so a `data:` URL or your API path is the source.',
@@ -219,8 +292,16 @@ export default defineDocs([
     examples: {
       'Product photo': () => (
         <BaseStack gap="xs" maw={320}>
-          <BaseImage src={productPhoto} alt="Side view of product SK-03" h={160} radius="md" fit="cover" />
-          <BaseText size="sm" c="dimmed">SK-03, photographed at intake on Dec 2, 2026</BaseText>
+          <BaseImage
+            src={productPhoto}
+            alt="Side view of product SK-03"
+            h={160}
+            radius="md"
+            fit="cover"
+          />
+          <BaseText size="sm" c="dimmed">
+            SK-03, photographed at intake on Dec 2, 2026
+          </BaseText>
         </BaseStack>
       ),
     },
@@ -228,7 +309,8 @@ export default defineDocs([
   {
     name: 'BaseIndicator',
     category: 'Data display',
-    summary: 'A small dot or count pinned to the corner of an icon button or avatar, for unread alerts or online status.',
+    summary:
+      'A small dot or count pinned to the corner of an icon button or avatar, for unread alerts or online status.',
     do: [
       'Set `inline` around buttons and avatars so the dot sits on their corner, not on the edge of the row.',
       'Show a count with `label` and `size={16}`; hide it with `disabled` when the count is zero.',
@@ -247,7 +329,8 @@ export default defineDocs([
   {
     name: 'BaseOverflowList',
     category: 'Data display',
-    summary: 'A single row of items that collapses whatever does not fit into a "+N" item, for tags or assignees in tight space.',
+    summary:
+      'A single row of items that collapses whatever does not fit into a "+N" item, for tags or assignees in tight space.',
     do: [
       'Render compact items (badges, avatars) and a matching "+N more" badge in `renderOverflow`.',
       'Use `maxRows` when two rows are acceptable.',
@@ -258,8 +341,14 @@ export default defineDocs([
           <BaseOverflowList
             data={assignedSkus}
             gap="xs"
-            renderItem={(sku) => <BaseBadge variant="light" color="gray">{sku}</BaseBadge>}
-            renderOverflow={(hidden) => <BaseBadge variant="light">+{hidden.length} more</BaseBadge>}
+            renderItem={(sku) => (
+              <BaseBadge variant="light" color="gray">
+                {sku}
+              </BaseBadge>
+            )}
+            renderOverflow={(hidden) => (
+              <BaseBadge variant="light">+{hidden.length} more</BaseBadge>
+            )}
           />
         </BaseBox>
       ),
@@ -268,21 +357,28 @@ export default defineDocs([
   {
     name: 'BasePersona',
     category: 'Data display',
-    summary: 'A person row (initials avatar, name, role, optional presence) for owners, sales reps and contacts.',
+    summary:
+      'A person row (initials avatar, name, role, optional presence) for owners, sales reps and contacts.',
     do: [
       'Pass `name` and a short `secondaryText` (role or region); initials and color come from the name.',
       'Show `presence` only when it is live data.',
     ],
     examples: {
       'Sales rep': () => (
-        <BasePersona name="Dana Ortiz" secondaryText="Sales rep, North region" tertiaryText="On Shipment 12" presence="available" />
+        <BasePersona
+          name="Dana Ortiz"
+          secondaryText="Sales rep, North region"
+          tertiaryText="On Shipment 12"
+          presence="available"
+        />
       ),
     },
   },
   {
     name: 'BaseRollingNumber',
     category: 'Data display',
-    summary: 'A number that rolls its digits when the value changes, for live counters such as orders shipped today.',
+    summary:
+      'A number that rolls its digits when the value changes, for live counters such as orders shipped today.',
     do: [
       'Use it only for values that change while the user watches; static numbers belong in `TexoStat`.',
       'Set `thousandSeparator` and `decimalScale` to match how the number is shown elsewhere.',
@@ -293,10 +389,19 @@ export default defineDocs([
         return (
           <BaseGroup gap="md">
             <BaseStack gap="2xs">
-              <BaseText size="sm" c="dimmed">Orders shipped today</BaseText>
-              <BaseRollingNumber value={orders} thousandSeparator fz="xl" fw={700} />
+              <BaseText size="sm" c="dimmed">
+                Orders shipped today
+              </BaseText>
+              <BaseRollingNumber
+                value={orders}
+                thousandSeparator
+                fz="xl"
+                fw={700}
+              />
             </BaseStack>
-            <BaseButton variant="default" onClick={increment}>Record order</BaseButton>
+            <BaseButton variant="default" onClick={increment}>
+              Record order
+            </BaseButton>
           </BaseGroup>
         );
       },
@@ -305,7 +410,8 @@ export default defineDocs([
   {
     name: 'BaseStat',
     category: 'Data display',
-    summary: 'A label, value and change in one block, for a single metric inside a custom layout.',
+    summary:
+      'A label, value and change in one block, for a single metric inside a custom layout.',
     do: [
       'On pages prefer `TexoStat` or `TexoKpiRow`, which format with `TexoFormat` and share one surface.',
       'Set `positiveDirection="down"` for costs so a drop shows as good news.',
@@ -328,12 +434,15 @@ export default defineDocs([
   {
     name: 'BaseTable',
     category: 'Data display',
-    summary: 'A plain HTML table with theme styles, for small fixed grids (a spec sheet, a price breakdown) inside another block.',
+    summary:
+      'A plain HTML table with theme styles, for small fixed grids (a spec sheet, a price breakdown) inside another block.',
     do: [
       'For any list of records the user scans, sorts or filters, use `TexoTableView` instead.',
       'Right-align numeric columns with `ta="right"` on both the header and the cells.',
     ],
-    dont: ['Do not hand-build record lists, search or pagination on `BaseTable`; `TexoTableView` already does it.'],
+    dont: [
+      'Do not hand-build record lists, search or pagination on `BaseTable`; `TexoTableView` already does it.',
+    ],
     layout: 'block',
     examples: {
       'Product specs': () => (
@@ -352,7 +461,9 @@ export default defineDocs([
                 <BaseTable.Td>{row.sku}</BaseTable.Td>
                 <BaseTable.Td>{row.product}</BaseTable.Td>
                 <BaseTable.Td ta="right">{row.year}</BaseTable.Td>
-                <BaseTable.Td ta="right">{formatTexoValue(row.margin, 'number', { digits: 1 })} %</BaseTable.Td>
+                <BaseTable.Td ta="right">
+                  {formatTexoValue(row.margin, 'number', { digits: 1 })} %
+                </BaseTable.Td>
               </BaseTable.Tr>
             ))}
           </BaseTable.Tbody>
@@ -363,7 +474,8 @@ export default defineDocs([
   {
     name: 'BaseThemeIcon',
     category: 'Data display',
-    summary: 'An icon on a tinted square, for marking the type of a row or section (a product, an invoice) at a glance.',
+    summary:
+      'An icon on a tinted square, for marking the type of a row or section (a product, an invoice) at a glance.',
     do: [
       'Use `variant="light"` with the theme primary or a status color, and an 18px Tabler icon.',
       'Pair it with a title and description as one unit.',
@@ -377,7 +489,9 @@ export default defineDocs([
           </BaseThemeIcon>
           <BaseStack gap="2xs">
             <BaseText fw={600}>Order 4821</BaseText>
-            <BaseText size="sm" c="dimmed">Northwind Traders, 14 pallets</BaseText>
+            <BaseText size="sm" c="dimmed">
+              Northwind Traders, 14 pallets
+            </BaseText>
           </BaseStack>
         </BaseGroup>
       ),
@@ -386,26 +500,46 @@ export default defineDocs([
   {
     name: 'BaseTimeline',
     category: 'Data display',
-    summary: 'A vertical list of dated events, for the history of a record (order placed, approved, dispatched).',
+    summary:
+      'A vertical list of dated events, for the history of a record (order placed, approved, dispatched).',
     do: [
       'Set `active` to the index of the latest finished step; later steps stay gray.',
       'Give each item a `title` and one dimmed line with the date and who did it.',
     ],
-    dont: ['Do not use it for steps the user still has to do; use `BaseStepper`.'],
+    dont: [
+      'Do not use it for steps the user still has to do; use `BaseStepper`.',
+    ],
     examples: {
       'Order history': () => (
         <BaseTimeline active={2} bulletSize={24} lineWidth={2}>
-          <BaseTimeline.Item title="Order placed" bullet={<IconFileInvoice size={14} />}>
-            <BaseText size="sm" c="dimmed">Dec 12, 2026 by Northwind Traders</BaseText>
+          <BaseTimeline.Item
+            title="Order placed"
+            bullet={<IconFileInvoice size={14} />}
+          >
+            <BaseText size="sm" c="dimmed">
+              Dec 12, 2026 by Northwind Traders
+            </BaseText>
           </BaseTimeline.Item>
           <BaseTimeline.Item title="Approved" bullet={<IconCheck size={14} />}>
-            <BaseText size="sm" c="dimmed">Dec 13, 2026 by Dana Ortiz</BaseText>
+            <BaseText size="sm" c="dimmed">
+              Dec 13, 2026 by Dana Ortiz
+            </BaseText>
           </BaseTimeline.Item>
-          <BaseTimeline.Item title="Dispatched on SK-03" bullet={<IconPackage size={14} />}>
-            <BaseText size="sm" c="dimmed">Dec 14, 2026, ETA 2:40 pm</BaseText>
+          <BaseTimeline.Item
+            title="Dispatched on SK-03"
+            bullet={<IconPackage size={14} />}
+          >
+            <BaseText size="sm" c="dimmed">
+              Dec 14, 2026, ETA 2:40 pm
+            </BaseText>
           </BaseTimeline.Item>
-          <BaseTimeline.Item title="Delivered" bullet={<IconBuildingWarehouse size={14} />}>
-            <BaseText size="sm" c="dimmed">Pending</BaseText>
+          <BaseTimeline.Item
+            title="Delivered"
+            bullet={<IconBuildingWarehouse size={14} />}
+          >
+            <BaseText size="sm" c="dimmed">
+              Pending
+            </BaseText>
           </BaseTimeline.Item>
         </BaseTimeline>
       ),
@@ -414,7 +548,8 @@ export default defineDocs([
   {
     name: 'BaseTree',
     category: 'Data display',
-    summary: 'An expandable hierarchy (warehouses and their products, folders and files) for browsing nested records.',
+    summary:
+      'An expandable hierarchy (warehouses and their products, folders and files) for browsing nested records.',
     do: [
       'Control expansion with `useBaseTree({ initialExpandedState })` and render a chevron in `renderNode`.',
       'Spread `elementProps` on the row so clicks and keyboard navigation work.',
@@ -428,7 +563,15 @@ export default defineDocs([
             tree={tree}
             renderNode={({ node, expanded, hasChildren, elementProps }) => (
               <BaseGroup gap="xs" py="2xs" {...elementProps}>
-                {hasChildren ? (expanded ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />) : <IconPackage size={16} />}
+                {hasChildren ? (
+                  expanded ? (
+                    <IconChevronDown size={16} />
+                  ) : (
+                    <IconChevronRight size={16} />
+                  )
+                ) : (
+                  <IconPackage size={16} />
+                )}
                 {hasChildren && <IconFolder size={16} />}
                 <BaseText size="sm">{node.label}</BaseText>
               </BaseGroup>
@@ -441,27 +584,39 @@ export default defineDocs([
   {
     name: 'BaseCarousel',
     category: 'Data display',
-    summary: 'A horizontally scrolling row of slides, for browsing a few peer items (active shipments, photos) one at a time.',
+    summary:
+      'A horizontally scrolling row of slides, for browsing a few peer items (active shipments, photos) one at a time.',
     do: [
       'Show part of the next slide with `slideSize="80%"` so the user sees there is more.',
       'Use bordered slides (`BasePaper withBorder`) with the same content shape on each.',
       'Set `withControls={false}` when slides hold text; the arrows sit on top of slide content (users drag or swipe instead).',
     ],
-    dont: ['Do not hide important records in a carousel; lists and tables show everything at once.'],
+    dont: [
+      'Do not hide important records in a carousel; lists and tables show everything at once.',
+    ],
     examples: {
       'Active shipments': () => (
-        <BaseCarousel slideSize="80%" slideGap="md" withControls={false} emblaOptions={{ align: 'start' }}>
+        <BaseCarousel
+          slideSize="80%"
+          slideGap="md"
+          withControls={false}
+          emblaOptions={{ align: 'start' }}
+        >
           {shipmentSlides.map((slide) => (
             <BaseCarousel.Slide key={slide.shipment}>
               <BasePaper withBorder p="md">
                 <BaseStack gap="xs">
                   <BaseStack gap="2xs">
                     <BaseText fw={600}>{slide.shipment}</BaseText>
-                    <BaseText size="sm" c="dimmed">{slide.rep}</BaseText>
+                    <BaseText size="sm" c="dimmed">
+                      {slide.rep}
+                    </BaseText>
                   </BaseStack>
                   <BaseGroup gap="xs">
                     <BaseBadge variant="light">{slide.stops} stops</BaseBadge>
-                    <BaseBadge variant="light" color="gray">ETA {slide.eta}</BaseBadge>
+                    <BaseBadge variant="light" color="gray">
+                      ETA {slide.eta}
+                    </BaseBadge>
                   </BaseGroup>
                 </BaseStack>
               </BasePaper>

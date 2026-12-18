@@ -26,7 +26,9 @@
   grid-template-columns: minmax(0, 1fr) 0;
   gap: 0;
   min-width: 0;
-  transition: grid-template-columns 180ms ease, gap 180ms ease;
+  transition:
+    grid-template-columns 180ms ease,
+    gap 180ms ease;
 }
 
 .layout[data-properties-opened] {
@@ -64,7 +66,10 @@
   background: var(--texo-color-card);
   opacity: 0;
   transform: translateX(16px);
-  transition: border-color 180ms ease, opacity 180ms ease, transform 180ms ease;
+  transition:
+    border-color 180ms ease,
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .layout[data-properties-opened] .propertiesPanel {
@@ -111,7 +116,8 @@
     max-height: 0;
     margin-block: var(--mantine-spacing-xs) 0;
     border: 1px solid transparent;
-    border-radius: var(--mantine-radius-default) var(--mantine-radius-default) 0 0;
+    border-radius: var(--mantine-radius-default) var(--mantine-radius-default) 0
+      0;
     transform: translateY(16px);
   }
 

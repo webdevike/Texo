@@ -1,6 +1,14 @@
 // Adapted from shadcn/ui AI Elements Message (https://ui.shadcn.com/docs/ai-elements/base/message), MIT, Copyright (c) 2023 shadcn. See NOTICE.md.
 import { IconCheck, IconCopy } from '@tabler/icons-react';
-import { BaseActionIcon, BaseBox, BaseGroup, BaseStack, BaseText, BaseTooltip, useBaseClipboard } from '@texo/ui';
+import {
+  BaseActionIcon,
+  BaseBox,
+  BaseGroup,
+  BaseStack,
+  BaseText,
+  BaseTooltip,
+  useBaseClipboard,
+} from '@texo/ui';
 import { TexoStreamingMarkdown } from '@texo/markdown';
 import type { ReactNode } from 'react';
 
@@ -46,7 +54,17 @@ export interface TexoMessageProps {
  * One turn in a chat: the person's message as a bubble on the right, the agent's reply as
  * markdown across the width, with an optional avatar, header, footer and actions.
  */
-export function TexoMessage({ from, text, streaming = false, children, avatar, header, footer, actions, copy = false }: TexoMessageProps) {
+export function TexoMessage({
+  from,
+  text,
+  streaming = false,
+  children,
+  avatar,
+  header,
+  footer,
+  actions,
+  copy = false,
+}: TexoMessageProps) {
   const clipboard = useBaseClipboard({ timeout: 2000 });
   const user = from === 'user';
   const hasText = text !== undefined && text !== '';
@@ -58,7 +76,12 @@ export function TexoMessage({ from, text, streaming = false, children, avatar, h
       {avatar && <BaseBox className={classes.avatar}>{avatar}</BaseBox>}
       <BaseStack className={classes.body} gap="xs">
         {header && (
-          <BaseText component="div" size="xs" c="dimmed" className={classes.header}>
+          <BaseText
+            component="div"
+            size="xs"
+            c="dimmed"
+            className={classes.header}
+          >
             {header}
           </BaseText>
         )}
@@ -69,10 +92,17 @@ export function TexoMessage({ from, text, streaming = false, children, avatar, h
               {text}
             </BaseText>
           ) : (
-            <TexoStreamingMarkdown streaming={streaming}>{text}</TexoStreamingMarkdown>
+            <TexoStreamingMarkdown streaming={streaming}>
+              {text}
+            </TexoStreamingMarkdown>
           ))}
         {(footer || hasActions) && (
-          <BaseGroup className={classes.footer} gap="2xs" wrap="nowrap" data-footer={footer ? true : undefined}>
+          <BaseGroup
+            className={classes.footer}
+            gap="2xs"
+            wrap="nowrap"
+            data-footer={footer ? true : undefined}
+          >
             {footer && (
               <BaseText component="div" size="xs" c="dimmed">
                 {footer}
@@ -81,11 +111,19 @@ export function TexoMessage({ from, text, streaming = false, children, avatar, h
             {showCopy && (
               <MessageAction
                 label={clipboard.copied ? 'Copied' : 'Copy'}
-                icon={clipboard.copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                icon={
+                  clipboard.copied ? (
+                    <IconCheck size={16} />
+                  ) : (
+                    <IconCopy size={16} />
+                  )
+                }
                 onClick={() => clipboard.copy(text)}
               />
             )}
-            {actions?.map((action) => <MessageAction key={action.label} {...action} />)}
+            {actions?.map((action) => (
+              <MessageAction key={action.label} {...action} />
+            ))}
           </BaseGroup>
         )}
       </BaseStack>
@@ -96,7 +134,15 @@ export function TexoMessage({ from, text, streaming = false, children, avatar, h
 function MessageAction({ label, icon, onClick, active }: TexoMessageAction) {
   return (
     <BaseTooltip label={label}>
-      <BaseActionIcon variant="subtle" color="gray" size="md" aria-label={label} aria-pressed={active} onClick={onClick} className={classes.action}>
+      <BaseActionIcon
+        variant="subtle"
+        color="gray"
+        size="md"
+        aria-label={label}
+        aria-pressed={active}
+        onClick={onClick}
+        className={classes.action}
+      >
         {icon}
       </BaseActionIcon>
     </BaseTooltip>

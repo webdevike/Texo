@@ -21,7 +21,8 @@
 }
 
 .aside[data-open] {
-  border-left: var(--texo-border-width, 1px) solid var(--mantine-color-default-border);
+  border-left: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
 }
 
 .aside[data-resizing] {
@@ -69,8 +70,10 @@
 
 .header {
   flex: none;
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md) var(--mantine-spacing-sm) max(var(--mantine-spacing-md), 1.5rem);
-  border-bottom: var(--texo-border-width, 1px) solid var(--mantine-color-default-border);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+    var(--mantine-spacing-sm) max(var(--mantine-spacing-md), 1.5rem);
+  border-bottom: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
 }
 
 .body {

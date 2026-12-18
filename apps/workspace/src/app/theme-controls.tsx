@@ -68,8 +68,15 @@ const titleCase = (value: string) =>
  * Writes one token. A value equal to the preset's own drops the override, so the
  * theme file stays a preset plus only the tokens that differ from it.
  */
-function withToken<K extends TokenKey>(tokens: TexoTokens, key: K, value: TexoTokenValues[K]): TexoTokens {
-  if (JSON.stringify(TEXO_PRESET_DEFINITIONS[tokens.preset].tokens[key]) !== JSON.stringify(value))
+function withToken<K extends TokenKey>(
+  tokens: TexoTokens,
+  key: K,
+  value: TexoTokenValues[K],
+): TexoTokens {
+  if (
+    JSON.stringify(TEXO_PRESET_DEFINITIONS[tokens.preset].tokens[key]) !==
+    JSON.stringify(value)
+  )
     return { ...tokens, [key]: value };
   if (!(key in tokens)) return tokens;
   const next = { ...tokens };
@@ -82,7 +89,8 @@ function useToken<K extends TokenKey>(key: K) {
   return {
     value: config.tokens[key],
     overridden: key in tokens,
-    set: (value: TexoTokenValues[K]) => setTokens((current) => withToken(current, key, value)),
+    set: (value: TexoTokenValues[K]) =>
+      setTokens((current) => withToken(current, key, value)),
     reset: () =>
       setTokens((current) => {
         const next = { ...current };
@@ -96,7 +104,11 @@ function Dots({ config }: { config: TexoThemeConfig }) {
   return (
     <span aria-hidden className={classes.dots}>
       {config.chartColors.map((color, index) => (
-        <span className={classes.dot} key={index} style={{ background: color }} />
+        <span
+          className={classes.dot}
+          key={index}
+          style={{ background: color }}
+        />
       ))}
     </span>
   );
@@ -104,7 +116,8 @@ function Dots({ config }: { config: TexoThemeConfig }) {
 
 /** The preset menu plus theme undo and redo; sits above the token tabs. */
 export function ThemeHeader() {
-  const { applyPreset, canRedo, canUndo, config, redo, tokens, undo } = useTexoTheme();
+  const { applyPreset, canRedo, canUndo, config, redo, tokens, undo } =
+    useTexoTheme();
   const current = TEXO_PRESET_DEFINITIONS[tokens.preset];
   const edited = Object.keys(tokens).length > 1;
 
@@ -112,7 +125,10 @@ export function ThemeHeader() {
     <div className={classes.header}>
       <BaseMenu position="bottom-start" width={320} withinPortal>
         <BaseMenu.Target>
-          <BaseUnstyledButton aria-label={`Preset: ${current.label}`} className={classes.presetButton}>
+          <BaseUnstyledButton
+            aria-label={`Preset: ${current.label}`}
+            className={classes.presetButton}
+          >
             <Dots config={config} />
             <BaseText fw={500} size="sm" truncate>
               {current.label}
@@ -139,7 +155,11 @@ export function ThemeHeader() {
               onClick={() => applyPreset(preset.value)}
               rightSection={
                 preset.value === tokens.preset ? (
-                  <IconCheck aria-hidden color="var(--mantine-color-dimmed)" size={14} />
+                  <IconCheck
+                    aria-hidden
+                    color="var(--mantine-color-dimmed)"
+                    size={14}
+                  />
                 ) : null
               }
             >
@@ -155,10 +175,20 @@ export function ThemeHeader() {
           ))}
         </BaseMenu.Dropdown>
       </BaseMenu>
-      <BaseActionIcon aria-label="Undo theme" disabled={!canUndo} onClick={undo} variant="subtle">
+      <BaseActionIcon
+        aria-label="Undo theme"
+        disabled={!canUndo}
+        onClick={undo}
+        variant="subtle"
+      >
         <IconArrowBackUp size={16} />
       </BaseActionIcon>
-      <BaseActionIcon aria-label="Redo theme" disabled={!canRedo} onClick={redo} variant="subtle">
+      <BaseActionIcon
+        aria-label="Redo theme"
+        disabled={!canRedo}
+        onClick={redo}
+        variant="subtle"
+      >
         <IconArrowForwardUp size={16} />
       </BaseActionIcon>
     </div>
@@ -179,7 +209,12 @@ function TokenRow({
   const label = TOKEN_LABELS[token];
   return (
     <BaseStack gap="xs" role="group" aria-label={label}>
-      <BaseGroup align="flex-start" gap="xs" justify="space-between" wrap="nowrap">
+      <BaseGroup
+        align="flex-start"
+        gap="xs"
+        justify="space-between"
+        wrap="nowrap"
+      >
         <BaseStack gap="2xs">
           <BaseText fw={500} size="sm">
             {label}
@@ -208,19 +243,25 @@ function TokenRow({
 }
 
 /** One token edited by picking one of its allowed values. */
-function SegmentedToken<K extends 'colorScheme' | 'typeScale' | 'density' | 'radius' | 'shadow' | 'surface' | 'border'>({
-  token,
-  values,
-}: {
-  token: K;
-  values: readonly TexoTokenValues[K][];
-}) {
+function SegmentedToken<
+  K extends
+    | 'colorScheme'
+    | 'typeScale'
+    | 'density'
+    | 'radius'
+    | 'shadow'
+    | 'surface'
+    | 'border',
+>({ token, values }: { token: K; values: readonly TexoTokenValues[K][] }) {
   const { overridden, reset, set, value } = useToken(token);
   return (
     <TokenRow onReset={reset} overridden={overridden} token={token}>
       <BaseSegmentedControl
         aria-label={TOKEN_LABELS[token]}
-        data={values.map((option) => ({ label: titleCase(option), value: option }))}
+        data={values.map((option) => ({
+          label: titleCase(option),
+          value: option,
+        }))}
         fullWidth
         onChange={(next) => {
           const option = values.find((candidate) => candidate === next);
@@ -239,7 +280,11 @@ function PrimaryColorToken() {
   const roles = config.roles[config.colorScheme];
   return (
     <TokenRow onReset={reset} overridden={overridden} token="primaryColor">
-      <div aria-label="Primary color" className={classes.swatches} role="radiogroup">
+      <div
+        aria-label="Primary color"
+        className={classes.swatches}
+        role="radiogroup"
+      >
         {TEXO_COLORS.map((color) => (
           <BaseTooltip key={color} label={titleCase(color)}>
             <BaseColorSwatch
@@ -254,7 +299,9 @@ function PrimaryColorToken() {
               style={{ color: roles[color].onFilled }}
               withShadow={false}
             >
-              {color === value && <IconCheck aria-hidden size={14} stroke={2.5} />}
+              {color === value && (
+                <IconCheck aria-hidden size={14} stroke={2.5} />
+              )}
             </BaseColorSwatch>
           </BaseTooltip>
         ))}
@@ -265,10 +312,18 @@ function PrimaryColorToken() {
 
 function ColorDot({ color }: { color: TexoColorName }) {
   const { config } = useTexoTheme();
-  return <span className={classes.dot} style={{ background: config.roles[config.colorScheme][color].filled }} />;
+  return (
+    <span
+      className={classes.dot}
+      style={{ background: config.roles[config.colorScheme][color].filled }}
+    />
+  );
 }
 
-const colorOptions = TEXO_COLORS.map((color) => ({ label: titleCase(color), value: color }));
+const colorOptions = TEXO_COLORS.map((color) => ({
+  label: titleCase(color),
+  value: color,
+}));
 const isColor = (value: string | null): value is TexoColorName =>
   TEXO_COLORS.some((color) => color === value);
 
@@ -305,8 +360,12 @@ function AccentColorsToken() {
   );
 }
 
-const fontOptions = TEXO_FONTS.map((font) => ({ label: TEXO_FONT_STACKS[font].label, value: font }));
-const isFont = (value: string | null): value is TexoFontName => TEXO_FONTS.some((font) => font === value);
+const fontOptions = TEXO_FONTS.map((font) => ({
+  label: TEXO_FONT_STACKS[font].label,
+  value: font,
+}));
+const isFont = (value: string | null): value is TexoFontName =>
+  TEXO_FONTS.some((font) => font === value);
 
 function FontToken({ token }: { token: 'font' | 'headingFont' }) {
   const { overridden, reset, set, value } = useToken(token);
@@ -318,7 +377,14 @@ function FontToken({ token }: { token: 'font' | 'headingFont' }) {
         data={fontOptions}
         onChange={(next) => isFont(next) && set(next)}
         renderOption={({ option }) => (
-          <BaseText ff={isFont(option.value) ? TEXO_FONT_STACKS[option.value].stack : undefined} size="sm">
+          <BaseText
+            ff={
+              isFont(option.value)
+                ? TEXO_FONT_STACKS[option.value].stack
+                : undefined
+            }
+            size="sm"
+          >
             {option.label}
           </BaseText>
         )}
@@ -338,10 +404,14 @@ function ThemeFile() {
           texo.theme.json
         </BaseText>
         <BaseText c="dimmed" size="xs">
-          A preset plus the tokens that differ from it. Read-only: edit the tokens instead.
+          A preset plus the tokens that differ from it. Read-only: edit the
+          tokens instead.
         </BaseText>
       </BaseStack>
-      <BaseCodeHighlight code={JSON.stringify(tokens, null, 2)} language="json" />
+      <BaseCodeHighlight
+        code={JSON.stringify(tokens, null, 2)}
+        language="json"
+      />
     </BaseStack>
   );
 }

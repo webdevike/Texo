@@ -50,7 +50,9 @@
     "import { BaseDivider } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseDivider label=\"Archived invoices\" labelPosition=\"left\" />;",
+    "  return (",
+    "    <BaseDivider label=\"Archived invoices\" labelPosition=\"left\" />",
+    "  );",
     "}"
    ]
   }

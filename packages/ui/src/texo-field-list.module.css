@@ -54,13 +54,34 @@
   flex: none;
 }
 
-.kind[data-color='green'] { color: var(--mantine-color-green-light-color); background: var(--mantine-color-green-light); }
-.kind[data-color='red'] { color: var(--mantine-color-red-light-color); background: var(--mantine-color-red-light); }
-.kind[data-color='yellow'] { color: var(--mantine-color-yellow-light-color); background: var(--mantine-color-yellow-light); }
-.kind[data-color='grape'] { color: var(--mantine-color-grape-light-color); background: var(--mantine-color-grape-light); }
-.kind[data-color='orange'] { color: var(--mantine-color-orange-light-color); background: var(--mantine-color-orange-light); }
-.kind[data-color='indigo'] { color: var(--mantine-color-indigo-light-color); background: var(--mantine-color-indigo-light); }
-.kind[data-color='gray'] { color: var(--mantine-color-gray-light-color); background: var(--mantine-color-gray-light); }
+.kind[data-color='green'] {
+  color: var(--mantine-color-green-light-color);
+  background: var(--mantine-color-green-light);
+}
+.kind[data-color='red'] {
+  color: var(--mantine-color-red-light-color);
+  background: var(--mantine-color-red-light);
+}
+.kind[data-color='yellow'] {
+  color: var(--mantine-color-yellow-light-color);
+  background: var(--mantine-color-yellow-light);
+}
+.kind[data-color='grape'] {
+  color: var(--mantine-color-grape-light-color);
+  background: var(--mantine-color-grape-light);
+}
+.kind[data-color='orange'] {
+  color: var(--mantine-color-orange-light-color);
+  background: var(--mantine-color-orange-light);
+}
+.kind[data-color='indigo'] {
+  color: var(--mantine-color-indigo-light-color);
+  background: var(--mantine-color-indigo-light);
+}
+.kind[data-color='gray'] {
+  color: var(--mantine-color-gray-light-color);
+  background: var(--mantine-color-gray-light);
+}
 
 .label {
   flex: none;
@@ -79,7 +100,8 @@
 }
 
 .editor {
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md) var(--mantine-spacing-md) 72px;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+    var(--mantine-spacing-md) 72px;
   border-top: 1px solid var(--mantine-color-default-border);
 }
 

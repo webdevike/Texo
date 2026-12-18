@@ -1,8 +1,8 @@
 # The base app's data model. Devs change this file; `pnpm gen` (texo gen) regenerates the D1 migrations,
 # the seed data, config/tables.gen.ts (drives the Worker's table API) and api.gen.ts (the typed client).
 constants:
-  fair_margin: 0.35        # USD per gallon a supplier may fairly charge over wholesale (pages: `fairMargin`)
-page_limit: 100            # hard cap on rows per page
+  fair_margin: 0.35 # USD per gallon a supplier may fairly charge over wholesale (pages: `fairMargin`)
+page_limit: 100 # hard cap on rows per page
 rate_limit_per_minute: 240 # per client IP, per Worker isolate
 
 roles:
@@ -13,26 +13,26 @@ roles:
 tables:
   trucks:
     fields:
-      name: {type: text, required: true}
-      fleet: {type: text, required: true}
-      fuel_type: {type: enum, values: [diesel, gasoline], required: true}
-      tank_gal: {type: number, min: 10, max: 400, required: true}
-      dispatcher: {type: text}
+      name: { type: text, required: true }
+      fleet: { type: text, required: true }
+      fuel_type: { type: enum, values: [diesel, gasoline], required: true }
+      tank_gal: { type: number, min: 10, max: 400, required: true }
+      dispatcher: { type: text }
   invoices:
     fields:
-      truck_id: {type: ref, table: trucks, required: true}
-      date: {type: date, required: true}
-      gallons: {type: number, min: 1, max: 400, required: true}
-      price_paid: {type: number, min: 0.5, max: 10, required: true}
-      supplier: {type: text, required: true}
-      region: {type: text, required: true}
+      truck_id: { type: ref, table: trucks, required: true }
+      date: { type: date, required: true }
+      gallons: { type: number, min: 1, max: 400, required: true }
+      price_paid: { type: number, min: 0.5, max: 10, required: true }
+      supplier: { type: text, required: true }
+      region: { type: text, required: true }
     computed:
       # wholesale price for the invoice's date and region (latest on or before that date)
-      wholesale: "(SELECT w.price_gal FROM wholesale w WHERE w.region = invoices.region AND w.date <= invoices.date ORDER BY w.date DESC LIMIT 1)"
+      wholesale: '(SELECT w.price_gal FROM wholesale w WHERE w.region = invoices.region AND w.date <= invoices.date ORDER BY w.date DESC LIMIT 1)'
       # savings = (price_paid - wholesale - fair_margin) * gallons: what a fair price would have saved
-      savings: "ROUND((invoices.price_paid - {wholesale} - {fair_margin}) * invoices.gallons, 2)"
+      savings: 'ROUND((invoices.price_paid - {wholesale} - {fair_margin}) * invoices.gallons, 2)'
   wholesale:
     fields:
-      date: {type: date, required: true}
-      region: {type: text, required: true}
-      price_gal: {type: number, min: 0.5, max: 10, required: true}
+      date: { type: date, required: true }
+      region: { type: text, required: true }
+      price_gal: { type: number, min: 0.5, max: 10, required: true }

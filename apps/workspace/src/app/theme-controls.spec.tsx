@@ -7,7 +7,7 @@ function renderEditor(onChange: (tokens: TexoTokens) => void) {
   return render(
     <TexoThemeProvider onChange={onChange}>
       <ThemeHeader />
-      <ThemeControls tab='colors' />
+      <ThemeControls tab="colors" />
     </TexoThemeProvider>,
   );
 }
@@ -40,23 +40,37 @@ describe('theme editor', () => {
 });
 
 describe('bootTokens', () => {
-  const project = (document: unknown): ProjectTheme => ({ document, save: () => undefined });
+  const project = (document: unknown): ProjectTheme => ({
+    document,
+    save: () => undefined,
+  });
 
   it('prefers the project file over localStorage', () => {
-    expect(bootTokens(project({ preset: 'bold', radius: 'round' }), { preset: 'fun' })).toEqual({
+    expect(
+      bootTokens(project({ preset: 'bold', radius: 'round' }), {
+        preset: 'fun',
+      }),
+    ).toEqual({
       preset: 'bold',
       radius: 'round',
     });
   });
 
   it('uses localStorage when the project has no theme file or there is no project', () => {
-    expect(bootTokens(project(null), { preset: 'fun' })).toEqual({ preset: 'fun' });
+    expect(bootTokens(project(null), { preset: 'fun' })).toEqual({
+      preset: 'fun',
+    });
     expect(bootTokens(null, undefined)).toEqual({ preset: 'calm' });
   });
 
   it('ignores a legacy { config, preset } file with a warning and starts from Calm', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    expect(bootTokens(project({ config: { primaryColor: 'blue' }, preset: 'custom' }), { preset: 'fun' })).toEqual({
+    expect(
+      bootTokens(
+        project({ config: { primaryColor: 'blue' }, preset: 'custom' }),
+        { preset: 'fun' },
+      ),
+    ).toEqual({
       preset: 'calm',
     });
     expect(warn).toHaveBeenCalledOnce();

@@ -110,14 +110,21 @@ const ordersByDay: Record<string, number> = Object.fromEntries(
   Array.from({ length: 91 }, (_, i) => {
     const day = new Date(Date.UTC(2026, 8, 18 + i));
     const weekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
-    return [day.toISOString().slice(0, 10), weekend ? i % 2 : 3 + ((i * 7) % 6)];
+    return [
+      day.toISOString().slice(0, 10),
+      weekend ? i % 2 : 3 + ((i * 7) % 6),
+    ];
   }),
 );
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const regions = ['North', 'South', 'East', 'West', 'Central'];
 const refundsByRegionDay = regions.flatMap((region, t) =>
-  weekdays.map((day, d) => ({ x: day, y: region, value: ((t + 2) * (d + 3) * 7) % 60 })),
+  weekdays.map((day, d) => ({
+    x: day,
+    y: region,
+    value: ((t + 2) * (d + 3) * 7) % 60,
+  })),
 );
 
 const spendMix = [
@@ -143,7 +150,13 @@ const warehouseUtilization = [
 ];
 
 const spendFlow = {
-  nodes: [{ name: 'North warehouse' }, { name: 'South warehouse' }, { name: 'Acme Supply' }, { name: 'Northwind Traders' }, { name: 'Bluewater Goods' }],
+  nodes: [
+    { name: 'North warehouse' },
+    { name: 'South warehouse' },
+    { name: 'Acme Supply' },
+    { name: 'Northwind Traders' },
+    { name: 'Bluewater Goods' },
+  ],
   links: [
     { source: 0, target: 2, value: 21400 },
     { source: 0, target: 3, value: 9800 },
@@ -201,13 +214,16 @@ export default defineDocs([
   {
     name: 'BaseAreaChart',
     category: 'Charts',
-    summary: 'A filled line chart for one to three amounts over time, such as what was invoiced versus what was collected.',
+    summary:
+      'A filled line chart for one to three amounts over time, such as what was invoiced versus what was collected.',
     do: [
       'Put it in a `TexoSection` whose title says what is measured and whose description gives the unit.',
       'Take series colors from `useTexoChartColors()` and format money with `formatTexoValue` in `valueFormatter`.',
       'Use `withLegend` once there is more than one series.',
     ],
-    dont: ['Do not stack series (`type="stacked"`) that are not parts of one total; invoiced and collected overlap, they do not add up.'],
+    dont: [
+      'Do not stack series (`type="stacked"`) that are not parts of one total; invoiced and collected overlap, they do not add up.',
+    ],
     layout: 'block',
     examples: {
       'Invoiced vs collected': () => {
@@ -223,7 +239,9 @@ export default defineDocs([
               { name: 'invoiced', label: 'Invoiced', color: colors[0] },
               { name: 'collected', label: 'Collected', color: colors[1] },
             ]}
-            valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}
+            valueFormatter={(v) =>
+              formatTexoValue(v, 'currency', { digits: 0 })
+            }
           />
         );
       },
@@ -232,12 +250,15 @@ export default defineDocs([
   {
     name: 'BaseLineChart',
     category: 'Charts',
-    summary: 'Lines for prices or rates over time where the trend and the gap between series matter more than the area under them.',
+    summary:
+      'Lines for prices or rates over time where the trend and the gap between series matter more than the area under them.',
     do: [
       'Narrow the y axis with `yAxisProps={{ domain: [min, max] }}` for prices so small moves are visible.',
       'Format per-unit money with two digits: `formatTexoValue(v, "currency")`.',
     ],
-    dont: ['Do not draw more than four lines; split the rest into another chart or a table.'],
+    dont: [
+      'Do not draw more than four lines; split the rest into another chart or a table.',
+    ],
     layout: 'block',
     examples: {
       'Unit price': () => {
@@ -251,7 +272,11 @@ export default defineDocs([
             yAxisProps={{ domain: [2.9, 4.1] }}
             series={[
               { name: 'list', label: 'List price per unit', color: colors[0] },
-              { name: 'cost', label: 'Supplier cost per unit', color: colors[1] },
+              {
+                name: 'cost',
+                label: 'Supplier cost per unit',
+                color: colors[1],
+              },
             ]}
             valueFormatter={(v) => formatTexoValue(v, 'currency')}
           />
@@ -262,13 +287,16 @@ export default defineDocs([
   {
     name: 'BaseBarChart',
     category: 'Charts',
-    summary: 'Bars for comparing amounts across categories or periods; stack them when the series are parts of one total.',
+    summary:
+      'Bars for comparing amounts across categories or periods; stack them when the series are parts of one total.',
     do: [
       'Use `type="stacked"` when the series add up (spend per warehouse makes up total spend).',
       'Use `orientation="vertical"` for long category names like supplier names.',
       'Sort categories by value unless they are periods.',
     ],
-    dont: ['Do not use a bar chart for a single number; use `TexoStat` or `TexoKpiRow`.'],
+    dont: [
+      'Do not use a bar chart for a single number; use `TexoStat` or `TexoKpiRow`.',
+    ],
     layout: 'block',
     examples: {
       'Spend by warehouse': () => {
@@ -285,7 +313,9 @@ export default defineDocs([
               { name: 'south', label: 'South warehouse', color: colors[1] },
               { name: 'harbor', label: 'Harbor warehouse', color: colors[2] },
             ]}
-            valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}
+            valueFormatter={(v) =>
+              formatTexoValue(v, 'currency', { digits: 0 })
+            }
           />
         );
       },
@@ -294,12 +324,15 @@ export default defineDocs([
   {
     name: 'BaseBarsList',
     category: 'Charts',
-    summary: 'A ranked list of names with proportional bars and values, for "top suppliers" or "top customers" blocks that need no axes.',
+    summary:
+      'A ranked list of names with proportional bars and values, for "top suppliers" or "top customers" blocks that need no axes.',
     do: [
       'Sort `data` from largest to smallest and keep it to about eight rows.',
       'Set `barsLabel` and `valueLabel` so the columns are self-explanatory.',
     ],
-    dont: ['Do not give every bar its own color; one theme color keeps the ranking readable.'],
+    dont: [
+      'Do not give every bar its own color; one theme color keeps the ranking readable.',
+    ],
     layout: 'block',
     examples: {
       'Top suppliers': () => (
@@ -316,7 +349,8 @@ export default defineDocs([
   {
     name: 'BaseBubbleChart',
     category: 'Charts',
-    summary: 'One row of bubbles sized by a value, for showing when activity happens across hours or days.',
+    summary:
+      'One row of bubbles sized by a value, for showing when activity happens across hours or days.',
     do: [
       'Use a constant `y` key (every row `1`) and size bubbles by `z`; give `range` the smallest and largest bubble area.',
       'Set `label` to say what the bubble size means.',
@@ -338,13 +372,16 @@ export default defineDocs([
   {
     name: 'BaseBulletChart',
     category: 'Charts',
-    summary: 'A compact bar against a target and qualitative bands, for "spend vs budget" or "deliveries vs goal" in tight space.',
+    summary:
+      'A compact bar against a target and qualitative bands, for "spend vs budget" or "deliveries vs goal" in tight space.',
     do: [
       'Give `ranges` increasing upper bounds in quiet shades of one color, and set `barColor` to the theme primary.',
       'Put the budget or goal in `target` and the period in `label`.',
       'Range bounds are printed above the track: use a compact `valueFormatter` and `pr="lg"` so the last one is not cut off.',
     ],
-    dont: ['Do not use red and green bands; the bar and target carry the message.'],
+    dont: [
+      'Do not use red and green bands; the bar and target carry the message.',
+    ],
     layout: 'block',
     examples: {
       'Shipping budget': () => (
@@ -360,7 +397,9 @@ export default defineDocs([
           barColor="primary.6"
           withTooltip
           pr="lg"
-          valueFormatter={(v) => formatTexoValue(v, 'currency', { compact: true })}
+          valueFormatter={(v) =>
+            formatTexoValue(v, 'currency', { compact: true })
+          }
         />
       ),
     },
@@ -368,12 +407,15 @@ export default defineDocs([
   {
     name: 'BaseCandlestickChart',
     category: 'Charts',
-    summary: 'Open, high, low and close per period, for market prices such as weekly supplier unit cost.',
+    summary:
+      'Open, high, low and close per period, for market prices such as weekly supplier unit cost.',
     do: [
       'Map your field names with `dataKeys` when they are not `open`, `high`, `low`, `close`.',
       'Keep the default teal up and red down colors; they read as good and bad news.',
     ],
-    dont: ['Do not use it for amounts that have no open and close (spend, counts); use a bar or line chart.'],
+    dont: [
+      'Do not use it for amounts that have no open and close (spend, counts); use a bar or line chart.',
+    ],
     layout: 'block',
     examples: {
       'Supplier unit cost': () => (
@@ -390,7 +432,8 @@ export default defineDocs([
   {
     name: 'BaseCompositeChart',
     category: 'Charts',
-    summary: 'Bars and lines on one time axis, for a volume and a related amount that should be read together.',
+    summary:
+      'Bars and lines on one time axis, for a volume and a related amount that should be read together.',
     do: [
       'Give each series a `type` (`bar`, `line` or `area`); the volume is the bar, the rate or amount the line.',
       'Put a series with a different unit on a right axis: `withRightYAxis` and `yAxisId: "right"`.',
@@ -409,7 +452,13 @@ export default defineDocs([
             withRightYAxis
             series={[
               { name: 'units', label: 'Units', type: 'bar', color: colors[0] },
-              { name: 'refunds', label: 'Refunds (USD)', type: 'line', color: colors[1], yAxisId: 'right' },
+              {
+                name: 'refunds',
+                label: 'Refunds (USD)',
+                type: 'line',
+                color: colors[1],
+                yAxisId: 'right',
+              },
             ]}
             valueFormatter={(v) => formatTexoValue(v, 'integer')}
           />
@@ -420,22 +469,34 @@ export default defineDocs([
   {
     name: 'BaseDonutChart',
     category: 'Charts',
-    summary: 'Parts of a small whole (three to five slices) with the total in the middle, such as how many shipments are in transit.',
+    summary:
+      'Parts of a small whole (three to five slices) with the total in the middle, such as how many shipments are in transit.',
     do: [
       'Put the total in `chartLabel` and turn on `withLegend` or a list beside it so slices have names.',
       'Use status colors (teal good, orange attention, gray neutral) for statuses, theme colors from `useTexoChartColors()` otherwise.',
     ],
-    dont: ['Do not use it for more than five slices or for values that do not add up to a whole.'],
+    dont: [
+      'Do not use it for more than five slices or for values that do not add up to a whole.',
+    ],
     layout: 'block',
     examples: {
       'Shipment status': () => (
         <BaseGroup gap="xl">
-          <BaseDonutChart data={shipmentStatus} chartLabel="12 shipments" size={160} thickness={22} />
+          <BaseDonutChart
+            data={shipmentStatus}
+            chartLabel="12 shipments"
+            size={160}
+            thickness={22}
+          />
           <BaseStack gap="xs">
             {shipmentStatus.map((s) => (
               <BaseGroup key={s.name} gap="xs">
-                <BaseText size="sm" fw={600} w={24} ta="right">{s.value}</BaseText>
-                <BaseText size="sm" c="dimmed">{s.name}</BaseText>
+                <BaseText size="sm" fw={600} w={24} ta="right">
+                  {s.value}
+                </BaseText>
+                <BaseText size="sm" c="dimmed">
+                  {s.name}
+                </BaseText>
               </BaseGroup>
             ))}
           </BaseStack>
@@ -446,25 +507,48 @@ export default defineDocs([
   {
     name: 'BaseFunnelChart',
     category: 'Charts',
-    summary: 'Stages that narrow, such as quotes that become paid orders, sized by how many records reach each stage.',
+    summary:
+      'Stages that narrow, such as quotes that become paid orders, sized by how many records reach each stage.',
     do: [
       'Order stages top to bottom as they happen and color them in one hue from dark to light.',
       'List stage names, counts and conversion beside it; outside `withLabels` get cut off in narrow cells.',
     ],
-    dont: ['Do not use it when later stages can be bigger than earlier ones; use a bar chart.'],
+    dont: [
+      'Do not use it when later stages can be bigger than earlier ones; use a bar chart.',
+    ],
     layout: 'block',
     examples: {
       'Order pipeline': () => {
-        const shades = ['primary.8', 'primary.7', 'primary.6', 'primary.5', 'primary.4'];
+        const shades = [
+          'primary.8',
+          'primary.7',
+          'primary.6',
+          'primary.5',
+          'primary.4',
+        ];
         return (
           <BaseGroup gap="xl">
-            <BaseFunnelChart data={orderPipeline.map((stage, i) => ({ ...stage, color: shades[i] }))} size={180} />
+            <BaseFunnelChart
+              data={orderPipeline.map((stage, i) => ({
+                ...stage,
+                color: shades[i],
+              }))}
+              size={180}
+            />
             <BaseStack gap="xs">
               {orderPipeline.map((stage) => (
                 <BaseGroup key={stage.name} gap="xs">
-                  <BaseText size="sm" fw={600} w={32} ta="right">{stage.value}</BaseText>
+                  <BaseText size="sm" fw={600} w={32} ta="right">
+                    {stage.value}
+                  </BaseText>
                   <BaseText size="sm">{stage.name}</BaseText>
-                  <BaseText size="sm" c="dimmed">{formatTexoValue(stage.value / orderPipeline[0].value, 'percent', { digits: 0 })}</BaseText>
+                  <BaseText size="sm" c="dimmed">
+                    {formatTexoValue(
+                      stage.value / orderPipeline[0].value,
+                      'percent',
+                      { digits: 0 },
+                    )}
+                  </BaseText>
                 </BaseGroup>
               ))}
             </BaseStack>
@@ -476,7 +560,8 @@ export default defineDocs([
   {
     name: 'BaseGaugeChart',
     category: 'Charts',
-    summary: 'One ratio on a half-ring dial against a goal, for a share or score with a clear target.',
+    summary:
+      'One ratio on a half-ring dial against a goal, for a share or score with a clear target.',
     do: [
       'Show the goal with `target` and the value in `label`.',
       'Use it once per page at most; put other ratios in `TexoKpiRow`.',
@@ -493,7 +578,9 @@ export default defineDocs([
             roundCaps
             valueFormatter={(v) => `${v}%`}
           />
-          <BaseText size="sm" c="dimmed">Orders delivered on time, goal 75%</BaseText>
+          <BaseText size="sm" c="dimmed">
+            Orders delivered on time, goal 75%
+          </BaseText>
         </BaseStack>
       ),
     },
@@ -501,7 +588,8 @@ export default defineDocs([
   {
     name: 'BaseHeatmap',
     category: 'Charts',
-    summary: 'A calendar grid of daily counts, for spotting busy days and gaps in activity over weeks or months.',
+    summary:
+      'A calendar grid of daily counts, for spotting busy days and gaps in activity over weeks or months.',
     do: [
       'Key `data` by `YYYY-MM-DD` and set `startDate` and `endDate` to the period shown.',
       'Turn on `withMonthLabels`, `withWeekdayLabels` and a tooltip that names the date and count.',
@@ -517,9 +605,16 @@ export default defineDocs([
           withMonthLabels
           withWeekdayLabels
           rectSize={14}
-          colors={['var(--mantine-primary-color-2)', 'var(--mantine-primary-color-4)', 'var(--mantine-primary-color-6)', 'var(--mantine-primary-color-8)']}
+          colors={[
+            'var(--mantine-primary-color-2)',
+            'var(--mantine-primary-color-4)',
+            'var(--mantine-primary-color-6)',
+            'var(--mantine-primary-color-8)',
+          ]}
           withTooltip
-          getTooltipLabel={({ date, value }) => `${formatTexoValue(date, 'date')}: ${value ?? 0} orders`}
+          getTooltipLabel={({ date, value }) =>
+            `${formatTexoValue(date, 'date')}: ${value ?? 0} orders`
+          }
         />
       ),
     },
@@ -527,7 +622,8 @@ export default defineDocs([
   {
     name: 'BaseMatrixChart',
     category: 'Charts',
-    summary: 'A grid of two categories (regions by weekday) colored by a value, for finding where a problem concentrates.',
+    summary:
+      'A grid of two categories (regions by weekday) colored by a value, for finding where a problem concentrates.',
     do: [
       'Set `xLabels` and `yLabels` and turn on `withXLabels`, `withYLabels` and `withLegend`.',
       'Use a tooltip that names both categories and the formatted value.',
@@ -547,7 +643,9 @@ export default defineDocs([
           withLegend
           colors={['primary.1', 'primary.3', 'primary.5', 'primary.7']}
           withTooltip
-          getTooltipLabel={(cell) => `${cell.y} on ${cell.x}: ${formatTexoValue(cell.value, 'currency', { digits: 0 })} refunded`}
+          getTooltipLabel={(cell) =>
+            `${cell.y} on ${cell.x}: ${formatTexoValue(cell.value, 'currency', { digits: 0 })} refunded`
+          }
         />
       ),
     },
@@ -555,7 +653,8 @@ export default defineDocs([
   {
     name: 'BasePieChart',
     category: 'Charts',
-    summary: 'Shares of a whole as pie slices with percentage labels, for a spend mix with three to five parts.',
+    summary:
+      'Shares of a whole as pie slices with percentage labels, for a spend mix with three to five parts.',
     do: [
       'Use `withLabels labelsType="percent"` and a legend or list so slices have names.',
       'Color slices with `useTexoChartColors()` in order of size.',
@@ -572,7 +671,9 @@ export default defineDocs([
             withLabels
             labelsType="percent"
             withLegend
-            valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}
+            valueFormatter={(v) =>
+              formatTexoValue(v, 'currency', { digits: 0 })
+            }
           />
         );
       },
@@ -581,7 +682,8 @@ export default defineDocs([
   {
     name: 'BaseRadarChart',
     category: 'Charts',
-    summary: 'Scores on five to eight criteria as a polygon, for comparing two suppliers or vendors side by side.',
+    summary:
+      'Scores on five to eight criteria as a polygon, for comparing two suppliers or vendors side by side.',
     do: [
       'Score every criterion on the same 0 to 100 scale.',
       'Compare at most three series, with `opacity` around 0.2 and `withLegend`.',
@@ -597,8 +699,18 @@ export default defineDocs([
             dataKey="metric"
             withLegend
             series={[
-              { name: 'acme', label: 'Acme Supply', color: colors[0], opacity: 0.2 },
-              { name: 'northwind', label: 'Northwind Traders', color: colors[1], opacity: 0.2 },
+              {
+                name: 'acme',
+                label: 'Acme Supply',
+                color: colors[0],
+                opacity: 0.2,
+              },
+              {
+                name: 'northwind',
+                label: 'Northwind Traders',
+                color: colors[1],
+                opacity: 0.2,
+              },
             ]}
           />
         );
@@ -608,12 +720,15 @@ export default defineDocs([
   {
     name: 'BaseRadialBarChart',
     category: 'Charts',
-    summary: 'Concentric rings showing a percentage per item, for a handful of utilization or completion rates.',
+    summary:
+      'Concentric rings showing a percentage per item, for a handful of utilization or completion rates.',
     do: [
       'Give each row a `color` and keep values on a 0 to 100 scale.',
       'Turn on `withLegend` so rings have names.',
     ],
-    dont: ['Do not show more than five rings; use `BaseBarsList` for longer lists.'],
+    dont: [
+      'Do not show more than five rings; use `BaseBarsList` for longer lists.',
+    ],
     layout: 'block',
     examples: {
       'Warehouse utilization': () => {
@@ -621,7 +736,10 @@ export default defineDocs([
         return (
           <BaseRadialBarChart
             h={240}
-            data={warehouseUtilization.map((row, i) => ({ ...row, color: colors[i] }))}
+            data={warehouseUtilization.map((row, i) => ({
+              ...row,
+              color: colors[i],
+            }))}
             dataKey="utilization"
             withLegend
           />
@@ -632,7 +750,8 @@ export default defineDocs([
   {
     name: 'BaseSankeyChart',
     category: 'Charts',
-    summary: 'Flows from sources to destinations with widths by amount, for showing where money goes (warehouses to suppliers).',
+    summary:
+      'Flows from sources to destinations with widths by amount, for showing where money goes (warehouses to suppliers).',
     do: [
       'Reference nodes by index in `links` and keep it to two or three columns.',
       'Pass `colors={useTexoChartColors()}` and a money `valueFormatter`.',
@@ -646,7 +765,9 @@ export default defineDocs([
             data={spendFlow}
             height={240}
             colors={[...colors]}
-            valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}
+            valueFormatter={(v) =>
+              formatTexoValue(v, 'currency', { digits: 0 })
+            }
           />
         );
       },
@@ -655,7 +776,8 @@ export default defineDocs([
   {
     name: 'BaseScatterChart',
     category: 'Charts',
-    summary: 'Points on two numeric axes, for checking whether two measures move together (order size versus margin).',
+    summary:
+      'Points on two numeric axes, for checking whether two measures move together (order size versus margin).',
     do: [
       'Name both axes with `labels` and `unit`.',
       'Use one series per group (warehouse, product line), each with a theme color.',
@@ -668,8 +790,16 @@ export default defineDocs([
           <BaseScatterChart
             h={240}
             data={[
-              { name: 'North warehouse', color: colors[0], data: marginByOrderSize.north },
-              { name: 'South warehouse', color: colors[1], data: marginByOrderSize.south },
+              {
+                name: 'North warehouse',
+                color: colors[0],
+                data: marginByOrderSize.north,
+              },
+              {
+                name: 'South warehouse',
+                color: colors[1],
+                data: marginByOrderSize.south,
+              },
             ]}
             dataKey={{ x: 'size', y: 'margin' }}
             labels={{ x: 'Order size', y: 'Margin' }}
@@ -683,19 +813,24 @@ export default defineDocs([
   {
     name: 'BaseSparkline',
     category: 'Charts',
-    summary: 'A tiny axis-free trend line beside a number, to show direction at a glance in a row or stat.',
+    summary:
+      'A tiny axis-free trend line beside a number, to show direction at a glance in a row or stat.',
     do: [
       'Give it a fixed `w` and `h` and put the current value next to it.',
       'For costs use `trendColors={{ positive: "red", negative: "teal" }}` so a rise reads as bad news.',
     ],
-    dont: ['Do not use it where the reader needs exact values; use a line chart with axes.'],
+    dont: [
+      'Do not use it where the reader needs exact values; use a line chart with axes.',
+    ],
     layout: 'block',
     examples: {
       'Cost per order': () => (
         <BaseGroup gap="md">
           <IconReceipt size={18} />
           <BaseStack gap="2xs">
-            <BaseText size="sm" c="dimmed">Fulfillment cost per order, last 8 weeks</BaseText>
+            <BaseText size="sm" c="dimmed">
+              Fulfillment cost per order, last 8 weeks
+            </BaseText>
             <BaseText fw={600}>{formatTexoValue(0.73, 'currency')}</BaseText>
           </BaseStack>
           <BaseSparkline
@@ -712,7 +847,8 @@ export default defineDocs([
   {
     name: 'BaseSunburstChart',
     category: 'Charts',
-    summary: 'Nested rings for a two-level breakdown of a total, such as spend by warehouse and then by category.',
+    summary:
+      'Nested rings for a two-level breakdown of a total, such as spend by warehouse and then by category.',
     do: [
       'Color the top level with `useTexoChartColors()`; children inherit unless given their own color.',
       'Keep it to two levels and format values with `valueFormatter`.',
@@ -723,9 +859,14 @@ export default defineDocs([
         const colors = useTexoChartColors();
         return (
           <BaseSunburstChart
-            data={spendTree.map((warehouse, i) => ({ ...warehouse, color: colors[i] }))}
+            data={spendTree.map((warehouse, i) => ({
+              ...warehouse,
+              color: colors[i],
+            }))}
             size={240}
-            valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}
+            valueFormatter={(v) =>
+              formatTexoValue(v, 'currency', { digits: 0 })
+            }
           />
         );
       },
@@ -734,7 +875,8 @@ export default defineDocs([
   {
     name: 'BaseTreemap',
     category: 'Charts',
-    summary: 'Rectangles sized by value, for showing which few items make up most of a total.',
+    summary:
+      'Rectangles sized by value, for showing which few items make up most of a total.',
     do: [
       'Use `autoContrast` so labels stay readable on every fill.',
       'Group small items into "Other" so labels fit.',
@@ -748,7 +890,9 @@ export default defineDocs([
             data={supplierShare.map((s, i) => ({ ...s, color: colors[i] }))}
             height={240}
             autoContrast
-            valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}
+            valueFormatter={(v) =>
+              formatTexoValue(v, 'currency', { digits: 0 })
+            }
           />
         );
       },
@@ -757,7 +901,8 @@ export default defineDocs([
   {
     name: 'BaseWaffleChart',
     category: 'Charts',
-    summary: 'A 10 by 10 grid of cells where each cell is one percent, for making a share feel concrete.',
+    summary:
+      'A 10 by 10 grid of cells where each cell is one percent, for making a share feel concrete.',
     do: [
       'Make values add up to 100 (or set `total`) and keep two or three segments.',
       'Keep the legend on so segments have names.',

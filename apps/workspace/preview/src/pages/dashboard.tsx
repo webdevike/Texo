@@ -56,22 +56,94 @@ const owners = ['Priya Shah', 'Marcus Lee', 'Dana Ortiz', 'Sam Iqbal'];
 // Local sample figures for the dashboard experiment.
 const statsByPeriod: Record<Period, Stat[]> = {
   'This week': [
-    { id: 'active', label: 'Active customers', value: '128', change: 2, note: 'vs last week' },
-    { id: 'mrr', label: 'Monthly recurring revenue', value: '$84.2k', change: 0.8, note: 'vs last week' },
-    { id: 'renewals', label: 'Renewals due', value: '3', change: -1, note: '1 at risk' },
-    { id: 'tickets', label: 'Open tickets', value: '14', change: -5, note: 'vs last week' },
+    {
+      id: 'active',
+      label: 'Active customers',
+      value: '128',
+      change: 2,
+      note: 'vs last week',
+    },
+    {
+      id: 'mrr',
+      label: 'Monthly recurring revenue',
+      value: '$84.2k',
+      change: 0.8,
+      note: 'vs last week',
+    },
+    {
+      id: 'renewals',
+      label: 'Renewals due',
+      value: '3',
+      change: -1,
+      note: '1 at risk',
+    },
+    {
+      id: 'tickets',
+      label: 'Open tickets',
+      value: '14',
+      change: -5,
+      note: 'vs last week',
+    },
   ],
   'This month': [
-    { id: 'active', label: 'Active customers', value: '128', change: 6, note: 'vs last month' },
-    { id: 'mrr', label: 'Monthly recurring revenue', value: '$84.2k', change: 3.1, note: 'vs last month' },
-    { id: 'renewals', label: 'Renewals due', value: '9', change: 2, note: '3 at risk' },
-    { id: 'tickets', label: 'Open tickets', value: '14', change: -9, note: 'vs last month' },
+    {
+      id: 'active',
+      label: 'Active customers',
+      value: '128',
+      change: 6,
+      note: 'vs last month',
+    },
+    {
+      id: 'mrr',
+      label: 'Monthly recurring revenue',
+      value: '$84.2k',
+      change: 3.1,
+      note: 'vs last month',
+    },
+    {
+      id: 'renewals',
+      label: 'Renewals due',
+      value: '9',
+      change: 2,
+      note: '3 at risk',
+    },
+    {
+      id: 'tickets',
+      label: 'Open tickets',
+      value: '14',
+      change: -9,
+      note: 'vs last month',
+    },
   ],
   'This quarter': [
-    { id: 'active', label: 'Active customers', value: '128', change: 17, note: 'vs last quarter' },
-    { id: 'mrr', label: 'Monthly recurring revenue', value: '$84.2k', change: 9.4, note: 'vs last quarter' },
-    { id: 'renewals', label: 'Renewals due', value: '27', change: 4, note: '6 at risk' },
-    { id: 'tickets', label: 'Open tickets', value: '14', change: -12, note: 'vs last quarter' },
+    {
+      id: 'active',
+      label: 'Active customers',
+      value: '128',
+      change: 17,
+      note: 'vs last quarter',
+    },
+    {
+      id: 'mrr',
+      label: 'Monthly recurring revenue',
+      value: '$84.2k',
+      change: 9.4,
+      note: 'vs last quarter',
+    },
+    {
+      id: 'renewals',
+      label: 'Renewals due',
+      value: '27',
+      change: 4,
+      note: '6 at risk',
+    },
+    {
+      id: 'tickets',
+      label: 'Open tickets',
+      value: '14',
+      change: -12,
+      note: 'vs last quarter',
+    },
   ],
 };
 
@@ -109,22 +181,116 @@ const typeColors: Record<Renewal['type'], string> = {
 };
 
 const renewals: Renewal[] = [
-  { id: 'r1', customer: 'Northwind Traders', type: 'Renewal', owner: 'Priya Shah', closes: '12 Sep', week: '8 Sep', value: 18400 },
-  { id: 'r2', customer: 'Lumen Health', type: 'Expansion', owner: 'Marcus Lee', closes: '15 Sep', week: '15 Sep', value: 7200 },
-  { id: 'r3', customer: 'Harbor Logistics', type: 'Renewal', owner: 'Dana Ortiz', closes: '18 Sep', week: '15 Sep', value: 12600 },
-  { id: 'r4', customer: 'Pinecrest Schools', type: 'Downgrade', owner: 'Sam Iqbal', closes: '19 Sep', week: '15 Sep', value: 3100 },
-  { id: 'r5', customer: 'Atlas Robotics', type: 'Expansion', owner: 'Priya Shah', closes: '22 Sep', week: '22 Sep', value: 9800 },
-  { id: 'r6', customer: 'Bluebird Media', type: 'Renewal', owner: 'Marcus Lee', closes: '24 Sep', week: '22 Sep', value: 5400 },
-  { id: 'r7', customer: 'Coastal Dental', type: 'Renewal', owner: 'Dana Ortiz', closes: '27 Sep', week: '22 Sep', value: 2900 },
-  { id: 'r8', customer: 'Summit Outfitters', type: 'Expansion', owner: 'Priya Shah', closes: '30 Sep', week: '29 Sep', value: 11300 },
+  {
+    id: 'r1',
+    customer: 'Northwind Traders',
+    type: 'Renewal',
+    owner: 'Priya Shah',
+    closes: '12 Sep',
+    week: '8 Sep',
+    value: 18400,
+  },
+  {
+    id: 'r2',
+    customer: 'Lumen Health',
+    type: 'Expansion',
+    owner: 'Marcus Lee',
+    closes: '15 Sep',
+    week: '15 Sep',
+    value: 7200,
+  },
+  {
+    id: 'r3',
+    customer: 'Harbor Logistics',
+    type: 'Renewal',
+    owner: 'Dana Ortiz',
+    closes: '18 Sep',
+    week: '15 Sep',
+    value: 12600,
+  },
+  {
+    id: 'r4',
+    customer: 'Pinecrest Schools',
+    type: 'Downgrade',
+    owner: 'Sam Iqbal',
+    closes: '19 Sep',
+    week: '15 Sep',
+    value: 3100,
+  },
+  {
+    id: 'r5',
+    customer: 'Atlas Robotics',
+    type: 'Expansion',
+    owner: 'Priya Shah',
+    closes: '22 Sep',
+    week: '22 Sep',
+    value: 9800,
+  },
+  {
+    id: 'r6',
+    customer: 'Bluebird Media',
+    type: 'Renewal',
+    owner: 'Marcus Lee',
+    closes: '24 Sep',
+    week: '22 Sep',
+    value: 5400,
+  },
+  {
+    id: 'r7',
+    customer: 'Coastal Dental',
+    type: 'Renewal',
+    owner: 'Dana Ortiz',
+    closes: '27 Sep',
+    week: '22 Sep',
+    value: 2900,
+  },
+  {
+    id: 'r8',
+    customer: 'Summit Outfitters',
+    type: 'Expansion',
+    owner: 'Priya Shah',
+    closes: '30 Sep',
+    week: '29 Sep',
+    value: 11300,
+  },
 ];
 
 const attention: Attention[] = [
-  { id: 'a1', customer: 'Harbor Logistics', reason: 'Renewal unsigned, 9 days left', severity: 'High', owner: 'Dana Ortiz' },
-  { id: 'a2', customer: 'Pinecrest Schools', reason: 'Requested seat reduction', severity: 'High', owner: 'Sam Iqbal' },
-  { id: 'a3', customer: 'Bluebird Media', reason: 'Two escalated tickets this week', severity: 'Medium', owner: 'Marcus Lee' },
-  { id: 'a4', customer: 'Coastal Dental', reason: 'No login in 21 days', severity: 'Medium', owner: 'Dana Ortiz' },
-  { id: 'a5', customer: 'Atlas Robotics', reason: 'Invoice overdue by 6 days', severity: 'Low', owner: 'Priya Shah' },
+  {
+    id: 'a1',
+    customer: 'Harbor Logistics',
+    reason: 'Renewal unsigned, 9 days left',
+    severity: 'High',
+    owner: 'Dana Ortiz',
+  },
+  {
+    id: 'a2',
+    customer: 'Pinecrest Schools',
+    reason: 'Requested seat reduction',
+    severity: 'High',
+    owner: 'Sam Iqbal',
+  },
+  {
+    id: 'a3',
+    customer: 'Bluebird Media',
+    reason: 'Two escalated tickets this week',
+    severity: 'Medium',
+    owner: 'Marcus Lee',
+  },
+  {
+    id: 'a4',
+    customer: 'Coastal Dental',
+    reason: 'No login in 21 days',
+    severity: 'Medium',
+    owner: 'Dana Ortiz',
+  },
+  {
+    id: 'a5',
+    customer: 'Atlas Robotics',
+    reason: 'Invoice overdue by 6 days',
+    severity: 'Low',
+    owner: 'Priya Shah',
+  },
 ];
 
 const columns: TexoDataTableColumn[] = [
@@ -265,7 +431,11 @@ function MrrChart({ period }: { period: Period }) {
             {`$${first}k to $${last}k, ${period.toLowerCase()}`}
           </BaseText>
         </BaseGroup>
-        <Chart ariaLabel={`Monthly recurring revenue, ${period}`} definition={definition} height={220} />
+        <Chart
+          ariaLabel={`Monthly recurring revenue, ${period}`}
+          definition={definition}
+          height={220}
+        />
       </BaseStack>
     </BaseCard>
   );
@@ -273,10 +443,17 @@ function MrrChart({ period }: { period: Period }) {
 
 function PipelineChart({ rows }: { rows: Renewal[] }) {
   const definition = useMemo(() => {
-    const totals = new Map<string, { week: string; type: Renewal['type']; value: number }>();
+    const totals = new Map<
+      string,
+      { week: string; type: Renewal['type']; value: number }
+    >();
     for (const row of rows) {
       const key = `${row.week}/${row.type}`;
-      const cell = totals.get(key) ?? { week: row.week, type: row.type, value: 0 };
+      const cell = totals.get(key) ?? {
+        week: row.week,
+        type: row.type,
+        value: 0,
+      };
       cell.value += row.value;
       totals.set(key, cell);
     }
@@ -324,7 +501,10 @@ function PipelineChart({ rows }: { rows: Renewal[] }) {
           <BaseGroup gap="md">
             {types.map((type) => (
               <BaseGroup key={type} gap={6} wrap="nowrap">
-                <span className={classes.dot} style={{ background: typeColors[type] }} />
+                <span
+                  className={classes.dot}
+                  style={{ background: typeColors[type] }}
+                />
                 <BaseText size="xs" c="dimmed">
                   {type}
                 </BaseText>
@@ -337,7 +517,11 @@ function PipelineChart({ rows }: { rows: Renewal[] }) {
             No renewals for this owner.
           </BaseText>
         ) : (
-          <Chart ariaLabel="Pipeline value by close week and type" definition={definition} height={220} />
+          <Chart
+            ariaLabel="Pipeline value by close week and type"
+            definition={definition}
+            height={220}
+          />
         )}
       </BaseStack>
     </BaseCard>
@@ -366,191 +550,204 @@ export default function DashboardPage() {
 
   return (
     <>
-    <ListPageLayout
-      title="Dashboard"
-      description="Account health, renewals, and the customers that need a hand this period."
-      filters={
-        <BaseGroup justify="space-between" gap="md">
-          <BaseGroup gap="sm">
-            <BaseSelect
-              aria-label="Period"
-              data={periods}
-              value={period}
-              onChange={(value) => value && setPeriod(value as Period)}
-              allowDeselect={false}
-              w={160}
-              data-target="period"
-              data-target-label="Period"
-            />
-            <BaseSelect
-              aria-label="Account owner"
-              data={['All owners', ...owners]}
-              value={owner}
-              onChange={(value) => value && setOwner(value)}
-              allowDeselect={false}
-              w={180}
-              data-target="owner"
-              data-target-label="Owner filter"
-            />
-          </BaseGroup>
-          <BaseText size="xs" c="dimmed">
-            Sample data, updated 9 Sep at 08:00
-          </BaseText>
-        </BaseGroup>
-      }
-    >
-      <div className={classes.stats} data-target="stats" data-target-label="Stats">
-        {statsByPeriod[period].map((stat) => (
-          <StatCard key={stat.id} stat={stat} />
-        ))}
-      </div>
-      <div className={classes.charts} data-target="charts" data-target-label="Charts">
-        <MrrChart period={period} />
-        <PipelineChart rows={rows} />
-      </div>
-      <div className={classes.columns}>
-        <BaseCard
-          withBorder
-          padding="lg"
-          className={classes.card}
-          data-target="renewals"
-          data-target-label="Upcoming renewals"
-        >
-          <BaseStack gap="md">
-            <BaseGroup justify="space-between" align="baseline">
-              <BaseTitle order={2} size="h4">
-                Upcoming renewals
-              </BaseTitle>
-              <BaseText size="sm" c="dimmed" role="status">
-                {rows.length} deals, {currency.format(pipeline)}
-              </BaseText>
+      <ListPageLayout
+        title="Dashboard"
+        description="Account health, renewals, and the customers that need a hand this period."
+        filters={
+          <BaseGroup justify="space-between" gap="md">
+            <BaseGroup gap="sm">
+              <BaseSelect
+                aria-label="Period"
+                data={periods}
+                value={period}
+                onChange={(value) => value && setPeriod(value as Period)}
+                allowDeselect={false}
+                w={160}
+                data-target="period"
+                data-target-label="Period"
+              />
+              <BaseSelect
+                aria-label="Account owner"
+                data={['All owners', ...owners]}
+                value={owner}
+                onChange={(value) => value && setOwner(value)}
+                allowDeselect={false}
+                w={180}
+                data-target="owner"
+                data-target-label="Owner filter"
+              />
             </BaseGroup>
-            <div
-              className={classes.table}
-              data-target="table"
-              data-target-label="Renewals table"
-            >
-              <TexoDataTable
-                columns={columns}
-                rows={rows}
-                onOpen={(renewal) => {
-                  setSelected(renewal);
-                  setOpened(true);
-                }}
-                renderCell={(column, value, row) => {
-                  if (column.key === 'customer')
+            <BaseText size="xs" c="dimmed">
+              Sample data, updated 9 Sep at 08:00
+            </BaseText>
+          </BaseGroup>
+        }
+      >
+        <div
+          className={classes.stats}
+          data-target="stats"
+          data-target-label="Stats"
+        >
+          {statsByPeriod[period].map((stat) => (
+            <StatCard key={stat.id} stat={stat} />
+          ))}
+        </div>
+        <div
+          className={classes.charts}
+          data-target="charts"
+          data-target-label="Charts"
+        >
+          <MrrChart period={period} />
+          <PipelineChart rows={rows} />
+        </div>
+        <div className={classes.columns}>
+          <BaseCard
+            withBorder
+            padding="lg"
+            className={classes.card}
+            data-target="renewals"
+            data-target-label="Upcoming renewals"
+          >
+            <BaseStack gap="md">
+              <BaseGroup justify="space-between" align="baseline">
+                <BaseTitle order={2} size="h4">
+                  Upcoming renewals
+                </BaseTitle>
+                <BaseText size="sm" c="dimmed" role="status">
+                  {rows.length} deals, {currency.format(pipeline)}
+                </BaseText>
+              </BaseGroup>
+              <div
+                className={classes.table}
+                data-target="table"
+                data-target-label="Renewals table"
+              >
+                <TexoDataTable
+                  columns={columns}
+                  rows={rows}
+                  onOpen={(renewal) => {
+                    setSelected(renewal);
+                    setOpened(true);
+                  }}
+                  renderCell={(column, value, row) => {
+                    if (column.key === 'customer')
+                      return (
+                        <BaseText size="sm" fw={500} truncate>
+                          {row.customer}
+                        </BaseText>
+                      );
+                    if (column.key === 'type')
+                      return <TypeBadge value={row.type} />;
+                    if (column.key === 'value')
+                      return (
+                        <BaseText size="sm">
+                          {currency.format(row.value)}
+                        </BaseText>
+                      );
                     return (
-                      <BaseText size="sm" fw={500} truncate>
-                        {row.customer}
+                      <BaseText size="sm" truncate>
+                        {String(value)}
                       </BaseText>
                     );
-                  if (column.key === 'type') return <TypeBadge value={row.type} />;
-                  if (column.key === 'value')
-                    return <BaseText size="sm">{currency.format(row.value)}</BaseText>;
-                  return (
-                    <BaseText size="sm" truncate>
-                      {String(value)}
-                    </BaseText>
-                  );
-                }}
-                emptyLabel={
-                  <BaseText size="sm">No renewals for this owner.</BaseText>
-                }
-              />
-            </div>
-          </BaseStack>
-        </BaseCard>
-        <BaseStack gap="md">
-          <BaseCard
-            withBorder
-            padding="lg"
-            className={classes.card}
-            data-target="attention"
-            data-target-label="Needs attention"
-          >
-            <BaseStack gap="md">
-              <BaseTitle order={2} size="h4">
-                Needs attention
-              </BaseTitle>
-              {flagged.length === 0 ? (
-                <BaseText size="sm" c="dimmed">
-                  Nothing flagged for this owner.
-                </BaseText>
-              ) : (
-                <ul className={classes.list}>
-                  {flagged.map((item) => (
-                    <li
-                      key={item.id}
-                      data-target="flag"
-                      data-target-label="Flagged customer"
-                      data-record={item.id}
-                      data-record-label={item.customer}
-                    >
-                      <BaseStack gap={2} style={{ minWidth: 0 }}>
-                        <BaseText size="sm" fw={500} truncate>
-                          {item.customer}
-                        </BaseText>
-                        <BaseText size="xs" c="dimmed" truncate>
-                          {item.reason}
-                        </BaseText>
-                      </BaseStack>
-                      <SeverityBadge value={item.severity} />
-                    </li>
-                  ))}
-                </ul>
-              )}
+                  }}
+                  emptyLabel={
+                    <BaseText size="sm">No renewals for this owner.</BaseText>
+                  }
+                />
+              </div>
             </BaseStack>
           </BaseCard>
-          <BaseCard
-            withBorder
-            padding="lg"
-            className={classes.card}
-            data-target="workload"
-            data-target-label="Renewals by owner"
-          >
-            <BaseStack gap="md">
-              <BaseTitle order={2} size="h4">
-                Renewals by owner
-              </BaseTitle>
-              <BaseStack gap="sm">
-                {byOwner.map((entry) => (
-                  <BaseStack
-                    key={entry.name}
-                    gap={4}
-                    data-target="bar"
-                    data-target-label="Owner bar"
-                    data-record={entry.name}
-                    data-record-label={entry.name}
-                  >
-                    <BaseGroup justify="space-between" wrap="nowrap">
-                      <BaseText size="sm" truncate>
-                        {entry.name}
-                      </BaseText>
-                      <BaseText size="sm" c="dimmed">
-                        {entry.count}
-                      </BaseText>
-                    </BaseGroup>
-                    <div
-                      className={classes.track}
-                      role="meter"
-                      aria-label={`${entry.name} renewals`}
-                      aria-valuenow={entry.count}
-                      aria-valuemin={0}
-                      aria-valuemax={most}
-                    >
-                      <div
-                        className={classes.fill}
-                        style={{ width: `${(entry.count / most) * 100}%` }}
-                      />
-                    </div>
-                  </BaseStack>
-                ))}
+          <BaseStack gap="md">
+            <BaseCard
+              withBorder
+              padding="lg"
+              className={classes.card}
+              data-target="attention"
+              data-target-label="Needs attention"
+            >
+              <BaseStack gap="md">
+                <BaseTitle order={2} size="h4">
+                  Needs attention
+                </BaseTitle>
+                {flagged.length === 0 ? (
+                  <BaseText size="sm" c="dimmed">
+                    Nothing flagged for this owner.
+                  </BaseText>
+                ) : (
+                  <ul className={classes.list}>
+                    {flagged.map((item) => (
+                      <li
+                        key={item.id}
+                        data-target="flag"
+                        data-target-label="Flagged customer"
+                        data-record={item.id}
+                        data-record-label={item.customer}
+                      >
+                        <BaseStack gap={2} style={{ minWidth: 0 }}>
+                          <BaseText size="sm" fw={500} truncate>
+                            {item.customer}
+                          </BaseText>
+                          <BaseText size="xs" c="dimmed" truncate>
+                            {item.reason}
+                          </BaseText>
+                        </BaseStack>
+                        <SeverityBadge value={item.severity} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </BaseStack>
-            </BaseStack>
-          </BaseCard>
-        </BaseStack>
-      </div>
-    </ListPageLayout>
+            </BaseCard>
+            <BaseCard
+              withBorder
+              padding="lg"
+              className={classes.card}
+              data-target="workload"
+              data-target-label="Renewals by owner"
+            >
+              <BaseStack gap="md">
+                <BaseTitle order={2} size="h4">
+                  Renewals by owner
+                </BaseTitle>
+                <BaseStack gap="sm">
+                  {byOwner.map((entry) => (
+                    <BaseStack
+                      key={entry.name}
+                      gap={4}
+                      data-target="bar"
+                      data-target-label="Owner bar"
+                      data-record={entry.name}
+                      data-record-label={entry.name}
+                    >
+                      <BaseGroup justify="space-between" wrap="nowrap">
+                        <BaseText size="sm" truncate>
+                          {entry.name}
+                        </BaseText>
+                        <BaseText size="sm" c="dimmed">
+                          {entry.count}
+                        </BaseText>
+                      </BaseGroup>
+                      <div
+                        className={classes.track}
+                        role="meter"
+                        aria-label={`${entry.name} renewals`}
+                        aria-valuenow={entry.count}
+                        aria-valuemin={0}
+                        aria-valuemax={most}
+                      >
+                        <div
+                          className={classes.fill}
+                          style={{ width: `${(entry.count / most) * 100}%` }}
+                        />
+                      </div>
+                    </BaseStack>
+                  ))}
+                </BaseStack>
+              </BaseStack>
+            </BaseCard>
+          </BaseStack>
+        </div>
+      </ListPageLayout>
       <BaseDrawer
         opened={opened}
         onClose={() => setOpened(false)}
@@ -569,25 +766,49 @@ export default function DashboardPage() {
             data-record-label={selected.customer}
           >
             <BaseStack gap={8}>
-              <BaseTitle order={2} size="h3">{selected.customer}</BaseTitle>
-              <BaseGroup><TypeBadge value={selected.type} /></BaseGroup>
-              <BaseText size="xs" c="dimmed">Sample data</BaseText>
+              <BaseTitle order={2} size="h3">
+                {selected.customer}
+              </BaseTitle>
+              <BaseGroup>
+                <TypeBadge value={selected.type} />
+              </BaseGroup>
+              <BaseText size="xs" c="dimmed">
+                Sample data
+              </BaseText>
             </BaseStack>
             <dl className={layoutClasses.details}>
-              <div><dt>Account owner</dt><dd>{selected.owner}</dd></div>
-              <div><dt>Deal value</dt><dd>{currency.format(selected.value)}</dd></div>
-              <div><dt>Expected close</dt><dd>{selected.closes}</dd></div>
-              <div><dt>Pipeline week</dt><dd>Week of {selected.week}</dd></div>
+              <div>
+                <dt>Account owner</dt>
+                <dd>{selected.owner}</dd>
+              </div>
+              <div>
+                <dt>Deal value</dt>
+                <dd>{currency.format(selected.value)}</dd>
+              </div>
+              <div>
+                <dt>Expected close</dt>
+                <dd>{selected.closes}</dd>
+              </div>
+              <div>
+                <dt>Pipeline week</dt>
+                <dd>Week of {selected.week}</dd>
+              </div>
             </dl>
             <BaseStack gap={8}>
-              <BaseTitle order={3} size="h5">Account attention</BaseTitle>
+              <BaseTitle order={3} size="h5">
+                Account attention
+              </BaseTitle>
               {selectedAttention ? (
                 <>
-                  <BaseGroup><SeverityBadge value={selectedAttention.severity} /></BaseGroup>
+                  <BaseGroup>
+                    <SeverityBadge value={selectedAttention.severity} />
+                  </BaseGroup>
                   <BaseText size="sm">{selectedAttention.reason}</BaseText>
                 </>
               ) : (
-                <BaseText size="sm" c="dimmed">No attention flags in the sample data.</BaseText>
+                <BaseText size="sm" c="dimmed">
+                  No attention flags in the sample data.
+                </BaseText>
               )}
             </BaseStack>
           </BaseStack>

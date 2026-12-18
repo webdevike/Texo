@@ -42,7 +42,9 @@
     "        roundCaps",
     "        valueFormatter={(v) => `${v}%`}",
     "      />",
-    "      <BaseText size=\"sm\" c=\"dimmed\">Orders delivered on time, goal 75%</BaseText>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        Orders delivered on time, goal 75%",
+    "      </BaseText>",
     "    </BaseStack>",
     "  );",
     "}"

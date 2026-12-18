@@ -51,7 +51,12 @@
     "      <BaseText size=\"sm\" c=\"dimmed\">",
     "        {from}-{Math.min(from + 24, 284)} of 284 orders",
     "      </BaseText>",
-    "      <BasePagination total={12} value={state.page} onChange={(page) => setState({ page })} size=\"sm\" />",
+    "      <BasePagination",
+    "        total={12}",
+    "        value={state.page}",
+    "        onChange={(page) => setState({ page })}",
+    "        size=\"sm\"",
+    "      />",
     "    </BaseGroup>",
     "  );",
     "}"

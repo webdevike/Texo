@@ -27,7 +27,10 @@ export const allowedImports = createRule<Options, MessageIds>({
   name: 'allowed-imports',
   meta: {
     type: 'problem',
-    docs: { description: 'Only import Texo UI, Mantine, Tabler icons, React and the app API client.' },
+    docs: {
+      description:
+        'Only import Texo UI, Mantine, Tabler icons, React and the app API client.',
+    },
     schema: [
       {
         type: 'object',
@@ -40,22 +43,40 @@ export const allowedImports = createRule<Options, MessageIds>({
       },
     ],
     messages: {
-      notAllowed: "'{{specifier}}' is not allowed here. Import only from: {{allowed}}.",
-      dynamicImport: 'Dynamic import() is not allowed. Use a static import from: {{allowed}}.',
-      require: 'require() is not allowed. Use a static import from: {{allowed}}.',
+      notAllowed:
+        "'{{specifier}}' is not allowed here. Import only from: {{allowed}}.",
+      dynamicImport:
+        'Dynamic import() is not allowed. Use a static import from: {{allowed}}.',
+      require:
+        'require() is not allowed. Use a static import from: {{allowed}}.',
     },
   },
   defaultOptions: [{ api: [], allowRelative: true, extra: [] }],
   create(context, [options]) {
     const allowRelative = options.allowRelative ?? true;
-    const allowed = new Set<string>([...TEXO_ALLOWED_IMPORTS, ...(options.api ?? []), ...(options.extra ?? [])]);
-    const allowedText = [...allowed, ...(allowRelative ? ['relative files (./, ../)'] : [])].join(', ');
+    const allowed = new Set<string>([
+      ...TEXO_ALLOWED_IMPORTS,
+      ...(options.api ?? []),
+      ...(options.extra ?? []),
+    ]);
+    const allowedText = [
+      ...allowed,
+      ...(allowRelative ? ['relative files (./, ../)'] : []),
+    ].join(', ');
 
     const check = (source: TSESTree.StringLiteral) => {
       const specifier = source.value;
-      const relative = specifier === '.' || specifier === '..' || specifier.startsWith('./') || specifier.startsWith('../');
+      const relative =
+        specifier === '.' ||
+        specifier === '..' ||
+        specifier.startsWith('./') ||
+        specifier.startsWith('../');
       if (allowed.has(specifier) || (allowRelative && relative)) return;
-      context.report({ node: source, messageId: 'notAllowed', data: { specifier, allowed: allowedText } });
+      context.report({
+        node: source,
+        messageId: 'notAllowed',
+        data: { specifier, allowed: allowedText },
+      });
     };
 
     return {
@@ -66,13 +87,29 @@ export const allowedImports = createRule<Options, MessageIds>({
       ExportAllDeclaration: (node) => check(node.source),
       TSImportEqualsDeclaration: (node) => {
         if (node.moduleReference.type === 'TSExternalModuleReference') {
-          context.report({ node, messageId: 'require', data: { allowed: allowedText } });
+          context.report({
+            node,
+            messageId: 'require',
+            data: { allowed: allowedText },
+          });
         }
       },
-      ImportExpression: (node) => context.report({ node, messageId: 'dynamicImport', data: { allowed: allowedText } }),
+      ImportExpression: (node) =>
+        context.report({
+          node,
+          messageId: 'dynamicImport',
+          data: { allowed: allowedText },
+        }),
       CallExpression: (node) => {
-        if (node.callee.type === 'Identifier' && node.callee.name === 'require') {
-          context.report({ node, messageId: 'require', data: { allowed: allowedText } });
+        if (
+          node.callee.type === 'Identifier' &&
+          node.callee.name === 'require'
+        ) {
+          context.report({
+            node,
+            messageId: 'require',
+            data: { allowed: allowedText },
+          });
         }
       },
     };

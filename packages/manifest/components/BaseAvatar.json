@@ -36,7 +36,9 @@
     "        <BaseAvatar name=\"Priya Shah\" color=\"initials\" />",
     "        <BaseAvatar>+4</BaseAvatar>",
     "      </BaseAvatar.Group>",
-    "      <BaseText size=\"sm\" c=\"dimmed\">7 reps on Shipment 12</BaseText>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        7 reps on Shipment 12",
+    "      </BaseText>",
     "    </BaseGroup>",
     "  );",
     "}"

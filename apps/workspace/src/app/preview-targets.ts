@@ -19,20 +19,31 @@ export function describePreviewTarget(element: Element, content: Element) {
 }
 
 /** Read at send time: preview interactions need not rerender the host app. */
-export function collectPreviewTargets(frame: HTMLIFrameElement | null): AgentTarget[] {
+export function collectPreviewTargets(
+  frame: HTMLIFrameElement | null,
+): AgentTarget[] {
   const document = frame?.contentDocument;
   const view = document?.defaultView;
   if (!document?.body || !view) return [];
   const seen = new Set<string>();
   const targets: AgentTarget[] = [];
-  for (const element of document.body.querySelectorAll<HTMLElement>('[data-target]')) {
+  for (const element of document.body.querySelectorAll<HTMLElement>(
+    '[data-target]',
+  )) {
     const rect = element.getBoundingClientRect();
     if (
-      !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) ||
-      rect.width <= 0 || rect.height <= 0 ||
-      rect.bottom <= 0 || rect.right <= 0 ||
-      rect.top >= view.innerHeight || rect.left >= view.innerWidth
-    ) continue;
+      !element.checkVisibility({
+        checkOpacity: true,
+        checkVisibilityCSS: true,
+      }) ||
+      rect.width <= 0 ||
+      rect.height <= 0 ||
+      rect.bottom <= 0 ||
+      rect.right <= 0 ||
+      rect.top >= view.innerHeight ||
+      rect.left >= view.innerWidth
+    )
+      continue;
     const target = describePreviewTarget(element, document.body);
     const identity = JSON.stringify([target.target, target.record]);
     if (!target.target || seen.has(identity)) continue;

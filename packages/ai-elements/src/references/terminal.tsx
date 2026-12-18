@@ -1,7 +1,21 @@
 // Adapted from shadcn/ui AI Elements Terminal (https://ui.shadcn.com/docs/ai-elements/base/terminal), MIT, Copyright (c) 2023 shadcn. See NOTICE.md.
 import { IconCheck, IconCopy, IconTerminal2 } from '@tabler/icons-react';
-import { BaseActionIcon, BaseBadge, BaseBox, BaseCopyButton, BaseGroup, BaseText, BaseTooltip } from '@texo/ui';
-import { useCallback, useRef, useState, type ReactNode, type UIEvent } from 'react';
+import {
+  BaseActionIcon,
+  BaseBadge,
+  BaseBox,
+  BaseCopyButton,
+  BaseGroup,
+  BaseText,
+  BaseTooltip,
+} from '@texo/ui';
+import {
+  useCallback,
+  useRef,
+  useState,
+  type ReactNode,
+  type UIEvent,
+} from 'react';
 
 import { TexoTraceStep } from '../trace';
 import classes from './references.module.css';
@@ -35,7 +49,21 @@ export interface TexoTerminalProps {
 // How close to the end (in px) still counts as reading the latest output.
 const NEAR_END = 24;
 
-function TerminalPanel({ command, text, streaming, exitCode, duration, maxHeight }: { command: string; text: string; streaming: boolean; exitCode?: number; duration?: string; maxHeight: number }) {
+function TerminalPanel({
+  command,
+  text,
+  streaming,
+  exitCode,
+  duration,
+  maxHeight,
+}: {
+  command: string;
+  text: string;
+  streaming: boolean;
+  exitCode?: number;
+  duration?: string;
+  maxHeight: number;
+}) {
   const viewport = useRef<HTMLPreElement>(null);
   const following = useRef(true);
   // While the command streams, keep the newest line in view unless the reader scrolled up.
@@ -53,11 +81,19 @@ function TerminalPanel({ command, text, streaming, exitCode, duration, maxHeight
   );
   const onScroll = (event: UIEvent<HTMLElement>) => {
     const el = event.currentTarget;
-    following.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_END;
+    following.current =
+      el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_END;
   };
   return (
     <BaseBox className={classes.panel}>
-      <BaseGroup justify="space-between" gap="xs" px="sm" py="2xs" wrap="nowrap" className={classes.panelHeader}>
+      <BaseGroup
+        justify="space-between"
+        gap="xs"
+        px="sm"
+        py="2xs"
+        wrap="nowrap"
+        className={classes.panelHeader}
+      >
         <BaseText size="xs" ff="monospace" truncate>
           <BaseText span inherit c="dimmed" aria-hidden>
             ${' '}
@@ -76,15 +112,30 @@ function TerminalPanel({ command, text, streaming, exitCode, duration, maxHeight
             </BaseBadge>
           ) : (
             exitCode !== undefined && (
-              <BaseBadge variant="light" color={exitCode === 0 ? 'teal' : 'red'} size="sm">
+              <BaseBadge
+                variant="light"
+                color={exitCode === 0 ? 'teal' : 'red'}
+                size="sm"
+              >
                 Exit {exitCode}
               </BaseBadge>
             )
           )}
           <BaseCopyButton value={text} timeout={1500}>
             {({ copied, copy }) => (
-              <BaseTooltip label={copied ? 'Copied' : 'Copy output'} withArrow position="left">
-                <BaseActionIcon variant="subtle" color={copied ? 'teal' : 'gray'} size="md" onClick={copy} aria-label={copied ? 'Copied' : 'Copy output'} disabled={!text}>
+              <BaseTooltip
+                label={copied ? 'Copied' : 'Copy output'}
+                withArrow
+                position="left"
+              >
+                <BaseActionIcon
+                  variant="subtle"
+                  color={copied ? 'teal' : 'gray'}
+                  size="md"
+                  onClick={copy}
+                  aria-label={copied ? 'Copied' : 'Copy output'}
+                  disabled={!text}
+                >
                   {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
                 </BaseActionIcon>
               </BaseTooltip>
@@ -103,7 +154,12 @@ function TerminalPanel({ command, text, streaming, exitCode, duration, maxHeight
         py="xs"
         className={classes.output}
       >
-        <BaseBox component="code" ref={follow} display="block" c={text ? undefined : 'dimmed'}>
+        <BaseBox
+          component="code"
+          ref={follow}
+          display="block"
+          c={text ? undefined : 'dimmed'}
+        >
           {text || (streaming ? 'Waiting for output' : 'No output')}
         </BaseBox>
       </BaseBox>
@@ -112,18 +168,46 @@ function TerminalPanel({ command, text, streaming, exitCode, duration, maxHeight
 }
 
 /** A command the agent runs, with its exit status and its output as it streams, on a trace line or as a panel. */
-export function TexoTerminal({ command, output = '', streaming = false, exitCode, duration, variant = 'step', title, maxHeight = 256, defaultOpen = false, open, onOpenChange }: TexoTerminalProps) {
+export function TexoTerminal({
+  command,
+  output = '',
+  streaming = false,
+  exitCode,
+  duration,
+  variant = 'step',
+  title,
+  maxHeight = 256,
+  defaultOpen = false,
+  open,
+  onOpenChange,
+}: TexoTerminalProps) {
   const text = stripTexoAnsi(output);
   const [userOpen, setUserOpen] = useState<boolean>();
   // Open the line once the first output streams in, then leave it to the reader.
   const [autoOpened, setAutoOpened] = useState(false);
   if (streaming && text && !autoOpened) setAutoOpened(true);
-  const time = duration === undefined ? undefined : formatTexoDuration(duration);
-  const panel = <TerminalPanel command={command} text={text} streaming={streaming} exitCode={exitCode} duration={variant === 'panel' ? time : undefined} maxHeight={maxHeight} />;
+  const time =
+    duration === undefined ? undefined : formatTexoDuration(duration);
+  const panel = (
+    <TerminalPanel
+      command={command}
+      text={text}
+      streaming={streaming}
+      exitCode={exitCode}
+      duration={variant === 'panel' ? time : undefined}
+      maxHeight={maxHeight}
+    />
+  );
   if (variant === 'panel') return panel;
   const failed = !streaming && exitCode !== undefined && exitCode !== 0;
   const status = streaming ? 'running' : failed ? 'error' : 'done';
-  const heading = title ?? (streaming ? `Running ${command}` : failed ? `${command} exited with code ${exitCode}` : `Ran ${command}`);
+  const heading =
+    title ??
+    (streaming
+      ? `Running ${command}`
+      : failed
+        ? `${command} exited with code ${exitCode}`
+        : `Ran ${command}`);
   return (
     <TexoTraceStep
       icon={<IconTerminal2 size={16} />}

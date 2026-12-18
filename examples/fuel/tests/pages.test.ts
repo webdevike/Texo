@@ -1,40 +1,69 @@
 // Pages with URLs on the fleet fuel app: scoped reads by id, an ask that adds a detail page, Promote of a new page,
 // and the built app in Chromium (deep link, reload, links, back, not found). Layer files are written to a throwaway
 // copy of the app inside this folder (so its imports resolve), never to the app itself.
-import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { chromium } from 'playwright'
-import { createTableApi } from '@texo/platform/api'
-import { buildLayers } from '@texo/platform/build'
-import { createGuard } from '@texo/platform/guard'
-import { memoryD1 } from '@texo/platform/testing'
-import { changeFiles, promoteCandidate, type Agent } from '@texo/platform/watch'
-import { createWorker } from '@texo/platform/worker'
-import app from '../texo.app'
-import { config } from '../config/tables.gen'
+import { afterAll, beforeAll, expect, test } from 'bun:test';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { chromium } from 'playwright';
+import { createTableApi } from '@texo/platform/api';
+import { buildLayers } from '@texo/platform/build';
+import { createGuard } from '@texo/platform/guard';
+import { memoryD1 } from '@texo/platform/testing';
+import {
+  changeFiles,
+  promoteCandidate,
+  type Agent,
+} from '@texo/platform/watch';
+import { createWorker } from '@texo/platform/worker';
+import app from '../texo.app';
+import { config } from '../config/tables.gen';
 
-const appDir = new URL('..', import.meta.url).pathname
-const copy = mkdtempSync(appDir + '.test-') + '/'
-for (const path of ['texo.app.ts', 'api.gen.ts', 'config', 'migrations', 'base', 'users']) cpSync(appDir + path, copy + path, { recursive: true })
-const guard = createGuard(app, copy)
-const db = memoryD1(appDir)
-const tableApi = createTableApi(app, config)
+const appDir = new URL('..', import.meta.url).pathname;
+const copy = mkdtempSync(appDir + '.test-') + '/';
+for (const path of [
+  'texo.app.ts',
+  'api.gen.ts',
+  'config',
+  'migrations',
+  'base',
+  'users',
+])
+  cpSync(appDir + path, copy + path, { recursive: true });
+const guard = createGuard(app, copy);
+const db = memoryD1(appDir);
+const tableApi = createTableApi(app, config);
 const write = (files: Record<string, string | null>) => {
   for (const [path, source] of Object.entries(files)) {
-    if (source === null) rmSync(copy + path)
-    else writeFileSync(copy + path, source)
+    if (source === null) rmSync(copy + path);
+    else writeFileSync(copy + path, source);
   }
-}
-beforeAll(() => process.chdir(copy)) // the watcher and the build work relative to the app
-afterAll(() => { process.chdir(appDir); rmSync(copy, { recursive: true, force: true }) })
+};
+beforeAll(() => process.chdir(copy)); // the watcher and the build work relative to the app
+afterAll(() => {
+  process.chdir(appDir);
+  rmSync(copy, { recursive: true, force: true });
+});
 
-type Page<T> = { rows: T[] }
-type Truck = { id: number, name: string, dispatcher: string }
+type Page<T> = { rows: T[] };
+type Truck = { id: number; name: string; dispatcher: string };
 async function get(user: string, path: string) {
-  return tableApi(new Request('https://app.test/api/t/' + path, { headers: { 'X-User': user } }), db, path.split('?')[0]!)
+  return tableApi(
+    new Request('https://app.test/api/t/' + path, {
+      headers: { 'X-User': user },
+    }),
+    db,
+    path.split('?')[0]!,
+  );
 }
-const all: Page<Truck> = await (await get('dana', 'trucks')).json()
-const samTruck = all.rows.find(t => t.dispatcher === 'Sam')!, raeTruck = all.rows.find(t => t.dispatcher === 'Rae')!
+const all: Page<Truck> = await (await get('dana', 'trucks')).json();
+const samTruck = all.rows.find((t) => t.dispatcher === 'Sam')!,
+  raeTruck = all.rows.find((t) => t.dispatcher === 'Rae')!;
 
 const detail = `import { BaseStack, BaseText, BaseTitle } from '@texo/ui'
 import { Link, useParams, useRow, useRows } from '@fuel/api'
@@ -47,7 +76,7 @@ export default function TruckDetail() {
   if (!truck) return <BaseStack gap="xs"><BaseTitle order={2}>Truck not found</BaseTitle><Link to="/trucks">All trucks</Link></BaseStack>
   return <BaseStack gap="xs"><BaseTitle order={2}>Truck {truck.name}</BaseTitle><BaseText>{invoices.length} invoices</BaseText><Link to="/trucks">All trucks</Link></BaseStack>
 }
-`
+`;
 const list = `import { BaseStack, BaseTitle } from '@texo/ui'
 import { Link, useRows } from '@fuel/api'
 
@@ -55,106 +84,193 @@ export default function Trucks() {
   const { data: trucks = [] } = useRows('trucks', { mine: true })
   return <BaseStack gap="xs"><BaseTitle order={2}>My trucks</BaseTitle>{trucks.map(t => <Link key={t.id} to="/trucks/:id" params={{ id: t.id }}>{t.name}</Link>)}</BaseStack>
 }
-`
-const manifest = (file = 'TruckDetail') => JSON.stringify([{ path: '/trucks/:id', file, title: 'Truck' }], null, 2)
+`;
+const manifest = (file = 'TruckDetail') =>
+  JSON.stringify([{ path: '/trucks/:id', file, title: 'Truck' }], null, 2);
 
 test('a read by id stays in the viewer scope: an out-of-scope or unknown id is not found', async () => {
-  expect((await get('sam', `trucks/${samTruck.id}`)).status).toBe(200)
-  expect((await get('sam', `trucks/${raeTruck.id}`)).status).toBe(404)
-  expect((await get('dana', `trucks/${raeTruck.id}`)).status).toBe(200)
-  for (const id of ['0', '9999', '1 OR 1=1', '-1']) expect((await get('dana', `trucks/${id}`)).status).toBe(404)
+  expect((await get('sam', `trucks/${samTruck.id}`)).status).toBe(200);
+  expect((await get('sam', `trucks/${raeTruck.id}`)).status).toBe(404);
+  expect((await get('dana', `trucks/${raeTruck.id}`)).status).toBe(200);
+  for (const id of ['0', '9999', '1 OR 1=1', '-1'])
+    expect((await get('dana', `trucks/${id}`)).status).toBe(404);
   // Invoices are scoped through their truck.
-  const invoices: Page<{ id: number }> = await (await get('dana', `invoices?truck_id=${raeTruck.id}&limit=1`)).json()
-  expect((await get('sam', `invoices/${invoices.rows[0]!.id}`)).status).toBe(404)
-})
+  const invoices: Page<{ id: number }> = await (
+    await get('dana', `invoices?truck_id=${raeTruck.id}&limit=1`)
+  ).json();
+  expect((await get('sam', `invoices/${invoices.rows[0]!.id}`)).status).toBe(
+    404,
+  );
+});
 
 test('an ask adds a detail page (file + pages.json entry); a renamed page loses its old file; unscoped or unlisted pages are refused', () => {
   const asked: Agent = () => [
     { path: 'users/sam/pages.json', source: manifest() },
     { path: 'users/sam/TruckDetail.tsx', source: detail },
     { path: 'users/sam/Trucks.tsx', source: list },
-  ]
-  const files = changeFiles(app, guard, 'add a detail page for each truck', 'sam', asked)
-  expect(Object.keys(files).sort()).toEqual(['users/sam/TruckDetail.tsx', 'users/sam/Trucks.tsx', 'users/sam/pages.json'])
-  write(files)
-  expect(guard.pages('sam').map(p => p.path)).toEqual(['/overview', '/invoices', '/trucks', '/trucks/:id'])
+  ];
+  const files = changeFiles(
+    app,
+    guard,
+    'add a detail page for each truck',
+    'sam',
+    asked,
+  );
+  expect(Object.keys(files).sort()).toEqual([
+    'users/sam/TruckDetail.tsx',
+    'users/sam/Trucks.tsx',
+    'users/sam/pages.json',
+  ]);
+  write(files);
+  expect(guard.pages('sam').map((p) => p.path)).toEqual([
+    '/overview',
+    '/invoices',
+    '/trucks',
+    '/trucks/:id',
+  ]);
 
-  const renamed: Agent = () => [{ path: 'users/sam/pages.json', source: manifest('TruckPage') }, { path: 'users/sam/TruckPage.tsx', source: detail }]
-  expect(changeFiles(app, guard, 'rename the file', 'sam', renamed)['users/sam/TruckDetail.tsx']).toBeNull()
+  const renamed: Agent = () => [
+    { path: 'users/sam/pages.json', source: manifest('TruckPage') },
+    { path: 'users/sam/TruckPage.tsx', source: detail },
+  ];
+  expect(
+    changeFiles(app, guard, 'rename the file', 'sam', renamed)[
+      'users/sam/TruckDetail.tsx'
+    ],
+  ).toBeNull();
 
-  const unscoped: Agent = () => [{ path: 'users/sam/TruckDetail.tsx', source: detail.replace("{ mine: true, truck_id: Number(id) }", '{ truck_id: Number(id) }') }]
-  expect(() => changeFiles(app, guard, 'all invoices', 'sam', unscoped)).toThrow("useRows('invoices', …) needs {mine: true}")
-  const unlisted: Agent = () => [{ path: 'users/sam/Helper.tsx', source: detail }]
-  expect(() => changeFiles(app, guard, 'add a helper', 'sam', unlisted)).toThrow('refused diff outside users/sam/: users/sam/Helper.tsx')
-  const otherLayer: Agent = () => [{ path: 'users/dana/TruckDetail.tsx', source: detail }]
-  expect(() => changeFiles(app, guard, 'for Dana too', 'sam', otherLayer)).toThrow('refused diff outside users/sam/')
-})
+  const unscoped: Agent = () => [
+    {
+      path: 'users/sam/TruckDetail.tsx',
+      source: detail.replace(
+        '{ mine: true, truck_id: Number(id) }',
+        '{ truck_id: Number(id) }',
+      ),
+    },
+  ];
+  expect(() =>
+    changeFiles(app, guard, 'all invoices', 'sam', unscoped),
+  ).toThrow("useRows('invoices', …) needs {mine: true}");
+  const unlisted: Agent = () => [
+    { path: 'users/sam/Helper.tsx', source: detail },
+  ];
+  expect(() =>
+    changeFiles(app, guard, 'add a helper', 'sam', unlisted),
+  ).toThrow('refused diff outside users/sam/: users/sam/Helper.tsx');
+  const otherLayer: Agent = () => [
+    { path: 'users/dana/TruckDetail.tsx', source: detail },
+  ];
+  expect(() =>
+    changeFiles(app, guard, 'for Dana too', 'sam', otherLayer),
+  ).toThrow('refused diff outside users/sam/');
+});
 
-test("Team default promotes a new page: its file and its pages.json entry go to base/", () => {
-  const unused: Agent = () => { throw Error('agent called') }
-  const { files, rewritten } = promoteCandidate(guard, 'sam', 'TruckDetail', detail, unused)
-  expect(rewritten).toBe(false)
-  expect(files['base/TruckDetail.tsx']).toBe(detail)
-  const base = JSON.parse(files['base/pages.json']!)
-  expect(base.at(-1)).toEqual({ path: '/trucks/:id', file: 'TruckDetail', title: 'Truck' })
-  expect(base).toHaveLength(4)
-  const before = readFileSync(copy + 'base/pages.json', 'utf8')
-  write(files)
+test('Team default promotes a new page: its file and its pages.json entry go to base/', () => {
+  const unused: Agent = () => {
+    throw Error('agent called');
+  };
+  const { files, rewritten } = promoteCandidate(
+    guard,
+    'sam',
+    'TruckDetail',
+    detail,
+    unused,
+  );
+  expect(rewritten).toBe(false);
+  expect(files['base/TruckDetail.tsx']).toBe(detail);
+  const base = JSON.parse(files['base/pages.json']!);
+  expect(base.at(-1)).toEqual({
+    path: '/trucks/:id',
+    file: 'TruckDetail',
+    title: 'Truck',
+  });
+  expect(base).toHaveLength(4);
+  const before = readFileSync(copy + 'base/pages.json', 'utf8');
+  write(files);
   try {
-    expect(() => guard.checkPaths(Object.keys(files), 'base')).not.toThrow()
-    expect(guard.pages('dana').map(p => p.file)).toContain('TruckDetail') // every user gets it
+    expect(() => guard.checkPaths(Object.keys(files), 'base')).not.toThrow();
+    expect(guard.pages('dana').map((p) => p.file)).toContain('TruckDetail'); // every user gets it
     // Promoting it again changes only the page: base already has the entry.
-    expect(Object.keys(promoteCandidate(guard, 'sam', 'TruckDetail', detail, unused).files)).toEqual(['base/TruckDetail.tsx'])
-  } finally { write({ 'base/pages.json': before, 'base/TruckDetail.tsx': null }) }
-  expect(() => promoteCandidate(guard, 'sam', 'Nope', detail, unused)).toThrow('Nope is not one of users/sam')
-})
+    expect(
+      Object.keys(
+        promoteCandidate(guard, 'sam', 'TruckDetail', detail, unused).files,
+      ),
+    ).toEqual(['base/TruckDetail.tsx']);
+  } finally {
+    write({ 'base/pages.json': before, 'base/TruckDetail.tsx': null });
+  }
+  expect(() => promoteCandidate(guard, 'sam', 'Nope', detail, unused)).toThrow(
+    'Nope is not one of users/sam',
+  );
+});
 
 test('the built app: a deep link to a detail URL renders, also after a reload; links, back and not found', async () => {
-  expect(existsSync(copy + 'users/sam/TruckDetail.tsx')).toBe(true)
-  await buildLayers(app)
-  const worker = createWorker(app, config)
+  expect(existsSync(copy + 'users/sam/TruckDetail.tsx')).toBe(true);
+  await buildLayers(app);
+  const worker = createWorker(app, config);
   const env = {
-    DB: db, WATCHER: 'test', STAGE: 'prod',
+    DB: db,
+    WATCHER: 'test',
+    STAGE: 'prod',
     ASSETS: {
       async fetch(url: string) {
-        const path = new URL(url).pathname
-        const file = Bun.file(copy + 'dist' + (path === '/' ? '/index.html' : path))
-        return await file.exists() ? new Response(file) : new Response('Not found', { status: 404 })
-      }
-    }
-  }
-  const server = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: req => worker.fetch(req, env as never) })
-  const browser = await chromium.launch()
+        const path = new URL(url).pathname;
+        const file = Bun.file(
+          copy + 'dist' + (path === '/' ? '/index.html' : path),
+        );
+        return (await file.exists())
+          ? new Response(file)
+          : new Response('Not found', { status: 404 });
+      },
+    },
+  };
+  const server = Bun.serve({
+    port: 0,
+    hostname: '127.0.0.1',
+    fetch: (req) => worker.fetch(req, env as never),
+  });
+  const browser = await chromium.launch();
   try {
-    const page = await browser.newPage()
-    await page.addInitScript(() => localStorage.setItem('user', 'sam'))
-    const errors: string[] = []
-    page.on('pageerror', e => errors.push(e.message))
-    const origin = `http://127.0.0.1:${server.port}`
+    const page = await browser.newPage();
+    await page.addInitScript(() => localStorage.setItem('user', 'sam'));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const origin = `http://127.0.0.1:${server.port}`;
 
-    await page.goto(`${origin}/trucks/${samTruck.id}`)
-    await page.getByRole('heading', { name: `Truck ${samTruck.name}` }).waitFor()
-    expect(await page.getByRole('tab', { name: 'Trucks' }).getAttribute('aria-selected')).toBe('true')
-    await page.reload()
-    await page.getByRole('heading', { name: `Truck ${samTruck.name}` }).waitFor()
+    await page.goto(`${origin}/trucks/${samTruck.id}`);
+    await page
+      .getByRole('heading', { name: `Truck ${samTruck.name}` })
+      .waitFor();
+    expect(
+      await page
+        .getByRole('tab', { name: 'Trucks' })
+        .getAttribute('aria-selected'),
+    ).toBe('true');
+    await page.reload();
+    await page
+      .getByRole('heading', { name: `Truck ${samTruck.name}` })
+      .waitFor();
 
-    await page.goto(`${origin}/trucks/${raeTruck.id}`)
-    await page.getByRole('heading', { name: 'Truck not found' }).waitFor()
+    await page.goto(`${origin}/trucks/${raeTruck.id}`);
+    await page.getByRole('heading', { name: 'Truck not found' }).waitFor();
 
-    await page.getByRole('link', { name: 'All trucks' }).click()
-    await page.getByRole('heading', { name: 'My trucks' }).waitFor()
-    expect(new URL(page.url()).pathname).toBe('/trucks')
-    await page.getByRole('link', { name: samTruck.name }).click()
-    await page.waitForURL(`${origin}/trucks/${samTruck.id}`)
-    await page.goBack()
-    await page.getByRole('heading', { name: 'My trucks' }).waitFor()
+    await page.getByRole('link', { name: 'All trucks' }).click();
+    await page.getByRole('heading', { name: 'My trucks' }).waitFor();
+    expect(new URL(page.url()).pathname).toBe('/trucks');
+    await page.getByRole('link', { name: samTruck.name }).click();
+    await page.waitForURL(`${origin}/trucks/${samTruck.id}`);
+    await page.goBack();
+    await page.getByRole('heading', { name: 'My trucks' }).waitFor();
 
-    await page.getByRole('tab', { name: 'Invoices' }).click()
-    await page.waitForURL(`${origin}/invoices`)
-    await page.goto(`${origin}/`)
-    await page.waitForURL(`${origin}/overview`)
-    await page.goto(`${origin}/no-such-page`)
-    await page.getByText('Page not found').waitFor()
-    expect(errors).toEqual([])
-  } finally { await browser.close(); server.stop(true) }
-}, 180_000)
+    await page.getByRole('tab', { name: 'Invoices' }).click();
+    await page.waitForURL(`${origin}/invoices`);
+    await page.goto(`${origin}/`);
+    await page.waitForURL(`${origin}/overview`);
+    await page.goto(`${origin}/no-such-page`);
+    await page.getByText('Page not found').waitFor();
+    expect(errors).toEqual([]);
+  } finally {
+    await browser.close();
+    server.stop(true);
+  }
+}, 180_000);

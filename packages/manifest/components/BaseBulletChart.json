@@ -46,7 +46,9 @@
     "      barColor=\"primary.6\"",
     "      withTooltip",
     "      pr=\"lg\"",
-    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { compact: true })}",
+    "      valueFormatter={(v) =>",
+    "        formatTexoValue(v, 'currency', { compact: true })",
+    "      }",
     "    />",
     "  );",
     "}"

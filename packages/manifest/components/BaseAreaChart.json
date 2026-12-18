@@ -77,7 +77,9 @@
     "        { name: 'invoiced', label: 'Invoiced', color: colors[0] },",
     "        { name: 'collected', label: 'Collected', color: colors[1] },",
     "      ]}",
-    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "      valueFormatter={(v) =>",
+    "        formatTexoValue(v, 'currency', { digits: 0 })",
+    "      }",
     "    />",
     "  );",
     "}"

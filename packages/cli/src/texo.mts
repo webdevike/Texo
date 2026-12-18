@@ -20,12 +20,16 @@ if (command === 'init') {
   const name = flag('name');
   const [dir] = args;
   if (!dir) {
-    console.error('usage: texo init <dir> [--ui <npm spec>] [--name <package name>]');
+    console.error(
+      'usage: texo init <dir> [--ui <npm spec>] [--name <package name>]',
+    );
     process.exit(2);
   }
   try {
     const files = initApp(dir, { ui, name });
-    console.log(`Created ${dir} (${files.length} files, @texo/ui ${ui}).\nNext: cd ${dir} && npm install && npm run dev`);
+    console.log(
+      `Created ${dir} (${files.length} files, @texo/ui ${ui}).\nNext: cd ${dir} && npm install && npm run dev`,
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exit(1);
@@ -42,8 +46,14 @@ if (command === 'init') {
 } else if (command === 'dev') {
   // The design workspace lives in this monorepo (apps/workspace).
   const { spawn } = await import('node:child_process');
-  const workspace = new URL('../../../apps/workspace/tools/texo.mts', import.meta.url).pathname;
-  spawn(process.execPath, [workspace, 'dev', ...args], { stdio: 'inherit' }).on('exit', (code) => process.exit(code ?? 0));
+  const workspace = new URL(
+    '../../../apps/workspace/tools/texo.mts',
+    import.meta.url,
+  ).pathname;
+  spawn(process.execPath, [workspace, 'dev', ...args], { stdio: 'inherit' }).on(
+    'exit',
+    (code) => process.exit(code ?? 0),
+  );
 } else {
   console.error('usage: texo init <dir> | texo theme [file] | texo dev [path]');
   process.exit(2);

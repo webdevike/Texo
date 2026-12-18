@@ -4,7 +4,7 @@
  * the checkable ones.
  */
 export const TEXO_AGENT_RULES: string[] = [
-  'Import every component, hook and helper from `@texo/ui` (Mantine under stable `Base*` names, hooks as `useBase*`, Texo composites as `Texo*`), chat and agent UI from `@texo/ai-elements`, model-written markdown with `TexoStreamingMarkdown` from `@texo/markdown`, icons from `@tabler/icons-react`, data only from the app\'s API client. Nothing else: no other packages, no `fetch`, no `window`/`document`, no `dangerouslySetInnerHTML`, no `<script>`/`<iframe>`.',
+  "Import every component, hook and helper from `@texo/ui` (Mantine under stable `Base*` names, hooks as `useBase*`, Texo composites as `Texo*`), chat and agent UI from `@texo/ai-elements`, model-written markdown with `TexoStreamingMarkdown` from `@texo/markdown`, icons from `@tabler/icons-react`, data only from the app's API client. Nothing else: no other packages, no `fetch`, no `window`/`document`, no `dangerouslySetInnerHTML`, no `<script>`/`<iframe>`.",
   'Start the page with `TexoPageShell` (title + one-line description + at most two actions + optional toolbar). Then sections in order of importance: headline numbers in one `TexoKpiRow`, then each chart or list in its own `TexoSection`, records in `TexoTableView`.',
   'Hierarchy first: the number or list the user asked about comes first and biggest. Every element must earn its place; when in doubt, cut it.',
   'Spacing encodes grouping: use `BaseStack gap` between siblings (tokens `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), never margins on each child. A title and its description are one unit (`gap="2xs"`), with a larger gap before the next block.',
@@ -37,7 +37,7 @@ export const TEXO_ALLOWED_IMPORTS = {
     'react',
   ],
   preferred: '@texo/ui',
-  api: 'The app\'s generated API client (for example `@app/api`) is the only data source.',
+  api: "The app's generated API client (for example `@app/api`) is the only data source.",
 };
 
 /** Exports that are workspace plumbing or app-root setup, not page building blocks. */

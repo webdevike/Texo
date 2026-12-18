@@ -1,4 +1,8 @@
-import { TEXO_DEFAULT_TOKENS, parseTokens, type TexoTokens } from '@texo/tokens';
+import {
+  TEXO_DEFAULT_TOKENS,
+  parseTokens,
+  type TexoTokens,
+} from '@texo/tokens';
 
 import { themeFile } from './theme-document';
 
@@ -22,7 +26,10 @@ type Loaded = { document: unknown; revision: string };
  * file is ignored with a warning and the admin starts from Calm; the next save
  * replaces the file with tokens.
  */
-export function bootTokens(project: ProjectTheme | null, stored: TexoTokens | undefined): TexoTokens {
+export function bootTokens(
+  project: ProjectTheme | null,
+  stored: TexoTokens | undefined,
+): TexoTokens {
   if (project?.document == null) return stored ?? TEXO_DEFAULT_TOKENS;
   const parsed = parseTokens(project.document);
   if (parsed.ok) return parsed.tokens;
@@ -37,7 +44,9 @@ async function fetchTheme(): Promise<Loaded | null> {
   if (response.status === 404) return null;
   const data = (await response.json()) as Partial<Loaded> & { error?: string };
   if (!response.ok || typeof data.revision !== 'string')
-    throw new Error(data.error ?? `${themeFile.label} request failed (${response.status}).`);
+    throw new Error(
+      data.error ?? `${themeFile.label} request failed (${response.status}).`,
+    );
   return { document: data.document ?? null, revision: data.revision };
 }
 
@@ -68,20 +77,25 @@ export async function loadProjectTheme(): Promise<ProjectTheme | null> {
     const tokens = pending;
     pending = null;
     if (!tokens) return;
-    saving = saving.then(async () => {
-      let response = await putTheme(tokens, revision);
-      if (response.status === 409) {
-        const latest = await fetchTheme();
-        if (latest) {
-          revision = latest.revision;
-          response = await putTheme(tokens, revision);
+    saving = saving
+      .then(async () => {
+        let response = await putTheme(tokens, revision);
+        if (response.status === 409) {
+          const latest = await fetchTheme();
+          if (latest) {
+            revision = latest.revision;
+            response = await putTheme(tokens, revision);
+          }
         }
-      }
-      const data = (await response.json()) as { revision?: string; error?: string };
-      if (!response.ok || typeof data.revision !== 'string')
-        throw new Error(data.error ?? `Could not save ${themeFile.label}.`);
-      revision = data.revision;
-    }).catch((error: unknown) => console.error(error));
+        const data = (await response.json()) as {
+          revision?: string;
+          error?: string;
+        };
+        if (!response.ok || typeof data.revision !== 'string')
+          throw new Error(data.error ?? `Could not save ${themeFile.label}.`);
+        revision = data.revision;
+      })
+      .catch((error: unknown) => console.error(error));
   };
 
   return {

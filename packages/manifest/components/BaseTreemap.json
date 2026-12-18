@@ -41,7 +41,9 @@
     "      data={supplierShare.map((s, i) => ({ ...s, color: colors[i] }))}",
     "      height={240}",
     "      autoContrast",
-    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "      valueFormatter={(v) =>",
+    "        formatTexoValue(v, 'currency', { digits: 0 })",
+    "      }",
     "    />",
     "  );",
     "}"

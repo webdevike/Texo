@@ -1,8 +1,23 @@
-import { IconArrowDownRight, IconArrowUpRight, IconMinus } from '@tabler/icons-react';
+import {
+  IconArrowDownRight,
+  IconArrowUpRight,
+  IconMinus,
+} from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
-import { BaseBox, BaseGroup, BaseSimpleGrid, BaseSkeleton, BaseStack, BaseText } from '../components';
-import { formatTexoValue, type TexoFormat, type TexoFormatOptions } from './format';
+import {
+  BaseBox,
+  BaseGroup,
+  BaseSimpleGrid,
+  BaseSkeleton,
+  BaseStack,
+  BaseText,
+} from '../components';
+import {
+  formatTexoValue,
+  type TexoFormat,
+  type TexoFormatOptions,
+} from './format';
 
 export interface TexoStatProps {
   /** What is measured ("Total outstanding"). */
@@ -34,11 +49,21 @@ export function TexoStat({
   icon,
   loading = false,
 }: TexoStatProps) {
-  const shown = typeof value === 'number' ? formatTexoValue(value, format, { compact: Math.abs(value) >= 100_000, ...formatOptions }) : (value ?? '-');
+  const shown =
+    typeof value === 'number'
+      ? formatTexoValue(value, format, {
+          compact: Math.abs(value) >= 100_000,
+          ...formatOptions,
+        })
+      : (value ?? '-');
   const hasDelta = typeof delta === 'number' && Number.isFinite(delta);
   const flat = hasDelta && Math.abs(delta) < 0.0005;
-  const good = hasDelta && !flat && (delta > 0) === (goodDirection === 'up');
-  const DeltaIcon = flat ? IconMinus : hasDelta && delta > 0 ? IconArrowUpRight : IconArrowDownRight;
+  const good = hasDelta && !flat && delta > 0 === (goodDirection === 'up');
+  const DeltaIcon = flat
+    ? IconMinus
+    : hasDelta && delta > 0
+      ? IconArrowUpRight
+      : IconArrowDownRight;
   return (
     <BaseStack gap="2xs" data-texo="stat" miw={0}>
       <BaseGroup gap="2xs" wrap="nowrap" c="dimmed">
@@ -51,13 +76,26 @@ export function TexoStat({
         <BaseSkeleton h="1.75rem" w="60%" />
       ) : (
         <BaseGroup gap="xs" align="baseline" wrap="nowrap">
-          <BaseText fz="xl" fw={700} lh={1.2} style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <BaseText
+            fz="xl"
+            fw={700}
+            lh={1.2}
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
             {shown}
           </BaseText>
           {hasDelta && (
-            <BaseGroup gap={2} wrap="nowrap" c={flat ? 'dimmed' : good ? 'teal' : 'red'}>
+            <BaseGroup
+              gap={2}
+              wrap="nowrap"
+              c={flat ? 'dimmed' : good ? 'teal' : 'red'}
+            >
               <DeltaIcon size={14} aria-hidden />
-              <BaseText size="sm" fw={600} c={flat ? 'dimmed' : good ? 'teal' : 'red'}>
+              <BaseText
+                size="sm"
+                fw={600}
+                c={flat ? 'dimmed' : good ? 'teal' : 'red'}
+              >
                 {formatTexoValue(Math.abs(delta), 'percent')}
               </BaseText>
             </BaseGroup>
@@ -89,7 +127,8 @@ export function TexoKpiRow({ items, loading }: TexoKpiRowProps) {
       data-texo="kpi-row"
       bg="var(--texo-color-card)"
       style={{
-        border: 'var(--texo-border-width) solid var(--mantine-color-default-border)',
+        border:
+          'var(--texo-border-width) solid var(--mantine-color-default-border)',
         borderRadius: 'var(--mantine-radius-default)',
         overflow: 'hidden',
       }}

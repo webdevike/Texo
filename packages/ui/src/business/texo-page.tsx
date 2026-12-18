@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { BaseBox, BaseGroup, BaseStack, BaseText, BaseTitle } from '../components';
+import {
+  BaseBox,
+  BaseGroup,
+  BaseStack,
+  BaseText,
+  BaseTitle,
+} from '../components';
 
 export interface TexoPageShellProps {
   /** What the page is about, as the user would say it ("Invoice review"). */
@@ -18,14 +24,29 @@ export interface TexoPageShellProps {
  * The page shell every screen starts from: title and description as one unit, actions on the
  * right, an optional toolbar, then the sections. Spacing comes from the density token.
  */
-export function TexoPageShell({ title, description, actions, toolbar, children }: TexoPageShellProps) {
+export function TexoPageShell({
+  title,
+  description,
+  actions,
+  toolbar,
+  children,
+}: TexoPageShellProps) {
   return (
     <BaseStack gap="xl" data-texo="page">
       <BaseStack gap="md">
-        <BaseGroup justify="space-between" align="flex-start" wrap="wrap" gap="md">
+        <BaseGroup
+          justify="space-between"
+          align="flex-start"
+          wrap="wrap"
+          gap="md"
+        >
           <BaseStack gap="2xs" miw={0}>
             <BaseTitle order={2}>{title}</BaseTitle>
-            {description && <BaseText c="dimmed" size="sm">{description}</BaseText>}
+            {description && (
+              <BaseText c="dimmed" size="sm">
+                {description}
+              </BaseText>
+            )}
           </BaseStack>
           {actions && <BaseGroup gap="xs">{actions}</BaseGroup>}
         </BaseGroup>
@@ -52,14 +73,34 @@ export interface TexoSectionProps {
 }
 
 /** A titled block of a page: one chart, one table, one list. Use instead of stacking loose cards. */
-export function TexoSection({ title, description, actions, variant = 'bordered', flush = false, children }: TexoSectionProps) {
+export function TexoSection({
+  title,
+  description,
+  actions,
+  variant = 'bordered',
+  flush = false,
+  children,
+}: TexoSectionProps) {
   const header = (title || actions) && (
-    <BaseGroup justify="space-between" align="flex-start" wrap="nowrap" gap="md">
+    <BaseGroup
+      justify="space-between"
+      align="flex-start"
+      wrap="nowrap"
+      gap="md"
+    >
       <BaseStack gap="2xs" miw={0}>
         {title && <BaseTitle order={4}>{title}</BaseTitle>}
-        {description && <BaseText c="dimmed" size="sm">{description}</BaseText>}
+        {description && (
+          <BaseText c="dimmed" size="sm">
+            {description}
+          </BaseText>
+        )}
       </BaseStack>
-      {actions && <BaseGroup gap="xs" wrap="nowrap">{actions}</BaseGroup>}
+      {actions && (
+        <BaseGroup gap="xs" wrap="nowrap">
+          {actions}
+        </BaseGroup>
+      )}
     </BaseGroup>
   );
   if (variant === 'plain') {
@@ -75,12 +116,17 @@ export function TexoSection({ title, description, actions, variant = 'bordered',
       data-texo="section"
       bg="var(--texo-color-card)"
       style={{
-        border: 'var(--texo-border-width) solid var(--mantine-color-default-border)',
+        border:
+          'var(--texo-border-width) solid var(--mantine-color-default-border)',
         borderRadius: 'var(--mantine-radius-default)',
         overflow: 'hidden',
       }}
     >
-      {header && <BaseBox p="md" pb={flush ? 'md' : 0}>{header}</BaseBox>}
+      {header && (
+        <BaseBox p="md" pb={flush ? 'md' : 0}>
+          {header}
+        </BaseBox>
+      )}
       <BaseBox p={flush ? 0 : 'md'}>{children}</BaseBox>
     </BaseBox>
   );
