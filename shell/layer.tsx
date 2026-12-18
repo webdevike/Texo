@@ -3,7 +3,7 @@
 import { Component, type ComponentType, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { Alert, Container, Tabs } from '@mantine/core'
+import { Alert, Container, DEFAULT_THEME, Tabs } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
 import { Notifications } from '@mantine/notifications'
 import { TEXO_THEME_PRESETS, TexoThemeProvider, type TexoThemeConfig } from '@texo/ui'
@@ -28,7 +28,11 @@ export function mountLayer(el:HTMLElement, ctx:Ctx, pages:Pages, themes:ThemeFil
   setSession(ctx.user)
   const preset=themes.findLast(t=>t.preset)?.preset ?? 'default'
   const base=(TEXO_THEME_PRESETS.find(p=>p.value===preset) ?? TEXO_THEME_PRESETS[0]!).config
-  const config={...base, ...Object.assign({},...themes.map(t=>t.overrides ?? {}))} as TexoThemeConfig
+  const overrides:Partial<TexoThemeConfig>=Object.assign({},...themes.map(t=>t.overrides ?? {}))
+  const config={...base, ...overrides} as TexoThemeConfig
+  // Texo themes pair primaryColor with a primaryPalette; a bare Mantine color name takes Mantine's palette.
+  const palette=overrides.primaryColor && !overrides.primaryPalette ? Object.entries(DEFAULT_THEME.colors).find(([name])=>name===overrides.primaryColor)?.[1] : undefined
+  if(palette) config.primaryPalette=palette
   const root=createRoot(el)
   flushSync(()=>root.render(
     <TexoThemeProvider initial={{config,preset}}>
