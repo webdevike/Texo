@@ -2,6 +2,13 @@
 
 `@texo/ui` releases, tagged `ui-v<version>` on the `ui-release` branch.
 
+## Unreleased
+
+### Toolchain
+- Guardrails run under Oxlint: `texo init` writes `.oxlintrc.json` (the `@texo/ui/eslint` plugin through `jsPlugins`) and `npm run lint` is `oxlint`. ESLint and `@typescript-eslint/parser` are no longer needed; `oxlint` is the optional peer dependency instead. Existing apps: replace `eslint.config.js` with the `.oxlintrc.json` a fresh `texo init` writes.
+- `recommended()` returns an Oxlint config; `lintSource()` runs the `oxlint` CLI.
+- New apps typecheck with TypeScript 7.1.
+
 ## 0.3.0 (2026-12-18)
 
 Texo is now a monorepo and the whole product: the component system plus the managed platform.

@@ -4,14 +4,14 @@ Texo (Latin "I weave") is a managed platform for business apps plus the componen
 
 ## Repository
 
-pnpm monorepo (`pnpm install`, Node 22+, Bun for the platform and the manifest generator).
+pnpm monorepo (`pnpm install`, Node 22+, Bun for the platform and the manifest generator). Typecheck with TypeScript 7.1 (`tsc`, the native compiler), lint with Oxlint (`.oxlintrc.json`). The manifest generator, the platform's page guard and the guardrail rule tests use the TypeScript 6 JS API, installed as `typescript` from `@typescript/typescript6` in those packages only (`catalogs.typescript6` in `pnpm-workspace.yaml`).
 
 | Path | Package | What it is |
 |---|---|---|
 | `packages/ui` | `@texo/ui` | Every Mantine 9 component and hook under stable `Base*` / `useBase*` names (core, charts, dates, notifications, modals, spotlight, dropzone, carousel, form, code highlight), `Texo*` business composites (page shell, section, KPI row, stat, table view with filters/sort/pagination, record detail, list-detail, filter bar with date range, async/empty/loading/error states), `TexoThemeProvider`. The only package apps install. |
 | `packages/tokens` | `@texo/tokens` | The theme contract: closed token sets (preset, primary color, font, type scale, spacing, radius, density, surfaces, color scheme...), five presets (Calm, Bold, Fun, Compact, Dark), contrast-safe color resolution, the Mantine mapping and the theme-file JSON Schema. |
 | `packages/manifest` | `@texo/manifest` | The agent-facing manifest, generated from the ui types and `docs/*.docs.tsx`: `manifest.json` (index, ~9k tokens) and `components/<Name>.json` (one per component). |
-| `packages/eslint-plugin` | `@texo/eslint-plugin` | Guardrails for AI-written pages: allowed imports only, no raw colors or px, no raw HTML or scripts, no foreign network. `lintSource()` for checking a page in memory. |
+| `packages/eslint-plugin` | `@texo/eslint-plugin` | Guardrails for AI-written pages, run by Oxlint as a JS plugin: allowed imports only, no raw colors or px, no raw HTML or scripts, no foreign network. `lintSource()` for checking a page in memory. |
 | `packages/quality` | `@texo/quality` | The quality gate: overlap, clipped text, WCAG contrast, spacing drift, tiny targets and horizontal overflow, measured on the rendered page (Playwright). CLI `texo-quality <url>`. |
 | `packages/cli` | `@texo/cli` | `texo init` (a ready app: theme file, guardrails, manifest wired into `AGENTS.md`, a first page) and `texo dev`. |
 | `apps/catalog` | | Every component's examples in every preset, from the same docs. Playwright visual snapshots plus the quality gate per preset and category. |
