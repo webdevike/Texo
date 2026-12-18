@@ -144,6 +144,8 @@ export default function InvoiceDetail() {
                   params={{ id: truck.id }}
                   size="sm"
                   fw={500}
+                  display="inline-block"
+                  lh={1.9}
                 >
                   {truckName}
                 </Link>
@@ -167,8 +169,8 @@ export default function InvoiceDetail() {
         },
       ]}
     >
-      <BaseGrid gap="lg">
-        <BaseGrid.Col span={{ base: 12, lg: 8 }}>
+      <BaseGrid gap="lg" type="container">
+        <BaseGrid.Col span={{ base: 12, md: 8 }}>
           <BaseStack gap="lg">
             <TexoSection
               title={`${truckName}: price paid vs fair price`}
@@ -199,6 +201,7 @@ export default function InvoiceDetail() {
                 tickLine="none"
                 xAxisProps={{
                   tickFormatter: (d: string) => day(d).replace(/, \d{4}$/, ''),
+                  minTickGap: 32,
                 }}
                 yAxisProps={{ domain: ['auto', 'auto'] }}
                 valueFormatter={(n) => usd(n, 3)}
@@ -220,7 +223,7 @@ export default function InvoiceDetail() {
             </TexoSection>
           </BaseStack>
         </BaseGrid.Col>
-        <BaseGrid.Col span={{ base: 12, lg: 4 }}>
+        <BaseGrid.Col span={{ base: 12, md: 4 }}>
           <TexoSection
             title={`Recent at ${invoice.supplier}`}
             description={`Latest invoices for ${me.scopeLabel}`}

@@ -186,8 +186,8 @@ export default function Overview() {
             ]}
           />
 
-          <BaseGrid gap="lg">
-            <BaseGrid.Col span={{ base: 12, lg: 7 }}>
+          <BaseGrid gap="lg" type="container">
+            <BaseGrid.Col span={{ base: 12, md: 7 }}>
               <TexoSection
                 title="Overpaid per day"
                 description={`What paying wholesale plus ${usd(fairMargin, 2)} a gallon would have saved`}
@@ -216,12 +216,13 @@ export default function Overview() {
                     withDots={false}
                     gridAxis="x"
                     tickLine="none"
+                    xAxisProps={{ minTickGap: 32 }}
                     valueFormatter={(n) => usd(n)}
                   />
                 )}
               </TexoSection>
             </BaseGrid.Col>
-            <BaseGrid.Col span={{ base: 12, lg: 5 }}>
+            <BaseGrid.Col span={{ base: 12, md: 5 }}>
               <TexoSection
                 title="Needs attention"
                 description="Fills furthest over the fair price"

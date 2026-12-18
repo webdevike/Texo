@@ -186,8 +186,8 @@ export default function TruckDetail() {
         },
       ]}
     >
-      <BaseGrid gap="lg">
-        <BaseGrid.Col span={{ base: 12, lg: 8 }}>
+      <BaseGrid gap="lg" type="container">
+        <BaseGrid.Col span={{ base: 12, md: 8 }}>
           <BaseStack gap="lg">
             <TexoSection
               title="Price paid vs fair price"
@@ -215,6 +215,7 @@ export default function TruckDetail() {
                 strokeWidth={1.5}
                 gridAxis="x"
                 tickLine="none"
+                xAxisProps={{ minTickGap: 32 }}
                 yAxisProps={{ domain: ['auto', 'auto'] }}
                 valueFormatter={(n) => usd(n, 3)}
               />
@@ -239,7 +240,7 @@ export default function TruckDetail() {
             </TexoSection>
           </BaseStack>
         </BaseGrid.Col>
-        <BaseGrid.Col span={{ base: 12, lg: 4 }}>
+        <BaseGrid.Col span={{ base: 12, md: 4 }}>
           <TexoSection title="Activity">
             <TexoActivity
               emptyText="No fills yet."

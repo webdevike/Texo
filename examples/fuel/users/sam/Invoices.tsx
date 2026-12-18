@@ -120,6 +120,7 @@ export default function Invoices() {
           strokeWidth={1.5}
           gridAxis="x"
           tickLine="none"
+          xAxisProps={{ minTickGap: 32 }}
           yAxisProps={{ domain: ['auto', 'auto'] }}
           valueFormatter={(n) => usd(n, 3)}
         />
