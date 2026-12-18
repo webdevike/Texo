@@ -9,6 +9,17 @@
 - `texo init <dir> --platform` scaffolds a platform app that runs on your machine with no cloud account: `texo.app.ts` (two sample users, Ask AI suggestions), `config/tables.yaml`, the base layer (a list page, a record page, the Ask AI chat, theme, `CONTEXT.md`), and `load.ts`, which loads `data/<table>.json` or `.csv` (gitignored, sample rows to start) into the database. `--ui` and `--platform-spec` pin other package specs.
 - In a folder with `texo.app.ts`, `texo gen`, `build`, `dev`, `load`, `watch` and `deploy` run the app's own `@texo/platform` CLI (needs Bun).
 
+### Platform
+- Local stage: `texo dev` serves the app on `127.0.0.1` with its database in `.texo/local.sqlite`, and Ask AI works end to end on this machine (previews are kept builds at `/v/<id>/`, Publish rebuilds `dist/` and commits). The top bar's badge says `Local` or `Preview`.
+- Real data: an app's `load.ts` (`TexoLoad`) puts rows into the local database outside migrations, from a gitignored data directory: `texo load --stage local`. Customer data never goes in Git or a seed migration.
+- Queries: `sort` (`-past_due,name`) and `limit` on lists, `<date field>_from`/`_to` on any date field, sums grouped by several fields (`useSum('t', ['office', 'status'])`) with `sort` and `limit`. Scope values may be lists (`{office_id: [5, 6]}`).
+- `useRows` returns `total` and `truncated`; a list cut at the read limit shows a quiet notice instead of wrong totals.
+- `GET /api/t/<table>/<id>` answers `200 null` for a missing or out-of-scope row (no console 404 on a scoped detail page).
+- Publish commits `feat(<layer>): publish <id>` with Prettier-formatted layer files, and leaves nothing staged when a hook refuses the commit. The watcher takes a target (workers.dev or local) and an `onAgentInput` hook that sees the exact input sent to the model.
+- Ask AI's empty-state suggestions come from `suggestions` in `TexoAppConfig` (or per user).
+- The layer guard reads imports from the AST: copy like "Autopay or import" no longer fails a page.
+- `memoryD1(appDir, path?)` persists to a file, and its `batch` reports `meta.changes` in one transaction, like D1.
+
 ### Repository
 - `pnpm icm` skips workspace packages git does not track, so an app dropped into `examples/` without committing it needs no row in `AGENTS.md` or a `CONTEXT.md`.
 
