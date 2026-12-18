@@ -1,0 +1,46 @@
+{
+ "name": "BaseTilt",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "Tilts its content toward the pointer, a playful touch for a hero card or a preview in marketing-style or \"fun\" themes.",
+ "props": {
+  "children": "React.ReactNode",
+  "maxRotate": "number = 15",
+  "perspective": "number | string = 1000",
+  "radius": "MantineRadius",
+  "resetOnLeave": "boolean = true",
+  "resetTransitionDuration": "number",
+  "trackWindow": "boolean = false",
+  "transitionDuration": "number = 150",
+  "withGlare": "boolean = false"
+ },
+ "do": [
+  "Keep `maxRotate` small and use it on one element per page at most."
+ ],
+ "dont": [
+  "Do not tilt data tables, forms or anything the user reads closely."
+ ],
+ "examples": [
+  {
+   "title": "PlanCard",
+   "code": [
+    "import { BasePaper, BaseStack, BaseText, BaseTilt } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseTilt maxRotate={8} radius=\"md\">",
+    "      <BasePaper withBorder p=\"md\" radius=\"md\">",
+    "        <BaseStack gap=\"2xs\">",
+    "          <BaseText fw={600}>Fleet plan</BaseText>",
+    "          <BaseText size=\"sm\" c=\"dimmed\">",
+    "            Unlimited trucks, daily wholesale checks and supplier reports.",
+    "          </BaseText>",
+    "        </BaseStack>",
+    "      </BasePaper>",
+    "    </BaseTilt>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

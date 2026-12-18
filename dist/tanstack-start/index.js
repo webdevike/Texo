@@ -1,7 +1,7 @@
-import { n as useTexoBridge } from "../chunks/texo-bridge-DuQ665gA.js";
-import { useCallback } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-//#region src/tanstack-start/index.tsx
+import { useCallback } from "react";
+import { n as useTexoBridge } from "../chunks/texo-bridge-EAunABMd.js";
+// src/tanstack-start/index.tsx
 /**
 * Mount once inside the router (the root route's component). Reports the
 * current page to the Texo admin and follows its navigation; inert when the
@@ -18,7 +18,6 @@ function TexoBridge({ pages }) {
 	});
 	return null;
 }
-//#endregion
 export { TexoBridge };
 
 //# sourceMappingURL=index.js.map

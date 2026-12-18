@@ -1,0 +1,38 @@
+{
+ "name": "BaseCloseButton",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "A small X button with the right size and label, for dismissing a panel, a chip or a floating element you built.",
+ "props": {
+  "children": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "icon": "React.ReactNode",
+  "iconSize": "number | string = 70%",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "size": "MantineSize | (string & {}) | number = 'md'"
+ },
+ "do": [
+  "Set `aria-label` to what it closes (\"Close notes\").",
+  "Place it in the top right of the element it closes."
+ ],
+ "dont": [
+  "Do not add one to BaseModal or BaseDrawer; they render their own."
+ ],
+ "examples": [
+  {
+   "title": "'Dismissible row'",
+   "code": [
+    "import { BaseCloseButton, BaseGroup, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup justify=\"space-between\" wrap=\"nowrap\">",
+    "      <BaseText size=\"sm\">Filter: supplier is QuickFill</BaseText>",
+    "      <BaseCloseButton size=\"sm\" aria-label=\"Remove supplier filter\" />",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

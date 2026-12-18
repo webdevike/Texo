@@ -1,0 +1,56 @@
+{
+ "name": "baseValidators",
+ "kind": "function",
+ "category": "Hooks and APIs",
+ "summary": "Ready-made field rules for `useBaseForm({ validate })`: `isNotEmpty`, `isEmail`, `hasLength`, `isInRange`, `matches`, `matchesField`, `isOneOf`, `isUrl`, `isJSONString`.",
+ "signature": "{ hasLength: (payload: HasLengthPayload, error?: SyncReactNode) => (value: unknown) => SyncReactNode; isEmail: (error?: SyncReactNode) => (value: unknown) => SyncReactNode; isInRange: ({ min, max }: IsInRangePayload, error?: SyncReactNode) => (value: unknown) => SyncReactNode; isJSONString: (error?:",
+ "do": [
+  "Pass the error message as the last argument, phrased as how to fix it.",
+  "Use `matchesField(\"password\", ...)` for confirmation fields and `matches(regex, ...)` for ids with a fixed shape."
+ ],
+ "dont": [
+  "Do not hand-write regexes for email or URLs; use `isEmail` and `isUrl`."
+ ],
+ "examples": [
+  {
+   "title": "ChangePassword",
+   "code": [
+    "import { BaseBox, BaseButton, BaseGroup, BasePasswordInput, BaseStack, BaseTextInput, baseNotifications, baseValidators, useBaseForm } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const form = useBaseForm({",
+    "    mode: 'uncontrolled',",
+    "    initialValues: { username: 'dana.ortiz', password: '', confirm: '' },",
+    "    validate: {",
+    "      username: baseValidators.isNotEmpty('Enter your username'),",
+    "      password: baseValidators.matches(/^(?=.*\\d).{12,}$/, 'Use at least 12 characters, including a number'),",
+    "      confirm: baseValidators.matchesField('password', 'Passwords do not match'),",
+    "    },",
+    "  });",
+    "  return (",
+    "    <BaseBox",
+    "      component=\"form\"",
+    "      onSubmit={form.onSubmit(() => {",
+    "        baseNotifications.show({ title: 'Password updated', message: 'Use it the next time you sign in', color: 'teal' });",
+    "      })}",
+    "    >",
+    "      <BaseStack gap=\"md\">",
+    "        <BaseTextInput label=\"Username\" key={form.key('username')} {...form.getInputProps('username')} />",
+    "        <BasePasswordInput",
+    "          label=\"New password\"",
+    "          description=\"At least 12 characters, including a number\"",
+    "          key={form.key('password')}",
+    "          {...form.getInputProps('password')}",
+    "        />",
+    "        <BasePasswordInput label=\"Confirm new password\" key={form.key('confirm')} {...form.getInputProps('confirm')} />",
+    "        <BaseGroup justify=\"flex-end\">",
+    "          <BaseButton type=\"submit\">Update password</BaseButton>",
+    "        </BaseGroup>",
+    "      </BaseStack>",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

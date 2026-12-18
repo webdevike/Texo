@@ -1,0 +1,69 @@
+{
+ "name": "BaseStepper",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "Shows progress through a multi-step flow (connect a fuel card, map trucks, review) and the content of the current step.",
+ "props": {
+  "active": "number (required)",
+  "children": "React.ReactNode (required)",
+  "allowNextStepsSelect": "boolean = true",
+  "color": "MantineColor = theme.primaryColor",
+  "completedIcon": "React.ReactNode | StepFragmentComponent = CheckIcon",
+  "contentPadding": "MantineSpacing = 'md'",
+  "icon": "React.ReactNode | StepFragmentComponent = step index + 1",
+  "iconPosition": "\"left\" | \"right\" = 'left'",
+  "iconSize": "number | string",
+  "labelPosition": "\"right\" | \"bottom\" = 'right'",
+  "onStepClick": "(stepIndex: number) => void",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "progressIcon": "React.ReactNode | StepFragmentComponent = step index + 1",
+  "radius": "MantineRadius = \"xl\"",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+  "wrap": "boolean = true"
+ },
+ "do": [
+  "Keep the step in state and move it with Back and Next buttons below the stepper.",
+  "Give each step a short `label` and a `description` that says what happens there."
+ ],
+ "dont": [
+  "Do not use a stepper for views the user switches freely; use `BaseTabs`."
+ ],
+ "examples": [
+  {
+   "title": "Setup",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseStack, BaseStepper, BaseText, useBaseSetState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState({ step: 1 });",
+    "  return (",
+    "    <BaseStack gap=\"md\">",
+    "      <BaseStepper active={state.step} onStepClick={(step) => setState({ step })} size=\"sm\">",
+    "        <BaseStepper.Step label=\"Fuel card\" description=\"Connect your provider\">",
+    "          <BaseText size=\"sm\">Connected to WEX, 12 cards found.</BaseText>",
+    "        </BaseStepper.Step>",
+    "        <BaseStepper.Step label=\"Trucks\" description=\"Match cards to trucks\">",
+    "          <BaseText size=\"sm\">Match each card to the truck that uses it.</BaseText>",
+    "        </BaseStepper.Step>",
+    "        <BaseStepper.Step label=\"Review\" description=\"Check and start\">",
+    "          <BaseText size=\"sm\">Review the first week of fill-ups before alerts start.</BaseText>",
+    "        </BaseStepper.Step>",
+    "        <BaseStepper.Completed>",
+    "          <BaseText size=\"sm\">Setup done. Your first audit runs tonight.</BaseText>",
+    "        </BaseStepper.Completed>",
+    "      </BaseStepper>",
+    "      <BaseGroup justify=\"flex-end\" gap=\"sm\">",
+    "        <BaseButton variant=\"default\" disabled={state.step === 0} onClick={() => setState({ step: state.step - 1 })}>",
+    "          Back",
+    "        </BaseButton>",
+    "        <BaseButton disabled={state.step === 3} onClick={() => setState({ step: state.step + 1 })}>",
+    "          Next",
+    "        </BaseButton>",
+    "      </BaseGroup>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

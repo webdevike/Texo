@@ -1,0 +1,49 @@
+{
+ "name": "BaseFileButton",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "Opens the file picker from any button, for a single upload action such as attaching a receipt or importing a statement.",
+ "props": {
+  "children": "(props: { onClick: () => void; }) => React.ReactNode (required)",
+  "onChange": "(payload: Multiple extends true ? File[] : File | null) => void (required)",
+  "accept": "string",
+  "capture": "boolean | 'user' | 'environment'",
+  "disabled": "boolean",
+  "form": "string",
+  "multiple": "Multiple",
+  "name": "string",
+  "resetRef": "React.Ref<() => void>"
+ },
+ "do": [
+  "Restrict `accept` to what the import reads (`application/pdf,image/*`, `.csv`).",
+  "Show the chosen file name next to the button so the user knows it worked."
+ ],
+ "dont": [
+  "Do not use it for drag-and-drop uploads or many files; use BaseDropzone or BaseFileInput."
+ ],
+ "examples": [
+  {
+   "title": "'Attach receipt'",
+   "code": [
+    "import { BaseButton, BaseFileButton, BaseGroup, BaseText, useBaseInputState } from '@texo/ui';",
+    "import { IconUpload } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const [file, setFile] = useBaseInputState<File | null>(null);",
+    "  return (",
+    "    <BaseGroup gap=\"sm\">",
+    "      <BaseFileButton onChange={setFile} accept=\"application/pdf,image/*\">",
+    "        {(props) => (",
+    "          <BaseButton {...props} variant=\"default\" leftSection={<IconUpload size={16} />}>",
+    "            Attach receipt",
+    "          </BaseButton>",
+    "        )}",
+    "      </BaseFileButton>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">{file ? file.name : 'No file attached'}</BaseText>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

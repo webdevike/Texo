@@ -1,3 +1,4 @@
+/** Mantine theme of the default tokens (Calm), for `BaseProvider` used without `TexoThemeProvider`. */
 export declare const theme: {
     focusRing?: "auto" | "always" | "never" | undefined;
     scale?: number | undefined;
@@ -6,20 +7,20 @@ export declare const theme: {
     black?: string | undefined;
     colors?: {
         [x: string & {}]: import("@mantine/core").MantineColorsTuple | undefined;
-        blue?: import("@mantine/core").MantineColorsTuple | undefined;
         dark?: import("@mantine/core").MantineColorsTuple | undefined;
-        cyan?: import("@mantine/core").MantineColorsTuple | undefined;
-        gray?: import("@mantine/core").MantineColorsTuple | undefined;
-        green?: import("@mantine/core").MantineColorsTuple | undefined;
+        blue?: import("@mantine/core").MantineColorsTuple | undefined;
         indigo?: import("@mantine/core").MantineColorsTuple | undefined;
-        lime?: import("@mantine/core").MantineColorsTuple | undefined;
-        orange?: import("@mantine/core").MantineColorsTuple | undefined;
+        violet?: import("@mantine/core").MantineColorsTuple | undefined;
+        grape?: import("@mantine/core").MantineColorsTuple | undefined;
         pink?: import("@mantine/core").MantineColorsTuple | undefined;
         red?: import("@mantine/core").MantineColorsTuple | undefined;
-        teal?: import("@mantine/core").MantineColorsTuple | undefined;
-        violet?: import("@mantine/core").MantineColorsTuple | undefined;
+        orange?: import("@mantine/core").MantineColorsTuple | undefined;
         yellow?: import("@mantine/core").MantineColorsTuple | undefined;
-        grape?: import("@mantine/core").MantineColorsTuple | undefined;
+        lime?: import("@mantine/core").MantineColorsTuple | undefined;
+        green?: import("@mantine/core").MantineColorsTuple | undefined;
+        teal?: import("@mantine/core").MantineColorsTuple | undefined;
+        cyan?: import("@mantine/core").MantineColorsTuple | undefined;
+        gray?: import("@mantine/core").MantineColorsTuple | undefined;
     } | undefined;
     primaryShade?: import("@mantine/core").MantineColorShade | {
         light?: import("@mantine/core").MantineColorShade | undefined;
@@ -34,7 +35,7 @@ export declare const theme: {
     headings?: {
         fontFamily?: string | undefined;
         fontWeight?: string | undefined;
-        textWrap?: "balance" | "nowrap" | "wrap" | "stable" | "pretty" | undefined;
+        textWrap?: "wrap" | "balance" | "nowrap" | "stable" | "pretty" | undefined;
         sizes?: {
             h1?: {
                 fontSize?: string | undefined;
@@ -70,9 +71,9 @@ export declare const theme: {
     } | undefined;
     radius?: {
         [x: string & {}]: string | undefined;
-        md?: string | undefined;
         xs?: string | undefined;
         sm?: string | undefined;
+        md?: string | undefined;
         lg?: string | undefined;
         xl?: string | undefined;
     } | undefined;
@@ -80,25 +81,25 @@ export declare const theme: {
     spacing?: {
         [x: number]: string | undefined;
         [x: string & {}]: string | undefined;
-        md?: string | undefined;
         xs?: string | undefined;
         sm?: string | undefined;
+        md?: string | undefined;
         lg?: string | undefined;
         xl?: string | undefined;
     } | undefined;
     fontSizes?: {
         [x: string & {}]: string | undefined;
-        md?: string | undefined;
         xs?: string | undefined;
         sm?: string | undefined;
+        md?: string | undefined;
         lg?: string | undefined;
         xl?: string | undefined;
     } | undefined;
     lineHeights?: {
         [x: string & {}]: string | undefined;
-        md?: string | undefined;
         xs?: string | undefined;
         sm?: string | undefined;
+        md?: string | undefined;
         lg?: string | undefined;
         xl?: string | undefined;
     } | undefined;
@@ -110,17 +111,17 @@ export declare const theme: {
     } | undefined;
     breakpoints?: {
         [x: string & {}]: string | undefined;
-        md?: string | undefined;
         xs?: string | undefined;
         sm?: string | undefined;
+        md?: string | undefined;
         lg?: string | undefined;
         xl?: string | undefined;
     } | undefined;
     shadows?: {
         [x: string & {}]: string | undefined;
-        md?: string | undefined;
         xs?: string | undefined;
         sm?: string | undefined;
+        md?: string | undefined;
         lg?: string | undefined;
         xl?: string | undefined;
     } | undefined;

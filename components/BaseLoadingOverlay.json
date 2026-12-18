@@ -1,0 +1,48 @@
+{
+ "name": "BaseLoadingOverlay",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "A translucent layer with a spinner over one block while it refreshes, keeping the stale content visible underneath.",
+ "props": {
+  "onEnter": "() => void",
+  "onEntered": "() => void",
+  "onExit": "() => void",
+  "onExited": "() => void",
+  "visible": "boolean = false"
+ },
+ "do": [
+  "Put it inside a relatively positioned `BaseBox` (`pos=\"relative\"`) around the block it covers.",
+  "Use it for refreshes of content that is already on screen; first loads use skeletons or `TexoAsync`."
+ ],
+ "dont": [
+  "Do not cover the whole page; cover only the block that is updating."
+ ],
+ "examples": [
+  {
+   "title": "Refreshing",
+   "code": [
+    "import { BaseBox, BaseButton, BaseLoadingOverlay, BaseStack, BaseText, useBaseDisclosure } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [visible, { toggle }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <BaseStack gap=\"sm\">",
+    "      <BaseBox pos=\"relative\" h={120}>",
+    "        <BaseLoadingOverlay visible={visible} overlayProps={{ blur: 2 }} />",
+    "        <BaseStack gap=\"2xs\" p=\"md\">",
+    "          <BaseText fw={600}>T-03 this week</BaseText>",
+    "          <BaseText size=\"sm\" c=\"dimmed\">",
+    "            4 fill-ups, 812 gallons, $118 overpaid",
+    "          </BaseText>",
+    "        </BaseStack>",
+    "      </BaseBox>",
+    "      <BaseButton variant=\"default\" onClick={toggle}>",
+    "        {visible ? 'Stop refresh' : 'Refresh'}",
+    "      </BaseButton>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

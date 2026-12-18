@@ -1,0 +1,59 @@
+{
+ "name": "BaseStat",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A label, value and change in one block, for a single metric inside a custom layout.",
+ "props": {
+  "animate": "boolean = false",
+  "animationDuration": "number = 600",
+  "children": "React.ReactNode",
+  "color": "MantineColor",
+  "decimalScale": "number",
+  "decimalSeparator": "string = '.'",
+  "diff": "number",
+  "diffFormatter": "(diff: number) => React.ReactNode",
+  "diffLabels": "StatDiffLabels",
+  "fixedDecimalScale": "boolean = false",
+  "formatter": "(value: number | string) => React.ReactNode",
+  "icon": "React.ReactNode",
+  "label": "React.ReactNode",
+  "loading": "boolean = false",
+  "positiveDirection": "\"up\" | \"down\" | \"none\" = 'up'",
+  "prefix": "React.ReactNode",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'md'",
+  "suffix": "React.ReactNode",
+  "thousandSeparator": "string | boolean",
+  "value": "number | string",
+  "withDiffIcon": "boolean = true"
+ },
+ "do": [
+  "On pages prefer `TexoStat` or `TexoKpiRow`, which format with `TexoFormat` and share one surface.",
+  "Set `positiveDirection=\"down\"` for costs so a drop shows as good news."
+ ],
+ "dont": [
+  "Do not color the value yourself; `diff` carries good or bad news."
+ ],
+ "examples": [
+  {
+   "title": "'Fuel spend'",
+   "code": [
+    "import { BaseStat } from '@texo/ui';",
+    "import { IconGasStation } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStat",
+    "      label=\"Fuel spend, December\"",
+    "      value={15560}",
+    "      prefix=\"$\"",
+    "      thousandSeparator",
+    "      diff={-3.8}",
+    "      positiveDirection=\"down\"",
+    "      icon={<IconGasStation size={18} />}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

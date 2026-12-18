@@ -1,0 +1,44 @@
+{
+ "name": "BaseRadio",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "Pick exactly one of two to five options when each option needs a visible explanation.",
+ "props": {
+  "color": "MantineColor = theme.primaryColor",
+  "description": "React.ReactNode",
+  "error": "React.ReactNode",
+  "icon": "React.FC<RadioIconProps>",
+  "iconColor": "MantineColor",
+  "label": "React.ReactNode",
+  "labelPosition": "\"left\" | \"right\" = 'right'",
+  "radius": "MantineRadius = 'xl'",
+  "rootRef": "React.Ref<HTMLDivElement>",
+  "size": "MantineSize | (string & {}) = 'sm'"
+ },
+ "do": [
+  "Wrap options in `BaseRadio.Group` with a `label`.",
+  "Give options a `description` when the difference matters."
+ ],
+ "dont": [
+  "Do not use it for more than five options; use BaseSelect."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseRadio, BaseStack } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseRadio.Group label=\"Fair price rule\" description=\"How an overpayment is calculated\" defaultValue=\"margin\">",
+    "      <BaseStack gap=\"sm\" mt=\"xs\">",
+    "        <BaseRadio value=\"margin\" label=\"Wholesale plus margin\" description=\"Daily rack price plus $0.35 per gallon\" />",
+    "        <BaseRadio value=\"average\" label=\"Regional average\" description=\"Average retail price in the same state\" />",
+    "      </BaseStack>",
+    "    </BaseRadio.Group>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

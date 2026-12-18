@@ -1,0 +1,46 @@
+{
+ "name": "BaseAvatar",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A round initials badge for a person (driver, owner, assignee), alone or grouped to show who is involved.",
+ "props": {
+  "allowedInitialsColors": "MantineColor[]",
+  "alt": "string",
+  "children": "React.ReactNode",
+  "color": "MantineColor | 'initials' = 'gray'",
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "name": "string",
+  "radius": "MantineRadius = '1000px'",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "src": "string | null"
+ },
+ "do": [
+  "Pass `name` with `color=\"initials\"` so initials and a stable color come from the name.",
+  "Group several with `BaseAvatar.Group` and end with a \"+N\" avatar instead of showing everyone."
+ ],
+ "dont": [
+  "Do not load photos from third-party URLs; use initials or your own API-served images."
+ ],
+ "examples": [
+  {
+   "title": "'Assigned drivers'",
+   "code": [
+    "import { BaseAvatar, BaseGroup, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"md\">",
+    "      <BaseAvatar.Group>",
+    "        <BaseAvatar name=\"Dana Ortiz\" color=\"initials\" />",
+    "        <BaseAvatar name=\"Marcus Lee\" color=\"initials\" />",
+    "        <BaseAvatar name=\"Priya Shah\" color=\"initials\" />",
+    "        <BaseAvatar>+4</BaseAvatar>",
+    "      </BaseAvatar.Group>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">7 drivers on Route 12</BaseText>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

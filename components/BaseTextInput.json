@@ -1,0 +1,67 @@
+{
+ "name": "BaseTextInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "The default single-line field for names, references, emails and any short free text in a form.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "pointer": "boolean = false"
+ },
+ "do": [
+  "Always set `label`; add `description` when the format or purpose is not obvious.",
+  "Use `placeholder` for an example value (\"PO-20931\"), never as a stand-in for the label.",
+  "Show validation with `error` (a sentence that says how to fix it), not a red border alone."
+ ],
+ "dont": [
+  "Do not use it for numbers or money; use BaseNumberInput so users get steppers and formatting."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseTextInput } from '@texo/ui';",
+    "import { IconHash } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseTextInput",
+    "      label=\"Purchase order\"",
+    "      description=\"Printed at the top right of the supplier invoice\"",
+    "      placeholder=\"PO-20931\"",
+    "      leftSection={<IconHash size={16} />}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Error",
+   "code": [
+    "import { BaseTextInput } from '@texo/ui';",
+    "import { IconAt } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseTextInput",
+    "      label=\"Billing email\"",
+    "      defaultValue=\"ap@northwind\"",
+    "      leftSection={<IconAt size={16} />}",
+    "      error=\"Enter a full address, like ap@northwind.com\"",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

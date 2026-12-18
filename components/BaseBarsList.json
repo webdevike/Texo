@@ -1,0 +1,52 @@
+{
+ "name": "BaseBarsList",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "A ranked list of names with proportional bars and values, for \"top suppliers\" or \"top customers\" blocks that need no axes.",
+ "props": {
+  "data": "BarsListBarData[] (required)",
+  "barColor": "MantineColor",
+  "barGap": "MantineSpacing = 5",
+  "barHeight": "number | string = 32",
+  "barsLabel": "string",
+  "barTextColor": "MantineColor",
+  "minBarSize": "number | string = 0",
+  "renderBar": "(data: BarsListBarData, defaultBar: React.ReactNode) => React.ReactNode",
+  "valueFormatter": "(value: number) => string",
+  "valueLabel": "string"
+ },
+ "do": [
+  "Sort `data` from largest to smallest and keep it to about eight rows.",
+  "Set `barsLabel` and `valueLabel` so the columns are self-explanatory."
+ ],
+ "dont": [
+  "Do not give every bar its own color; one theme color keeps the ranking readable."
+ ],
+ "examples": [
+  {
+   "title": "'Top suppliers'",
+   "code": [
+    "import { BaseBarsList, formatTexoValue } from '@texo/ui';",
+    "",
+    "const supplierSpend = [",
+    "  { name: 'QuickFill', value: 38240 },",
+    "  { name: 'PetroPoint', value: 29910 },",
+    "  { name: 'RoadStar Fuel', value: 24480 },",
+    "  { name: 'Harbor Energy', value: 18760 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBarsList",
+    "      data={supplierSpend}",
+    "      barGap=\"xs\"",
+    "      barsLabel=\"Supplier\"",
+    "      valueLabel=\"Spend, last 90 days\"",
+    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "name": "BaseSkeleton",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "Gray placeholder shapes that hold the layout of content while it loads, so the page does not jump.",
+ "props": {
+  "animate": "boolean = true",
+  "circle": "boolean = false",
+  "height": "React.CSSProperties['height'] = auto",
+  "radius": "React.CSSProperties['borderRadius'] = theme.defaultRadius",
+  "visible": "boolean = true",
+  "width": "React.CSSProperties['width'] = 100%"
+ },
+ "do": [
+  "Match the shape of what will appear: text lines, an avatar circle, a chart block.",
+  "Prefer `TexoAsync` or the `loading` prop of Texo blocks; use skeletons directly only for custom blocks."
+ ],
+ "dont": [
+  "Do not leave skeletons up when the request failed; show an error state."
+ ],
+ "examples": [
+  {
+   "title": "Row",
+   "code": [
+    "import { BaseGroup, BaseSkeleton, BaseStack } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"sm\" wrap=\"nowrap\">",
+    "      <BaseSkeleton h={40} w={40} circle />",
+    "      <BaseStack gap=\"xs\" w=\"100%\">",
+    "        <BaseSkeleton h={12} w=\"60%\" radius=\"xl\" />",
+    "        <BaseSkeleton h={12} w=\"40%\" radius=\"xl\" />",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

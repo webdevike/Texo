@@ -1,0 +1,95 @@
+{
+ "name": "TexoDataTable",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A virtualized, keyboard-navigable table for very large lists (10k+ rows) with multi-key sorting, selection and paging on scroll.",
+ "props": {
+  "columns": "readonly TexoDataTableColumn[] (required)",
+  "rows": "readonly T[] (required)",
+  "emptyLabel": "ReactNode",
+  "loading": "boolean",
+  "onEndReached": "() => void - Called when the last rendered row comes into view; use it to page in more rows.",
+  "onOpen": "(row: T) => void",
+  "onSelectedChange": "(ids: string[]) => void",
+  "onSortChange": "(sort: TexoDataTableSort[]) => void",
+  "overscan": "number - Rows to render above/below the viewport.",
+  "renderCell": "( column: TexoDataTableColumn, value: unknown, row: T, ) => ReactNode",
+  "selectable": "boolean",
+  "selected": "readonly string[]",
+  "sort": "readonly TexoDataTableSort[]"
+ },
+ "do": [
+  "Put it in a flex column with a fixed height (`BaseStack h={...} gap={0}`); it fills that height and scrolls inside.",
+  "Sorting is controlled: keep `sort` in state and sort `rows` yourself (or on the server) when `onSortChange` fires.",
+  "Format numbers in `renderCell` and set `align: \"right\"` on their columns."
+ ],
+ "dont": [
+  "Do not use it for normal page lists; `TexoTableView` adds search, filters and pagination."
+ ],
+ "examples": [
+  {
+   "title": "'Fill-ups'",
+   "code": [
+    "import { BaseStack, TexoDataTable, formatTexoValue, type TexoDataTableSort, useBaseSetState } from '@texo/ui';",
+    "",
+    "const suppliers = ['QuickFill', 'PetroPoint', 'RoadStar Fuel', 'Harbor Energy'];",
+    "const fillUps = Array.from({ length: 5000 }, (_, i) => ({",
+    "  id: `F-${10000 + i}`,",
+    "  truck: `T-${String((i % 15) + 1).padStart(2, '0')}`,",
+    "  supplier: suppliers[i % suppliers.length],",
+    "  gallons: 80 + ((i * 37) % 140),",
+    "  total: Math.round((80 + ((i * 37) % 140)) * (3.6 + (i % 9) / 20) * 100) / 100,",
+    "}));",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState<{ sort: TexoDataTableSort[]; selected: string[] }>({",
+    "    sort: [{ field: 'total', direction: 'desc' }],",
+    "    selected: [],",
+    "  });",
+    "  const rows = [...fillUps].sort((a, b) => {",
+    "    for (const { field, direction } of state.sort) {",
+    "      const x = a[field as keyof typeof a];",
+    "      const y = b[field as keyof typeof b];",
+    "      if (x !== y) return (x < y ? -1 : 1) * (direction === 'asc' ? 1 : -1);",
+    "    }",
+    "    return 0;",
+    "  });",
+    "  return (",
+    "    <BaseStack h={320} gap={0}>",
+    "      <TexoDataTable",
+    "        rows={rows}",
+    "        columns={[",
+    "          { key: 'id', label: 'Fill-up', width: 120 },",
+    "          { key: 'truck', label: 'Truck', width: 100 },",
+    "          { key: 'supplier', label: 'Supplier' },",
+    "          { key: 'gallons', label: 'Gallons', align: 'right', width: 120 },",
+    "          { key: 'total', label: 'Total', align: 'right', width: 140 },",
+    "        ]}",
+    "        renderCell={(column, value) =>",
+    "          column.key === 'total' ? formatTexoValue(value, 'currency') : column.key === 'gallons' ? formatTexoValue(value, 'integer') : String(value)",
+    "        }",
+    "        sort={state.sort}",
+    "        onSortChange={(sort) => setState({ sort })}",
+    "        selectable",
+    "        selected={state.selected}",
+    "        onSelectedChange={(selected) => setState({ selected })}",
+    "      />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoDataTableSort": {
+   "field": "string (required)",
+   "direction": "'asc' | 'desc' (required)"
+  },
+  "TexoDataTableColumn": {
+   "key": "string (required)",
+   "label": "ReactNode (required)",
+   "align": "'left' | 'right'",
+   "width": "number | string - CSS grid track; defaults to `minmax(160px, 1fr)`."
+  }
+ }
+}

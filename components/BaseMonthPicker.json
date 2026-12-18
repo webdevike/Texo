@@ -1,0 +1,51 @@
+{
+ "name": "BaseMonthPicker",
+ "kind": "component",
+ "category": "Dates and time",
+ "summary": "An inline grid of months, for a period panel where users jump between months.",
+ "props": {
+  "allowDeselect": "Type extends 'default' ? boolean : never",
+  "allowSingleDateInRange": "Type extends 'range' ? boolean : never",
+  "columnsToScroll": "number",
+  "date": "DateStringValue | Date",
+  "defaultDate": "DateStringValue | Date",
+  "defaultLevel": "\"month\" | \"year\" | \"decade\"",
+  "defaultValue": "DatePickerValue<Type>",
+  "fullWidth": "boolean = false",
+  "level": "\"month\" | \"year\" | \"decade\"",
+  "locale": "string",
+  "maxDate": "DateStringValue | Date",
+  "maxLevel": "\"month\" | \"year\" | \"decade\" = 'decade'",
+  "minDate": "DateStringValue | Date",
+  "numberOfColumns": "number = 1",
+  "onChange": "(value: DatePickerValue<Type, DateStringValue>) => void",
+  "onDateChange": "(date: DateStringValue) => void",
+  "onLevelChange": "(level: MonthPickerLevel) => void",
+  "onMonthSelect": "(date: DateStringValue) => void",
+  "onNextDecade": "(date: DateStringValue) => void",
+  "onNextYear": "(date: DateStringValue) => void",
+  "onPreviousDecade": "(date: DateStringValue) => void",
+  "onPreviousYear": "(date: DateStringValue) => void",
+  "presets": "MonthPickerPreset<Type>[]",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+  "type": "\"default\" | \"multiple\" | \"range\"",
+  "value": "DatePickerValue<Type>",
+  "withCellSpacing": "boolean = true",
+  "withNativeLevelSelect": "boolean = false"
+ },
+ "do": [
+  "Set `maxDate` to the current month so future months cannot be picked."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseMonthPicker } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseMonthPicker defaultDate=\"2026-01-01\" defaultValue=\"2026-11-01\" maxDate=\"2026-12-31\" />;",
+    "}"
+   ]
+  }
+ ]
+}

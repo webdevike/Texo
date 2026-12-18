@@ -1,0 +1,42 @@
+{
+ "name": "BaseOverflowList",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A single row of items that collapses whatever does not fit into a \"+N\" item, for tags or assignees in tight space.",
+ "props": {
+  "data": "T[] (required)",
+  "renderItem": "(item: T, index: number) => React.ReactNode (required)",
+  "renderOverflow": "(items: T[]) => React.ReactNode (required)",
+  "collapseFrom": "\"end\" | \"start\" = 'end'",
+  "gap": "MantineSpacing = 'xs'",
+  "maxRows": "number = 1",
+  "maxVisibleItems": "number = Infinity"
+ },
+ "do": [
+  "Render compact items (badges, avatars) and a matching \"+N more\" badge in `renderOverflow`.",
+  "Use `maxRows` when two rows are acceptable."
+ ],
+ "examples": [
+  {
+   "title": "'Assigned trucks'",
+   "code": [
+    "import { BaseBadge, BaseBox, BaseOverflowList } from '@texo/ui';",
+    "",
+    "const assignedTrucks = ['T-01', 'T-03', 'T-05', 'T-07', 'T-09', 'T-11', 'T-12', 'T-14', 'T-15'];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBox maw={260}>",
+    "      <BaseOverflowList",
+    "        data={assignedTrucks}",
+    "        gap=\"xs\"",
+    "        renderItem={(truck) => <BaseBadge variant=\"light\" color=\"gray\">{truck}</BaseBadge>}",
+    "        renderOverflow={(hidden) => <BaseBadge variant=\"light\">+{hidden.length} more</BaseBadge>}",
+    "      />",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

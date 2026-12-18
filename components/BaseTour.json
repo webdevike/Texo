@@ -1,0 +1,79 @@
+{
+ "name": "BaseTour",
+ "kind": "component",
+ "category": "Overlays",
+ "summary": "A guided walkthrough that highlights page controls one at a time, for a first-run introduction to a new screen.",
+ "props": {
+  "active": "boolean = false",
+  "children": "React.ReactNode",
+  "closeOnEscape": "boolean = true",
+  "closeOnOverlayClick": "boolean = false",
+  "color": "MantineColor = theme.primaryColor",
+  "defaultStep": "number = 0",
+  "labels": "Partial<TourLabels>",
+  "maxWidth": "number = 360",
+  "mode": "\"guided\" | \"beacon\" = \"guided\"",
+  "onClose": "() => void",
+  "onStepChange": "(step: number) => void",
+  "onStepClose": "(step: number) => void",
+  "onStepOpen": "(step: number) => void",
+  "overlayColor": "string = \"rgba(0, 0, 0, 0.5)\"",
+  "scrollToHandler": "(element: HTMLElement) => void",
+  "spotlightPadding": "number = 8",
+  "spotlightRadius": "number = 4",
+  "step": "number",
+  "stepTransitionDuration": "number = 300",
+  "tooltipShadow": "string = 'md'",
+  "withCloseButton": "boolean = true",
+  "withinPortal": "boolean = true",
+  "withKeyboardNavigation": "boolean = true",
+  "withOverlay": "boolean = true",
+  "withOverlayInteraction": "boolean = false",
+  "withScrollIntoView": "boolean = true"
+ },
+ "do": [
+  "Start it from a button or after first sign-in; `active` stays false until then.",
+  "Target elements by a `data-tour` attribute (prefix it with `useBaseId` when the block can render twice).",
+  "Keep it to three or four steps, each one sentence."
+ ],
+ "dont": [
+  "Do not start a tour on every visit."
+ ],
+ "examples": [
+  {
+   "title": "FirstRun",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseStack, BaseTour, useBaseDisclosure, useBaseId } from '@texo/ui';",
+    "import { IconDownload, IconUpload } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const id = useBaseId();",
+    "  const [active, { open, close }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <BaseStack gap=\"sm\" align=\"flex-start\">",
+    "      <BaseGroup gap=\"xs\">",
+    "        <BaseButton data-tour={`${id}-upload`} leftSection={<IconUpload size={16} />}>",
+    "          Upload invoice",
+    "        </BaseButton>",
+    "        <BaseButton data-tour={`${id}-export`} variant=\"default\" leftSection={<IconDownload size={16} />}>",
+    "          Export",
+    "        </BaseButton>",
+    "      </BaseGroup>",
+    "      <BaseButton variant=\"subtle\" onClick={open}>",
+    "        Show me around",
+    "      </BaseButton>",
+    "      <BaseTour active={active} onClose={close}>",
+    "        <BaseTour.Step target={`[data-tour=\"${id}-upload\"]`} title=\"Upload invoices\">",
+    "          Every fill-up on an invoice is checked against that day&apos;s wholesale price.",
+    "        </BaseTour.Step>",
+    "        <BaseTour.Step target={`[data-tour=\"${id}-export\"]`} title=\"Export the audit\">",
+    "          Download the results as CSV for your supplier conversations.",
+    "        </BaseTour.Step>",
+    "      </BaseTour>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

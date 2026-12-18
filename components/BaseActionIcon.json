@@ -1,0 +1,48 @@
+{
+ "name": "BaseActionIcon",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "An icon-only button, for compact row actions (edit, delete, copy) and toolbar controls where the icon is unambiguous.",
+ "props": {
+  "children": "React.ReactNode",
+  "color": "MantineColor = theme.primaryColor",
+  "disabled": "boolean",
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "loading": "boolean",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "size": "MantineSize | `input-${MantineSize}` | (string & {}) | number = 'md'"
+ },
+ "do": [
+  "Always set `aria-label` and wrap it in a BaseTooltip with the same words.",
+  "Use `variant=\"subtle\"` or `\"default\"` in rows and toolbars; icon size 16."
+ ],
+ "dont": [
+  "Do not use an icon-only button for the main action of a page; use BaseButton with a label."
+ ],
+ "examples": [
+  {
+   "title": "'Row actions'",
+   "code": [
+    "import { BaseActionIcon, BaseGroup, BaseTooltip } from '@texo/ui';",
+    "import { IconPencil, IconTrash } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"2xs\">",
+    "      <BaseTooltip label=\"Edit truck\">",
+    "        <BaseActionIcon variant=\"subtle\" color=\"gray\" aria-label=\"Edit truck\">",
+    "          <IconPencil size={16} />",
+    "        </BaseActionIcon>",
+    "      </BaseTooltip>",
+    "      <BaseTooltip label=\"Delete truck\">",
+    "        <BaseActionIcon variant=\"subtle\" color=\"red\" aria-label=\"Delete truck\">",
+    "          <IconTrash size={16} />",
+    "        </BaseActionIcon>",
+    "      </BaseTooltip>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

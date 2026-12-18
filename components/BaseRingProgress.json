@@ -1,0 +1,56 @@
+{
+ "name": "BaseRingProgress",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "A ring chart for one or a few shares of a whole, with the headline number in the middle, for compact status beside a label.",
+ "props": {
+  "sections": "RingProgressSection[] (required)",
+  "label": "React.ReactNode",
+  "rootColor": "MantineColor",
+  "roundCaps": "boolean = false",
+  "sectionGap": "number = 0",
+  "size": "number = 120",
+  "startAngle": "number = 270",
+  "thickness": "number = 12",
+  "transitionDuration": "number = 0"
+ },
+ "do": [
+  "Put the percentage in `label` and the meaning in text next to the ring.",
+  "Use at most three sections."
+ ],
+ "dont": [
+  "Do not use it for trends or comparisons across items; use a chart."
+ ],
+ "examples": [
+  {
+   "title": "Share",
+   "code": [
+    "import { BaseGroup, BaseRingProgress, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"sm\">",
+    "      <BaseRingProgress",
+    "        size={88}",
+    "        thickness={8}",
+    "        roundCaps",
+    "        sections={[{ value: 64, color: 'teal' }]}",
+    "        label={",
+    "          <BaseText ta=\"center\" fw={700} size=\"sm\">",
+    "            64%",
+    "          </BaseText>",
+    "        }",
+    "      />",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={600}>Fair-price fill-ups</BaseText>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">",
+    "          264 of 412 in December",
+    "        </BaseText>",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "name": "TexoTable",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A themed static table (rows of ready-made cells with optional row checkboxes) for small lists inside a panel or a settings page.",
+ "props": {
+  "columns": "readonly TexoTableColumn[] (required)",
+  "rows": "readonly TexoTableRow[] (required)",
+  "selectable": "boolean"
+ },
+ "do": [
+  "Give every row a string `id`; cells are any node, so put formatted text or a `BaseBadge` in them.",
+  "Set `align: \"right\"` on numeric columns and turn on `selectable` only when there is a bulk action."
+ ],
+ "dont": [
+  "Do not use it for record lists that need search, sorting or paging; use `TexoTableView` (or `TexoDataTable` for 10k+ rows)."
+ ],
+ "examples": [
+  {
+   "title": "'Open invoices'",
+   "code": [
+    "import { BaseBadge, TexoTable, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTable",
+    "      selectable",
+    "      columns={[",
+    "        { key: 'invoice', label: 'Invoice' },",
+    "        { key: 'supplier', label: 'Supplier' },",
+    "        { key: 'status', label: 'Status' },",
+    "        { key: 'amount', label: 'Amount', align: 'right' },",
+    "      ]}",
+    "      rows={[",
+    "        { id: 'INV-2291', invoice: 'INV-2291', supplier: 'QuickFill', status: <BaseBadge variant=\"light\" color=\"red\">Overdue</BaseBadge>, amount: formatTexoValue(1840.5, 'currency') },",
+    "        { id: 'INV-2304', invoice: 'INV-2304', supplier: 'PetroPoint', status: <BaseBadge variant=\"light\" color=\"yellow\">Due soon</BaseBadge>, amount: formatTexoValue(962, 'currency') },",
+    "        { id: 'INV-2310', invoice: 'INV-2310', supplier: 'Harbor Energy', status: <BaseBadge variant=\"light\" color=\"gray\">Draft</BaseBadge>, amount: formatTexoValue(410.25, 'currency') },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoTableRow": {
+   "id": "string (required)"
+  },
+  "TexoTableColumn": {
+   "align": "'left' | 'center' | 'right'",
+   "key": "string (required)",
+   "label": "ReactNode (required)",
+   "width": "number | string"
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "name": "BaseTimeValue",
+ "kind": "component",
+ "category": "Dates and time",
+ "summary": "Displays a stored time (`HH:mm`) formatted for reading, in 12 or 24 hour format, inside text, lists and tables.",
+ "props": {
+  "value": "string | Date (required)",
+  "amPmLabels": "TimePickerAmPmLabels = { am: 'AM', pm: 'PM' }",
+  "format": "\"24h\" | \"12h\" = '24h'",
+  "withSeconds": "boolean = false"
+ },
+ "do": [
+  "Use it to render times from data instead of formatting strings by hand."
+ ],
+ "examples": [
+  {
+   "title": "Shifts",
+   "code": [
+    "import { BaseGroup, BaseStack, BaseText, BaseTimeValue } from '@texo/ui';",
+    "",
+    "const shiftStarts = [",
+    "  { driver: 'Dana Ortiz', start: '06:30' },",
+    "  { driver: 'Marcus Reed', start: '07:15' },",
+    "  { driver: 'Priya Shah', start: '14:00' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      {shiftStarts.map((shift) => (",
+    "        <BaseGroup key={shift.driver} justify=\"space-between\">",
+    "          <BaseText fz=\"sm\">{shift.driver}</BaseText>",
+    "          <BaseText fz=\"sm\" c=\"dimmed\">",
+    "            <BaseTimeValue value={shift.start} format=\"12h\" />",
+    "          </BaseText>",
+    "        </BaseGroup>",
+    "      ))}",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "name": "BaseComboboxPopover",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A searchable option list that opens from any trigger (a button, a badge), for \"Move to\" or \"Assign\" actions that are not form fields.",
+ "props": {
+  "allowDeselect": "boolean = true",
+  "checkIconPosition": "\"left\" | \"right\" = 'left'",
+  "children": "React.ReactNode",
+  "data": "ComboboxData<Value>",
+  "defaultDropdownOpened": "boolean",
+  "defaultSearchValue": "string",
+  "defaultValue": "ComboboxPopoverValue<Multiple, Value>",
+  "dropdownOpened": "boolean",
+  "filter": "OptionsFilter<Value>",
+  "form": "string",
+  "hiddenInputValuesDivider": "string = ','",
+  "limit": "number = Infinity",
+  "maxDropdownHeight": "number | string = 220",
+  "multiple": "Multiple",
+  "name": "string",
+  "nothingFoundMessage": "React.ReactNode",
+  "onChange": "(value: ComboboxPopoverValue<Multiple, Value>) => void",
+  "onDropdownClose": "() => void",
+  "onDropdownOpen": "() => void",
+  "onOptionSubmit": "(value: Value) => void",
+  "onSearchChange": "(value: string) => void",
+  "renderOption": "(item: ComboboxLikeRenderOptionInput<ComboboxItem>) => React.ReactNode",
+  "searchable": "boolean = false",
+  "searchValue": "string",
+  "selectFirstOptionOnDropdownOpen": "boolean = false",
+  "value": "ComboboxPopoverValue<Multiple, Value>",
+  "withAlignedLabels": "boolean = false",
+  "withCheckIcon": "boolean = true",
+  "withScrollArea": "boolean = true"
+ },
+ "do": [
+  "Wrap the trigger in `BaseComboboxPopover.Target`.",
+  "Turn on `searchable` and set `nothingFoundMessage` for lists longer than a few items."
+ ],
+ "dont": [
+  "Do not use it as a form field; use BaseSelect, which has a label and an error."
+ ],
+ "examples": [
+  {
+   "title": "AssignButton",
+   "code": [
+    "import { BaseButton, BaseComboboxPopover } from '@texo/ui';",
+    "import { IconTruck } from '@tabler/icons-react';",
+    "",
+    "const drivers = [",
+    "  { id: 'd1', name: 'Dana Ortiz', truck: 'T-01' },",
+    "  { id: 'd2', name: 'Marcus Reed', truck: 'T-03' },",
+    "  { id: 'd3', name: 'Priya Shah', truck: 'T-05' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseComboboxPopover data={drivers.map((driver) => ({ value: driver.id, label: driver.name }))} searchable nothingFoundMessage=\"No driver found\">",
+    "      <BaseComboboxPopover.Target>",
+    "        <BaseButton variant=\"default\" leftSection={<IconTruck size={16} />}>Assign driver</BaseButton>",
+    "      </BaseComboboxPopover.Target>",
+    "    </BaseComboboxPopover>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

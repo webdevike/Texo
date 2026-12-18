@@ -1,0 +1,67 @@
+{
+ "name": "BaseHeatmap",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "A calendar grid of daily counts, for spotting busy days and gaps in activity over weeks or months.",
+ "props": {
+  "data": "Record<string, number> (required)",
+  "colors": "string[]",
+  "domain": "[number, number]",
+  "endDate": "Date | string",
+  "firstDayOfWeek": "0 | 2 | 1 | 3 | 4 | 5 | 6 = 1 – Monday",
+  "fontSize": "number = 12",
+  "gap": "number = 1",
+  "legendLabels": "[string, string] = ['Less', 'More']",
+  "monthLabels": "string[]",
+  "monthLabelsPosition": "\"top\" | \"bottom\" = 'top'",
+  "monthsLabelsHeight": "number = 14",
+  "rectRadius": "number = 2",
+  "rectSize": "number = 10",
+  "splitMonths": "boolean = false",
+  "startDate": "Date | string",
+  "weekdayLabels": "string[]",
+  "weekdaysLabelsWidth": "number = 30",
+  "withLegend": "boolean = false",
+  "withMonthLabels": "boolean = false",
+  "withOutsideDates": "boolean = true",
+  "withTooltip": "boolean = false",
+  "withWeekdayLabels": "boolean = false"
+ },
+ "do": [
+  "Key `data` by `YYYY-MM-DD` and set `startDate` and `endDate` to the period shown.",
+  "Turn on `withMonthLabels`, `withWeekdayLabels` and a tooltip that names the date and count.",
+  "Pass `colors` as CSS values (`var(--mantine-primary-color-2)` up to `-8`); unlike other charts it does not resolve `primary.6` names."
+ ],
+ "examples": [
+  {
+   "title": "'Fill-ups per day'",
+   "code": [
+    "import { BaseHeatmap, formatTexoValue } from '@texo/ui';",
+    "",
+    "const fillUpsByDay: Record<string, number> = Object.fromEntries(",
+    "  Array.from({ length: 91 }, (_, i) => {",
+    "    const day = new Date(Date.UTC(2026, 8, 18 + i));",
+    "    const weekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;",
+    "    return [day.toISOString().slice(0, 10), weekend ? i % 2 : 3 + ((i * 7) % 6)];",
+    "  }),",
+    ");",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseHeatmap",
+    "      data={fillUpsByDay}",
+    "      startDate=\"2026-09-18\"",
+    "      endDate=\"2026-12-17\"",
+    "      withMonthLabels",
+    "      withWeekdayLabels",
+    "      rectSize={14}",
+    "      colors={['var(--mantine-primary-color-2)', 'var(--mantine-primary-color-4)', 'var(--mantine-primary-color-6)', 'var(--mantine-primary-color-8)']}",
+    "      withTooltip",
+    "      getTooltipLabel={({ date, value }) => `${formatTexoValue(date, 'date')}: ${value ?? 0} fill-ups`}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

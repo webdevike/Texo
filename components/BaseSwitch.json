@@ -1,0 +1,42 @@
+{
+ "name": "BaseSwitch",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "An on or off setting that takes effect immediately, like enabling an integration or a notification.",
+ "props": {
+  "color": "MantineColor = theme.primaryColor",
+  "description": "React.ReactNode",
+  "error": "React.ReactNode",
+  "id": "string",
+  "label": "React.ReactNode",
+  "labelPosition": "\"left\" | \"right\" = 'right'",
+  "offLabel": "React.ReactNode",
+  "onLabel": "React.ReactNode",
+  "radius": "MantineRadius = 'xl'",
+  "rootRef": "React.Ref<HTMLDivElement>",
+  "size": "MantineSize | (string & {})",
+  "thumbIcon": "React.ReactNode",
+  "withThumbIndicator": "boolean = true"
+ },
+ "do": [
+  "Write the label as the setting name, with the effect in `description`.",
+  "Use BaseCheckbox in forms that need a Save button."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseStack, BaseSwitch } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"md\">",
+    "      <BaseSwitch label=\"Auto-dispute overcharges\" description=\"Sends a dispute when a fill-up is $50 or more over the fair price\" defaultChecked />",
+    "      <BaseSwitch label=\"Weekend card lock\" description=\"Declines fuel cards from Friday 18:00 to Monday 06:00\" />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

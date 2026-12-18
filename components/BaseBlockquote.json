@@ -1,0 +1,41 @@
+{
+ "name": "BaseBlockquote",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "A quoted passage with an optional citation, for a customer comment, a driver note or a clause from a contract.",
+ "props": {
+  "cite": "React.ReactNode",
+  "color": "MantineColor = theme.primaryColor",
+  "icon": "React.ReactNode",
+  "iconSize": "number | string = 40",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "textWrap": "\"wrap\" | \"nowrap\" | \"balance\" | \"pretty\" | \"stable\""
+ },
+ "do": [
+  "Use `color=\"gray\"` so the quote bar stays neutral.",
+  "Keep the quote short and verbatim, with who said it and when as a dimmed line inside the quote (the built-in `cite` is faded and can fail contrast)."
+ ],
+ "dont": [
+  "Do not use it as a colored callout for warnings or tips; use BaseAlert."
+ ],
+ "examples": [
+  {
+   "title": "'Customer comment'",
+   "code": [
+    "import { BaseBlockquote, BaseStack, BaseText } from '@texo/ui';",
+    "import { IconMessage } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBlockquote color=\"gray\" radius=\"md\" icon={<IconMessage size={18} />}>",
+    "      <BaseStack gap=\"xs\">",
+    "        <BaseText size=\"sm\">The Tuesday delivery arrived two hours early and the dock was not staffed yet.</BaseText>",
+    "        <BaseText size=\"xs\" c=\"dimmed\">Ana Ruiz, Ruiz Produce, Dec 12, 2026</BaseText>",
+    "      </BaseStack>",
+    "    </BaseBlockquote>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

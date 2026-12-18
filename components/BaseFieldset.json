@@ -1,0 +1,37 @@
+{
+ "name": "BaseFieldset",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "Groups related fields of a longer form under a legend (billing address, contact), so the form reads in sections.",
+ "props": {
+  "legend": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius"
+ },
+ "do": [
+  "Use it to split forms with more than about six fields.",
+  "Use `variant=\"unstyled\"` inside a surface that already has a border."
+ ],
+ "dont": [
+  "Do not nest fieldsets."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseFieldset, BaseStack, BaseTextInput } from '@texo/ui';",
+    "import { IconAt } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseFieldset legend=\"Billing contact\">",
+    "      <BaseStack gap=\"sm\">",
+    "        <BaseTextInput label=\"Full name\" placeholder=\"Maria Chen\" />",
+    "        <BaseTextInput label=\"Email\" placeholder=\"ap@northwind.com\" leftSection={<IconAt size={16} />} />",
+    "      </BaseStack>",
+    "    </BaseFieldset>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "name": "BasePagination",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "Page number controls for a long list that the user moves through in fixed pages.",
+ "props": {
+  "total": "number (required)",
+  "boundaries": "number = 1",
+  "color": "MantineColor = theme.primaryColor",
+  "defaultValue": "number",
+  "disabled": "boolean",
+  "dotsIcon": "PaginationIcon",
+  "firstIcon": "PaginationIcon",
+  "formatLabel": "PaginationFormatLabel",
+  "gap": "MantineSpacing = 8",
+  "hideWithOnePage": "boolean = false",
+  "lastIcon": "PaginationIcon",
+  "layout": "\"default\" | \"responsive\" = 'default'",
+  "onChange": "(value: number) => void",
+  "onFirstPage": "() => void",
+  "onLastPage": "() => void",
+  "onNextPage": "() => void",
+  "onPreviousPage": "() => void",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "siblings": "number = 1",
+  "size": "MantineSize | `input-${MantineSize}` | (string & {}) | number = 'md'",
+  "startValue": "number",
+  "value": "number",
+  "withControls": "boolean = true",
+  "withEdges": "boolean = false",
+  "withPages": "boolean = `true`"
+ },
+ "do": [
+  "Show the range next to it (\"26-50 of 284\").",
+  "Prefer `TexoTableView`, which paginates on its own; use this for custom lists."
+ ],
+ "dont": [
+  "Do not paginate lists shorter than one page."
+ ],
+ "examples": [
+  {
+   "title": "WithRange",
+   "code": [
+    "import { BaseGroup, BasePagination, BaseText, useBaseSetState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState({ page: 2 });",
+    "  const from = (state.page - 1) * 25 + 1;",
+    "  return (",
+    "    <BaseGroup justify=\"space-between\">",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        {from}-{Math.min(from + 24, 284)} of 284 fill-ups",
+    "      </BaseText>",
+    "      <BasePagination total={12} value={state.page} onChange={(page) => setState({ page })} size=\"sm\" />",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

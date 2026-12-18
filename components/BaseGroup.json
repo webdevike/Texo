@@ -1,0 +1,43 @@
+{
+ "name": "BaseGroup",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A horizontal flex row with a gap, for buttons, badges, a label next to a value, or a title with actions on the right.",
+ "props": {
+  "align": "React.CSSProperties['alignItems'] = 'center'",
+  "gap": "MantineSpacing = 'md'",
+  "grow": "boolean = false",
+  "justify": "React.CSSProperties['justifyContent'] = 'flex-start'",
+  "preventGrowOverflow": "boolean = true",
+  "wrap": "\"-moz-initial\" | \"inherit\" | \"initial\" | \"revert\" | \"revert-layer\" | \"unset\" | \"wrap\" | \"nowrap\" | \"wrap-reverse\" = 'wrap'"
+ },
+ "do": [
+  "Use `justify=\"space-between\"` for a title on the left and actions on the right.",
+  "Set `wrap=\"nowrap\"` when one child must truncate instead of wrapping, and give that child `flex={1}` and `truncate`.",
+  "Keep `gap=\"xs\"` between buttons and `gap=\"sm\"` between unrelated items."
+ ],
+ "dont": [
+  "Do not use it for a grid of equal tiles; use BaseSimpleGrid."
+ ],
+ "examples": [
+  {
+   "title": "'Row with actions'",
+   "code": [
+    "import { BaseBadge, BaseGroup, BaseText } from '@texo/ui';",
+    "import { IconTruck } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup justify=\"space-between\" wrap=\"nowrap\">",
+    "      <BaseGroup gap=\"sm\" wrap=\"nowrap\">",
+    "        <IconTruck size={18} />",
+    "        <BaseText fw={600}>T-05, Modesto to Merced</BaseText>",
+    "      </BaseGroup>",
+    "      <BaseBadge variant=\"light\" color=\"teal\">On route</BaseBadge>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

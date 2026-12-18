@@ -1,0 +1,57 @@
+{
+ "name": "BaseMenubar",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "A desktop-style row of menus (File, View, Help) for dense tools and editors where many commands need a home.",
+ "props": {
+  "children": "React.ReactNode",
+  "defaultOpenIndex": "number | null = `null`",
+  "loop": "boolean = `true`",
+  "onOpenChange": "(index: number | null) => void",
+  "openIndex": "number | null",
+  "position": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top-end\" | \"top-start\" | \"bottom-end\" | \"bottom-start\" | \"left-end\" | \"left-start\" | \"right-end\" | \"right-start\" = `'bottom-start'`",
+  "trigger": "\"click\" | \"hover\" = `'click'`"
+ },
+ "do": [
+  "Group commands the way desktop apps do and keep each menu under about eight items.",
+  "Show shortcuts in `rightSection` when they exist."
+ ],
+ "dont": [
+  "Do not use a menubar on ordinary business pages; page actions belong in `TexoPageShell` actions."
+ ],
+ "examples": [
+  {
+   "title": "Editor",
+   "code": [
+    "import { BaseMenu, BaseMenubar } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseMenubar>",
+    "      <BaseMenubar.Menu>",
+    "        <BaseMenubar.Target>File</BaseMenubar.Target>",
+    "        <BaseMenubar.Dropdown>",
+    "          <BaseMenu.Item>New report</BaseMenu.Item>",
+    "          <BaseMenu.Item>Export as CSV</BaseMenu.Item>",
+    "        </BaseMenubar.Dropdown>",
+    "      </BaseMenubar.Menu>",
+    "      <BaseMenubar.Menu>",
+    "        <BaseMenubar.Target>View</BaseMenubar.Target>",
+    "        <BaseMenubar.Dropdown>",
+    "          <BaseMenu.Item>Show overpaid only</BaseMenu.Item>",
+    "          <BaseMenu.Item>Group by supplier</BaseMenu.Item>",
+    "        </BaseMenubar.Dropdown>",
+    "      </BaseMenubar.Menu>",
+    "      <BaseMenubar.Menu>",
+    "        <BaseMenubar.Target>Help</BaseMenubar.Target>",
+    "        <BaseMenubar.Dropdown>",
+    "          <BaseMenu.Item>How fair price works</BaseMenu.Item>",
+    "        </BaseMenubar.Dropdown>",
+    "      </BaseMenubar.Menu>",
+    "    </BaseMenubar>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

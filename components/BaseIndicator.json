@@ -1,0 +1,44 @@
+{
+ "name": "BaseIndicator",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A small dot or count pinned to the corner of an icon button or avatar, for unread alerts or online status.",
+ "props": {
+  "color": "MantineColor = theme.primaryColor",
+  "disabled": "boolean",
+  "inline": "boolean = false",
+  "label": "React.ReactNode",
+  "maxValue": "number",
+  "offset": "number | { x: number; y: number; } = 0",
+  "position": "\"top-center\" | \"top-end\" | \"top-start\" | \"bottom-center\" | \"bottom-end\" | \"bottom-start\" | \"middle-center\" | \"middle-end\" | \"middle-start\" = 'top-end'",
+  "processing": "boolean = false",
+  "radius": "MantineRadius = 100",
+  "showZero": "boolean = true",
+  "size": "number | string = 10",
+  "withBorder": "boolean"
+ },
+ "do": [
+  "Set `inline` around buttons and avatars so the dot sits on their corner, not on the edge of the row.",
+  "Show a count with `label` and `size={16}`; hide it with `disabled` when the count is zero.",
+  "Use the theme primary or red for alerts, never several colors at once."
+ ],
+ "examples": [
+  {
+   "title": "'Alerts bell'",
+   "code": [
+    "import { BaseActionIcon, BaseIndicator } from '@texo/ui';",
+    "import { IconBell } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseIndicator inline label=\"3\" size={16} color=\"red\">",
+    "      <BaseActionIcon variant=\"default\" size=\"lg\" aria-label=\"3 new alerts\">",
+    "        <IconBell size={18} />",
+    "      </BaseActionIcon>",
+    "    </BaseIndicator>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

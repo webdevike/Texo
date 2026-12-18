@@ -1,0 +1,66 @@
+{
+ "name": "BaseMentions",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A comment field where `@` suggests teammates and stores them as mentions, for notes on records that should notify people.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "a11ySuggestionsListLabel": "string = 'Suggestions'",
+  "anchorMode": "\"left\" | \"caret\" = 'caret'",
+  "children": "React.ReactNode",
+  "defaultValue": "string",
+  "errorMessage": "React.ReactNode = 'Failed to load suggestions'",
+  "filter": "false | MentionsFilter",
+  "loading": "boolean = false",
+  "loadingMessage": "React.ReactNode = 'Loading…'",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "maxDropdownHeight": "number | string = 220",
+  "maxRows": "number",
+  "minRows": "number",
+  "mode": "\"interactive\" | \"static\" = 'interactive'",
+  "nothingFoundMessage": "React.ReactNode",
+  "onChange": "(payload: MentionsChangePayload) => void",
+  "onSelectionChange": "(selection: { start: number; end: number; }, mentions: MentionOccurrence[]) => void",
+  "pointer": "boolean = false",
+  "renderMention": "(input: MentionsRenderMentionInput) => React.ReactNode",
+  "singleLine": "boolean = false",
+  "suggestionsDisplay": "\"inline\" | \"overlay\" = 'overlay'",
+  "suggestionsPlacement": "\"auto\" | \"below\" | \"above\" = 'below'",
+  "value": "string"
+ },
+ "do": [
+  "Add one `BaseMentions.Mention` per trigger with its `data`.",
+  "Say who gets notified in `description`."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseMentions } from '@texo/ui';",
+    "",
+    "const teammates = [",
+    "  { id: 'dana', display: 'Dana Ortiz' },",
+    "  { id: 'marcus', display: 'Marcus Reed' },",
+    "  { id: 'priya', display: 'Priya Shah' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseMentions label=\"Internal note\" description=\"Type @ to notify a teammate\" placeholder=\"@Dana Ortiz please check the T-03 receipt\" minRows={3}>",
+    "      <BaseMentions.Mention trigger=\"@\" data={teammates} appendSpaceOnAdd />",
+    "    </BaseMentions>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

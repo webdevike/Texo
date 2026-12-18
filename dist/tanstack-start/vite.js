@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { searchForWorkspaceRoot } from "vite";
-//#region src/tanstack-start/vite.ts
+// src/tanstack-start/vite.ts
 /**
 * Vite plugin for apps framed by the Texo workspace.
 *
@@ -37,7 +37,6 @@ function texo(options = {}) {
 		}
 	};
 }
-//#endregion
 export { texo };
 
 //# sourceMappingURL=vite.js.map

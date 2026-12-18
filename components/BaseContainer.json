@@ -1,0 +1,37 @@
+{
+ "name": "BaseContainer",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Centers content with a max width, for reading-width pages like settings, forms and long text.",
+ "props": {
+  "fluid": "boolean = false",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "strategy": "\"block\" | \"grid\" = 'block'"
+ },
+ "do": [
+  "Use `size=\"sm\"` for forms and settings pages, `size=\"md\"` or `\"lg\"` for content pages.",
+  "Use `fluid` only when the page should span the full width."
+ ],
+ "dont": [
+  "Do not nest containers."
+ ],
+ "examples": [
+  {
+   "title": "'Settings width'",
+   "code": [
+    "import { BaseContainer, BaseStack, BaseText, BaseTitle } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseContainer size=\"xs\" px={0}>",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseTitle order={4}>Billing contact</BaseTitle>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Invoices and payment receipts go to ap@northvalleyfreight.com.</BaseText>",
+    "      </BaseStack>",
+    "    </BaseContainer>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

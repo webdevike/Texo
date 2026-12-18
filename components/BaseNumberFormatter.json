@@ -1,0 +1,45 @@
+{
+ "name": "BaseNumberFormatter",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "Renders a number with thousands separators, prefix, suffix and fixed decimals, as an inline element.",
+ "props": {
+  "allowNegative": "boolean = true",
+  "decimalScale": "number = Infinity",
+  "decimalSeparator": "string",
+  "fixedDecimalScale": "boolean = false",
+  "prefix": "string",
+  "suffix": "string",
+  "thousandSeparator": "string | boolean = ','",
+  "thousandsGroupStyle": "\"none\" | \"thousand\" | \"lakh\" | \"wan\"",
+  "value": "number | string"
+ },
+ "do": [
+  "Use it for units `formatTexoValue` does not cover (`suffix=\" gal\"`, `suffix=\" mi\"`).",
+  "Set `decimalScale` and `fixedDecimalScale` so a column of values lines up."
+ ],
+ "dont": [
+  "Do not use it for currency, percent or dates; `formatTexoValue` and `format` props keep those consistent."
+ ],
+ "examples": [
+  {
+   "title": "Units",
+   "code": [
+    "import { BaseNumberFormatter, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"2xs\">",
+    "      <BaseText size=\"sm\">",
+    "        Gallons this month: <BaseNumberFormatter value={48210.5} thousandSeparator decimalScale={1} fixedDecimalScale suffix=\" gal\" />",
+    "      </BaseText>",
+    "      <BaseText size=\"sm\">",
+    "        Odometer: <BaseNumberFormatter value={181942} thousandSeparator suffix=\" mi\" />",
+    "      </BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

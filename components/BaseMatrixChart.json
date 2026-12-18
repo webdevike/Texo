@@ -1,0 +1,64 @@
+{
+ "name": "BaseMatrixChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "A grid of two categories (trucks by weekday) colored by a value, for finding where a problem concentrates.",
+ "props": {
+  "data": "MatrixChartData (required)",
+  "cellRadius": "number = 2",
+  "cellSize": "number = 20",
+  "colors": "MantineColor[]",
+  "domain": "[number, number]",
+  "emptyColor": "MantineColor",
+  "fontSize": "number = 12",
+  "gap": "number = 1",
+  "legendLabels": "[string, string] = ['Less', 'More']",
+  "withLegend": "boolean = false",
+  "withTooltip": "boolean = false",
+  "withXLabels": "boolean = false",
+  "withYLabels": "boolean = false",
+  "xLabels": "string[]",
+  "xLabelsHeight": "number = 60",
+  "xLabelsPosition": "\"top\" | \"bottom\" = 'bottom'",
+  "xLabelsRotation": "number = -90",
+  "yLabels": "string[]",
+  "yLabelsWidth": "number = 60"
+ },
+ "do": [
+  "Set `xLabels` and `yLabels` and turn on `withXLabels`, `withYLabels` and `withLegend`.",
+  "Use a tooltip that names both categories and the formatted value."
+ ],
+ "examples": [
+  {
+   "title": "'Overpaid by truck and day'",
+   "code": [
+    "import { BaseMatrixChart, formatTexoValue } from '@texo/ui';",
+    "",
+    "const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];",
+    "const trucks = ['T-01', 'T-03', 'T-05', 'T-07', 'T-09'];",
+    "const overpaidByTruckDay = trucks.flatMap((truck, t) =>",
+    "  weekdays.map((day, d) => ({ x: day, y: truck, value: ((t + 2) * (d + 3) * 7) % 60 })),",
+    ");",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseMatrixChart",
+    "      data={overpaidByTruckDay}",
+    "      xLabels={weekdays}",
+    "      yLabels={trucks}",
+    "      withXLabels",
+    "      withYLabels",
+    "      xLabelsRotation={0}",
+    "      xLabelsHeight={24}",
+    "      cellSize={32}",
+    "      withLegend",
+    "      colors={['primary.1', 'primary.3', 'primary.5', 'primary.7']}",
+    "      withTooltip",
+    "      getTooltipLabel={(cell) => `${cell.y} on ${cell.x}: ${formatTexoValue(cell.value, 'currency', { digits: 0 })} overpaid`}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

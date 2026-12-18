@@ -1,0 +1,49 @@
+{
+ "name": "TexoPageShell",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "The top of every page: title and one-line description as a unit, primary actions on the right, an optional toolbar, then the page sections.",
+ "props": {
+  "children": "ReactNode (required)",
+  "title": "ReactNode (required) - What the page is about, as the user would say it (\"Fuel audit\").",
+  "actions": "ReactNode - Primary actions, right of the title (a button or two).",
+  "description": "ReactNode - One short sentence under the title: scope, period or data source.",
+  "toolbar": "ReactNode - A row under the header for page-wide controls: date range, filters, tabs."
+ },
+ "do": [
+  "Start every page with it, exactly once.",
+  "Keep the description to one sentence about scope or period (\"Last 90 days, 12 trucks\").",
+  "Put page-wide controls (date range, view switch) in `toolbar`."
+ ],
+ "dont": [
+  "Do not add a second big title inside the page.",
+  "Do not put more than two buttons in `actions`."
+ ],
+ "examples": [
+  {
+   "title": "Dashboard",
+   "code": [
+    "import { BaseButton, TexoDateRangePicker, TexoKpiRow, TexoPageShell } from '@texo/ui';",
+    "import { IconDownload } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoPageShell",
+    "      title=\"Fuel audit\"",
+    "      description=\"Every fill-up compared with that day's wholesale price. Last 90 days.\"",
+    "      actions={<BaseButton leftSection={<IconDownload size={16} />} variant=\"default\">Export</BaseButton>}",
+    "      toolbar={<TexoDateRangePicker value={['2026-09-19', '2026-12-17']} onChange={() => undefined} today={new Date('2026-12-17')} />}",
+    "    >",
+    "      <TexoKpiRow",
+    "        items={[",
+    "          { label: 'Total overpaid', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down' },",
+    "          { label: 'Gallons', value: 48210, format: 'integer' },",
+    "        ]}",
+    "      />",
+    "    </TexoPageShell>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

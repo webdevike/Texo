@@ -1,0 +1,71 @@
+{
+ "name": "BaseTree",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "An expandable hierarchy (depots and their trucks, folders and files) for browsing nested records.",
+ "props": {
+  "data": "TreeNodeData[] (required)",
+  "allowDrop": "TreeAllowDrop",
+  "allowRangeSelection": "boolean = true",
+  "checkOnSpace": "boolean = false",
+  "clearSelectionOnOutsideClick": "boolean = false",
+  "expandOnClick": "boolean = true",
+  "expandOnSpace": "boolean = true",
+  "levelOffset": "MantineSpacing = 'lg'",
+  "onDragDrop": "(payload: TreeDragDropPayload) => void",
+  "renderNode": "RenderNode",
+  "selectOnClick": "boolean = false",
+  "tree": "TreeController",
+  "withDragHandle": "boolean = false",
+  "withLines": "boolean = false"
+ },
+ "do": [
+  "Control expansion with `useBaseTree({ initialExpandedState })` and render a chevron in `renderNode`.",
+  "Spread `elementProps` on the row so clicks and keyboard navigation work."
+ ],
+ "examples": [
+  {
+   "title": "Depots",
+   "code": [
+    "import { BaseGroup, BaseText, BaseTree, useBaseTree } from '@texo/ui';",
+    "import { IconChevronDown, IconChevronRight, IconFolder, IconTruck } from '@tabler/icons-react';",
+    "",
+    "const depotTree = [",
+    "  {",
+    "    value: 'north',",
+    "    label: 'North depot',",
+    "    children: [",
+    "      { value: 'north/t-01', label: 'T-01 Freightliner Cascadia' },",
+    "      { value: 'north/t-03', label: 'T-03 Kenworth T680' },",
+    "    ],",
+    "  },",
+    "  {",
+    "    value: 'south',",
+    "    label: 'South depot',",
+    "    children: [",
+    "      { value: 'south/t-05', label: 'T-05 Volvo VNL 760' },",
+    "      { value: 'south/t-07', label: 'T-07 Peterbilt 579' },",
+    "    ],",
+    "  },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const tree = useBaseTree({ initialExpandedState: { north: true } });",
+    "  return (",
+    "    <BaseTree",
+    "      data={depotTree}",
+    "      tree={tree}",
+    "      renderNode={({ node, expanded, hasChildren, elementProps }) => (",
+    "        <BaseGroup gap=\"xs\" py=\"2xs\" {...elementProps}>",
+    "          {hasChildren ? (expanded ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />) : <IconTruck size={16} />}",
+    "          {hasChildren && <IconFolder size={16} />}",
+    "          <BaseText size=\"sm\">{node.label}</BaseText>",
+    "        </BaseGroup>",
+    "      )}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "name": "BaseGrid",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A 12-column grid with spans per breakpoint, for unequal columns such as a wide main area next to a narrow side panel.",
+ "props": {
+  "align": "React.CSSProperties['alignItems'] = stretch",
+  "breakpoints": "GridBreakpoints",
+  "columnGap": "StyleProp<MantineSpacing>",
+  "columns": "number = 12",
+  "gap": "StyleProp<MantineSpacing> = 'md'",
+  "grow": "boolean = false",
+  "justify": "React.CSSProperties['justifyContent'] = flex-start",
+  "overflow": "React.CSSProperties['overflow'] = 'visible'",
+  "rowGap": "StyleProp<MantineSpacing>",
+  "type": "\"media\" | \"container\" = 'media'"
+ },
+ "do": [
+  "Use `BaseGrid.Col span={{ base: 12, md: 8 }}` so columns stack on small screens.",
+  "Set the gap with a token: `gap=\"md\"`."
+ ],
+ "dont": [
+  "Do not use it for equal columns; BaseSimpleGrid is shorter."
+ ],
+ "examples": [
+  {
+   "title": "'Main and side'",
+   "code": [
+    "import { BaseGrid, BaseText, TexoSection, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGrid gap=\"md\">",
+    "      <BaseGrid.Col span={{ base: 12, md: 8 }}>",
+    "        <TexoSection title=\"Fuel spend\" description=\"December 2026, all trucks\">",
+    "          <BaseText size=\"sm\">{formatTexoValue(18240, 'currency')} across 48,210 gallons.</BaseText>",
+    "        </TexoSection>",
+    "      </BaseGrid.Col>",
+    "      <BaseGrid.Col span={{ base: 12, md: 4 }}>",
+    "        <TexoSection title=\"Top supplier\">",
+    "          <BaseText size=\"sm\">QuickFill, 41% of gallons</BaseText>",
+    "        </TexoSection>",
+    "      </BaseGrid.Col>",
+    "    </BaseGrid>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "name": "BaseBreadcrumbs",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "The path from a section to the current record (Trucks / T-03 / Invoice 4821), shown above a detail page title.",
+ "props": {
+  "children": "React.ReactNode (required)",
+  "separator": "React.ReactNode = '/'",
+  "separatorMargin": "MantineSpacing = 'xs'"
+ },
+ "do": [
+  "Link every crumb except the last, which is the current page as plain text.",
+  "Keep it to three or four levels."
+ ],
+ "dont": [
+  "Do not use breadcrumbs on top-level pages that have no parent."
+ ],
+ "examples": [
+  {
+   "title": "RecordPath",
+   "code": [
+    "import { BaseAnchor, BaseBreadcrumbs, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBreadcrumbs>",
+    "      <BaseAnchor href=\"#trucks\" size=\"sm\">",
+    "        Trucks",
+    "      </BaseAnchor>",
+    "      <BaseAnchor href=\"#trucks-t03\" size=\"sm\">",
+    "        T-03",
+    "      </BaseAnchor>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        Invoice 4821",
+    "      </BaseText>",
+    "    </BaseBreadcrumbs>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

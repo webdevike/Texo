@@ -1,0 +1,35 @@
+{
+ "name": "formatTexoValue",
+ "kind": "function",
+ "category": "Hooks and APIs",
+ "summary": "Formats numbers, money, ratios and calendar dates the same way stats and tables do.",
+ "signature": "(value: unknown, format?: TexoFormat, options?: TexoFormatOptions) => string",
+ "do": [
+  "`formatTexoValue(1234.5, 'currency')` gives `$1,234.50`; `percent` takes a ratio; `YYYY-MM-DD` dates never shift a day."
+ ],
+ "examples": [
+  {
+   "title": "Values",
+   "code": [
+    "import { BaseBadge, BaseText, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseText size=\"sm\">",
+    "      {formatTexoValue(1234.5, 'currency')} · {formatTexoValue(0.125, 'percent')} · {formatTexoValue('2026-12-01', 'date')}{' '}",
+    "      <BaseBadge variant=\"light\">{formatTexoValue(48210, 'integer')} gal</BaseBadge>",
+    "    </BaseText>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoFormat": "'text' | 'number' | 'integer' | 'currency' | 'percent' | 'date' | 'datetime'",
+  "TexoFormatOptions": {
+   "currency": "string - ISO 4217 code for `currency` (default USD).",
+   "digits": "number - Fraction digits for `number`, `currency` and `percent`.",
+   "compact": "boolean - Compact notation (12.3K, 4.5M) for big numbers in stats."
+  }
+ }
+}

@@ -1,19 +1,15 @@
-import { type TexoThemeConfig } from './texo-theme-provider';
+import { type TexoTokens } from './tokens/index';
 /**
- * The admin persists its theme under this localStorage key. Apps framed under
- * the same origin read it at boot and follow edits live through `storage` events.
+ * The workspace persists the framed app's theme tokens under this localStorage key. Apps framed
+ * under the same origin read it at boot and follow edits live through `storage` events.
  */
 export declare const TEXO_THEME_KEY = "texo.theme";
-export interface TexoThemeState {
-    config: TexoThemeConfig;
-    preset: string;
-}
-/** Saved theme merged over the default preset; undefined when absent, invalid, or on the server. */
-export declare function readTexoTheme(): TexoThemeState | undefined;
-export declare function writeTexoTheme(config: TexoThemeConfig, preset: string): void;
+/** Saved tokens; undefined when absent, invalid, or on the server. */
+export declare function readTexoTheme(): TexoTokens | undefined;
+export declare function writeTexoTheme(tokens: TexoTokens): void;
 /**
- * Follows the admin's saved theme. Applies it after mount (so server-rendered
- * markup stays deterministic) and on every later `storage` event.
+ * Follows the workspace's saved theme. Applies it after mount (so server-rendered markup stays
+ * deterministic) and on every later `storage` event.
  */
 export declare function TexoThemeSync(): null;
 //# sourceMappingURL=texo-theme-sync.d.ts.map

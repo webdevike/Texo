@@ -1,0 +1,30 @@
+{
+ "name": "useBaseInputState",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "State for a single input whose setter accepts the change event or a value, so it plugs straight into `onChange`.",
+ "signature": "<T>(initialState: T) => UseInputStateReturnValue<T>",
+ "do": [
+  "Use it for one standalone input; group several fields with `useBaseSetState` or `useBaseForm`."
+ ],
+ "examples": [
+  {
+   "title": "Note",
+   "code": [
+    "import { BaseStack, BaseText, BaseTextInput, useBaseInputState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [note, setNote] = useBaseInputState('');",
+    "  return (",
+    "    <BaseStack gap=\"2xs\">",
+    "      <BaseTextInput label=\"Note for the driver\" placeholder=\"Fill up at PetroPoint on Route 9\" value={note} onChange={setNote} />",
+    "      <BaseText size=\"xs\" c=\"dimmed\">",
+    "        {note.length} of 120 characters",
+    "      </BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "name": "BaseAlert",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "An inline message about the page or a block (a sync failed, a price feed is late, a setting needs attention) that stays until the cause is gone.",
+ "props": {
+  "closeButtonLabel": "string",
+  "color": "MantineColor = theme.primaryColor",
+  "icon": "React.ReactNode",
+  "onClose": "() => void",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "title": "React.ReactNode",
+  "withCloseButton": "boolean = false"
+ },
+ "do": [
+  "Use `variant=\"light\"` with an icon, a short title and one sentence that says what happened and what to do.",
+  "Match color to meaning: `blue` for info, `yellow` for a warning, `red` for a failure the user must fix.",
+  "Place it directly above the block it is about."
+ ],
+ "dont": [
+  "Do not use a filled red alert for a warning; save `red` for something actually broken.",
+  "Do not use an alert for confirmations of an action the user just took; use `baseNotifications.show`."
+ ],
+ "examples": [
+  {
+   "title": "Warning",
+   "code": [
+    "import { BaseAlert } from '@texo/ui';",
+    "import { IconAlertTriangle } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseAlert variant=\"light\" color=\"yellow\" title=\"Price feed is 2 days behind\" icon={<IconAlertTriangle size={18} />}>",
+    "      Fill-ups since Dec 15 are compared with the last known wholesale price.",
+    "    </BaseAlert>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Info",
+   "code": [
+    "import { BaseAlert } from '@texo/ui';",
+    "import { IconInfoCircle } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseAlert variant=\"light\" color=\"blue\" title=\"Invoices import nightly\" icon={<IconInfoCircle size={18} />}>",
+    "      Uploads after 11 PM appear in this report the following morning.",
+    "    </BaseAlert>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

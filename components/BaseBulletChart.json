@@ -1,0 +1,56 @@
+{
+ "name": "BaseBulletChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "A compact bar against a target and qualitative bands, for \"spend vs budget\" or \"deliveries vs goal\" in tight space.",
+ "props": {
+  "ranges": "BulletChartRange[] (required)",
+  "value": "number (required)",
+  "barColor": "MantineColor = 'white'",
+  "barSize": "number | string = 16",
+  "label": "React.ReactNode",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "size": "number | string = 32",
+  "target": "number",
+  "targetColor": "MantineColor = 'dark' for light, 'white' for dark",
+  "targetRatio": "number = 0.7",
+  "targetSize": "number | string = 2",
+  "valueFormatter": "(value: number) => string",
+  "withTooltip": "boolean = false"
+ },
+ "do": [
+  "Give `ranges` increasing upper bounds in quiet shades of one color, and set `barColor` to the theme primary.",
+  "Put the budget or goal in `target` and the period in `label`.",
+  "Range bounds are printed above the track: use a compact `valueFormatter` and `pr=\"lg\"` so the last one is not cut off."
+ ],
+ "dont": [
+  "Do not use red and green bands; the bar and target carry the message."
+ ],
+ "examples": [
+  {
+   "title": "'Fuel budget'",
+   "code": [
+    "import { BaseBulletChart, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBulletChart",
+    "      label=\"December fuel spend\"",
+    "      value={15560}",
+    "      target={17000}",
+    "      ranges={[",
+    "        { value: 12000, color: 'gray.3' },",
+    "        { value: 17000, color: 'gray.2' },",
+    "        { value: 20000, color: 'gray.1' },",
+    "      ]}",
+    "      barColor=\"primary.6\"",
+    "      withTooltip",
+    "      pr=\"lg\"",
+    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { compact: true })}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

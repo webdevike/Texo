@@ -1,0 +1,42 @@
+{
+ "name": "useTexoChartColors",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "Chart series colors from the theme tokens (primary first, then accents) as Mantine color names for @texo/ui charts.",
+ "signature": "() => readonly string[]",
+ "do": [
+  "Use it for multi-series charts so colors follow the user's theme.",
+  "Single-series charts can use `color: 'primary.6'`."
+ ],
+ "dont": [
+  "Do not hardcode hex colors in chart series."
+ ],
+ "examples": [
+  {
+   "title": "Series",
+   "code": [
+    "import { BaseBarChart, useTexoChartColors } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BaseBarChart",
+    "      h={200}",
+    "      data={[",
+    "        { month: 'Oct', paid: 4100, wholesale: 3420 },",
+    "        { month: 'Nov', paid: 4380, wholesale: 3610 },",
+    "        { month: 'Dec', paid: 3920, wholesale: 3300 },",
+    "      ]}",
+    "      dataKey=\"month\"",
+    "      withLegend",
+    "      series={[",
+    "        { name: 'paid', label: 'Paid', color: colors[0] },",
+    "        { name: 'wholesale', label: 'Wholesale', color: colors[1] },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

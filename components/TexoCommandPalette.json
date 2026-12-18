@@ -1,0 +1,64 @@
+{
+ "name": "TexoCommandPalette",
+ "kind": "component",
+ "category": "Overlays",
+ "summary": "The app's command palette: a fuzzy-searchable, grouped list of commands with their keyboard shortcuts, opened from a button or a hotkey.",
+ "props": {
+  "items": "TexoPaletteItem[] (required)",
+  "onClose": "() => void (required)",
+  "onRun": "(item: TexoPaletteItem) => void (required)",
+  "opened": "boolean (required)",
+  "placeholder": "string"
+ },
+ "do": [
+  "Keep `opened` in `useBaseDisclosure` and pass `close` as `onClose`; it renders closed.",
+  "Give commands a `group` (\"Navigate\", \"Invoices\") and `keys` in Mousetrap style (`mod+u`, `g t`).",
+  "Handle the chosen command in `onRun`; the palette closes itself first."
+ ],
+ "dont": [
+  "Do not list destructive commands without a confirmation in `onRun`."
+ ],
+ "examples": [
+  {
+   "title": "Commands",
+   "code": [
+    "import { BaseButton, TexoCommandPalette, baseNotifications, type TexoPaletteItem, useBaseDisclosure } from '@texo/ui';",
+    "import { IconCommand } from '@tabler/icons-react';",
+    "",
+    "const commands: TexoPaletteItem[] = [",
+    "  { id: 'upload', label: 'Upload invoice', group: 'Invoices', keys: 'mod+u' },",
+    "  { id: 'export', label: 'Export audit as CSV', group: 'Invoices', keys: 'mod+e' },",
+    "  { id: 'trucks', label: 'Go to trucks', group: 'Navigate', keys: 'g t' },",
+    "  { id: 'suppliers', label: 'Go to suppliers', group: 'Navigate', keys: 'g s' },",
+    "  { id: 'settings', label: 'Go to settings', group: 'Navigate' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [opened, { open, close }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <>",
+    "      <BaseButton variant=\"default\" leftSection={<IconCommand size={16} />} onClick={open}>",
+    "        Commands",
+    "      </BaseButton>",
+    "      <TexoCommandPalette",
+    "        items={commands}",
+    "        opened={opened}",
+    "        onClose={close}",
+    "        onRun={(item) => baseNotifications.show({ message: `Running: ${item.label}` })}",
+    "        placeholder=\"Search commands\"",
+    "      />",
+    "    </>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoPaletteItem": {
+   "id": "string (required)",
+   "label": "string (required)",
+   "group": "string",
+   "keys": "string | string[]"
+  }
+ }
+}

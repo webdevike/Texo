@@ -1,0 +1,57 @@
+{
+ "name": "BaseText",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "Body text, labels, captions and inline values; the default element for any copy that is not a heading.",
+ "props": {
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "inherit": "boolean = false",
+  "inline": "boolean = false",
+  "lineClamp": "number",
+  "size": "MantineFontSize | MantineLineHeight = 'md'",
+  "span": "boolean",
+  "textWrap": "\"wrap\" | \"nowrap\" | \"balance\" | \"pretty\" | \"stable\"",
+  "truncate": "TextTruncate"
+ },
+ "do": [
+  "Use `size=\"sm\"` for body copy in sections, `size=\"xs\"` for captions, and `c=\"dimmed\"` for secondary text.",
+  "Use `fw={600}` for a label or value that must stand out, `truncate` or `lineClamp` where space is tight.",
+  "Format numbers with `formatTexoValue` before printing them."
+ ],
+ "dont": [
+  "Do not color text to mean something on its own (red text for overdue); pair it with a badge or icon.",
+  "Do not set `opacity` or light gray shades on text; use `c=\"dimmed\"`, which stays readable in every theme."
+ ],
+ "examples": [
+  {
+   "title": "'Value with caption'",
+   "code": [
+    "import { BaseStack, BaseText, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"2xs\">",
+    "      <BaseText size=\"sm\" c=\"dimmed\">Overpaid this quarter</BaseText>",
+    "      <BaseText fz=\"xl\" fw={700}>{formatTexoValue(18240, 'currency')}</BaseText>",
+    "      <BaseText size=\"xs\" c=\"dimmed\">Across 214 fill-ups at 9 suppliers</BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Truncated",
+   "code": [
+    "import { BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseText size=\"sm\" lineClamp={2} maw={280}>",
+    "      Driver note from T-03: the QuickFill pump on Blackstone Ave was slow again, so the fill-up took 40 minutes and the delivery to Stockton was pushed to the afternoon window.",
+    "    </BaseText>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

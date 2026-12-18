@@ -1,4 +1,4 @@
-//#region src/next/config.ts
+// src/next/config.ts
 /**
 * Wrap next.config for apps framed by the Texo workspace.
 *
@@ -16,7 +16,6 @@ function withTexo(config = {}) {
 		...preview ? { basePath: "/preview" } : {}
 	};
 }
-//#endregion
 export { withTexo };
 
 //# sourceMappingURL=config.js.map

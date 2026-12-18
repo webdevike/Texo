@@ -1,0 +1,43 @@
+{
+ "name": "BaseSimpleGrid",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Equal-width columns that wrap by breakpoint, for tiles, form fields side by side, or a section next to a section.",
+ "props": {
+  "autoFlow": "\"auto-fit\" | \"auto-fill\" = 'auto-fill'",
+  "autoRows": "string",
+  "cols": "StyleProp<number> = 1",
+  "minColWidth": "string | number",
+  "spacing": "StyleProp<MantineSpacing> = 'md'",
+  "type": "\"media\" | \"container\" = 'media'",
+  "verticalSpacing": "StyleProp<MantineSpacing> = undefined"
+ },
+ "do": [
+  "Make it responsive: `cols={{ base: 1, sm: 2, lg: 3 }}`.",
+  "Put flat content or one TexoSection per cell; let `spacing` and `verticalSpacing` set the gaps."
+ ],
+ "dont": [
+  "Do not fill it with shadowed BaseCards to show stats; use TexoKpiRow."
+ ],
+ "examples": [
+  {
+   "title": "'Two sections side by side'",
+   "code": [
+    "import { BaseSimpleGrid, BaseText, TexoSection, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseSimpleGrid cols={{ base: 1, sm: 2 }} spacing=\"md\">",
+    "      <TexoSection title=\"Trucks on route\" description=\"Live from dispatch\">",
+    "        <BaseText size=\"sm\">T-01 and T-05 are driving; T-03 is loading in Stockton.</BaseText>",
+    "      </TexoSection>",
+    "      <TexoSection title=\"Open invoices\" description=\"Due in the next 14 days\">",
+    "        <BaseText size=\"sm\">4 invoices, {formatTexoValue(12840, 'currency')} total.</BaseText>",
+    "      </TexoSection>",
+    "    </BaseSimpleGrid>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

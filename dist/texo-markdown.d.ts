@@ -1,5 +1,5 @@
 import { type BaseBoxProps } from './components';
-import type { TexoSize } from './texo-theme-provider';
+import type { TexoSize } from './tokens/index';
 export interface TexoMarkdownProps {
     children: string;
     size?: TexoSize;

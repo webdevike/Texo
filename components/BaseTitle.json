@@ -1,0 +1,38 @@
+{
+ "name": "BaseTitle",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "Headings h1 to h6 from the theme scale, for section and block titles inside a page.",
+ "props": {
+  "lineClamp": "number",
+  "order": "2 | 1 | 3 | 4 | 5 | 6 = 1",
+  "size": "TitleSize",
+  "textWrap": "\"wrap\" | \"nowrap\" | \"balance\" | \"pretty\" | \"stable\" = 'wrap'"
+ },
+ "do": [
+  "Pair a title with its description in `BaseStack gap=\"2xs\"`, so they read as one unit.",
+  "Use `order={3}` or `{4}` inside sections; the page title comes from TexoPageShell.",
+  "Pick the order by structure and use `size` only when the visual size must differ."
+ ],
+ "dont": [
+  "Do not write titles in all caps or add small uppercase eyebrows above them.",
+  "Do not add a second h1 below TexoPageShell."
+ ],
+ "examples": [
+  {
+   "title": "'Title and description'",
+   "code": [
+    "import { BaseStack, BaseText, BaseTitle } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"2xs\">",
+    "      <BaseTitle order={3}>Overpaid by supplier</BaseTitle>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">USD above wholesale plus $0.35 per gallon, last 90 days</BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

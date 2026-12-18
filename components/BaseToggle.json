@@ -1,0 +1,43 @@
+{
+ "name": "BaseToggle",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "A button that stays pressed, for switching a view option on and off (show archived, overdue only) right where the data is.",
+ "props": {
+  "active": "boolean",
+  "autoWidth": "boolean",
+  "color": "MantineColor",
+  "defaultActive": "boolean",
+  "disabled": "boolean",
+  "onActiveChange": "(active: boolean) => void",
+  "radius": "MantineRadius",
+  "size": "MantineSize | (string & {})"
+ },
+ "do": [
+  "Label it with the state it turns on (\"Overdue only\") and add a 16 px icon.",
+  "Use `variant=\"light\"` and `autoWidth` for text labels."
+ ],
+ "dont": [
+  "Do not use it for settings saved to the account; use BaseSwitch."
+ ],
+ "examples": [
+  {
+   "title": "'Filter toggle'",
+   "code": [
+    "import { BaseGroup, BaseToggle } from '@texo/ui';",
+    "import { IconFilter } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseToggle variant=\"light\" autoWidth defaultActive>",
+    "      <BaseGroup gap=\"xs\" wrap=\"nowrap\" component=\"span\">",
+    "        <IconFilter size={16} />",
+    "        Overdue only",
+    "      </BaseGroup>",
+    "    </BaseToggle>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "name": "useBaseMediaQuery",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "Whether a CSS media query matches right now, for layout choices that props cannot express (fewer columns, a drawer instead of a sidebar).",
+ "signature": "(query: string, initialValue?: boolean, { getInitialValueInEffect }?: UseMediaQueryOptions) => boolean",
+ "do": [
+  "Prefer responsive props (`cols={{ base: 1, sm: 2 }}`, `visibleFrom`) first; use the hook only when the component tree itself must change.",
+  "Use em-based breakpoints that match the theme (`48em` is `sm`)."
+ ],
+ "examples": [
+  {
+   "title": "Layout",
+   "code": [
+    "import { BaseText, useBaseMediaQuery } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const wide = useBaseMediaQuery('(min-width: 48em)');",
+    "  return (",
+    "    <BaseText size=\"sm\">",
+    "      {wide ? 'Wide screen: filters show in a sidebar.' : 'Narrow screen: filters open in a drawer.'}",
+    "    </BaseText>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

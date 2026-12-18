@@ -1,0 +1,55 @@
+{
+ "name": "BaseNotification",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "The card used by toasts, rendered in place; reach for it when a panel needs a dismissible status message that looks like the app's toasts.",
+ "props": {
+  "children": "React.ReactNode",
+  "color": "MantineColor = theme.primaryColor",
+  "icon": "React.ReactNode",
+  "loading": "boolean",
+  "onClose": "() => void",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "title": "React.ReactNode",
+  "withBorder": "boolean",
+  "withCloseButton": "boolean = true"
+ },
+ "do": [
+  "For toasts after an action, call `baseNotifications.show` instead; render this only for a static in-page message.",
+  "Give it an icon, a color that matches the outcome and one sentence."
+ ],
+ "dont": [
+  "Do not stack several notifications in a page; show the latest one."
+ ],
+ "examples": [
+  {
+   "title": "Success",
+   "code": [
+    "import { BaseNotification } from '@texo/ui';",
+    "import { IconCheck } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseNotification icon={<IconCheck size={18} />} color=\"teal\" title=\"Export ready\" withCloseButton={false}>",
+    "      fuel-audit-dec.csv has 412 fill-ups.",
+    "    </BaseNotification>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Pending",
+   "code": [
+    "import { BaseNotification } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseNotification loading title=\"Importing invoices\" withCloseButton={false}>",
+    "      18 of 42 processed. You can keep working.",
+    "    </BaseNotification>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

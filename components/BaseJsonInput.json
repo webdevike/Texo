@@ -1,0 +1,62 @@
+{
+ "name": "BaseJsonInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A textarea for JSON with validation and formatting on blur, for webhook payloads and advanced settings.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "autosize": "boolean = false",
+  "bottomSection": "React.ReactNode",
+  "defaultValue": "string",
+  "deserialize": "typeof JSON.parse = JSON.parse",
+  "formatOnBlur": "boolean = false",
+  "indentSpaces": "number = 2",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "maxRows": "number",
+  "minRows": "number",
+  "onChange": "(value: string) => void",
+  "pointer": "boolean = false",
+  "resize": "\"-moz-initial\" | \"inherit\" | \"initial\" | \"revert\" | \"revert-layer\" | \"unset\" | \"horizontal\" | \"vertical\" | \"none\" | \"both\" | \"block\" | \"inline\" = 'none'",
+  "serialize": "typeof JSON.stringify = JSON.stringify",
+  "validationError": "React.ReactNode",
+  "value": "string"
+ },
+ "do": [
+  "Set `formatOnBlur` and `validationError` so users get readable JSON and a clear error."
+ ],
+ "dont": [
+  "Do not ask regular users for JSON; build real fields for anything they edit often."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseJsonInput } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseJsonInput",
+    "      label=\"Webhook headers\"",
+    "      description=\"Sent with every dispute notification\"",
+    "      defaultValue={'{\\n  \"X-Fleet-Id\": \"northwind\",\\n  \"X-Region\": \"west\"\\n}'}",
+    "      validationError=\"Invalid JSON, check quotes and commas\"",
+    "      formatOnBlur",
+    "      autosize",
+    "      minRows={4}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "name": "BasePersona",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A person row (initials avatar, name, role, optional presence) for owners, drivers and contacts.",
+ "props": {
+  "avatar": "AvatarProps | React.ReactNode",
+  "children": "React.ReactNode",
+  "labels": "PersonaPresenceLabels",
+  "name": "string",
+  "presence": "PersonaPresenceValue = 'none'",
+  "presenceOnly": "boolean = false",
+  "quaternaryText": "React.ReactNode",
+  "radius": "MantineRadius",
+  "secondaryText": "React.ReactNode",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'md'",
+  "tertiaryText": "React.ReactNode",
+  "textAlignment": "\"center\" | \"start\" = 'start'",
+  "textPosition": "\"after\" | \"before\" | \"below\" = 'after'"
+ },
+ "do": [
+  "Pass `name` and a short `secondaryText` (role or depot); initials and color come from the name.",
+  "Show `presence` only when it is live data."
+ ],
+ "examples": [
+  {
+   "title": "Driver",
+   "code": [
+    "import { BasePersona } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BasePersona name=\"Dana Ortiz\" secondaryText=\"Driver, North depot\" tertiaryText=\"On Route 12\" presence=\"available\" />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

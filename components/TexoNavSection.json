@@ -1,0 +1,42 @@
+{
+ "name": "TexoNavSection",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "A labeled group of `TexoNavItem` rows in the sidebar; the theme decides whether it shows as plain, labeled or collapsible.",
+ "props": {
+  "children": "ReactNode (required)",
+  "label": "string (required)",
+  "defaultCollapsed": "boolean - Collapsed on first render when the section is collapsible."
+ },
+ "do": [
+  "Group sidebar items by area (\"Fleet\", \"Billing\") with two to five items each.",
+  "Use `defaultCollapsed` for rarely used groups."
+ ],
+ "dont": [
+  "Do not nest sections inside sections."
+ ],
+ "examples": [
+  {
+   "title": "Groups",
+   "code": [
+    "import { BaseStack, TexoNavItem, TexoNavSection } from '@texo/ui';",
+    "import { IconChartBar, IconFileInvoice, IconTruck, IconUsers } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\" maw={240}>",
+    "      <TexoNavSection label=\"Fleet\">",
+    "        <TexoNavItem href=\"#trucks\" icon={<IconTruck size={18} />} label=\"Trucks\" active />",
+    "        <TexoNavItem href=\"#drivers\" icon={<IconUsers size={18} />} label=\"Drivers\" />",
+    "      </TexoNavSection>",
+    "      <TexoNavSection label=\"Billing\">",
+    "        <TexoNavItem href=\"#invoices\" icon={<IconFileInvoice size={18} />} label=\"Invoices\" />",
+    "        <TexoNavItem href=\"#reports\" icon={<IconChartBar size={18} />} label=\"Reports\" />",
+    "      </TexoNavSection>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

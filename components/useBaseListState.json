@@ -1,0 +1,49 @@
+{
+ "name": "useBaseListState",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "An array with handlers (`append`, `remove`, `setItemProp`, `reorder`), for editable lists like route stops or invoice lines.",
+ "signature": "<T>(initialValue?: T[] | (() => T[])) => UseListStateReturnValue<T>",
+ "do": [
+  "Use the handlers instead of copying the array yourself.",
+  "Give each item a stable id for its `key`."
+ ],
+ "examples": [
+  {
+   "title": "RouteStops",
+   "code": [
+    "import { BaseActionIcon, BaseButton, BaseGroup, BaseStack, BaseText, useBaseListState } from '@texo/ui';",
+    "import { IconPlus, IconTrash } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const [stops, handlers] = useBaseListState([",
+    "    { id: 1, name: 'Depot, Fresno' },",
+    "    { id: 2, name: 'Acme Logistics, Modesto' },",
+    "  ]);",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      {stops.map((stop, index) => (",
+    "        <BaseGroup key={stop.id} justify=\"space-between\" wrap=\"nowrap\">",
+    "          <BaseText size=\"sm\">",
+    "            {index + 1}. {stop.name}",
+    "          </BaseText>",
+    "          <BaseActionIcon variant=\"subtle\" color=\"gray\" aria-label={`Remove ${stop.name}`} onClick={() => handlers.remove(index)}>",
+    "            <IconTrash size={16} />",
+    "          </BaseActionIcon>",
+    "        </BaseGroup>",
+    "      ))}",
+    "      <BaseButton",
+    "        variant=\"default\"",
+    "        size=\"xs\"",
+    "        leftSection={<IconPlus size={16} />}",
+    "        onClick={() => handlers.append({ id: Math.max(0, ...stops.map((s) => s.id)) + 1, name: 'Bluewater Freight, Stockton' })}",
+    "      >",
+    "        Add stop",
+    "      </BaseButton>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

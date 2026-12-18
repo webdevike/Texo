@@ -1,0 +1,41 @@
+{
+ "name": "BaseSemiCircleProgress",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "A half-circle gauge for one value against a limit, such as a quota used or a fleet utilization target.",
+ "props": {
+  "value": "number (required)",
+  "emptySegmentColor": "MantineColor = 'gray.2' in light mode, 'dark.4' in dark mode",
+  "fillDirection": "\"left-to-right\" | \"right-to-left\" = 'left-to-right'",
+  "filledSegmentColor": "MantineColor = theme.primaryColor",
+  "label": "React.ReactNode",
+  "labelPosition": "\"center\" | \"bottom\" = 'bottom'",
+  "orientation": "\"up\" | \"down\" = 'up'",
+  "size": "number = 200",
+  "thickness": "number = 12",
+  "transitionDuration": "number = 0"
+ },
+ "do": [
+  "Set `label` to the value and keep the limit in nearby text.",
+  "Use the theme color for neutral progress and red only past a limit."
+ ],
+ "examples": [
+  {
+   "title": "Utilization",
+   "code": [
+    "import { BaseSemiCircleProgress, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"2xs\" align=\"center\">",
+    "      <BaseSemiCircleProgress value={72} size={180} thickness={12} filledSegmentColor=\"primary\" label=\"72%\" />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        Fleet utilization, target 80%",
+    "      </BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

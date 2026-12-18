@@ -1,0 +1,39 @@
+{
+ "name": "BaseAffix",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Pins an element to a corner of the viewport, for a \"back to top\" button or a persistent help trigger on long pages.",
+ "props": {
+  "position": "AffixPosition = { bottom: 0, right: 0 }",
+  "withinPortal": "boolean = true"
+ },
+ "do": [
+  "Use one affix per page at most, with a small control such as an action icon.",
+  "Use `withinPortal={false}` inside a container that sets `contain: paint` when it must stay inside a region (previews, embedded panels)."
+ ],
+ "dont": [
+  "Do not pin primary actions or forms; put them in the page header."
+ ],
+ "examples": [
+  {
+   "title": "'Back to top, contained'",
+   "code": [
+    "import { BaseActionIcon, BaseAffix, BaseBox, BaseText } from '@texo/ui';",
+    "import { IconArrowUp } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBox h={160} pos=\"relative\" style={{ contain: 'paint' }}>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">Fuel audit, 214 fill-ups this quarter.</BaseText>",
+    "      <BaseAffix withinPortal={false} position={{ bottom: 'md', right: 'md' }}>",
+    "        <BaseActionIcon variant=\"default\" size=\"lg\" aria-label=\"Back to top\">",
+    "          <IconArrowUp size={16} />",
+    "        </BaseActionIcon>",
+    "      </BaseAffix>",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

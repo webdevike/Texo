@@ -1,0 +1,61 @@
+{
+ "name": "BasePillsInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "The input shell behind multi-value fields, for building a custom pills field (for example with BaseCombobox).",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "pointer": "boolean = false"
+ },
+ "do": [
+  "Prefer BaseMultiSelect or BaseTagsInput; use this only when they cannot express the behavior.",
+  "Put pills and a `BasePillsInput.Field` inside `BasePill.Group`."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BasePill, BasePillsInput, useBaseInputState, useBaseListState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [codes, handlers] = useBaseListState(['94103', '94607']);",
+    "  const [draft, setDraft] = useBaseInputState('');",
+    "  return (",
+    "    <BasePillsInput label=\"Delivery ZIP codes\" description=\"Press Enter after each code\">",
+    "      <BasePill.Group>",
+    "        {codes.map((code, index) => (",
+    "          <BasePill key={code} withRemoveButton onRemove={() => handlers.remove(index)}>",
+    "            {code}",
+    "          </BasePill>",
+    "        ))}",
+    "        <BasePillsInput.Field",
+    "          value={draft}",
+    "          onChange={setDraft}",
+    "          placeholder=\"95112\"",
+    "          onKeyDown={(event) => {",
+    "            if (event.key === 'Enter' && draft.trim()) {",
+    "              event.preventDefault();",
+    "              handlers.append(draft.trim());",
+    "              setDraft('');",
+    "            }",
+    "          }}",
+    "        />",
+    "      </BasePill.Group>",
+    "    </BasePillsInput>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "name": "BaseYearPicker",
+ "kind": "component",
+ "category": "Dates and time",
+ "summary": "An inline decade grid of years, for a period panel in annual reporting.",
+ "props": {
+  "allowDeselect": "Type extends 'default' ? boolean : never",
+  "allowSingleDateInRange": "Type extends 'range' ? boolean : never",
+  "columnsToScroll": "number",
+  "date": "DateStringValue | Date",
+  "defaultDate": "DateStringValue | Date",
+  "defaultValue": "DatePickerValue<Type>",
+  "fullWidth": "boolean = false",
+  "locale": "string",
+  "maxDate": "DateStringValue | Date",
+  "minDate": "DateStringValue | Date",
+  "numberOfColumns": "number = 1",
+  "onChange": "(value: DatePickerValue<Type, DateStringValue>) => void",
+  "onDateChange": "(date: DateStringValue) => void",
+  "onNextDecade": "(date: DateStringValue) => void",
+  "onPreviousDecade": "(date: DateStringValue) => void",
+  "onYearSelect": "(date: DateStringValue) => void",
+  "presets": "YearPickerPreset<Type>[]",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+  "type": "\"default\" | \"multiple\" | \"range\"",
+  "value": "DatePickerValue<Type>",
+  "withCellSpacing": "boolean = true",
+  "withNativeLevelSelect": "boolean = false"
+ },
+ "do": [
+  "Disable years without data with `minDate` and `maxDate`."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseYearPicker } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseYearPicker defaultValue=\"2026-01-01\" minDate=\"2022-01-01\" maxDate=\"2026-12-31\" />;",
+    "}"
+   ]
+  }
+ ]
+}

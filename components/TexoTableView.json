@@ -1,0 +1,126 @@
+{
+ "name": "TexoTableView",
+ "kind": "component",
+ "category": "Business",
+ "summary": "A complete table for a page: search, filter chips, a date range, sortable headers, formatted cells, pagination and loading, error and empty states.",
+ "props": {
+  "columns": "readonly TexoTableViewColumn<T>[] (required)",
+  "rows": "readonly T[] (required)",
+  "actions": "ReactNode - Right side of the toolbar (an Export or New button).",
+  "activeId": "TexoTableRowId | null - Highlights the open row (e.g.",
+  "caption": "string - Accessible table name.",
+  "dateKey": "Extract<keyof T, string> - A `YYYY-MM-DD` field: adds a date range picker that filters on it.",
+  "defaultDateRange": "TexoDateRange - Initial date range for `dateKey`.",
+  "defaultSort": "{ key: Extract<keyof T, string>; direction: 'asc' | 'desc' } - Initial sort.",
+  "emptyDescription": "ReactNode",
+  "emptyTitle": "ReactNode",
+  "error": "unknown",
+  "filters": "readonly TexoFilterField[] - Filter chips over these fields (see TexoFilterBar).",
+  "loading": "boolean",
+  "noun": "string - Singular noun for the count (\"invoice\").",
+  "onRetry": "() => void",
+  "onRowClick": "(row: T) => void",
+  "pageSize": "number - Rows per page (default 10).",
+  "search": "boolean | readonly Extract<keyof T, string>[] - Search box over these keys (`true` = every column).",
+  "today": "Date - Date range presets count back from this day (use the latest date in the data)."
+ },
+ "do": [
+  "Use it for any list of records the user scans, sorts or filters.",
+  "Give rows an `id` and columns a `format`; numbers right-align on their own.",
+  "Pass `loading` and `error` straight from your data hook.",
+  "Use `render` for a status badge or a link; sorting still uses the raw value."
+ ],
+ "dont": [
+  "Do not build tables from BaseTable by hand on a page; reach for TexoTableView first.",
+  "Do not wrap it in a card; it draws its own surface."
+ ],
+ "examples": [
+  {
+   "title": "Invoices",
+   "code": [
+    "import { BaseText, TexoTableView, formatTexoValue } from '@texo/ui';",
+    "",
+    "const invoices = [",
+    "  { id: 1, date: '2026-12-14', truck: 'T-03', supplier: 'QuickFill', gallons: 212.4, overpaid: 118.2 },",
+    "  { id: 2, date: '2026-12-13', truck: 'T-01', supplier: 'PetroPoint', gallons: 180.0, overpaid: -6.4 },",
+    "  { id: 3, date: '2026-12-12', truck: 'T-07', supplier: 'RoadStar Fuel', gallons: 96.5, overpaid: 41.9 },",
+    "  { id: 4, date: '2026-12-11', truck: 'T-03', supplier: 'Harbor Energy', gallons: 201.1, overpaid: 12.0 },",
+    "  { id: 5, date: '2026-12-10', truck: 'T-05', supplier: 'QuickFill', gallons: 150.3, overpaid: 87.5 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTableView",
+    "      rows={invoices}",
+    "      noun=\"invoice\"",
+    "      search={['supplier', 'truck']}",
+    "      dateKey=\"date\"",
+    "      today={new Date('2026-12-17')}",
+    "      defaultSort={{ key: 'date', direction: 'desc' }}",
+    "      columns={[",
+    "        { key: 'date', label: 'Date', format: 'date' },",
+    "        { key: 'truck', label: 'Truck' },",
+    "        { key: 'supplier', label: 'Supplier' },",
+    "        { key: 'gallons', label: 'Gallons', format: 'number', formatOptions: { digits: 1 } },",
+    "        {",
+    "          key: 'overpaid',",
+    "          label: 'Overpaid',",
+    "          format: 'currency',",
+    "          render: (row) => (",
+    "            <BaseText size=\"sm\" c={row.overpaid > 0 ? 'red' : 'teal'} fw={500}>",
+    "              {formatTexoValue(row.overpaid, 'currency')}",
+    "            </BaseText>",
+    "          ),",
+    "        },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Empty",
+   "code": [
+    "import { TexoTableView } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTableView",
+    "      rows={[] as { id: number; supplier: string }[]}",
+    "      columns={[{ key: 'supplier', label: 'Supplier' }]}",
+    "      emptyTitle=\"No invoices yet\"",
+    "      emptyDescription=\"Invoices appear here after the first fill-up is imported.\"",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoFilterField": {
+   "name": "string (required)",
+   "kind": "TexoFilterKind (required)",
+   "label": "ReactNode",
+   "options": "string[] - Enum choices."
+  },
+  "TexoFilterKind": "'string' | 'number' | 'boolean' | 'enum' | 'date' | 'relation'",
+  "TexoDateRange": "[string | null, string | null]",
+  "TexoTableRowId": "string | number",
+  "TexoTableViewColumn": {
+   "key": "Extract<keyof T, string> (required) - Field of the row to show, sort and search on.",
+   "label": "ReactNode (required)",
+   "format": "TexoFormat - How to show the value (default `text`; numbers right-align).",
+   "formatOptions": "TexoFormatOptions",
+   "render": "(row: T) => ReactNode - Custom cell content; sorting still uses the raw `key` value.",
+   "align": "'left' | 'center' | 'right' - Default: first column left, numeric formats right, others left.",
+   "sortable": "boolean - Default true.",
+   "width": "string - CSS width of the column (`'8rem'`, `'20%'`)."
+  },
+  "TexoFormatOptions": {
+   "currency": "string - ISO 4217 code for `currency` (default USD).",
+   "digits": "number - Fraction digits for `number`, `currency` and `percent`.",
+   "compact": "boolean - Compact notation (12.3K, 4.5M) for big numbers in stats."
+  },
+  "TexoFormat": "'text' | 'number' | 'integer' | 'currency' | 'percent' | 'date' | 'datetime'"
+ }
+}

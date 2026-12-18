@@ -1,0 +1,54 @@
+{
+ "name": "BaseTransition",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Mounts and unmounts its child with a theme transition (fade, pop, slide), for custom elements that appear on demand.",
+ "props": {
+  "children": "(styles: React.CSSProperties) => React.JSX.Element (required)",
+  "mounted": "boolean (required)",
+  "duration": "number = 250",
+  "enterDelay": "number",
+  "exitDelay": "number",
+  "exitDuration": "number = 250",
+  "keepMountedMode": "\"activity\" | \"display-none\" = 'activity'",
+  "onEnter": "() => void",
+  "onEntered": "() => void",
+  "onExit": "() => void",
+  "onExited": "() => void",
+  "timingFunction": "string = theme.transitionTimingFunction",
+  "transition": "MantineTransition"
+ },
+ "do": [
+  "Pass `mounted` from state and spread the given `styles` onto the child.",
+  "Keep transitions short (`duration={150}`) and use `fade` or `pop` for quiet motion."
+ ],
+ "dont": [
+  "Do not animate content that is always visible, or chain several transitions on one view."
+ ],
+ "examples": [
+  {
+   "title": "'Saved notice'",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseText, BaseTransition, useBaseDisclosure } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [shown, { toggle }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <BaseGroup gap=\"sm\">",
+    "      <BaseButton size=\"xs\" variant=\"default\" onClick={toggle}>",
+    "        {shown ? 'Hide status' : 'Save route'}",
+    "      </BaseButton>",
+    "      <BaseTransition mounted={shown} transition=\"fade\" duration={150}>",
+    "        {(styles) => (",
+    "          <BaseText size=\"sm\" c=\"teal\" style={styles}>",
+    "            Route saved for T-05",
+    "          </BaseText>",
+    "        )}",
+    "      </BaseTransition>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

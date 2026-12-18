@@ -1,0 +1,43 @@
+{
+ "name": "useBaseClipboard",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "Copies text to the clipboard and reports `copied` for a short time, for copy buttons next to IDs, links and keys.",
+ "signature": "(options?: UseClipboardInput) => UseClipboardReturnValue",
+ "do": [
+  "Swap the icon and label while `copied` is true so the user sees it worked.",
+  "Set `timeout` to about 1500 ms."
+ ],
+ "dont": [
+  "Do not copy secrets without showing which one was copied."
+ ],
+ "examples": [
+  {
+   "title": "InvoiceNumber",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseText, useBaseClipboard } from '@texo/ui';",
+    "import { IconCheck, IconCopy } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const clipboard = useBaseClipboard({ timeout: 1500 });",
+    "  return (",
+    "    <BaseGroup gap=\"xs\">",
+    "      <BaseText size=\"sm\" fw={500}>",
+    "        INV-2026-4821",
+    "      </BaseText>",
+    "      <BaseButton",
+    "        variant=\"subtle\"",
+    "        size=\"xs\"",
+    "        color={clipboard.copied ? 'teal' : 'gray'}",
+    "        leftSection={clipboard.copied ? <IconCheck size={16} /> : <IconCopy size={16} />}",
+    "        onClick={() => clipboard.copy('INV-2026-4821')}",
+    "      >",
+    "        {clipboard.copied ? 'Copied' : 'Copy'}",
+    "      </BaseButton>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

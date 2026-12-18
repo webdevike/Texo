@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { type TexoDateRange } from './business/texo-date-range';
 /**
  * Search input + filter chips. The bar is kind-aware but contract-free: describe the fields
  * with `TexoFilterField` and it emits `TexoFilter[]`; `filtersToWhere` turns those into the
@@ -37,6 +38,12 @@ export interface TexoFilterBarProps {
     searchPlaceholder?: string;
     /** Right-aligned actions (e.g. a New button). */
     actions?: ReactNode;
+    /** Adds a date range picker (with quick picks) to the bar. */
+    dateRange?: {
+        value: TexoDateRange;
+        onChange: (value: TexoDateRange) => void;
+        today?: Date;
+    };
 }
-export declare function TexoFilterBar({ fields, filters, onFiltersChange, search, onSearchChange, total, noun, searchPlaceholder, actions, }: TexoFilterBarProps): import("react").JSX.Element;
+export declare function TexoFilterBar({ fields, filters, onFiltersChange, search, onSearchChange, total, noun, searchPlaceholder, actions, dateRange, }: TexoFilterBarProps): import("react").JSX.Element;
 //# sourceMappingURL=texo-filter-bar.d.ts.map

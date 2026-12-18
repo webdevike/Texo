@@ -1,0 +1,65 @@
+{
+ "name": "BaseFileInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A form field that picks one or more files (receipts, CSV imports) and shows their names.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "accept": "string",
+  "capture": "boolean | 'user' | 'environment'",
+  "clearable": "boolean = false",
+  "clearSectionMode": "\"rightSection\" | \"both\" | \"clear\" = 'both'",
+  "component": "any",
+  "defaultValue": "Multiple extends true ? File[] : File | null",
+  "form": "string",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "multiple": "Multiple = false",
+  "name": "string",
+  "onChange": "(payload: Multiple extends true ? File[] : File | null) => void",
+  "placeholder": "React.ReactNode",
+  "pointer": "boolean = false",
+  "readOnly": "boolean",
+  "resetRef": "React.Ref<() => void>",
+  "value": "Multiple extends true ? File[] : File | null",
+  "valueComponent": "React.FC<{ value: null | File | File[]; }>"
+ },
+ "do": [
+  "Restrict types with `accept` and say the formats in `description`.",
+  "Use `clearable` so a wrong file can be removed."
+ ],
+ "dont": [
+  "Do not use it as a big drop area on a page; use BaseDropzone."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseFileInput } from '@texo/ui';",
+    "import { IconUpload } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseFileInput",
+    "      label=\"Fuel card statement\"",
+    "      description=\"CSV or PDF from your card provider, up to 10 MB\"",
+    "      placeholder=\"statement-2026-11.csv\"",
+    "      accept=\".csv,application/pdf\"",
+    "      leftSection={<IconUpload size={16} />}",
+    "      clearable",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

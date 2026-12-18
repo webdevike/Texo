@@ -1,0 +1,25 @@
+{
+ "name": "TexoLoadingState",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "Skeleton lines while data loads, so the layout does not jump.",
+ "props": {
+  "label": "string - Accessible label for screen readers.",
+  "rows": "number - Skeleton rows to show (default 4)."
+ },
+ "do": [
+  "Match `rows` to the size of what is loading."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { TexoLoadingState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <TexoLoadingState rows={3} />;",
+    "}"
+   ]
+  }
+ ]
+}

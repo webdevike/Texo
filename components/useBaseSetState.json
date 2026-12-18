@@ -1,0 +1,44 @@
+{
+ "name": "useBaseSetState",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "Object state with a merging setter (`setState({ status })` keeps the other fields), for filter panels and small forms.",
+ "signature": "<T extends Record<string, any>>(initialState: T) => UseSetStateReturnValue<T>",
+ "do": [
+  "Keep related fields of one block in one state object.",
+  "Pass only the changed fields to the setter."
+ ],
+ "dont": [
+  "Do not use it for validated forms; use `useBaseForm`."
+ ],
+ "examples": [
+  {
+   "title": "Filters",
+   "code": [
+    "import { BaseSelect, BaseStack, BaseSwitch, BaseText, useBaseSetState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [filters, setFilters] = useBaseSetState({ supplier: 'All suppliers', overpaidOnly: true });",
+    "  return (",
+    "    <BaseStack gap=\"sm\">",
+    "      <BaseSelect",
+    "        label=\"Supplier\"",
+    "        data={['All suppliers', 'QuickFill', 'PetroPoint', 'Harbor Energy']}",
+    "        value={filters.supplier}",
+    "        onChange={(supplier) => setFilters({ supplier: supplier ?? 'All suppliers' })}",
+    "      />",
+    "      <BaseSwitch",
+    "        label=\"Only overpaid fill-ups\"",
+    "        checked={filters.overpaidOnly}",
+    "        onChange={(event) => setFilters({ overpaidOnly: event.currentTarget.checked })}",
+    "      />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        {filters.supplier}, {filters.overpaidOnly ? 'overpaid only' : 'all fill-ups'}",
+    "      </BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "name": "BaseJsonViewer",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "A collapsible tree view of JSON data, for inspecting webhook payloads, API responses or audit log entries.",
+ "props": {
+  "value": "any (required)",
+  "allExpanded": "boolean = false",
+  "collapseAllLabel": "string = 'Collapse all'",
+  "collapseStringsAfterLength": "number | false = false",
+  "copiedLabel": "string = 'Copied'",
+  "copyLabel": "string = 'Copy'",
+  "defaultExpandDepth": "number = 1",
+  "expandAllLabel": "string = 'Expand all'",
+  "expandedPaths": "string[]",
+  "fontSize": "MantineSize | (string & {}) | number = '13px'",
+  "groupArraysAfterLength": "number | false = false",
+  "highlightItems": "Record<string, JsonViewerHighlightType>",
+  "indentWidth": "number = 16",
+  "maxDisplayLength": "number = 100",
+  "onExpandedPathsChange": "(paths: string[]) => void",
+  "onValueSelect": "(path: string[], value: any) => void",
+  "radius": "MantineRadius = 'sm'",
+  "rootName": "string | false = false",
+  "sortKeys": "boolean | ((a: string, b: string) => number) = false",
+  "withBorder": "boolean = false",
+  "withChevrons": "boolean = false",
+  "withControls": "boolean = false",
+  "withCopy": "boolean = false",
+  "withCopyButton": "boolean = false",
+  "withKeyQuotes": "boolean = false",
+  "withLineNumbers": "boolean = false",
+  "withQuotes": "boolean = true",
+  "withSize": "boolean = false",
+  "withTypes": "boolean = false"
+ },
+ "do": [
+  "Set `defaultExpandDepth` so the first level is readable without clicks.",
+  "Add `withCopyButton` when people paste payloads into support tickets."
+ ],
+ "dont": [
+  "Do not show JSON to end users who are not developers; render the fields instead."
+ ],
+ "examples": [
+  {
+   "title": "Payload",
+   "code": [
+    "import { BaseJsonViewer } from '@texo/ui';",
+    "",
+    "const webhookPayload = {",
+    "  event: 'fillup.created',",
+    "  truck: 'T-03',",
+    "  supplier: 'QuickFill',",
+    "  gallons: 212.4,",
+    "  pricePerGallon: 3.89,",
+    "  wholesale: { date: '2026-12-14', price: 3.12 },",
+    "};",
+    "",
+    "export default function Example() {",
+    "  return <BaseJsonViewer value={webhookPayload} defaultExpandDepth={2} withBorder withCopyButton />;",
+    "}"
+   ]
+  }
+ ]
+}

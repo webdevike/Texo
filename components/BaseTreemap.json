@@ -1,0 +1,51 @@
+{
+ "name": "BaseTreemap",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Rectangles sized by value, for showing which few items make up most of a total.",
+ "props": {
+  "data": "TreemapData[] (required)",
+  "aspectRatio": "number = 1.618033988749895",
+  "children": "React.ReactNode",
+  "dataKey": "string = 'value'",
+  "height": "number = 300",
+  "strokeColor": "MantineColor",
+  "strokeWidth": "number = 1",
+  "textColor": "MantineColor = dimmed",
+  "tooltipAnimationDuration": "number = 0",
+  "valueFormatter": "(value: number) => string",
+  "withTooltip": "boolean = true"
+ },
+ "do": [
+  "Use `autoContrast` so labels stay readable on every fill.",
+  "Group small items into \"Other\" so labels fit."
+ ],
+ "examples": [
+  {
+   "title": "'Spend by supplier'",
+   "code": [
+    "import { BaseTreemap, formatTexoValue, useTexoChartColors } from '@texo/ui';",
+    "",
+    "const supplierShare = [",
+    "  { name: 'QuickFill', value: 38240 },",
+    "  { name: 'PetroPoint', value: 29910 },",
+    "  { name: 'RoadStar Fuel', value: 24480 },",
+    "  { name: 'Harbor Energy', value: 18760 },",
+    "  { name: 'Other', value: 6120 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BaseTreemap",
+    "      data={supplierShare.map((s, i) => ({ ...s, color: colors[i] }))}",
+    "      height={240}",
+    "      autoContrast",
+    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

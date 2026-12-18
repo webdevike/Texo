@@ -1,0 +1,82 @@
+{
+ "name": "TexoFieldList",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A sortable, nestable list of field definitions (kind icon, label, description, badges, edit and remove) for schema or form builders.",
+ "props": {
+  "items": "TexoFieldListItem[] (required)",
+  "addLabel": "string",
+  "editing": "string | null - Id of the row whose inline editor is open.",
+  "onAdd": "(parentId: string | null) => void",
+  "onEdit": "(id: string) => void",
+  "onRemove": "(id: string) => void",
+  "onReorder": "(parentId: string | null, orderedIds: string[]) => void - New sibling order under `parentId` (null = root).",
+  "renderEditor": "(item: TexoFieldListItem) => ReactNode - Renders below the row when `editing === item.id`."
+ },
+ "do": [
+  "Own the items in state and apply `onReorder(parentId, orderedIds)` to the right level (`null` is the root).",
+  "Open one inline editor at a time with `editing` and `renderEditor`."
+ ],
+ "dont": [
+  "Do not use it to show record data; it describes fields, not values."
+ ],
+ "examples": [
+  {
+   "title": "'Invoice fields'",
+   "code": [
+    "import { BaseTextInput, TexoFieldList, type TexoFieldListItem, useBaseListState, useBaseSetState } from '@texo/ui';",
+    "",
+    "const invoiceFields: TexoFieldListItem[] = [",
+    "  { id: 'number', label: 'Invoice number', description: 'Printed on the supplier receipt', kind: 'text', badges: ['Required', 'Unique'] },",
+    "  { id: 'date', label: 'Fill-up date', kind: 'date', badges: ['Required'] },",
+    "  { id: 'gallons', label: 'Gallons', kind: 'number' },",
+    "  { id: 'supplier', label: 'Supplier', description: 'Links to the supplier record', kind: 'relation' },",
+    "  {",
+    "    id: 'payment',",
+    "    label: 'Payment',",
+    "    kind: 'group',",
+    "    children: [",
+    "      { id: 'payment.method', label: 'Method', description: 'Fleet card, ACH or check', kind: 'enum' },",
+    "      { id: 'payment.reconciled', label: 'Reconciled', kind: 'boolean' },",
+    "    ],",
+    "  },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [items, handlers] = useBaseListState(invoiceFields);",
+    "  const [state, setState] = useBaseSetState<{ editing: string | null }>({ editing: null });",
+    "  return (",
+    "    <TexoFieldList",
+    "      items={items}",
+    "      editing={state.editing}",
+    "      onEdit={(id) => setState({ editing: state.editing === id ? null : id })}",
+    "      onRemove={(id) => handlers.filter((item) => item.id !== id)}",
+    "      onReorder={(parentId, ids) =>",
+    "        parentId === null",
+    "          ? handlers.setState(ids.map((id) => items.find((item) => item.id === id)!))",
+    "          : handlers.applyWhere(",
+    "              (item) => item.id === parentId,",
+    "              (item) => ({ ...item, children: ids.map((id) => item.children!.find((child) => child.id === id)!) }),",
+    "            )",
+    "      }",
+    "      renderEditor={(item) => (",
+    "        <BaseTextInput label=\"Label\" defaultValue={item.label} description={`Shown on the invoice form as \"${item.label}\"`} />",
+    "      )}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoFieldListItem": {
+   "id": "string (required)",
+   "label": "string (required)",
+   "description": "string",
+   "kind": "TexoFieldKindIcon (required)",
+   "badges": "string[]",
+   "children": "TexoFieldListItem[]"
+  },
+  "TexoFieldKindIcon": "| 'text' | 'number' | 'boolean' | 'enum' | 'date' | 'relation' | 'group'"
+ }
+}

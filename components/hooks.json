@@ -1,0 +1,372 @@
+{
+ "hooks": [
+  {
+   "name": "useBaseActiveElement",
+   "signature": "<T extends Element = Element>(options?: UseActiveElementOptions) => T | null"
+  },
+  {
+   "name": "useBaseBrowserLanguage",
+   "signature": "() => string | undefined"
+  },
+  {
+   "name": "useBaseCallbackRef",
+   "signature": "<T extends (...args: any[]) => any>(callback: T | undefined) => T"
+  },
+  {
+   "name": "useBaseClickOutside",
+   "signature": "<T extends HTMLElement = any>(callback: (event: EventType) => void, events?: string[] | null, nodes?: (HTMLElement | null)[], enabled?: boolean, capture?: boolean) => import(\"react\").RefObject<T | null>"
+  },
+  {
+   "name": "useBaseCollapse",
+   "signature": "({ transitionDuration, transitionTimingFunction, onTransitionEnd, onTransitionStart, expanded, keepMounted, }: UseCollapseInput) => UseCollapseReturnValue"
+  },
+  {
+   "name": "useBaseColorScheme",
+   "signature": "(initialValue?: UseColorSchemeValue, options?: UseMediaQueryOptions) => UseColorSchemeValue"
+  },
+  {
+   "name": "useBaseCombobox",
+   "signature": "({ defaultOpened, opened, onOpenedChange, onDropdownClose, onDropdownOpen, loop, scrollBehavior, }?: UseComboboxOptions) => ComboboxStore"
+  },
+  {
+   "name": "useBaseComboboxTargetProps",
+   "signature": "({ onKeyDown, onClick, withKeyboardNavigation, withAriaAttributes, withExpandedAttribute, targetType, autoComplete, }: UseComboboxTargetPropsInput) => { onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void; onClick: (event: React.MouseEvent<HTMLInputElement>) => void; }"
+  },
+  {
+   "name": "useBaseComputedColorScheme",
+   "signature": "(defaultValue?: \"light\" | \"dark\", options?: UseMediaQueryOptions) => import(\"@mantine/hooks\").UseColorSchemeValue"
+  },
+  {
+   "name": "useBaseCountdown",
+   "signature": "(options?: UseCountdownOptions) => UseCountdownReturnValue"
+  },
+  {
+   "name": "useBaseCounter",
+   "signature": "(initialValue?: number, options?: UseCounterOptions) => UseCounterReturnValue"
+  },
+  {
+   "name": "useBaseDebouncedCallback",
+   "signature": "<T extends (...args: any[]) => any>(callback: T, options: number | UseDebouncedCallbackOptions) => ((...args: Parameters<T>) => void) & { flush: () => void; cancel: () => void; isPending: () => boolean; _isFirstCall: boolean; _hasPendingCallback: boolean; }"
+  },
+  {
+   "name": "useBaseDebouncedState",
+   "signature": "<T = any>(defaultValue: T, wait: number, options?: UseDebouncedStateOptions) => UseDebouncedStateReturnValue<T>"
+  },
+  {
+   "name": "useBaseDidUpdate",
+   "signature": "(fn: React.EffectCallback, dependencies?: React.DependencyList) => void"
+  },
+  {
+   "name": "useBaseDirection",
+   "signature": "() => DirectionContextValue"
+  },
+  {
+   "name": "useBaseDocumentTitle",
+   "signature": "(title: string) => void"
+  },
+  {
+   "name": "useBaseDocumentVisibility",
+   "signature": "() => DocumentVisibilityState"
+  },
+  {
+   "name": "useBaseDrag",
+   "signature": "<T extends HTMLElement = any>(handler: (state: UseDragState) => void, options?: UseDragOptions) => UseDragReturnValue<T>"
+  },
+  {
+   "name": "useBaseElementSize",
+   "signature": "<T extends HTMLElement = any>(options?: ResizeObserverOptions) => { ref: React.RefCallback<T | null>; width: number; height: number; }"
+  },
+  {
+   "name": "useBaseEventListener",
+   "signature": "<K extends keyof HTMLElementEventMap, T extends HTMLElement = any>(type: K, listener: (this: T, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions) => React.RefCallback<T | null>"
+  },
+  {
+   "name": "useBaseEyeDropper",
+   "signature": "() => UseEyeDropperReturnValue"
+  },
+  {
+   "name": "useBaseFavicon",
+   "signature": "(url: string) => void"
+  },
+  {
+   "name": "useBaseFetch",
+   "signature": "<T>(url: string, { autoInvoke, ...options }?: UseFetchOptions) => UseFetchReturnValue<T>"
+  },
+  {
+   "name": "useBaseFileDialog",
+   "signature": "(input?: UseFileDialogOptions) => UseFileDialogReturnValue"
+  },
+  {
+   "name": "useBaseFloatingWindow",
+   "signature": "<T extends HTMLElement>(options?: UseFloatingWindowOptions) => UseFloatingWindowReturnValue<T>"
+  },
+  {
+   "name": "useBaseFocusReturn",
+   "signature": "({ opened, shouldReturnFocus, }: UseFocusReturnInput) => UseFocusReturnReturnValue"
+  },
+  {
+   "name": "useBaseFocusTrap",
+   "signature": "(active?: boolean) => React.RefCallback<HTMLElement | null>"
+  },
+  {
+   "name": "useBaseFocusWithin",
+   "signature": "<T extends HTMLElement = any>({ onBlur, onFocus, }?: UseFocusWithinOptions) => UseFocusWithinReturnValue<T>"
+  },
+  {
+   "name": "useBaseForceUpdate",
+   "signature": "() => () => void"
+  },
+  {
+   "name": "useBaseFullscreenDocument",
+   "signature": "() => UseFullscreenDocumentReturnValue"
+  },
+  {
+   "name": "useBaseFullscreenElement",
+   "signature": "<T extends HTMLElement = any>() => UseFullscreenElementReturnValue<T>"
+  },
+  {
+   "name": "useBaseHash",
+   "signature": "({ getInitialValueInEffect }?: UseHashInput) => UseHashReturnValue"
+  },
+  {
+   "name": "useBaseHeadroom",
+   "signature": "({ fixedAt, scrollDistance, onPin, onFix, onRelease, }?: UseHeadroomInput) => UseHeadroomReturnValue"
+  },
+  {
+   "name": "useBaseHorizontalCollapse",
+   "signature": "({ transitionDuration, transitionTimingFunction, onTransitionEnd, onTransitionStart, expanded, keepMounted, }: UseHorizontalCollapseInput) => UseHorizontalCollapseReturnValue"
+  },
+  {
+   "name": "useBaseHotkeys",
+   "signature": "(hotkeys: HotkeyItem[], tagsToIgnore?: string[], triggerOnContentEditable?: boolean) => void"
+  },
+  {
+   "name": "useBaseHover",
+   "signature": "<T extends HTMLElement = any>() => UseHoverReturnValue<T>"
+  },
+  {
+   "name": "useBaseId",
+   "signature": "(staticId?: string) => string"
+  },
+  {
+   "name": "useBaseIdle",
+   "signature": "(timeout: number, options?: UseIdleOptions) => boolean"
+  },
+  {
+   "name": "useBaseInViewport",
+   "signature": "<T extends HTMLElement = any>() => UseInViewportReturnValue<T>"
+  },
+  {
+   "name": "useBaseIntersection",
+   "signature": "<T extends HTMLElement = any>(options?: IntersectionObserverInit) => UseIntersectionReturnValue<T>"
+  },
+  {
+   "name": "useBaseInterval",
+   "signature": "(fn: () => void, interval: number, { autoInvoke }?: UseIntervalOptions) => UseIntervalReturnValue"
+  },
+  {
+   "name": "useBaseIsFirstRender",
+   "signature": "() => boolean"
+  },
+  {
+   "name": "useBaseIsomorphicEffect",
+   "signature": "(effect: React.EffectCallback, deps?: React.DependencyList) => void"
+  },
+  {
+   "name": "useBaseLocalStorage",
+   "signature": "{ <T = string>(props: UseStorageOptions<T> & { defaultValue: T; }): UseStorageReturnValue<T>; <T = string>(props: UseStorageOptions<T>): UseStorageReturnValue<T | undefined>; }"
+  },
+  {
+   "name": "useBaseLogger",
+   "signature": "(componentName: string, props: any[]) => null"
+  },
+  {
+   "name": "useBaseLongPress",
+   "signature": "(onLongPress: (event: React.MouseEvent | React.TouchEvent) => void, options?: UseLongPressOptions) => UseLongPressReturnValue"
+  },
+  {
+   "name": "useBaseMantineColorScheme",
+   "signature": "({ keepTransitions }?: { keepTransitions?: boolean; }) => { colorScheme: MantineColorScheme; setColorScheme: (value: MantineColorScheme) => void; clearColorScheme: () => void; toggleColorScheme: () => void; }"
+  },
+  {
+   "name": "useBaseMantineTheme",
+   "signature": "() => MantineTheme"
+  },
+  {
+   "name": "useBaseMap",
+   "signature": "<T, V>(initialState?: [T, V][]) => Map<T, V>"
+  },
+  {
+   "name": "useBaseMask",
+   "signature": "(options: UseMaskOptions) => UseMaskReturnValue"
+  },
+  {
+   "name": "useBaseMatches",
+   "signature": "<T>(payload: Partial<Record<MantineBreakpoint, T>>, options?: UseMediaQueryOptions) => T"
+  },
+  {
+   "name": "useBaseMergedRef",
+   "signature": "<T>(...refs: PossibleRef<T>[]) => React.RefCallback<T>"
+  },
+  {
+   "name": "useBaseMounted",
+   "signature": "() => boolean"
+  },
+  {
+   "name": "useBaseMouse",
+   "signature": "<T extends HTMLElement = any>(options?: { resetOnExit?: boolean; }) => UseMouseReturnValue<T>"
+  },
+  {
+   "name": "useBaseMousePosition",
+   "signature": "() => UseMousePositionReturnValue"
+  },
+  {
+   "name": "useBaseMove",
+   "signature": "<T extends HTMLElement = any>(onChange: (value: UseMovePosition) => void, handlers?: UseMoveHandlers, dir?: \"ltr\" | \"rtl\") => UseMoveReturnValue<T>"
+  },
+  {
+   "name": "useBaseMutationObserver",
+   "signature": "<T extends HTMLElement = any>(callback: MutationCallback, options: MutationObserverInit) => React.RefCallback<T | null>"
+  },
+  {
+   "name": "useBaseMutationObserverTarget",
+   "signature": "(callback: MutationCallback, options: MutationObserverInit, target?: HTMLElement | (() => HTMLElement) | null) => void"
+  },
+  {
+   "name": "useBaseNetwork",
+   "signature": "() => UserNetworkReturnValue"
+  },
+  {
+   "name": "useBaseOrientation",
+   "signature": "({ defaultAngle, defaultType, getInitialValueInEffect, }?: UseOrientationOptions) => UseOrientationReturnType"
+  },
+  {
+   "name": "useBaseOs",
+   "signature": "(options?: UseOsOptions) => UseOSReturnValue"
+  },
+  {
+   "name": "useBasePageLeave",
+   "signature": "(onPageLeave: () => void) => void"
+  },
+  {
+   "name": "useBasePagination",
+   "signature": "({ total, siblings, boundaries, page, initialPage, onChange, startValue, }: UsePaginationOptions) => UsePaginationReturnValue"
+  },
+  {
+   "name": "useBasePreferredLanguages",
+   "signature": "() => readonly string[]"
+  },
+  {
+   "name": "useBasePrevious",
+   "signature": "<T>(value: T) => T | undefined"
+  },
+  {
+   "name": "useBaseQueue",
+   "signature": "<T>({ initialValues, limit, }: UseQueueOptions<T>) => UseQueueReturnValue<T>"
+  },
+  {
+   "name": "useBaseRadialMove",
+   "signature": "<T extends HTMLElement = any>(onChange: (value: number) => void, { step, onChangeEnd, onScrubStart, onScrubEnd }?: UseRadialMoveOptions) => UseRadialMoveReturnValue<T>"
+  },
+  {
+   "name": "useBaseReducedMotion",
+   "signature": "(initialValue?: boolean, options?: UseMediaQueryOptions) => boolean"
+  },
+  {
+   "name": "useBaseResizeObserver",
+   "signature": "<T extends HTMLElement = any>(options?: ResizeObserverOptions) => UseResizeObserverReturnValue<T>"
+  },
+  {
+   "name": "useBaseRovingIndex",
+   "signature": "(input: UseRovingIndexInput) => UseRovingIndexReturnValue"
+  },
+  {
+   "name": "useBaseScrollDirection",
+   "signature": "() => ScrollDirection"
+  },
+  {
+   "name": "useBaseScrollIntoView",
+   "signature": "<Target extends HTMLElement = any, Parent extends HTMLElement | null = null>({ duration, axis, onScrollFinish, onScrollCancel, easing, offset, cancelable, isList, }?: UseScrollIntoViewOptions) => UseScrollIntoViewReturnValue<Target, Parent>"
+  },
+  {
+   "name": "useBaseScrollSpy",
+   "signature": "({ selector, getDepth, getValue, offset, scrollHost, }?: UseScrollSpyOptions) => UseScrollSpyReturnValue"
+  },
+  {
+   "name": "useBaseScroller",
+   "signature": "<T extends HTMLElement = HTMLDivElement>(options?: UseScrollerOptions) => UseScrollerReturnValue<T>"
+  },
+  {
+   "name": "useBaseSelection",
+   "signature": "<T>(input: UseSelectionInput<T>) => UseSelectionReturnValue<T>"
+  },
+  {
+   "name": "useBaseSessionStorage",
+   "signature": "{ <T = string>(props: UseStorageOptions<T> & { defaultValue: T; }): UseStorageReturnValue<T>; <T = string>(props: UseStorageOptions<T>): UseStorageReturnValue<T | undefined>; }"
+  },
+  {
+   "name": "useBaseSet",
+   "signature": "<T>(values?: T[]) => Set<T>"
+  },
+  {
+   "name": "useBaseShallowEffect",
+   "signature": "(cb: () => void, dependencies?: React.DependencyList) => void"
+  },
+  {
+   "name": "useBaseSplitter",
+   "signature": "<T extends HTMLElement = any>(options: UseSplitterOptions) => UseSplitterReturnValue<T>"
+  },
+  {
+   "name": "useBaseStateHistory",
+   "signature": "<T>(initialValue: T) => UseStateHistoryReturnValue<T>"
+  },
+  {
+   "name": "useBaseTextSelection",
+   "signature": "() => Selection | null"
+  },
+  {
+   "name": "useBaseThrottledCallback",
+   "signature": "<T extends (...args: any[]) => any>(callback: T, wait: number) => (...args: Parameters<T>) => void"
+  },
+  {
+   "name": "useBaseThrottledState",
+   "signature": "<T = any>(defaultValue: T, wait: number) => readonly [T, (value: import(\"react\").SetStateAction<T>) => void]"
+  },
+  {
+   "name": "useBaseThrottledValue",
+   "signature": "<T>(value: T, wait: number) => T"
+  },
+  {
+   "name": "useBaseTilt",
+   "signature": "<T extends HTMLElement = any>(options?: UseTiltOptions) => UseTiltReturnValue<T>"
+  },
+  {
+   "name": "useBaseTimeout",
+   "signature": "(callback: (...args: any[]) => void, delay: number, options?: UseTimeoutOptions) => UseTimeoutReturnValue"
+  },
+  {
+   "name": "useBaseTree",
+   "signature": "({ initialSelectedState, expandedState, initialCheckedState, checkedState, initialExpandedState, selectedState, multiple, onNodeCollapse, onNodeExpand, onCheckedStateChange, onSelectedStateChange, onExpandedStateChange, onLoadChildren, checkStrictly, }?: UseTreeInput) => UseTreeReturnType"
+  },
+  {
+   "name": "useBaseUncontrolled",
+   "signature": "<T>({ value, defaultValue, finalValue, onChange, }: UseUncontrolledOptions<T>) => UseUncontrolledReturnValue<T>"
+  },
+  {
+   "name": "useBaseValidatedState",
+   "signature": "<T>(initialValue: T, validate: (value: T) => boolean, initialValidationState?: boolean) => UseValidatedStateReturnValue<T>"
+  },
+  {
+   "name": "useBaseViewportSize",
+   "signature": "() => { width: number; height: number; }"
+  },
+  {
+   "name": "useBaseWindowEvent",
+   "signature": "<K extends string>(type: K, listener: K extends keyof WindowEventMap ? (this: Window, ev: WindowEventMap[K]) => void : (this: Window, ev: CustomEvent) => void, options?: boolean | AddEventListenerOptions) => void"
+  },
+  {
+   "name": "useBaseWindowScroll",
+   "signature": "() => UseWindowScrollReturnValue"
+  }
+ ]
+}

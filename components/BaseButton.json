@@ -1,0 +1,63 @@
+{
+ "name": "BaseButton",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "The standard button for actions: one filled primary action per view, `default` or `light` for the rest.",
+ "props": {
+  "children": "React.ReactNode",
+  "color": "MantineColor | undefined = theme.primaryColor",
+  "disabled": "boolean",
+  "fullWidth": "boolean = false",
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "justify": "React.CSSProperties['justifyContent'] = 'center'",
+  "leftSection": "React.ReactNode",
+  "loading": "boolean",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "rightSection": "React.ReactNode",
+  "size": "ButtonSize = 'sm'"
+ },
+ "do": [
+  "Keep one filled (default variant) button per view for the main action; use `variant=\"default\"` for secondary actions and `\"subtle\"` for low-stakes ones.",
+  "Label with a verb and the object (\"Export invoices\", \"Add truck\"); add a 16 px Tabler icon in `leftSection` when it helps scanning.",
+  "Pass `loading` while the action runs instead of disabling the button with no feedback."
+ ],
+ "dont": [
+  "Do not use `color=\"red\"` filled buttons except for the confirm step of a destructive action.",
+  "Do not line up more than two or three buttons; move the rest into a BaseMenu."
+ ],
+ "examples": [
+  {
+   "title": "'Primary and secondary'",
+   "code": [
+    "import { BaseButton, BaseGroup } from '@texo/ui';",
+    "import { IconDownload, IconPlus } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"xs\">",
+    "      <BaseButton leftSection={<IconPlus size={16} />}>Add truck</BaseButton>",
+    "      <BaseButton variant=\"default\" leftSection={<IconDownload size={16} />}>Export</BaseButton>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "States",
+   "code": [
+    "import { BaseButton, BaseGroup } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"xs\">",
+    "      <BaseButton loading>Saving</BaseButton>",
+    "      <BaseButton variant=\"light\">Approve invoice</BaseButton>",
+    "      <BaseButton variant=\"subtle\" color=\"gray\">Cancel</BaseButton>",
+    "      <BaseButton disabled>Send reminder</BaseButton>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

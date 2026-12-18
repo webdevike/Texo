@@ -1,0 +1,48 @@
+{
+ "name": "BaseScroller",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A single horizontal row that scrolls with arrow controls, for a long strip of filter chips, tabs or tags that must stay on one line.",
+ "props": {
+  "children": "React.ReactNode (required)",
+  "controlSize": "string | number = 60px",
+  "draggable": "boolean",
+  "edgeGradientColor": "string",
+  "endControlIcon": "React.ReactNode",
+  "scrollAmount": "number",
+  "showEndControl": "boolean",
+  "showStartControl": "boolean",
+  "startControlIcon": "React.ReactNode"
+ },
+ "do": [
+  "Use it for chips or buttons that would otherwise wrap into several lines.",
+  "Keep items the same height and size `xs` or `sm`."
+ ],
+ "dont": [
+  "Do not hide important actions in it; anything off screen is easy to miss."
+ ],
+ "examples": [
+  {
+   "title": "'Supplier filter strip'",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseScroller } from '@texo/ui';",
+    "",
+    "const suppliers = ['All suppliers', 'QuickFill', 'PetroPoint', 'RoadStar Fuel', 'Harbor Energy', 'Valley Diesel', 'Sierra Fuels', 'Central Energy'];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseScroller maw={360}>",
+    "      <BaseGroup gap=\"xs\" wrap=\"nowrap\">",
+    "        {suppliers.map((name, index) => (",
+    "          <BaseButton key={name} size=\"xs\" variant={index === 0 ? 'light' : 'default'}>",
+    "            {name}",
+    "          </BaseButton>",
+    "        ))}",
+    "      </BaseGroup>",
+    "    </BaseScroller>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

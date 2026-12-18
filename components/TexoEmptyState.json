@@ -1,0 +1,36 @@
+{
+ "name": "TexoEmptyState",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "Nothing to show: says why and offers the one next step.",
+ "props": {
+  "title": "ReactNode (required)",
+  "action": "ReactNode - One button that fixes it (clear filters, create the first record).",
+  "description": "ReactNode - Why it is empty and what to do (\"No invoices in this range.",
+  "icon": "ReactNode - A Tabler icon element; defaults to an inbox."
+ },
+ "do": [
+  "Explain the reason in the description and offer one action that fixes it."
+ ],
+ "dont": [
+  "Do not use it for errors; use TexoErrorState."
+ ],
+ "examples": [
+  {
+   "title": "Filters",
+   "code": [
+    "import { BaseButton, TexoEmptyState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoEmptyState",
+    "      title=\"No invoices in this range\"",
+    "      description=\"Widen the dates or clear the supplier filter.\"",
+    "      action={<BaseButton variant=\"default\">Clear filters</BaseButton>}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

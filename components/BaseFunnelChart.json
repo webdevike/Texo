@@ -1,0 +1,63 @@
+{
+ "name": "BaseFunnelChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Stages that narrow, such as quotes that become paid orders, sized by how many records reach each stage.",
+ "props": {
+  "data": "FunnelChartCell[] (required)",
+  "accessibilityLayer": "boolean",
+  "children": "React.ReactNode",
+  "labelColor": "MantineColor = 'white'",
+  "labelsPosition": "\"left\" | \"right\" | \"inside\" = 'right'",
+  "size": "number = 300",
+  "strokeColor": "MantineColor",
+  "strokeWidth": "number = 1",
+  "tooltipAnimationDuration": "number = 0",
+  "tooltipDataSource": "\"segment\" | \"all\" = 'all'",
+  "valueFormatter": "(value: number) => string",
+  "withLabels": "boolean = false",
+  "withLegend": "boolean = false",
+  "withTooltip": "boolean = true"
+ },
+ "do": [
+  "Order stages top to bottom as they happen and color them in one hue from dark to light.",
+  "List stage names, counts and conversion beside it; outside `withLabels` get cut off in narrow cells."
+ ],
+ "dont": [
+  "Do not use it when later stages can be bigger than earlier ones; use a bar chart."
+ ],
+ "examples": [
+  {
+   "title": "'Order pipeline'",
+   "code": [
+    "import { BaseFunnelChart, BaseGroup, BaseStack, BaseText, formatTexoValue } from '@texo/ui';",
+    "",
+    "const orderPipeline = [",
+    "  { name: 'Quoted', value: 120 },",
+    "  { name: 'Approved', value: 84 },",
+    "  { name: 'Dispatched', value: 71 },",
+    "  { name: 'Delivered', value: 66 },",
+    "  { name: 'Paid', value: 58 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const shades = ['primary.8', 'primary.7', 'primary.6', 'primary.5', 'primary.4'];",
+    "  return (",
+    "    <BaseGroup gap=\"xl\">",
+    "      <BaseFunnelChart data={orderPipeline.map((stage, i) => ({ ...stage, color: shades[i] }))} size={180} />",
+    "      <BaseStack gap=\"xs\">",
+    "        {orderPipeline.map((stage) => (",
+    "          <BaseGroup key={stage.name} gap=\"xs\">",
+    "            <BaseText size=\"sm\" fw={600} w={32} ta=\"right\">{stage.value}</BaseText>",
+    "            <BaseText size=\"sm\">{stage.name}</BaseText>",
+    "            <BaseText size=\"sm\" c=\"dimmed\">{formatTexoValue(stage.value / orderPipeline[0].value, 'percent', { digits: 0 })}</BaseText>",
+    "          </BaseGroup>",
+    "        ))}",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

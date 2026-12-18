@@ -1,0 +1,53 @@
+{
+ "name": "BaseMaskInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A text field that enforces a fixed pattern while typing (plate numbers, tax ids, card numbers), with `9` for digits, `a` for letters and `*` for either.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "mask": "string | Array<string | RegExp> (required)",
+  "alwaysShowMask": "boolean",
+  "autoClear": "boolean",
+  "beforeMaskedStateChange": "(states: { previousState: { value: string; selection: { start: number; end: number; } | null; }; currentState: { value: string; selection: { start: number; end:",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "modify": "(value: string) => Partial<Pick<MaskInputProps, 'mask' | 'tokens' | 'slotChar' | 'separate'>> | undefined",
+  "onChangeRaw": "(rawValue: string, maskedValue: string) => void",
+  "onComplete": "(maskedValue: string, rawValue: string) => void",
+  "pointer": "boolean = false",
+  "resetRef": "React.RefObject<(() => void) | null>",
+  "separate": "boolean",
+  "showMaskOnFocus": "boolean",
+  "slotChar": "string | null",
+  "tokens": "Record<string, RegExp>",
+  "transform": "(char: string) => string"
+ },
+ "do": [
+  "Describe the format in `description` and show an example in `placeholder`.",
+  "Read the unmasked value with `onChangeRaw` when the API expects digits only."
+ ],
+ "dont": [
+  "Do not mask phone numbers; use BasePhoneInput, which knows every country format."
+ ],
+ "examples": [
+  {
+   "title": "TaxId",
+   "code": [
+    "import { BaseMaskInput } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseMaskInput label=\"Employer ID (EIN)\" description=\"Nine digits from the IRS letter\" mask=\"99-9999999\" placeholder=\"12-3456789\" />;",
+    "}"
+   ]
+  }
+ ]
+}

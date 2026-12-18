@@ -1,0 +1,65 @@
+{
+ "name": "BaseProgress",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "A horizontal bar for progress toward a known total (an import, a budget used, a quota), optionally split into sections.",
+ "props": {
+  "value": "number (required)",
+  "animated": "boolean = false",
+  "color": "MantineColor = theme.primaryColor",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "striped": "boolean = false",
+  "transitionDuration": "number = 100"
+ },
+ "do": [
+  "Show the numbers next to it; the bar alone is not precise.",
+  "Use `BaseProgress.Root` with sections for a breakdown, colored by meaning."
+ ],
+ "dont": [
+  "Do not use it for an unknown duration; use `BaseLoader`."
+ ],
+ "examples": [
+  {
+   "title": "Budget",
+   "code": [
+    "import { BaseGroup, BaseProgress, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseGroup justify=\"space-between\">",
+    "        <BaseText size=\"sm\" fw={500}>December fuel budget</BaseText>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">$31,200 of $40,000</BaseText>",
+    "      </BaseGroup>",
+    "      <BaseProgress value={78} aria-label=\"December fuel budget used\" />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Breakdown",
+   "code": [
+    "import { BaseProgress, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseText size=\"sm\" fw={500}>Fill-ups this month</BaseText>",
+    "      <BaseProgress.Root size=\"lg\">",
+    "        <BaseProgress.Section value={64} color=\"teal\">",
+    "          <BaseProgress.Label>Fair 64%</BaseProgress.Label>",
+    "        </BaseProgress.Section>",
+    "        <BaseProgress.Section value={36} color=\"red\">",
+    "          <BaseProgress.Label>Overpaid 36%</BaseProgress.Label>",
+    "        </BaseProgress.Section>",
+    "      </BaseProgress.Root>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

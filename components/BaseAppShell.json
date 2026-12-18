@@ -1,0 +1,65 @@
+{
+ "name": "BaseAppShell",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "The frame of an app: header, side navigation and main area; use it once at the app root, usually via the app template.",
+ "props": {
+  "aside": "AppShellAsideConfiguration",
+  "disabled": "boolean",
+  "footer": "AppShellFooterConfiguration",
+  "header": "AppShellHeaderConfiguration",
+  "layout": "\"default\" | \"alt\"",
+  "mode": "\"fixed\" | \"static\" = 'fixed'",
+  "navbar": "AppShellNavbarConfiguration",
+  "offsetScrollbars": "boolean = true",
+  "padding": "MantineSpacing | AppShellResponsiveSize = 0",
+  "resize": "AppShellResizeController",
+  "transitionDuration": "number = 200",
+  "transitionTimingFunction": "React.CSSProperties['transitionTimingFunction'] = ease",
+  "withBorder": "boolean = true"
+ },
+ "do": [
+  "Configure sizes on the shell (`header={{ height: 48 }}`, `navbar={{ width: 200, breakpoint: \"sm\" }}`) and put content in `BaseAppShell.Main`.",
+  "Use `mode=\"static\"` inside a fixed-height `BaseBox` for previews or embedded frames so it does not cover the viewport.",
+  "Start each page inside Main with TexoPageShell."
+ ],
+ "dont": [
+  "Do not render a second app shell inside a page."
+ ],
+ "examples": [
+  {
+   "title": "'Contained preview'",
+   "code": [
+    "import { BaseAppShell, BaseBox, BaseGroup, BaseNavLink, BaseStack, BaseText, BaseTitle } from '@texo/ui';",
+    "import { IconFileInvoice, IconLayoutDashboard, IconTruck, IconUsers } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBox h={260} pos=\"relative\" style={{ contain: 'paint' }}>",
+    "      <BaseAppShell mode=\"static\" header={{ height: 48 }} navbar={{ width: 180, breakpoint: 'xs' }} padding=\"md\">",
+    "        <BaseAppShell.Header px=\"md\">",
+    "          <BaseGroup h=\"100%\" gap=\"xs\">",
+    "            <IconTruck size={18} />",
+    "            <BaseText fw={600}>North Valley Freight</BaseText>",
+    "          </BaseGroup>",
+    "        </BaseAppShell.Header>",
+    "        <BaseAppShell.Navbar p=\"xs\">",
+    "          <BaseNavLink label=\"Dashboard\" leftSection={<IconLayoutDashboard size={16} />} active />",
+    "          <BaseNavLink label=\"Trucks\" leftSection={<IconTruck size={16} />} />",
+    "          <BaseNavLink label=\"Invoices\" leftSection={<IconFileInvoice size={16} />} />",
+    "          <BaseNavLink label=\"Drivers\" leftSection={<IconUsers size={16} />} />",
+    "        </BaseAppShell.Navbar>",
+    "        <BaseAppShell.Main>",
+    "          <BaseStack gap=\"2xs\">",
+    "            <BaseTitle order={4}>Dashboard</BaseTitle>",
+    "            <BaseText size=\"sm\" c=\"dimmed\">12 trucks, 3 on route right now.</BaseText>",
+    "          </BaseStack>",
+    "        </BaseAppShell.Main>",
+    "      </BaseAppShell>",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

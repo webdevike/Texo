@@ -1,0 +1,38 @@
+{
+ "name": "TexoDateRangePicker",
+ "kind": "component",
+ "category": "Dates and time",
+ "summary": "Date range input with quick picks (last 7, 30, 90 days, month and year to date) for toolbars and filters.",
+ "props": {
+  "onChange": "(value: TexoDateRange) => void (required)",
+  "value": "TexoDateRange (required)",
+  "clearable": "boolean - Allow clearing back to \"all time\".",
+  "label": "string",
+  "maxDate": "string",
+  "minDate": "string - Earliest and latest selectable days (`YYYY-MM-DD`).",
+  "today": "Date - Presets are relative to this day; pass the latest date in the data for historical data."
+ },
+ "do": [
+  "Pass `today` as the latest date in the data so quick picks cover real records.",
+  "Keep the value as `YYYY-MM-DD` strings and send them to the API as is."
+ ],
+ "dont": [
+  "Do not build a range from two separate date inputs."
+ ],
+ "examples": [
+  {
+   "title": "Toolbar",
+   "code": [
+    "import { TexoDateRangePicker, type TexoDateRange, useBaseSetState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState<{ range: TexoDateRange }>({ range: ['2026-11-18', '2026-12-17'] });",
+    "  return <TexoDateRangePicker value={state.range} onChange={(range) => setState({ range })} today={new Date('2026-12-17')} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoDateRange": "[string | null, string | null]"
+ }
+}

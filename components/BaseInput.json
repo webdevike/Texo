@@ -1,0 +1,43 @@
+{
+ "name": "BaseInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "The bare input primitive (with `BaseInput.Wrapper` for label, description and error), for building a custom field that looks like every other input.",
+ "props": {
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "id": "string | undefined",
+  "leftSection": "React.ReactNode",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "multiline": "boolean = false",
+  "pointer": "boolean = false",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined",
+  "rightSection": "React.ReactNode",
+  "rootRef": "React.Ref<HTMLDivElement>",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAria": "boolean = true"
+ },
+ "do": [
+  "Reach for BaseTextInput first; use BaseInput only for custom controls.",
+  "Wrap it in `BaseInput.Wrapper` so it still has a label and description."
+ ],
+ "examples": [
+  {
+   "title": "Wrapper",
+   "code": [
+    "import { BaseInput } from '@texo/ui';",
+    "import { IconFileInvoice } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseInput.Wrapper label=\"Invoice number\" description=\"Exactly as printed on the invoice\">",
+    "      <BaseInput placeholder=\"INV-88213\" leftSection={<IconFileInvoice size={16} />} />",
+    "    </BaseInput.Wrapper>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

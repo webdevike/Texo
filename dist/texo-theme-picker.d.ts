@@ -1,4 +1,4 @@
-import type { TexoThemeConfig } from './texo-theme-provider';
+import type { TexoThemeConfig } from './tokens/index';
 export interface TexoThemePickerOption {
     config: TexoThemeConfig;
     label: string;

@@ -1,0 +1,52 @@
+{
+ "name": "BaseDataList",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "Label and value pairs for the fields of one record (a truck, an invoice) in a detail panel.",
+ "props": {
+  "children": "React.ReactNode",
+  "gap": "MantineSpacing = 'sm'",
+  "labelWidth": "React.CSSProperties['minWidth'] = '120px'",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'sm'",
+  "withDivider": "boolean = false"
+ },
+ "do": [
+  "Format values (`formatTexoValue`) and show \"-\" for missing ones.",
+  "Use `withDivider` for longer lists and `orientation=\"vertical\"` in narrow panels."
+ ],
+ "dont": [
+  "Do not use it for many records; use `TexoTableView`."
+ ],
+ "examples": [
+  {
+   "title": "'Truck details'",
+   "code": [
+    "import { BaseDataList, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseDataList withDivider>",
+    "      <BaseDataList.Item>",
+    "        <BaseDataList.ItemLabel>Truck</BaseDataList.ItemLabel>",
+    "        <BaseDataList.ItemValue>T-03 Kenworth T680</BaseDataList.ItemValue>",
+    "      </BaseDataList.Item>",
+    "      <BaseDataList.Item>",
+    "        <BaseDataList.ItemLabel>Depot</BaseDataList.ItemLabel>",
+    "        <BaseDataList.ItemValue>North depot</BaseDataList.ItemValue>",
+    "      </BaseDataList.Item>",
+    "      <BaseDataList.Item>",
+    "        <BaseDataList.ItemLabel>Last fill-up</BaseDataList.ItemLabel>",
+    "        <BaseDataList.ItemValue>{formatTexoValue('2026-12-14', 'date')}</BaseDataList.ItemValue>",
+    "      </BaseDataList.Item>",
+    "      <BaseDataList.Item>",
+    "        <BaseDataList.ItemLabel>Overpaid, 90 days</BaseDataList.ItemLabel>",
+    "        <BaseDataList.ItemValue>{formatTexoValue(1184.2, 'currency')}</BaseDataList.ItemValue>",
+    "      </BaseDataList.Item>",
+    "    </BaseDataList>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}
