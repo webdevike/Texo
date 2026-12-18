@@ -4,7 +4,7 @@
  * build, then the quality gate and a screenshot of the
  * rendered page (needs the catalog dev server on :4400). Writes result.json and page.png next to it.
  *
- *   node blind-check.mts attempt-1
+ *   bun blind-check.mts attempt-1   (bun resolves the workspace packages' extensionless TS imports; node does not)
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';

@@ -1,0 +1,121 @@
+{
+ "duration_api_ms": 52917,
+ "stop_reason": "end_turn",
+ "session_id": "ead9293c-6a0b-4e25-92a1-502a84ec91d4",
+ "total_cost_usd": 0.24587340000000002,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 36543,
+  "cache_read_input_tokens": 101614,
+  "output_tokens": 8952,
+  "output_tokens_details": {
+   "thinking_tokens": 2839
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 36543,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 517,
+    "cache_read_input_tokens": 39002,
+    "cache_creation_input_tokens": 5143,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5143
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 10,
+   "outputTokens": 8952,
+   "cacheReadInputTokens": 101614,
+   "cacheCreationInputTokens": 36543,
+   "webSearchRequests": 0,
+   "costUSD": 0.24587340000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2839,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 36543,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 21,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "I wrote `Page.tsx` and `theme.json` for a fleet savings dashboard called **The Piggy Bank**. I haven't type-checked or rendered it.\n\n**What's on the page, top to bottom:**\n- **Headline numbers:** saved this year ($45,840), saved in December so far and saved per gallon.\n- **Road to $48,000:** an animated, striped progress bar with an on-pace badge.\n- **Savings by month and a driver \"Hall of fame\":** shown side by side on wider screens.\n- **Latest fill-ups:** a searchable table, with overpayments flagged in red.\n- **\"Copy bragging rights\" button:** copies a one-line summary to paste into a team chat.\n\n**The fun part** is the `fun` preset with an orange primary color, plus the playful copy. There's no custom CSS.\n\n**Check these before anyone relies on the numbers:**\n- **What \"saved\" means:** I assumed it's the average pump price that day minus the price paid, times gallons. If your fleet measures savings differently, such as against last year or a contract rate, the labels and data need to change.\n- **Made-up data:** all of it is sample data, including the $48,000 goal and the driver names. The two percentage changes (+28% and +3%) are typed in rather than calculated.\n- **Connecting your API:** `loading` and `error` are placeholders for your data hook. The totals, goal progress and projection are calculated from the sample monthly figures.",
+ "ttft_ms": 716,
+ "type": "result",
+ "duration_ms": 53010,
+ "uuid": "1c711e25-b3f3-4965-a320-73518ee99f4f",
+ "ttft_stream_ms": 455,
+ "time_to_request_ms": 65,
+ "first_content_frame_ms": 455,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "model_usage_since_last_result": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 10,
+   "outputTokens": 8952,
+   "cacheReadInputTokens": 101614,
+   "cacheCreationInputTokens": 36543,
+   "webSearchRequests": 0,
+   "costUSD": 0.24587340000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2839,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 36543,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "credential_expires_at": "2027-01-10T09:36:17.634Z",
+ "written_at": "2026-12-18T07:37:49.984Z"
+}

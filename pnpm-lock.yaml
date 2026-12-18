@@ -554,7 +554,11 @@ importers:
         specifier: ^1.4.5
         version: 1.4.5
 
-  packages/cli: {}
+  packages/cli:
+    dependencies:
+      '@texo/tokens':
+        specifier: workspace:*
+        version: link:../tokens
 
   packages/eslint-plugin:
     dependencies:

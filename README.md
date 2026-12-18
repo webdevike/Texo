@@ -37,7 +37,7 @@ An agent reads `manifest.json` first: the rules (hierarchy first, no card soup, 
 cd packages/manifest && bun src/generate.ts --check   # fails on undocumented components
 ```
 
-Blind agent test (fresh Claude, only the manifest, "a fleet savings dashboard, make it fun"): four runs, every page built, passed the guardrails and passed the quality gate on the first try once the theme file was valid. Pages, screenshots, token counts and costs are in `apps/catalog/proof/blind-test/`.
+Blind agent test (fresh Claude, only the manifest, "a fleet savings dashboard, make it fun"): six runs, every page built and passed the guardrails. Three early runs wrote an invalid theme file (wrong number of accent colors, which the index did not state); with the index fixed, both new runs (Claude Code and a two-call lean runtime) passed every check, quality gate included, on the first try. A page costs $0.25 in Claude Code and $0.16 in the lean runtime. Pages, screenshots, token counts and costs are in `apps/catalog/proof/blind-test/`.
 
 ## Start an app
 

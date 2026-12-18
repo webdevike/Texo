@@ -1,0 +1,29 @@
+{
+  "attempt": "attempt-4",
+  "guardrails": {
+    "ok": true,
+    "messages": []
+  },
+  "theme": {
+    "ok": false,
+    "errors": [
+      "\"accentColors\" must be 4 of \"blue\", \"indigo\", \"violet\", \"grape\", \"pink\", \"red\", \"orange\", \"yellow\", \"lime\", \"green\", \"teal\", \"cyan\"."
+    ]
+  },
+  "typecheck": {
+    "ok": true,
+    "output": ""
+  },
+  "build": {
+    "ok": true,
+    "output": ""
+  },
+  "quality": {
+    "ok": false,
+    "errors": [],
+    "warnings": 0,
+    "pageErrors": [
+      "Error: theme.json: \"accentColors\" must be 4 of \"blue\", \"indigo\", \"violet\", \"grape\", \"pink\", \"red\", \"orange\", \"yellow\", \"lime\", \"green\", \"teal\", \"cyan\"."
+    ]
+  }
+}

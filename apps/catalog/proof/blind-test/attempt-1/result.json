@@ -1,0 +1,25 @@
+{
+  "attempt": "attempt-1",
+  "guardrails": {
+    "ok": true,
+    "messages": []
+  },
+  "theme": {
+    "ok": true,
+    "errors": []
+  },
+  "typecheck": {
+    "ok": true,
+    "output": ""
+  },
+  "build": {
+    "ok": true,
+    "output": ""
+  },
+  "quality": {
+    "ok": true,
+    "errors": [],
+    "warnings": 1,
+    "pageErrors": []
+  }
+}

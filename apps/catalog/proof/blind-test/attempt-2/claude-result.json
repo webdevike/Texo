@@ -1,0 +1,121 @@
+{
+ "duration_api_ms": 51158,
+ "stop_reason": "end_turn",
+ "session_id": "cab764ac-8a2a-46f4-bee9-661bd879b1e1",
+ "total_cost_usd": 0.2806212,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 45346,
+  "cache_read_input_tokens": 113872,
+  "output_tokens": 8783,
+  "output_tokens_details": {
+   "thinking_tokens": 2284
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 45346,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 552,
+    "cache_read_input_tokens": 43836,
+    "cache_creation_input_tokens": 5403,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5403
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 10,
+   "outputTokens": 8783,
+   "cacheReadInputTokens": 113872,
+   "cacheCreationInputTokens": 45346,
+   "webSearchRequests": 0,
+   "costUSD": 0.2806212,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2284,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 45346,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 21,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "I wrote the two files, `Page.tsx` and `theme.json`. I haven't type-checked or rendered them, since I had only the documentation folder to work from.\n\n**What's on the page (\"The Savings Party\")**\n- **Headline numbers:** saved in 2026 ($28,020), December so far, saved per gallon, and the share of fill-ups paid below the area average.\n- **Savings chart:** switches between monthly bars and a running total with a $30K goal line.\n- **Goal gauge:** 93% of the way, $1,980 to go. At December's pace the fleet finishes about $434 short.\n- **Driver leaderboard and recent fill-ups:** the table is searchable and sortable, and marks overpayments in red.\n\n**Fun:** the theme is the `fun` preset with a grape primary color and orange and teal accents. The copy is playful, and a \"Cheer the leader\" button shows a celebratory message. It only appears on screen and sends nothing to the driver.\n\n**Check before using it**\n- **Sample data:** all figures, driver names and station names are made up. The $30,000 goal is too.\n- **Definition of \"saved\":** I used (area average price \u2212 price paid) \u00d7 gallons. If your business measures savings another way, such as against wholesale plus a margin, the numbers and labels need to change.\n- **Fixed text:** \"Priya leads\" and the high-five message assume the driver list stays sorted with Priya first. Derive the name from the data when you connect the API.\n- **Chart axis:** the running total view uses `yAxisProps` so the goal line stays visible. It's a Mantine chart prop that the Texo docs don't list, so check that it works. The axis is capped at $32,000.",
+ "ttft_ms": 780,
+ "type": "result",
+ "duration_ms": 51291,
+ "uuid": "b2abf0d0-949a-4431-85b3-f3776d2478d6",
+ "ttft_stream_ms": 518,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 518,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "model_usage_since_last_result": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 10,
+   "outputTokens": 8783,
+   "cacheReadInputTokens": 113872,
+   "cacheCreationInputTokens": 45346,
+   "webSearchRequests": 0,
+   "costUSD": 0.2806212,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2284,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 45346,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "credential_expires_at": "2027-01-10T09:36:17.634Z",
+ "written_at": "2026-12-18T07:33:34.080Z"
+}
