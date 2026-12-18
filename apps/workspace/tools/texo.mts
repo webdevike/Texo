@@ -8,6 +8,7 @@
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 
 import { resolveProjectFile } from './project-config.ts';
@@ -31,5 +32,9 @@ if (target) {
   console.log(`texo: framing ${env.TEXO_PROJECT}`);
 }
 
-const child = spawn(resolve(root, 'node_modules/.bin/vite'), rest, { cwd: root, env, stdio: 'inherit' });
+// Vite is a monorepo-root dev dependency: resolve its CLI instead of assuming a local .bin.
+// The runner loader evaluates vite.config.mts through Vite itself, so the config's tools can
+// import workspace packages that ship TypeScript source (@texo/tokens).
+const vite = resolve(dirname(createRequire(import.meta.url).resolve('vite/package.json')), 'bin/vite.js');
+const child = spawn(process.execPath, [vite, '--configLoader', 'runner', ...rest], { cwd: root, env, stdio: 'inherit' });
 child.on('exit', (code) => process.exit(code ?? 0));

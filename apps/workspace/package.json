@@ -8,8 +8,8 @@
     "dev": "node tools/texo.mts dev",
     "texo": "node tools/texo.mts",
     "typecheck": "tsc -p tsconfig.json && tsc -p preview/tsconfig.json",
-    "test": "vitest run",
-    "build": "vite build"
+    "test": "vitest run --configLoader runner",
+    "build": "vite build --configLoader runner"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -21,6 +21,7 @@
     "@tabler/icons-react": "catalog:",
     "@tanstack/charts": "^0.16.0",
     "@tanstack/react-virtual": "^3.14.11",
+    "@texo/tokens": "workspace:*",
     "@texo/ui": "workspace:*",
     "@xyflow/react": "^12.11.6",
     "react": "catalog:",

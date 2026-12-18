@@ -6,7 +6,7 @@ import { chatThreads } from './tools/chat-plugin';
 import { previewApp } from './tools/preview-plugin';
 import { projectComponents } from './tools/project-components';
 
-export default defineConfig(() => ({
+export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,
   cacheDir: './node_modules/.vite/workspace',
   server: {
@@ -17,11 +17,11 @@ export default defineConfig(() => ({
     port: 4300,
     host: 'localhost',
   },
+  // The dev-server plugins (file endpoints, chat agents, the preview app) are not part of
+  // unit tests and keep vitest's server from closing.
   plugins: [
     react(),
-    projectFiles(),
-    chatThreads(),
-    previewApp(),
+    ...(mode === 'test' ? [] : [projectFiles(), chatThreads(), previewApp()]),
     projectComponents(),
   ],
   build: {

@@ -26,6 +26,8 @@ type ProjectFile = {
   endpoint: string;
   label: string;
   validate: (value: unknown) => void;
+  /** Check for reading the file from disk; defaults to `validate`. */
+  validateRead?: (value: unknown) => void;
   optional?: boolean;
 };
 
@@ -55,7 +57,7 @@ async function readDocument(path: string, file: ProjectFile) {
     if (Buffer.byteLength(raw) > maxBytes)
       throw new Error('File exceeds the 1 MB limit.');
     const document: unknown = JSON.parse(raw);
-    file.validate(document);
+    (file.validateRead ?? file.validate)(document);
     return { raw, document, revision: revisionOf(raw) };
   } catch (error) {
     throw new FileError(
@@ -218,9 +220,15 @@ export function projectFiles(): Plugin {
     configureServer(server) {
       serve(server, canvasPath, canvasFile);
       serve(server, prototypePath, prototypeFile);
-      // Without a project there is no theme file; the endpoint 404s and the
-      // admin keeps its theme in localStorage only.
+      // Without a project there is no theme file; the endpoint 404s (instead of
+      // falling through to the SPA's index.html) and the admin keeps its theme
+      // in localStorage only.
       if (project) serve(server, project.themePath, themeFile);
+      else
+        server.middlewares.use(themeFile.endpoint, (_req, res) => {
+          res.statusCode = 404;
+          res.end();
+        });
     },
   };
 }

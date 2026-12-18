@@ -21,7 +21,7 @@ monorepo root so the agent sees the whole repo). The app installs `@texo/ui`
 
 Per-project state lives next to `texo.json`: `texo.theme.json` is the theme the admin last
 saved (served at `/__texo/theme`, seeded into the admin at boot, and imported by the app as
-its `TexoThemeProvider` initial so the decision ships with it; commit it) and `.texo/threads/`
+its `TexoThemeProvider` `tokens` so the decision ships with it; commit it) and `.texo/threads/`
 holds chat transcripts plus their omp session mapping (gitignore it). Without a project,
 `preview/` runs on :4210 and threads live in `project/threads/`.
 

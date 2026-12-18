@@ -1,30 +1,22 @@
 import {
-  IconArrowBackUp,
-  IconArrowForwardUp,
   IconClick,
   IconCode,
   IconCheck,
   IconChevronDown,
   IconDotsVertical,
-  IconLayoutGrid,
-  IconComponents,
   IconMessageCircle,
   IconMoon,
-  IconPalette,
   IconSun,
 } from '@tabler/icons-react';
 import * as BaseComponents from '@texo/ui';
 import {
   createElement,
-  useEffect,
-  useRef,
   useState,
   type ComponentType,
   type PropsWithChildren,
 } from 'react';
 import {
   Navigate,
-  NavLink as RouterNavLink,
   Route,
   Routes,
   useLocation,
@@ -35,7 +27,7 @@ import { CardsPage } from './cards-page';
 import { DashboardPage } from './dashboard-page';
 import { CustomComponentsPage } from './custom-components-page';
 import { CanvasLibrary, CanvasPage, CanvasProvider } from './canvas-entry';
-import { ThemeControls } from './theme-controls';
+import { THEME_CONTROL_TABS, ThemeControls, ThemeHeader } from './theme-controls';
 import { PagesWorkspace } from './pages-workspace';
 import {
   PreviewProvider,
@@ -43,7 +35,7 @@ import {
   pagePath,
   usePreview,
 } from './preview';
-import { PrototypePanel, PrototypeProvider, usePrototype } from './prototype';
+import { PrototypeProvider, usePrototype } from './prototype';
 import { ChatDock } from './chat-panel';
 import { ChatProvider } from './use-chat';
 import { componentLibrary, projectComponents } from '../extensions/registry';
@@ -82,10 +74,8 @@ const {
   BaseTree,
 } = BaseComponents;
 const {
-  TEXO_THEME_PRESETS,
   TexoAppShell,
   TexoPanel,
-  TexoThemePicker,
   useTexoTheme,
 } = BaseComponents;
 
@@ -98,8 +88,22 @@ function componentPath(name: string) {
   return `/${slug}s`;
 }
 
+/**
+ * The components the theme gallery shows, each with a hand-written preview in
+ * ComponentPreview. @texo/ui exports every Mantine component as Base*; most need
+ * data or open state to render, and the full set lives in apps/catalog.
+ */
+const galleryComponents = new Set([
+  'BaseAccordion', 'BaseActionIcon', 'BaseAppShell', 'BaseBox', 'BaseButton', 'BaseCheckbox',
+  'BaseCard', 'BaseCenter', 'BaseCodeHighlight', 'BaseColorInput', 'BaseCombobox', 'BaseDrawer',
+  'BaseGroup', 'BaseInputBase', 'BaseMenu', 'BaseNavLink', 'BaseScrollArea', 'BaseScroller',
+  'BaseSelect', 'BaseStack', 'BaseSwitch', 'BaseTabs', 'BaseText', 'BaseTextarea', 'BaseTextInput',
+  'BaseTitle', 'BaseTooltip', 'BaseTree', 'BaseBurger', 'BaseGrid', 'BaseHoverCard', 'BaseImage',
+  'BasePagination', 'BaseTimeline',
+]);
+
 const componentNavigationItems = Object.entries(BaseComponents)
-  .filter(([name]) => name.startsWith('Base') && name !== 'BaseProvider')
+  .filter(([name]) => galleryComponents.has(name))
   .map(([name, component]) => ({
     component,
     label: formatComponentName(name),
@@ -414,16 +418,7 @@ function Workspace() {
   const onPages = pathname.startsWith('/pages');
   const [panelEnabled, setPanelEnabled] = useState(false);
   const [propertyTab, setPropertyTab] = useState<string | null>('colors');
-  const {
-    applyPreset,
-    canRedo,
-    canUndo,
-    config,
-    preset,
-    redo,
-    undo,
-    updateConfig,
-  } = useTexoTheme();
+  const { config, setColorScheme } = useTexoTheme();
 
   const selectedItem =
     navigationItems.find((item) => item.path === pathname) ??
@@ -461,31 +456,13 @@ function Workspace() {
 
   const themeSettings = <ThemeControls tab={propertyTab} />;
 
-  const themePickerOptions = [
-    ...(preset === 'custom'
-      ? [{ config, label: 'Custom', value: 'custom' }]
-      : []),
-    ...TEXO_THEME_PRESETS,
-  ];
-
-  const themePicker = (
-    <TexoThemePicker
-      onChange={(value) => value !== 'custom' && applyPreset(value)}
-      options={themePickerOptions}
-      value={preset}
-    />
-  );
-
   const themeActions = (
     <BaseGroup gap="xs" wrap="nowrap">
       <BaseActionIcon
         aria-label="Toggle color scheme"
         variant="subtle"
         onClick={() =>
-          updateConfig((current) => ({
-            ...current,
-            colorScheme: current.colorScheme === 'light' ? 'dark' : 'light',
-          }))
+          setColorScheme(config.colorScheme === 'light' ? 'dark' : 'light')
         }
       >
         {config.colorScheme === 'light' ? (
@@ -493,22 +470,6 @@ function Workspace() {
         ) : (
           <IconMoon size={16} />
         )}
-      </BaseActionIcon>
-      <BaseActionIcon
-        aria-label="Undo theme"
-        disabled={!canUndo}
-        variant="subtle"
-        onClick={undo}
-      >
-        <IconArrowBackUp size={16} />
-      </BaseActionIcon>
-      <BaseActionIcon
-        aria-label="Redo theme"
-        disabled={!canRedo}
-        variant="subtle"
-        onClick={redo}
-      >
-        <IconArrowForwardUp size={16} />
       </BaseActionIcon>
       <BaseActionIcon
         aria-label="Toggle panel"
@@ -619,10 +580,11 @@ function Workspace() {
     >
       <BaseTabs.List>
         <BaseScroller controlSize="xs" styles={pillScrollerStyles}>
-          <BaseTabs.Tab value="colors">Colors</BaseTabs.Tab>
-          <BaseTabs.Tab value="typography">Typography</BaseTabs.Tab>
-          <BaseTabs.Tab value="other">Other</BaseTabs.Tab>
-          <BaseTabs.Tab value="generate">Generate</BaseTabs.Tab>
+          {THEME_CONTROL_TABS.map((tab) => (
+            <BaseTabs.Tab key={tab.value} value={tab.value}>
+              {tab.label}
+            </BaseTabs.Tab>
+          ))}
         </BaseScroller>
       </BaseTabs.List>
     </BaseTabs>
@@ -669,10 +631,7 @@ function Workspace() {
                           <IconCheck size={14} />
                         ) : undefined
                       }
-                      onClick={() => {
-                        applyPreset('attio');
-                        navigate('/dashboard/attio');
-                      }}
+                      onClick={() => navigate('/dashboard/attio')}
                     >
                       Attio
                     </BaseMenu.Item>
@@ -759,7 +718,7 @@ function Workspace() {
             element={
               <div className={styles.split}>
                 <div className={styles.tools}>
-                  <div className={styles.picker}>{themePicker}</div>
+                  <ThemeHeader />
                   {inspectorTabs}
                   {themeSettings}
                 </div>

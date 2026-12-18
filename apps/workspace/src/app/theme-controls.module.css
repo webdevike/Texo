@@ -1,69 +1,58 @@
-.properties :global(.mantine-InputWrapper-root) {
-  display: grid;
-  grid-template-columns: minmax(88px, 112px) minmax(0, 1fr);
-  column-gap: var(--mantine-spacing-sm);
+/* Token editor: one row per token, a label unit over its control. */
+
+.header {
+  display: flex;
   align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-height: 36px;
 }
 
-.properties :global(.mantine-InputWrapper-label) {
-  grid-column: 1;
-  margin: 0;
-  color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-sm);
-  line-height: 1.2;
-}
-
-.properties :global(.mantine-Input-wrapper) {
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
-}
-
-.properties :global(.mantine-InputWrapper-description),
-.properties :global(.mantine-InputWrapper-error) {
-  grid-column: 2;
-}
-
-
-.properties
-  :global(.mantine-InputWrapper-root:not(:has(.mantine-InputWrapper-label)))
-  :global(.mantine-Input-wrapper) {
-  grid-column: 1 / -1;
-}
-.properties :global(.mantine-Switch-root) {
-  display: grid;
-  grid-template-columns: minmax(88px, 112px) minmax(0, 1fr);
-  column-gap: var(--mantine-spacing-sm);
+.presetButton {
+  display: flex;
+  flex: 1;
   align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  height: 32px;
+  padding-inline: var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--texo-color-input, var(--mantine-color-body));
 }
 
-.properties :global(.mantine-Switch-labelWrapper) {
-  grid-column: 1;
-  grid-row: 1;
+.presetButton:hover {
+  background: var(--mantine-color-default-hover);
 }
 
-.properties :global(.mantine-Switch-body) {
-  display: contents;
+.dots {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 3px;
 }
 
-.properties :global(.mantine-Switch-track) {
-  grid-column: 2;
-  grid-row: 1;
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
-@media (max-width: 22em) {
-  .properties :global(.mantine-InputWrapper-root),
-  .properties :global(.mantine-Switch-root) {
-    grid-template-columns: 1fr;
-    row-gap: calc(var(--mantine-spacing-sm) / 2);
-  }
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
-  .properties :global(.mantine-Input-wrapper),
-  .properties :global(.mantine-InputWrapper-description),
-  .properties :global(.mantine-InputWrapper-error),
-  .properties :global(.mantine-Switch-track),
-  .properties :global(.mantine-Switch-labelWrapper) {
-    grid-column: 1;
-    grid-row: auto;
-  }
+.swatch {
+  cursor: pointer;
+}
+
+.swatch[aria-checked='true'] {
+  outline: 2px solid var(--mantine-color-text);
+  outline-offset: 2px;
+}
+
+.swatch:focus-visible,
+.presetButton:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
 }

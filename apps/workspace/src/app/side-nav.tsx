@@ -32,7 +32,8 @@ export function SideNav({
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const preview = usePreview();
-  const { applyPreset, config, preset } = useTexoTheme();
+  const { applyPreset, config, tokens } = useTexoTheme();
+  const edited = Object.keys(tokens).length > 1;
 
   return (
     <div className={classes.nav}>
@@ -49,12 +50,16 @@ export function SideNav({
           </BaseText>
         </BaseGroup>
         <TexoThemeSwatchMenu
-          onChange={(value) => value !== 'custom' && applyPreset(value)}
-          options={[
-            ...(preset === 'custom' ? [{ config, label: 'Custom', value: 'custom' }] : []),
-            ...TEXO_THEME_PRESETS,
-          ]}
-          value={preset}
+          onChange={(value) => {
+            const preset = TEXO_THEME_PRESETS.find((option) => option.value === value);
+            if (preset) applyPreset(preset.value);
+          }}
+          options={TEXO_THEME_PRESETS.map((option) =>
+            option.value === tokens.preset && edited
+              ? { ...option, config, label: `${option.label}, edited` }
+              : option,
+          )}
+          value={tokens.preset}
         />
       </BaseGroup>
 

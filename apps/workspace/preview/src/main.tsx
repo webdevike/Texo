@@ -12,9 +12,12 @@ import { App } from './app';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <TexoThemeProvider initial={readTexoTheme()}>
+    <TexoThemeProvider tokens={readTexoTheme()}>
       <TexoThemeSync />
-      <BrowserRouter basename={TEXO_PREVIEW_BASE}>
+      <BrowserRouter
+        basename={TEXO_PREVIEW_BASE}
+        future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
+      >
         <App />
       </BrowserRouter>
     </TexoThemeProvider>

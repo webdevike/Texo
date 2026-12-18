@@ -56,8 +56,7 @@ a page, you write it here and it appears live in the workspace through Vite.
 
 ## Verifying
 
-- Typecheck with `node_modules/.bin/tsc --noEmit -p preview/tsconfig.json`. Two diagnostics inside `packages/ui` are
-  known baseline (`texo-icons.tsx`, `texo-theme-provider.tsx`); anything else is yours.
+- Typecheck with `pnpm --filter @texo/workspace typecheck`; it has no baseline diagnostics, so any error is yours.
 - The dev server on port 4200 is already running; do not start another. Isaac sees your
   page at `http://localhost:4200/pages/<id>` as soon as the file compiles.
 - Do not run the production build, formatters over the whole repo, or git commands unless
