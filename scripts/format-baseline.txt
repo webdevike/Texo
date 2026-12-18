@@ -83,13 +83,6 @@ examples/fuel/base/Invoices.tsx
 examples/fuel/base/Overview.tsx
 examples/fuel/base/Trucks.tsx
 examples/fuel/base/theme.json
-examples/fuel/builds/c5beb7a4f842/assets/index-gYrLoUln.js
-examples/fuel/builds/c5beb7a4f842/assets/texo-DRMY3P-F.css
-examples/fuel/builds/c5beb7a4f842/assets/texo.app-BBbrqxqh.js
-examples/fuel/builds/c5beb7a4f842/assets/theme-CCMyuxUp.js
-examples/fuel/builds/c5beb7a4f842/assets/theme-S7ReofIQ.css
-examples/fuel/builds/c5beb7a4f842/u/dana.js
-examples/fuel/builds/c5beb7a4f842/u/sam.js
 examples/fuel/config/tables.yaml
 examples/fuel/seed.ts
 examples/fuel/tests/fuel.test.ts
