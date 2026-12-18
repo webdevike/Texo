@@ -1,4 +1,0 @@
-{
-  "type":"object","additionalProperties":false,"required":["path","source"],
-  "properties":{"path":{"type":"string"},"source":{"type":"string"}}
-}

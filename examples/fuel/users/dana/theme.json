@@ -1,4 +1,1 @@
-{
-  "preset": "default",
-  "overrides": {"colorScheme": "light", "primaryColor": "grape", "defaultRadius": "xl", "scale": 1.1}
-}
+{"preset":"calm","colorScheme":"light","primaryColor":"grape","radius":"round","typeScale":"large"}

@@ -5,22 +5,33 @@
   "type": "module",
   "description": "Fleet fuel audit: a Texo platform app with per-user layers (Dana, Sam).",
   "scripts": {
+    "gen": "bun ../../apps/platform/src/cli.ts gen",
+    "build": "bun ../../apps/platform/src/cli.ts build",
+    "watch": "bun ../../apps/platform/src/cli.ts watch",
+    "deploy:preview": "bun ../../apps/platform/src/cli.ts deploy --stage preview",
+    "deploy:prod": "bun ../../apps/platform/src/cli.ts deploy --stage prod",
     "typecheck": "tsc -p tsconfig.json",
     "test": "bun test"
   },
   "dependencies": {
-    "@texo/platform": "workspace:*",
-    "@texo/tokens": "workspace:*",
-    "@texo/ui": "workspace:*",
+    "@mantine/carousel": "catalog:",
     "@mantine/charts": "catalog:",
     "@mantine/core": "catalog:",
     "@mantine/dates": "catalog:",
+    "@mantine/dropzone": "catalog:",
+    "@mantine/form": "catalog:",
     "@mantine/hooks": "catalog:",
     "@mantine/modals": "catalog:",
     "@mantine/notifications": "catalog:",
+    "@mantine/spotlight": "catalog:",
     "@tabler/icons-react": "catalog:",
-    "react": "catalog:",
-    "yaml": "^2.9.1"
+    "@texo/platform": "workspace:*",
+    "@texo/tokens": "workspace:*",
+    "@texo/ui": "workspace:*",
+    "dayjs": "catalog:",
+    "embla-carousel": "catalog:",
+    "embla-carousel-react": "catalog:",
+    "react": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5"

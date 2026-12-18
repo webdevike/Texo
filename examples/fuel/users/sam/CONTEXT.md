@@ -1,5 +1,6 @@
 # Sam's layer
-Sam is a dispatcher at North Haul. "My trucks" means trucks whose `dispatcher` is "Sam" (filter trucks with `useRows('trucks', {dispatcher:'Sam'})`, or `useMe().name`). Sam cares about recent fills, not totals.
+Sam is a dispatcher at North Haul. "My trucks" means the trucks Sam dispatches: query them with `{mine: true}`
+(`useRows('trucks', {mine: true})`, `useRows('invoices', {mine: true})`), never with his name. Sam cares about recent fills, not totals.
 
 Invoices page (users/sam/Invoices.tsx): shows only Sam's trucks' invoices, newest first.
 - Default window: the last 2 weeks (14 days ending on the latest invoice date in the data).

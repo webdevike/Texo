@@ -11,9 +11,20 @@ diesel/gas price for its region. Fictional data, USD and US gallons, 90 days end
 ## Data (`@fuel/api`, the generated client; the only data door)
 - `useRows(table, query?)` -> `{data, loading, error}`: every row matching the query (fetched 100 per page).
 - `useSum(table, by, query?)` -> `{data, loading, error}`: rows `{key, count, <numeric field sums>}` grouped by field `by`.
-- `query`: `{from:'YYYY-MM-DD', to:'YYYY-MM-DD'}` bounds the date; any other field is equality (`{dispatcher:'Sam'}`, `{truck_id:3}`).
-- `useMe()` -> `{id, name, title, role}` of the signed-in user. `fairMargin` (USD/gal). Types `Truck`, `Invoice`, `Wholesale`, `Sum`.
+- `query`: `{mine: true}` = only the viewer's own rows; `{from:'YYYY-MM-DD', to:'YYYY-MM-DD'}` bounds the date; any other
+  field is equality on data values (`{truck_id:3}`, `{fuel_type:'diesel'}`).
+- `useMe()` -> `{id, name, title, role, scopeLabel}` of the signed-in user. `fairMargin` (USD/gal). Types `Truck`, `Invoice`, `Wholesale`, `Sum`.
 - `createRow(table,row)`, `updateRow(table,id,patch)`, `deleteRow(table,id)` (async; roles: viewer read, editor write, admin delete).
+
+## "My" data: always `{mine: true}`
+Any page can become the team default and is then seen by everyone, so a page must work for whoever is signed in.
+- "My trucks", "my invoices", "mine": `useRows('trucks', {mine: true})`, `useRows('invoices', {mine: true})`,
+  `useSum('invoices', 'supplier', {mine: true})`. The platform applies the viewer's scope: a dispatcher gets the trucks they
+  dispatch and those trucks' invoices; the fleet owner gets every truck in their fleets.
+- Never filter on the signed-in user's name, id or other attributes (`{dispatcher: me.name}` is wrong), and never write a
+  user's name into a page ("Sam", "Dana"). The build refuses a team default that does.
+- Describe the scope in copy with `me.scopeLabel` ("trucks you dispatch", "all trucks in your fleets"), not a name.
+
 Tables:
 - `trucks`: id, name ("T-01"), fleet ("North Haul" | "Metro Express"), fuel_type ("diesel" | "gasoline"), tank_gal, dispatcher ("Sam", "Rae", "Lee").
 - `invoices`: id, truck_id, date, gallons, price_paid (USD/gal), supplier, region, plus computed `wholesale` (USD/gal that day) and
@@ -34,8 +45,21 @@ Note: `@mantine/hooks` has no `useState`/`useMemo`; plain `const` computations a
 - Modals: `modals.open({title, children})` from `@mantine/modals`, or `BaseModal` with `useDisclosure`. Notifications: `notifications.show({...})`.
 
 ## Look
-Free layout and style props. Theme per user in `theme.json`: `{"preset": "default"|"ocean"|"forest"|"violet"|"amber-minimal"|"bold-tech"|"bubblegum"|"attio"|"caffeine",
-"overrides": {"colorScheme":"light"|"dark", "primaryColor":"<mantine color>", "defaultRadius":"xs".."xl", "fontFamily":"...", "scale":0.9}}`.
+Free layout and style props. The theme is Texo tokens in `theme.json`: a preset plus only the tokens that differ from it,
+every value a name from the lists below (no hex colors, pixel sizes or font stacks; anything else fails the build).
+The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`), so write only what this user changes.
+- `preset` (required): `"calm"` | `"bold"` | `"fun"` | `"compact"` | `"dark"`
+- `colorScheme`: `"light"` | `"dark"`
+- `primaryColor` (buttons, links, the first chart series) and `accentColors` (exactly 4, the next chart series):
+  `"blue"` | `"indigo"` | `"violet"` | `"grape"` | `"pink"` | `"red"` | `"orange"` | `"yellow"` | `"lime"` | `"green"` | `"teal"` | `"cyan"`
+- `font` (body) and `headingFont` (titles): `"system"` | `"inter"` | `"nunito"` | `"space-grotesk"` | `"fraunces"` | `"jetbrains-mono"`
+- `typeScale`: `"small"` | `"default"` | `"large"` (bigger text = `"large"`)
+- `density` (spacing, row heights): `"compact"` | `"comfortable"` | `"spacious"`
+- `radius` (corners): `"none"` | `"small"` | `"medium"` | `"large"` | `"round"`
+- `shadow` (menus, popovers, modals; cards stay flat): `"none"` | `"subtle"` | `"soft"` | `"lifted"`
+- `surface`: `"plain"` | `"tinted"` (tinted with the primary color); `border`: `"hairline"` | `"strong"`
+Example: `{"preset": "calm", "colorScheme": "dark", "primaryColor": "grape", "radius": "round", "typeScale": "large"}`.
+Spacing props take `2xs` | `xs` | `sm` | `md` | `lg` | `xl`; a title and its description are one unit (`BaseStack gap="2xs"`).
 The page tabs, ask box, Current/New toggle and History are the platform's, not yours.
 
 ## Forbidden (the build refuses)

@@ -1,6 +1,7 @@
-# The base app's data model. Devs change this file; `bun gen.ts` regenerates the D1 migration,
-# the seed data and config/tables.gen.ts, which drives the Worker's CRUD API and the client.
-fair_margin: 0.35          # USD per gallon a supplier may fairly charge over wholesale
+# The base app's data model. Devs change this file; `pnpm gen` (texo gen) regenerates the D1 migrations,
+# the seed data, config/tables.gen.ts (drives the Worker's table API) and api.gen.ts (the typed client).
+constants:
+  fair_margin: 0.35        # USD per gallon a supplier may fairly charge over wholesale (pages: `fairMargin`)
 page_limit: 100            # hard cap on rows per page
 rate_limit_per_minute: 240 # per client IP, per Worker isolate
 
