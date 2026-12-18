@@ -1,0 +1,56 @@
+/*
+ * Mantine draws a few texts in fixed palette shades that miss WCAG AA (4.5:1) on Texo's surfaces.
+ * They read Texo's contrast-safe colors instead (see @texo/tokens/mantine): `--mantine-color-dimmed`
+ * for secondary text, `--mantine-color-<name>-text` for colored text. Selectors are Mantine's static
+ * classes and data attributes; loaded after Mantine's styles so equal specificity wins.
+ */
+
+/* Calendar days: weekend days in the red text color, days of the next/previous month dimmed but not faded. */
+button[data-weekend]:not([data-selected]) {
+  color: var(--mantine-color-red-text);
+}
+button[data-outside]:not([data-selected]) {
+  color: var(--mantine-color-dimmed);
+  opacity: 1;
+}
+.mantine-MiniCalendar-dayMonth {
+  opacity: 1;
+}
+
+/*
+ * Progress labels: a section is drawn in its color's filled role (inline
+ * `--progress-section-color: var(--mantine-color-teal-filled)`); its label takes that role's text
+ * color instead of Mantine's fixed white. Explicit shades (`teal.7`) keep Mantine's default.
+ */
+.mantine-Progress-section[style*='-primary-color-filled)'] { --progress-label-color: var(--mantine-primary-color-contrast); }
+.mantine-Progress-section[style*='-dark-filled)'] { --progress-label-color: var(--texo-color-dark-on-filled); }
+.mantine-Progress-section[style*='-gray-filled)'] { --progress-label-color: var(--texo-color-gray-on-filled); }
+.mantine-Progress-section[style*='-red-filled)'] { --progress-label-color: var(--texo-color-red-on-filled); }
+.mantine-Progress-section[style*='-pink-filled)'] { --progress-label-color: var(--texo-color-pink-on-filled); }
+.mantine-Progress-section[style*='-grape-filled)'] { --progress-label-color: var(--texo-color-grape-on-filled); }
+.mantine-Progress-section[style*='-violet-filled)'] { --progress-label-color: var(--texo-color-violet-on-filled); }
+.mantine-Progress-section[style*='-indigo-filled)'] { --progress-label-color: var(--texo-color-indigo-on-filled); }
+.mantine-Progress-section[style*='-blue-filled)'] { --progress-label-color: var(--texo-color-blue-on-filled); }
+.mantine-Progress-section[style*='-cyan-filled)'] { --progress-label-color: var(--texo-color-cyan-on-filled); }
+.mantine-Progress-section[style*='-teal-filled)'] { --progress-label-color: var(--texo-color-teal-on-filled); }
+.mantine-Progress-section[style*='-green-filled)'] { --progress-label-color: var(--texo-color-green-on-filled); }
+.mantine-Progress-section[style*='-lime-filled)'] { --progress-label-color: var(--texo-color-lime-on-filled); }
+.mantine-Progress-section[style*='-yellow-filled)'] { --progress-label-color: var(--texo-color-yellow-on-filled); }
+.mantine-Progress-section[style*='-orange-filled)'] { --progress-label-color: var(--texo-color-orange-on-filled); }
+
+/* Diff gutters and JSON viewer syntax colors. */
+.mantine-Diff-lineNumber {
+  color: var(--mantine-color-dimmed);
+}
+.mantine-JsonViewer-value[data-value-type='string'] {
+  color: var(--mantine-color-teal-text);
+}
+.mantine-JsonViewer-value:is([data-value-type='number'], [data-value-type='bigint']) {
+  color: var(--mantine-color-blue-text);
+}
+.mantine-JsonViewer-value[data-value-type='boolean'] {
+  color: var(--mantine-color-orange-text);
+}
+.mantine-JsonViewer-value:is([data-value-type='null'], [data-value-type='undefined']) {
+  color: var(--mantine-color-red-text);
+}

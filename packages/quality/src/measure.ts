@@ -303,6 +303,8 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       if (!clipsX && !clipsY) continue;
       // A carousel (WAI-ARIA pattern) clips its off-screen slides on purpose; they scroll into view.
       if (el.closest('[aria-roledescription="carousel"]')) continue;
+      // A collapsed disclosure region ("Show more" with aria-expanded=false) is cut on purpose.
+      if (h.id && document.querySelector(`[aria-controls="${CSS.escape(h.id)}"][aria-expanded="false"]`)) continue;
       const ellipsis = clipsX && s.textOverflow === 'ellipsis' && sw > cw + 1;
       const clamp = clipsY && !!s.webkitLineClamp && s.webkitLineClamp !== 'none' && sh > ch + 1;
       if (ellipsis || clamp) {
@@ -407,7 +409,9 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
         const clip = childClip(el); // text is cut by its own element's overflow too
         for (const n of nodes) for (const tr of textRects(n)) push(el, blockOwner(el), intersect(edges(tr), clip), true);
       }
-      if (MEDIA.test(el.tagName) || el.matches(INTERACTIVE)) push(el, el, intersect(edges(rect(el)), clipFor(el)), false);
+      // A pulled box that paints a background (an avatar in a group) can hide the text it is stacked over.
+      const painted = MEDIA.test(el.tagName) || el.matches(INTERACTIVE) || (pulled(el) && (parseColor(cs(el).backgroundColor)?.a ?? 0) > 0.5);
+      if (painted) push(el, el, intersect(edges(rect(el)), clipFor(el)), false);
     }
     // Same grid cell on purpose (a stacked hero, a badge laid over a card).
     const sameCell = (a: Element, b: Element) => {
@@ -434,10 +438,11 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
         if (ox < 2 || oy < 2) continue;
         if (a.text && b.text && oy < 0.3 * Math.min(a.e.b - a.e.t, b.e.b - b.e.t)) continue; // line-box slop
         if (a.el.contains(b.el) || b.el.contains(a.el) || a.own.contains(b.own) || b.own.contains(a.own)) continue;
-        if (!(a.text && b.text) && (pulled(a.el) || pulled(b.el))) continue;
         if (sameCell(a.el, b.el)) continue;
         // The later element in the document paints on top; it is the one reported.
         const [top, under] = a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? [b, a] : [a, b];
+        // Stacked on purpose (negative margin, transform): fine unless it covers text underneath.
+        if ((pulled(a.el) || pulled(b.el)) && !under.text) continue;
         const key = `${selector(top.el)}|${selector(under.el)}`;
         const prev = pairs.get(key);
         if (!prev || ox * oy > prev.area) pairs.set(key, { top, under, area: ox * oy, hit });
@@ -524,7 +529,8 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
         const s = cs(el);
         for (const k of SIDES) {
           const raw = s.getPropertyValue(`margin-${k}`);
-          if (parseFloat(raw) && !autoMargin(el, k)) check(el, `margin-${k}`, raw);
+          // A negative margin stacks boxes (judged by overlap), it does not space them.
+          if (parseFloat(raw) > 0 && !autoMargin(el, k)) check(el, `margin-${k}`, raw);
         }
         if (/flex|grid/.test(s.display)) {
           check(el, 'row-gap', s.rowGap);

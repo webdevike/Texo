@@ -314,6 +314,9 @@ importers:
       '@texo/quality':
         specifier: workspace:*
         version: link:../../packages/quality
+      '@texo/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
 
   apps/platform:
     dependencies:
@@ -547,6 +550,8 @@ importers:
       '@types/bun':
         specifier: ^1.4.5
         version: 1.4.5
+
+  packages/cli: {}
 
   packages/eslint-plugin:
     dependencies:

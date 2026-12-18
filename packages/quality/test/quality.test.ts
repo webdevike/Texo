@@ -51,6 +51,16 @@ describe('overlap', () => {
     expect(checksOf(report)).toEqual(['overlap']);
   });
 
+  it('catches a stacked avatar hiding the initials of the one under it, not a gentle overlap', async () => {
+    const group = (overlap: number) =>
+      page$(`<div style="display:flex">${['DO', 'ML']
+        .map((t, i) => `<div style="width:38px;height:38px;border-radius:50%;background:#e7f5ff;display:flex;align-items:center;justify-content:center;font-size:15px;${i ? `margin-left:-${overlap}px` : ''}">${t}</div>`)
+        .join('')}</div>`);
+    const deep = await check(group(14));
+    expect(deep.issues).toMatchObject([{ check: 'overlap', text: 'ML' }]);
+    expect((await check(group(6))).issues).toEqual([]);
+  });
+
   it('lets popovers and pinned badges float over content', async () => {
     const report = await check(
       page$(`<div style="position:relative;padding:16px"><p>Invoices due this week</p>
@@ -73,6 +83,18 @@ describe('clipped-text', () => {
     expect(bare.issues).toMatchObject([{ check: 'clipped-text', severity: 'warning' }]);
     const titled = await check(page$(`<div style="${truncate}" title="Northwind Traders International">Northwind Traders International</div>`));
     expect(titled.issues).toEqual([]);
+  });
+
+  it('accepts a collapsed "show more" region and off-screen carousel slides', async () => {
+    const note = 'Harbor Energy agreed to credit the December overcharge. '.repeat(6);
+    const spoiler = await check(
+      page$(`<button style="height:32px" aria-expanded="false" aria-controls="note">Show more</button><div id="note" style="width:240px;max-height:48px;overflow:hidden">${note}</div>`),
+    );
+    expect(spoiler.issues).toEqual([]);
+    const carousel = await check(
+      page$(`<section aria-roledescription="carousel"><div style="width:240px;overflow:hidden"><div style="display:flex;width:720px"><p style="flex:0 0 240px">Depot north</p><p style="flex:0 0 240px">Depot south</p><p style="flex:0 0 240px">Depot east</p></div></div></section>`),
+    );
+    expect(carousel.issues).toEqual([]);
   });
 });
 

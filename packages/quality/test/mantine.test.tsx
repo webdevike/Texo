@@ -33,7 +33,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { checkPage } from '../src/index.ts';
 
 // A real Mantine page (server-rendered markup plus Mantine's own CSS) must not trip the error checks:
-// input sections, badges inside buttons, Overlay, LoadingOverlay, avatar groups, segmented controls.
+// input sections, badges inside buttons, Overlay, LoadingOverlay, avatar groups (overlapping without hiding initials), segmented controls.
 const css = readFileSync(createRequire(import.meta.url).resolve('@mantine/core/styles.css'), 'utf8');
 // Texo's themes darken Mantine's defaults to pass AA (filled shade 8, dimmed #5f666d); stock Mantine fails contrast.
 const theme = createTheme({ primaryShade: 8, spacing: { '2xs': '0.25rem' } });
@@ -89,7 +89,7 @@ const markup = renderToStaticMarkup(
             </Card>
           ))}
         </SimpleGrid>
-        <Avatar.Group>
+        <Avatar.Group spacing={8}>
           <Avatar color="indigo">AB</Avatar>
           <Avatar color="indigo">CD</Avatar>
           <Avatar color="indigo">EF</Avatar>

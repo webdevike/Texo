@@ -41,6 +41,10 @@ function schemeVariables(config: TexoThemeConfig, scheme: TexoColorScheme): Reco
     '--mantine-color-default-color': semantic.text,
     '--mantine-color-default-border': semantic.border,
     '--mantine-color-anchor': primary.text,
+    '--mantine-color-error': roles.red.text,
+    // Mantine's dimmed is gray.6 (light) / dark.2 (dark), and its components also use those shades
+    // directly for secondary text (notification descriptions, slider marks, breadcrumb separators).
+    [scheme === 'light' ? '--mantine-color-gray-6' : '--mantine-color-dark-2']: semantic.dimmed,
     '--mantine-primary-color-filled': primary.filled,
     '--mantine-primary-color-filled-hover': primary.filledHover,
     '--mantine-primary-color-contrast': primary.onFilled,

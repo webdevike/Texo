@@ -6,6 +6,7 @@ import '@mantine/spotlight/styles.css';
 import '@mantine/dropzone/styles.css';
 import '@mantine/carousel/styles.css';
 import '@mantine/code-highlight/styles.css';
+import './mantine-contrast.css';
 // The approved fonts of the token contract, self-hosted (no third-party font requests).
 import '@fontsource-variable/inter';
 import '@fontsource-variable/nunito';

@@ -20,6 +20,7 @@ import {
 import { toMantineCssVariables, toMantineTheme } from '@texo/tokens/mantine';
 
 import {
+  BaseAvatar,
   BaseBadge,
   BaseCard,
   BaseCheckbox,
@@ -105,6 +106,9 @@ export interface TexoThemeProviderProps {
 
 const componentThemes: MantineThemeOverride['components'] = {
   Badge: BaseBadge.extend({ classNames: { root: componentClasses.badge } }),
+  // Mantine overlaps grouped avatars by the `sm` spacing token, which grows with roomy presets until it
+  // hides the initials; a fixed 8px overlap keeps them readable in every preset.
+  AvatarGroup: BaseAvatar.Group.extend({ defaultProps: { spacing: 8 } }),
   Card: BaseCard.extend({ classNames: { root: componentClasses.card } }),
   Paper: BasePaper.extend({ classNames: { root: componentClasses.paper } }),
   Checkbox: BaseCheckbox.extend({ classNames: { input: componentClasses.checkboxInput } }),
