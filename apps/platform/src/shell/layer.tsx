@@ -1,7 +1,8 @@
 // Platform frame for one built layer (/u/<user>.js): the Texo theme from base/theme.json merged with
-// users/<id>/theme.json, Mantine modals and notifications, the nav (the layer's nav pages, as tabs) and the page whose
-// route matches the URL. Pages come from users/<id>/ when present, else base/; the shell owns the URL (`ctx.router`).
-// The layer's Assistant page renders the Ask AI chat in its own root, in the same theme, with props from the shell.
+// users/<id>/theme.json (following the shell's light/dark choice), Mantine modals, and the page whose route matches the
+// URL. The shell draws the nav, breadcrumbs and toasts around it. Pages come from users/<id>/ when present, else base/;
+// the shell owns the URL (`ctx.router`). The layer's Assistant page renders the Ask AI chat in its own root, in the
+// same theme, with props from the shell.
 import {
   Component,
   useEffect,
@@ -11,27 +12,39 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { Alert, Container, Tabs } from '@mantine/core';
-import { ModalsProvider } from '@mantine/modals';
-import { Notifications } from '@mantine/notifications';
-import { TEXO_DEFAULT_TOKENS, type TexoTokens } from '@texo/tokens';
-import { TexoThemeProvider } from '@texo/ui';
+import { Alert, Button, Container } from '@mantine/core';
+import {
+  TEXO_DEFAULT_TOKENS,
+  type TexoColorScheme,
+  type TexoTokens,
+} from '@texo/tokens';
+import { TexoEmptyState, TexoThemeProvider, useTexoTheme } from '@texo/ui';
 import type { AssistantProps } from '../assistant';
 import { setSession } from '../client';
-import { activeNav, matchRoute, type Page } from '../pages';
-import { linkClick, RouteContext, type Router } from '../router';
+import { matchRoute, type Page } from '../pages';
+import { RouteContext, type Router } from '../router';
 
+/** The viewer's light/dark choice in the shell; null = the theme's own scheme. */
+export type Appearance = {
+  scheme(): TexoColorScheme | null;
+  subscribe(listener: () => void): () => void;
+};
 /** `tab`/`onTab`: what builds from before page routes read (History and Compare can still load them). */
 export type Ctx = {
   user: string;
   router: Router;
   tab: string;
   onTab(tab: string): void;
+  appearance?: Appearance;
 };
 /** A page of the layer with its component. */
 export type Route = Omit<Page, 'file'> & { Page: ComponentType };
 /** `onError`: the chat page threw while rendering; the shell then shows the base chat instead. */
-export type AssistantCtx = { user: string; onError(error: unknown): void };
+export type AssistantCtx = {
+  user: string;
+  onError(error: unknown): void;
+  appearance?: Appearance;
+};
 export type AssistantHandle = {
   render(props: AssistantProps): void;
   unmount(): void;
@@ -47,11 +60,9 @@ class Boundary extends Component<
   }
   render() {
     return this.state.error ? (
-      <Container py="xl">
-        <Alert color="red" title="This page failed to render">
-          {this.state.error}
-        </Alert>
-      </Container>
+      <Alert color="red" title="This page failed to render">
+        {this.state.error}
+      </Alert>
     ) : (
       this.props.children
     );
@@ -75,37 +86,49 @@ class ChatBoundary extends Component<
   }
 }
 
-const mergeTokens = (themes: TexoTokens[]): TexoTokens =>
+/** A layer's theme: its token files in layer order (base, then the user's) merged over Texo's default. */
+export const layerTokens = (themes: TexoTokens[]): TexoTokens =>
   themes.reduce(
     (merged, layer) => ({ ...merged, ...layer }),
     TEXO_DEFAULT_TOKENS,
   );
+const withScheme = (tokens: TexoTokens, scheme: TexoColorScheme | null) =>
+  scheme ? { ...tokens, colorScheme: scheme } : tokens;
+const noAppearance: Appearance = {
+  scheme: () => null,
+  subscribe: () => () => {},
+};
 
-/** The nav and the page for the current URL; `/` opens the first nav page; an unknown path says so. */
+/** Keeps a layer root's theme on the viewer's light/dark choice. */
+function FollowScheme({
+  tokens,
+  appearance,
+}: {
+  tokens: TexoTokens;
+  appearance: Appearance;
+}) {
+  const scheme = useSyncExternalStore(appearance.subscribe, appearance.scheme);
+  const { setTokens } = useTexoTheme();
+  useEffect(() => {
+    const next = withScheme(tokens, scheme);
+    setTokens((current) =>
+      current.colorScheme === next.colorScheme ? current : next,
+    );
+  }, [scheme]);
+  return null;
+}
+
+/** The page for the current URL; `/` opens the first nav page; an unknown path says so. */
 function Routes({ routes, router }: { routes: Route[]; router: Router }) {
   const path = useSyncExternalStore(router.subscribe, router.path);
   const match = matchRoute(routes, path);
-  const nav = routes.filter((r) => r.nav);
-  const home = !match && path === '/';
+  const home = routes.find((r) => r.nav)!;
+  const root = !match && path === '/';
   useEffect(() => {
-    if (home) router.navigate(nav[0]!.path, { replace: true });
-  }, [home]);
+    if (root) router.navigate(home.path, { replace: true });
+  }, [root]);
   return (
-    <Container size="lg" py="md">
-      <Tabs value={activeNav(routes, path)?.path ?? null}>
-        <Tabs.List mb="md" component="nav">
-          {nav.map((r) => (
-            <Tabs.Tab
-              key={r.path}
-              value={r.path}
-              renderRoot={(props) => <a {...props} href={r.path} />}
-              onClick={linkClick(router, r.path)}
-            >
-              {r.title}
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
-      </Tabs>
+    <Container size="80rem" px={{ base: 'md', sm: 'xl' }} pt="xl" pb="xl">
       {match ? (
         <Boundary key={path}>
           <RouteContext.Provider value={{ router, params: match.params }}>
@@ -113,10 +136,19 @@ function Routes({ routes, router }: { routes: Route[]; router: Router }) {
           </RouteContext.Provider>
         </Boundary>
       ) : (
-        !home && (
-          <Alert color="gray" title="Page not found">
-            There is no page at {path} in this version of the app.
-          </Alert>
+        !root && (
+          <TexoEmptyState
+            title="Page not found"
+            description={`There is no page at ${path} in this version of the app.`}
+            action={
+              <Button
+                variant="default"
+                onClick={() => router.navigate(home.path)}
+              >
+                Go to {home.title}
+              </Button>
+            }
+          />
         )
       )}
     </Container>
@@ -131,15 +163,17 @@ export function mountLayer(
   themes: TexoTokens[],
 ) {
   setSession(ctx.user);
-  const tokens = mergeTokens(themes);
+  const tokens = layerTokens(themes);
+  const appearance = ctx.appearance ?? noAppearance;
   const root = createRoot(el);
   flushSync(() =>
     root.render(
-      <TexoThemeProvider tokens={tokens}>
-        <ModalsProvider>
-          <Notifications position="top-right" />
-          <Routes routes={routes} router={ctx.router} />
-        </ModalsProvider>
+      <TexoThemeProvider
+        tokens={withScheme(tokens, appearance.scheme())}
+        notifications={false}
+      >
+        <FollowScheme tokens={tokens} appearance={appearance} />
+        <Routes routes={routes} router={ctx.router} />
       </TexoThemeProvider>,
     ),
   );
@@ -154,12 +188,17 @@ export function mountAssistant(
   themes: TexoTokens[],
 ): AssistantHandle {
   setSession(ctx.user);
-  const tokens = mergeTokens(themes);
+  const tokens = layerTokens(themes);
+  const appearance = ctx.appearance ?? noAppearance;
   const root = createRoot(el);
   return {
     render: (props) =>
       root.render(
-        <TexoThemeProvider tokens={tokens}>
+        <TexoThemeProvider
+          tokens={withScheme(tokens, appearance.scheme())}
+          notifications={false}
+        >
+          <FollowScheme tokens={tokens} appearance={appearance} />
           <ChatBoundary onError={ctx.onError}>
             <Assistant {...props} />
           </ChatBoundary>

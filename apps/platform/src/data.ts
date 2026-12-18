@@ -1,5 +1,5 @@
 // The data model an app declares in config/tables.yaml, as `texo gen` writes it to config/tables.gen.ts.
-import type { TexoAppConfig } from './app';
+import { templateFields, type TexoAppConfig } from './app';
 
 export type FieldType = 'text' | 'number' | 'date' | 'enum' | 'ref';
 export type FieldConfig = {
@@ -63,6 +63,23 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
             `user ${id}: scope names unknown field ${table}.${field}`,
           );
     }
+  }
+  for (const { table, path, title, description } of app.search ?? []) {
+    const config = data.tables[table];
+    if (!config) {
+      errors.push(`search: unknown table "${table}"`);
+      continue;
+    }
+    if (!/\/:id(\/|$)/.test(path))
+      errors.push(`search ${table}: path ${path} needs an :id parameter`);
+    const known = [
+      'id',
+      ...Object.keys(config.fields),
+      ...Object.keys(config.computed ?? {}),
+    ];
+    for (const field of [title, description ?? ''].flatMap(templateFields))
+      if (!known.includes(field))
+        errors.push(`search ${table}: unknown field {${field}}`);
   }
   if (errors.length) throw Error('config/tables.yaml: ' + errors.join('; '));
 }

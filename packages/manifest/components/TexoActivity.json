@@ -1,0 +1,74 @@
+{
+ "name": "TexoActivity",
+ "kind": "component",
+ "category": "Business",
+ "summary": "A quiet timeline of what happened to a record (sent, paid, edited): small bullets on a hairline, a title, one line of detail and the time.",
+ "props": {
+  "items": "readonly TexoActivityItem[] (required) - Newest first.",
+  "emptyText": "ReactNode",
+  "loading": "boolean"
+ },
+ "do": [
+  "List events newest first with short past-tense titles (\"Reminder sent\").",
+  "Give `time` as `YYYY-MM-DD` or an ISO timestamp; it is formatted for you.",
+  "Use `icon` and `color` only for the events that matter (a payment, a failure)."
+ ],
+ "dont": [
+  "Do not use it for a list the user acts on; use TexoItemList or TexoTableView."
+ ],
+ "examples": [
+  {
+   "title": "History",
+   "code": [
+    "import { TexoActivity } from '@texo/ui';",
+    "import { IconCheck, IconMail } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoActivity",
+    "      items={[",
+    "        {",
+    "          id: 4,",
+    "          title: 'Marked as paid',",
+    "          description: 'Bank transfer, reference 88213',",
+    "          time: '2026-12-17T14:05:00',",
+    "          icon: <IconCheck size={12} />,",
+    "          color: 'teal',",
+    "        },",
+    "        {",
+    "          id: 3,",
+    "          title: 'Reminder sent',",
+    "          description: 'To billing@northwind.example',",
+    "          time: '2026-12-15',",
+    "          icon: <IconMail size={12} />,",
+    "        },",
+    "        { id: 2, title: 'Amount corrected to $412.00', time: '2026-12-13' },",
+    "        { id: 1, title: 'Invoice issued', time: '2026-12-10' },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Loading",
+   "code": [
+    "import { TexoActivity } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <TexoActivity loading items={[]} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoActivityItem": {
+   "id": "string | number (required)",
+   "title": "ReactNode (required) - What happened (\"Invoice sent to Acme Supply\").",
+   "description": "ReactNode - One quiet line of detail.",
+   "time": "string - When: `YYYY-MM-DD` or an ISO timestamp.",
+   "icon": "ReactNode - A Tabler icon element, sized 12.",
+   "color": "string - Tints the icon or the dot (`teal`, `red`); default gray."
+  }
+ }
+}

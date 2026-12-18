@@ -1,0 +1,171 @@
+/* The app frame: a sidebar on the tinted canvas and the content as one inset bordered surface (Linear's layout).
+   Only the content surface scrolls, under a fixed top bar. */
+.root {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--texo-color-surface, var(--mantine-color-default));
+}
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  width: 15rem;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+  overflow: hidden;
+  transition: width 150ms ease;
+}
+
+.sidebar[data-collapsed] {
+  width: 3.25rem;
+}
+
+.brand {
+  min-height: 2rem;
+  padding-inline: 0.25rem;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account {
+  margin-top: auto;
+}
+
+.accountButton {
+  width: 100%;
+  padding: 0.25rem;
+  border-radius: var(--mantine-radius-default);
+  transition: background-color 150ms ease;
+}
+
+.accountButton:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.accountText {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: var(--mantine-spacing-xs) var(--mantine-spacing-xs)
+    var(--mantine-spacing-xs) 0;
+  overflow: clip;
+  background: var(--mantine-color-body);
+  border: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+}
+
+.topbar {
+  display: flex;
+  flex: none;
+  gap: var(--mantine-spacing-xs);
+  align-items: center;
+  height: 3rem;
+  padding-inline: var(--mantine-spacing-sm);
+  border-bottom: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
+}
+
+.crumbs {
+  min-width: 0;
+}
+
+/* A 24px target (WCAG 2.5.8) without changing the line. */
+.crumbLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.search {
+  color: var(--mantine-color-dimmed);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Current | New and Restore float over the bottom of the content, centered on it. */
+.compare {
+  position: absolute;
+  bottom: var(--mantine-spacing-lg);
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+}
+
+.drawerContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+}
+
+@media (max-width: 48em) {
+  .sidebar {
+    display: none;
+  }
+
+  .panel {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .accountButton {
+    transition: none;
+  }
+}
+
+/* Shortcut hints: quiet, tabular, never wrapping. */
+.keys {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* The palette's current row: a quiet neutral highlight, like a hovered row, not a filled primary block. */
+.paletteAction[data-selected] {
+  --action-description-color: var(--mantine-color-dimmed);
+  --action-description-opacity: 1;
+
+  color: inherit;
+  background: var(--mantine-color-default-hover);
+}

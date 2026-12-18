@@ -1,325 +1,160 @@
 import {
-  BaseAlert,
-  BaseBadge,
-  BaseCard,
-  BaseGroup,
-  BaseModal,
-  BaseSimpleGrid,
-  BaseStack,
+  BaseLineChart,
   BaseText,
-  BaseTitle,
-  TexoDataTable,
+  TexoPageShell,
+  TexoSection,
+  TexoTableView,
+  formatTexoValue,
+  useTexoChartColors,
 } from '@texo/ui';
-import { Anchor, Box } from '@mantine/core';
-import { LineChart } from '@mantine/charts';
-import { DatePickerInput } from '@mantine/dates';
-import { useSetState } from '@mantine/hooks';
-import { IconCalendar } from '@tabler/icons-react';
-import { fairMargin, useMe, useRows, useSum } from '@fuel/api';
+import type { TexoTableViewColumn } from '@texo/ui';
+import { fairMargin, href, useMe, useNavigate, useRows } from '@fuel/api';
 import type { Invoice } from '@fuel/api';
 
-const WINDOW_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
+type Row = Invoice & { truck: string; total: number; fair: number };
 
-const columns = [
-  { key: 'date', label: 'Date', width: 110 },
-  { key: 'truck', label: 'Truck', width: 80 },
+const usd = (n: number, digits = 2) =>
+  formatTexoValue(n, 'currency', { digits });
+
+const columns: TexoTableViewColumn<Row>[] = [
+  { key: 'id', label: 'Invoice', render: (r) => `#${r.id}`, width: '6rem' },
+  { key: 'date', label: 'Date', format: 'date', width: '8rem' },
+  { key: 'truck', label: 'Truck', width: '6rem' },
   { key: 'supplier', label: 'Supplier' },
-  { key: 'gallons', label: 'Gallons', align: 'right' as const, width: 90 },
-  { key: 'price_paid', label: 'Paid/gal', align: 'right' as const, width: 90 },
-  { key: 'wholesale', label: 'Wholesale', align: 'right' as const, width: 100 },
-  { key: 'savings', label: 'Overpaid', align: 'right' as const, width: 100 },
+  {
+    key: 'gallons',
+    label: 'Gallons',
+    format: 'number',
+    formatOptions: { digits: 1 },
+  },
+  {
+    key: 'price_paid',
+    label: 'Paid/gal',
+    format: 'currency',
+    formatOptions: { digits: 3 },
+  },
+  {
+    key: 'fair',
+    label: 'Fair/gal',
+    format: 'currency',
+    formatOptions: { digits: 3 },
+  },
+  {
+    key: 'savings',
+    label: 'Over fair price',
+    format: 'currency',
+    render: (r) => (
+      <BaseText size="sm" span c={r.savings > 0 ? 'red' : 'dimmed'}>
+        {usd(r.savings)}
+      </BaseText>
+    ),
+  },
 ];
 
-type Range = [string | null, string | null];
-type State = {
-  picked: Range | null;
-  applied: [string, string] | null;
-  selected: Invoice | null;
-  opened: boolean;
-};
-
-const iso = (d: Date) => d.toISOString().slice(0, 10);
-const perGal = (n: number) => '$' + n.toFixed(3);
-const money = (n: number) => '$' + n.toFixed(2);
-
+/** My own Invoices: the team's table plus what I paid against the fair price, day by day. */
 export default function Invoices() {
   const me = useMe();
-  const dispatcher = me?.name ?? 'Sam';
-  const [state, setState] = useSetState<State>({
-    picked: null,
-    applied: null,
-    selected: null,
-    opened: false,
-  });
-  const {
-    data: trucks = [],
-    loading: trucksLoading,
-    error: trucksError,
-  } = useRows('trucks', { dispatcher });
-  // The default window ends on the most recent invoice date in the data, so it stays "the last 2 weeks" of what exists.
-  const { data: byDate = [], loading: datesLoading } = useSum(
-    'invoices',
-    'date',
-  );
-  const dates = byDate.map((r) => String(r.key)).sort();
-  const earliest = dates[0];
-  const latest = dates[dates.length - 1];
-  const defaultTo = latest ?? iso(new Date());
-  const defaultFrom = iso(
-    new Date(
-      new Date(defaultTo + 'T00:00:00Z').getTime() - (WINDOW_DAYS - 1) * DAY_MS,
-    ),
-  );
-  // A picked range replaces the default window; clearing the picker returns to the last 2 weeks.
-  const from = state.applied ? state.applied[0] : defaultFrom;
-  const to = state.applied ? state.applied[1] : defaultTo;
+  const navigate = useNavigate();
+  const colors = useTexoChartColors();
   const {
     data: invoices = [],
-    loading: invoicesLoading,
-    error: invoicesError,
-  } = useRows('invoices', { from, to });
-  // Every fill of the clicked invoice's truck, for the chart in the modal (hooks cannot be conditional,
-  // so before any click this reads the first of my trucks).
-  const historyTruckId = state.selected?.truck_id ?? trucks[0]?.id ?? 0;
-  const {
-    data: history = [],
-    loading: historyLoading,
-    error: historyError,
-  } = useRows('invoices', { truck_id: historyTruckId });
+    loading,
+    error,
+  } = useRows('invoices', { mine: true });
+  const { data: trucks = [] } = useRows('trucks', { mine: true });
 
-  const loading = trucksLoading || datesLoading || invoicesLoading;
-  const error = trucksError || invoicesError;
-  const mine = invoices
-    .filter((i) => trucks.some((t) => t.id === i.truck_id))
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const rows = mine.map((i) => ({
+  const names = new Map(trucks.map((t) => [t.id, t.name]));
+  const rows: Row[] = invoices.map((i) => ({
     ...i,
-    id: String(i.id),
-    truck: trucks.find((t) => t.id === i.truck_id)?.name ?? i.truck_id,
+    truck: names.get(i.truck_id) ?? `#${i.truck_id}`,
+    total: i.price_paid * i.gallons,
+    fair: i.wholesale + fairMargin,
   }));
-  const total = mine.reduce((s, i) => s + i.savings, 0);
-
-  const onRange = (v: Range) => {
-    if (v[0] && v[1]) setState({ picked: v, applied: [v[0], v[1]] });
-    else if (!v[0] && !v[1]) setState({ picked: null, applied: null });
-    else setState({ picked: v });
-  };
-  const openInvoice = (id: string) => {
-    const inv = mine.find((i) => String(i.id) === id);
-    if (inv) setState({ selected: inv, opened: true });
-  };
-
-  const sel = state.selected;
-  const selTruck = sel ? trucks.find((t) => t.id === sel.truck_id) : undefined;
-  const selName = selTruck?.name ?? (sel ? String(sel.truck_id) : '');
-  const truckFills = sel
-    ? history
-        .filter((i) => i.truck_id === sel.truck_id)
-        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    : [];
-  const chart = truckFills.map((i) => ({
-    date: i.date,
-    price_paid: i.price_paid,
-    wholesale: i.wholesale,
-  }));
-  const details = sel
-    ? [
-        { label: 'Date', value: sel.date },
-        {
-          label: 'Truck',
-          value: selTruck ? selName + ' · ' + selTruck.fuel_type : selName,
-        },
-        { label: 'Supplier', value: sel.supplier },
-        { label: 'Region', value: sel.region },
-        { label: 'Gallons', value: sel.gallons.toLocaleString() },
-        { label: 'Paid per gallon', value: perGal(sel.price_paid) },
-        { label: 'Wholesale that day', value: perGal(sel.wholesale) },
-        {
-          label: 'Fair price (wholesale + ' + perGal(fairMargin) + ')',
-          value: perGal(sel.wholesale + fairMargin),
-        },
-        { label: 'Invoice total', value: money(sel.price_paid * sel.gallons) },
-      ]
-    : [];
+  const latest = invoices.reduce((max, i) => (i.date > max ? i.date : max), '');
+  const today = latest ? new Date(latest + 'T00:00:00Z') : undefined;
+  const from = today
+    ? new Date(today.getTime() - 29 * DAY_MS).toISOString().slice(0, 10)
+    : '';
+  const days = [...new Set(rows.map((r) => r.date))]
+    .filter((d) => d >= from)
+    .sort();
+  const daily = days.map((date) => {
+    const fills = rows.filter((r) => r.date === date);
+    const gallons = fills.reduce((s, r) => s + r.gallons, 0);
+    return {
+      date: formatTexoValue(date, 'date').replace(/, \d{4}$/, ''),
+      paid: +(fills.reduce((s, r) => s + r.total, 0) / gallons).toFixed(3),
+      fair: +(
+        fills.reduce((s, r) => s + r.fair * r.gallons, 0) / gallons
+      ).toFixed(3),
+    };
+  });
+  const options = (pick: (r: Row) => string) =>
+    [...new Set(rows.map(pick))].sort();
 
   return (
-    <BaseStack gap="md">
-      <BaseGroup justify="space-between" align="flex-end">
-        <BaseStack gap="2xs">
-          <BaseTitle order={2}>My trucks' invoices</BaseTitle>
-          <BaseText size="sm" c="dimmed">
-            {state.applied ? 'Custom range' : 'Last 2 weeks'} ({from} to {to}) ·{' '}
-            {trucks.length} trucks dispatched by {dispatcher}
-          </BaseText>
-        </BaseStack>
-        <BaseGroup gap="xs" align="flex-end">
-          <DatePickerInput
-            type="range"
-            label="Date range"
-            placeholder="Last 2 weeks"
-            clearable={!!state.picked}
-            w={280}
-            leftSection={<IconCalendar size={16} />}
-            valueFormat="YYYY-MM-DD"
-            value={state.picked ?? [from, to]}
-            onChange={onRange}
-            minDate={earliest}
-            maxDate={latest}
-          />
-          <BaseBadge variant="light">{mine.length} invoices</BaseBadge>
-          <BaseBadge color="red" variant="light">
-            ${Math.round(total).toLocaleString()} overpaid
-          </BaseBadge>
-        </BaseGroup>
-      </BaseGroup>
-      {error && (
-        <BaseAlert color="red" title="Could not load invoices">
-          {String(error)}
-        </BaseAlert>
-      )}
-      {!loading && !error && rows.length === 0 ? (
-        <BaseCard withBorder>
-          <BaseText c="dimmed">
-            No invoices for your trucks between {from} and {to}.
-          </BaseText>
-        </BaseCard>
-      ) : (
-        <BaseCard withBorder p={0} h={560}>
-          <TexoDataTable
-            columns={columns}
-            rows={rows}
-            loading={loading}
-            renderCell={(c, v, row) => (
-              <Box
-                w="100%"
-                style={{ cursor: 'pointer' }}
-                onClick={() => openInvoice(String(row.id))}
-              >
-                {c.key === 'date' ? (
-                  <Anchor
-                    component="button"
-                    type="button"
-                    size="sm"
-                    aria-label={'Open invoice details for ' + String(v)}
-                  >
-                    {String(v)}
-                  </Anchor>
-                ) : typeof v === 'number' ? (
-                  <BaseText
-                    size="sm"
-                    ta="right"
-                    c={c.key === 'savings' && v > 0 ? 'red' : undefined}
-                  >
-                    {['price_paid', 'wholesale'].includes(c.key)
-                      ? perGal(v)
-                      : c.key === 'savings'
-                        ? money(v)
-                        : v.toLocaleString()}
-                  </BaseText>
-                ) : (
-                  <BaseText size="sm">{String(v)}</BaseText>
-                )}
-              </Box>
-            )}
-          />
-        </BaseCard>
-      )}
-      {!loading && rows.length > 0 && (
-        <BaseText size="xs" c="dimmed">
-          Click an invoice to see its details and the truck's price history.
-        </BaseText>
-      )}
-
-      <BaseModal
-        opened={state.opened}
-        onClose={() => setState({ opened: false })}
-        size="xl"
-        title={
-          sel
-            ? 'Invoice #' + sel.id + ' · ' + selName + ' · ' + sel.date
-            : 'Invoice'
-        }
+    <TexoPageShell
+      title="My trucks' invoices"
+      description={`Every fill-up for ${me.scopeLabel}, checked against that day's wholesale price.`}
+    >
+      <TexoSection
+        title="Paid vs fair price, last 30 days"
+        description="Average USD per gallon each day. Solid: paid. Dashed: fair price."
       >
-        {sel && (
-          <BaseStack gap="md">
-            <BaseGroup justify="space-between">
-              <BaseText fw={600}>{sel.supplier}</BaseText>
-              <BaseBadge
-                color={sel.savings > 0 ? 'red' : 'teal'}
-                variant="light"
-                size="lg"
-              >
-                {sel.savings > 0
-                  ? money(sel.savings) + ' overpaid'
-                  : money(-sel.savings) + ' under fair price'}
-              </BaseBadge>
-            </BaseGroup>
-            <BaseSimpleGrid cols={{ base: 2, sm: 3 }}>
-              {details.map((d) => (
-                <BaseStack key={d.label} gap={0}>
-                  <BaseText size="xs" c="dimmed">
-                    {d.label}
-                  </BaseText>
-                  <BaseText size="sm" fw={600}>
-                    {d.value}
-                  </BaseText>
-                </BaseStack>
-              ))}
-            </BaseSimpleGrid>
-            <BaseCard withBorder>
-              <BaseText fw={600}>{selName}: price paid vs wholesale</BaseText>
-              <BaseText size="xs" c="dimmed" mb="sm">
-                {chart.length > 0
-                  ? chart.length +
-                    ' fills, ' +
-                    chart[0].date +
-                    ' to ' +
-                    chart[chart.length - 1].date +
-                    ' (USD per gallon)'
-                  : 'USD per gallon'}
-              </BaseText>
-              {historyError ? (
-                <BaseAlert
-                  color="red"
-                  title="Could not load this truck's fills"
-                >
-                  {String(historyError)}
-                </BaseAlert>
-              ) : historyLoading ? (
-                <BaseText c="dimmed">Loading…</BaseText>
-              ) : chart.length === 0 ? (
-                <BaseText c="dimmed">No fills found for this truck.</BaseText>
-              ) : (
-                <LineChart
-                  h={260}
-                  data={chart}
-                  dataKey="date"
-                  curveType="linear"
-                  withLegend
-                  series={[
-                    {
-                      name: 'price_paid',
-                      label: 'Price paid',
-                      color: 'cyan.5',
-                    },
-                    {
-                      name: 'wholesale',
-                      label: 'Wholesale',
-                      color: 'orange.5',
-                    },
-                  ]}
-                  valueFormatter={perGal}
-                  yAxisProps={{ domain: ['auto', 'auto'] }}
-                  referenceLines={[
-                    { x: sel.date, label: 'This invoice', color: 'red.6' },
-                  ]}
-                />
-              )}
-            </BaseCard>
-          </BaseStack>
-        )}
-      </BaseModal>
-    </BaseStack>
+        <BaseLineChart
+          h={180}
+          data={daily}
+          dataKey="date"
+          series={[
+            { name: 'paid', label: 'Paid', color: colors[0]! },
+            {
+              name: 'fair',
+              label: 'Fair price',
+              color: 'gray.5',
+              strokeDasharray: '4 4',
+            },
+          ]}
+          curveType="linear"
+          withDots={false}
+          strokeWidth={1.5}
+          gridAxis="x"
+          tickLine="none"
+          yAxisProps={{ domain: ['auto', 'auto'] }}
+          valueFormatter={(n) => usd(n, 3)}
+        />
+      </TexoSection>
+      <TexoTableView
+        key={latest}
+        rows={rows}
+        columns={columns}
+        noun="invoice"
+        caption="My trucks' invoices"
+        search={['id', 'supplier', 'truck']}
+        filters={[
+          {
+            name: 'supplier',
+            kind: 'enum',
+            label: 'Supplier',
+            options: options((r) => r.supplier),
+          },
+          {
+            name: 'truck',
+            kind: 'enum',
+            label: 'Truck',
+            options: options((r) => r.truck),
+          },
+        ]}
+        dateKey="date"
+        today={today}
+        defaultDateRange={today ? [from, latest] : [null, null]}
+        defaultSort={{ key: 'date', direction: 'desc' }}
+        pageSize={25}
+        loading={loading && invoices.length === 0}
+        error={error}
+        emptyTitle="No invoices match"
+        onRowClick={(r) => navigate(href('/invoices/:id', { id: r.id }))}
+      />
+    </TexoPageShell>
   );
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import {
+  BaseBadge,
   BaseBox,
   BaseGroup,
   BaseStack,
@@ -17,18 +18,22 @@ export interface TexoPageShellProps {
   actions?: ReactNode;
   /** A row under the header for page-wide controls: date range, filters, tabs. */
   toolbar?: ReactNode;
+  /** A quiet status pill after the title ({ label: 'Draft', color: 'gray' }). */
+  status?: { label: ReactNode; color?: string };
   children: ReactNode;
 }
 
 /**
  * The page shell every screen starts from: title and description as one unit, actions on the
- * right, an optional toolbar, then the sections. Spacing comes from the density token.
+ * right, an optional toolbar, then the sections. The gap after the header is bigger than the gap
+ * between sections, so the header reads as its own group. Spacing comes from the density token.
  */
 export function TexoPageShell({
   title,
   description,
   actions,
   toolbar,
+  status,
   children,
 }: TexoPageShellProps) {
   return (
@@ -41,7 +46,16 @@ export function TexoPageShell({
           gap="md"
         >
           <BaseStack gap="2xs" miw={0}>
-            <BaseTitle order={2}>{title}</BaseTitle>
+            <BaseGroup gap="xs" wrap="nowrap" miw={0}>
+              <BaseTitle order={2} style={{ letterSpacing: '-0.01em' }}>
+                {title}
+              </BaseTitle>
+              {status && (
+                <BaseBadge variant="light" color={status.color ?? 'gray'}>
+                  {status.label}
+                </BaseBadge>
+              )}
+            </BaseGroup>
             {description && (
               <BaseText c="dimmed" size="sm">
                 {description}
@@ -52,7 +66,7 @@ export function TexoPageShell({
         </BaseGroup>
         {toolbar}
       </BaseStack>
-      {children}
+      <BaseStack gap="lg">{children}</BaseStack>
     </BaseStack>
   );
 }
@@ -67,7 +81,10 @@ export interface TexoSectionProps {
    * (for a table or KPI row that already draws its own surface).
    */
   variant?: 'bordered' | 'plain';
-  /** Remove the surface padding, e.g. for an edge-to-edge table. */
+  /**
+   * Remove the surface padding for edge-to-edge content (a table, a `TexoItemList` with
+   * `withBorder={false}`); a hairline then separates the header from the content.
+   */
   flush?: boolean;
   children: ReactNode;
 }
@@ -82,16 +99,15 @@ export function TexoSection({
   children,
 }: TexoSectionProps) {
   const header = (title || actions) && (
-    <BaseGroup
-      justify="space-between"
-      align="flex-start"
-      wrap="nowrap"
-      gap="md"
-    >
+    <BaseGroup justify="space-between" align="center" wrap="nowrap" gap="md">
       <BaseStack gap="2xs" miw={0}>
-        {title && <BaseTitle order={4}>{title}</BaseTitle>}
+        {title && (
+          <BaseTitle order={3} fz="sm" fw={600} lh={1.4}>
+            {title}
+          </BaseTitle>
+        )}
         {description && (
-          <BaseText c="dimmed" size="sm">
+          <BaseText c="dimmed" size="xs">
             {description}
           </BaseText>
         )}
@@ -119,11 +135,23 @@ export function TexoSection({
         border:
           'var(--texo-border-width) solid var(--mantine-color-default-border)',
         borderRadius: 'var(--mantine-radius-default)',
-        overflow: 'hidden',
+        overflow: 'clip',
       }}
     >
       {header && (
-        <BaseBox p="md" pb={flush ? 'md' : 0}>
+        <BaseBox
+          px="md"
+          py="sm"
+          pb={flush ? 'sm' : 0}
+          style={
+            flush
+              ? {
+                  borderBottom:
+                    'var(--texo-border-width) solid var(--mantine-color-default-border)',
+                }
+              : undefined
+          }
+        >
           {header}
         </BaseBox>
       )}

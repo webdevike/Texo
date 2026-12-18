@@ -1,122 +1,127 @@
 import {
-  BaseAlert,
-  BaseBadge,
-  BaseCard,
-  BaseGroup,
-  BaseStack,
   BaseText,
-  BaseTitle,
-  TexoDataTable,
+  TexoPageShell,
+  TexoTableView,
+  formatTexoValue,
 } from '@texo/ui';
-import { useMe, useRows, useSum } from '@fuel/api';
+import type { TexoTableViewColumn } from '@texo/ui';
+import { fairMargin, href, useMe, useNavigate, useRows } from '@fuel/api';
+import type { Invoice } from '@fuel/api';
 
-const WINDOW_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
+type Row = Invoice & { truck: string; total: number; fair: number };
 
-const columns = [
-  { key: 'date', label: 'Date', width: 110 },
-  { key: 'truck', label: 'Truck', width: 80 },
+const columns: TexoTableViewColumn<Row>[] = [
+  { key: 'id', label: 'Invoice', render: (r) => `#${r.id}`, width: '6rem' },
+  { key: 'date', label: 'Date', format: 'date', width: '8rem' },
+  { key: 'truck', label: 'Truck', width: '6rem' },
   { key: 'supplier', label: 'Supplier' },
-  { key: 'gallons', label: 'Gallons', align: 'right' as const, width: 90 },
-  { key: 'price_paid', label: 'Paid/gal', align: 'right' as const, width: 90 },
-  { key: 'wholesale', label: 'Wholesale', align: 'right' as const, width: 100 },
-  { key: 'savings', label: 'Overpaid', align: 'right' as const, width: 100 },
+  { key: 'region', label: 'Region' },
+  {
+    key: 'gallons',
+    label: 'Gallons',
+    format: 'number',
+    formatOptions: { digits: 1 },
+  },
+  {
+    key: 'price_paid',
+    label: 'Paid/gal',
+    format: 'currency',
+    formatOptions: { digits: 3 },
+  },
+  {
+    key: 'fair',
+    label: 'Fair/gal',
+    format: 'currency',
+    formatOptions: { digits: 3 },
+  },
+  { key: 'total', label: 'Total', format: 'currency' },
+  {
+    key: 'savings',
+    label: 'Over fair price',
+    format: 'currency',
+    render: (r) => (
+      <BaseText size="sm" span c={r.savings > 0 ? 'red' : 'dimmed'}>
+        {formatTexoValue(r.savings, 'currency')}
+      </BaseText>
+    ),
+  },
 ];
-
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export default function Invoices() {
   const me = useMe();
-  // `mine`: each viewer's own trucks (a dispatcher's, or every truck for the owner) and their invoices.
-  const {
-    data: trucks = [],
-    loading: trucksLoading,
-    error: trucksError,
-  } = useRows('trucks', { mine: true });
-  // The window ends on the most recent invoice date in the data, so it stays "the last 2 weeks" of what exists.
-  const { data: byDate = [], loading: datesLoading } = useSum(
-    'invoices',
-    'date',
-  );
-  const latest = byDate
-    .map((r) => String(r.key))
-    .sort()
-    .pop();
-  const to = latest ?? iso(new Date());
-  const from = iso(
-    new Date(
-      new Date(to + 'T00:00:00Z').getTime() - (WINDOW_DAYS - 1) * DAY_MS,
-    ),
-  );
+  const navigate = useNavigate();
   const {
     data: invoices = [],
-    loading: invoicesLoading,
-    error: invoicesError,
-  } = useRows('invoices', { mine: true, from, to });
+    loading,
+    error,
+  } = useRows('invoices', { mine: true });
+  const { data: trucks = [] } = useRows('trucks', { mine: true });
 
-  const loading = trucksLoading || datesLoading || invoicesLoading;
-  const error = trucksError || invoicesError;
-  const rows = invoices.map((i) => ({
+  const names = new Map(trucks.map((t) => [t.id, t.name]));
+  const rows: Row[] = invoices.map((i) => ({
     ...i,
-    id: String(i.id),
-    truck: trucks.find((t) => t.id === i.truck_id)?.name ?? i.truck_id,
+    truck: names.get(i.truck_id) ?? `#${i.truck_id}`,
+    total: i.price_paid * i.gallons,
+    fair: i.wholesale + fairMargin,
   }));
-  const total = invoices.reduce((s, i) => s + i.savings, 0);
+  const latest = invoices.reduce((max, i) => (i.date > max ? i.date : max), '');
+  const today = latest ? new Date(latest + 'T00:00:00Z') : undefined;
+  const options = (pick: (r: Row) => string) =>
+    [...new Set(rows.map(pick))].sort();
 
   return (
-    <BaseStack gap="md">
-      <BaseGroup justify="space-between">
-        <BaseStack gap="2xs">
-          <BaseTitle order={2}>My trucks' invoices</BaseTitle>
-          <BaseText size="sm" c="dimmed">
-            Last 2 weeks ({from} to {to}) · {trucks.length}{' '}
-            {trucks.length === 1 ? 'truck' : 'trucks'}: {me.scopeLabel}
-          </BaseText>
-        </BaseStack>
-        <BaseGroup gap="xs">
-          <BaseBadge variant="light">{invoices.length} invoices</BaseBadge>
-          <BaseBadge color="red" variant="light">
-            ${Math.round(total).toLocaleString()} overpaid
-          </BaseBadge>
-        </BaseGroup>
-      </BaseGroup>
-      {error && (
-        <BaseAlert color="red" title="Could not load invoices">
-          {String(error)}
-        </BaseAlert>
-      )}
-      {!loading && !error && rows.length === 0 ? (
-        <BaseCard withBorder>
-          <BaseText c="dimmed">
-            No invoices for your trucks between {from} and {to}.
-          </BaseText>
-        </BaseCard>
-      ) : (
-        <BaseCard withBorder p={0} h={560}>
-          <TexoDataTable
-            columns={columns}
-            rows={rows}
-            loading={loading}
-            renderCell={(c, v) =>
-              typeof v === 'number' ? (
-                <BaseText
-                  size="sm"
-                  ta="right"
-                  c={c.key === 'savings' && v > 0 ? 'red' : undefined}
-                >
-                  {['price_paid', 'wholesale'].includes(c.key)
-                    ? '$' + v.toFixed(3)
-                    : c.key === 'savings'
-                      ? '$' + v.toFixed(2)
-                      : v.toLocaleString()}
-                </BaseText>
-              ) : (
-                <BaseText size="sm">{String(v)}</BaseText>
-              )
-            }
-          />
-        </BaseCard>
-      )}
-    </BaseStack>
+    <TexoPageShell
+      title="Invoices"
+      description={`Every fill-up for ${me.scopeLabel}, checked against that day's wholesale price.`}
+    >
+      <TexoTableView
+        key={latest}
+        rows={rows}
+        columns={columns}
+        noun="invoice"
+        caption="Invoices"
+        search={['id', 'supplier', 'truck', 'region']}
+        filters={[
+          {
+            name: 'supplier',
+            kind: 'enum',
+            label: 'Supplier',
+            options: options((r) => r.supplier),
+          },
+          {
+            name: 'truck',
+            kind: 'enum',
+            label: 'Truck',
+            options: options((r) => r.truck),
+          },
+          {
+            name: 'region',
+            kind: 'enum',
+            label: 'Region',
+            options: options((r) => r.region),
+          },
+        ]}
+        dateKey="date"
+        today={today}
+        defaultDateRange={
+          today
+            ? [
+                new Date(today.getTime() - 29 * DAY_MS)
+                  .toISOString()
+                  .slice(0, 10),
+                latest,
+              ]
+            : [null, null]
+        }
+        defaultSort={{ key: 'date', direction: 'desc' }}
+        defaultHiddenColumns={['region', 'fair']}
+        pageSize={25}
+        loading={loading && invoices.length === 0}
+        error={error}
+        emptyTitle="No invoices match"
+        onRowClick={(r) => navigate(href('/invoices/:id', { id: r.id }))}
+      />
+    </TexoPageShell>
   );
 }

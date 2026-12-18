@@ -220,6 +220,7 @@ export function promoteManifest(
     file: entry.file,
     title: entry.title,
     ...(entry.nav === !hasParams(entry.path) ? {} : { nav: entry.nav }),
+    ...(entry.icon ? { icon: entry.icon } : {}),
   };
   const at = base.findIndex((e) => e.file === page);
   if (at >= 0 && JSON.stringify(base[at]) === JSON.stringify(promoted))

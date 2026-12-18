@@ -104,6 +104,11 @@ export interface TexoThemeProviderProps {
   tokens?: TexoTokens;
   /** Fires on every committed change (not the seed) so a host can persist it. */
   onChange?: (tokens: TexoTokens) => void;
+  /**
+   * Renders the toast container (default true). Toasts share one store per page, so when several providers mount
+   * on one page (an app shell and the pages it hosts), only one of them should render it.
+   */
+  notifications?: boolean;
 }
 
 const componentThemes: MantineThemeOverride['components'] = {
@@ -179,6 +184,7 @@ export function TexoThemeProvider({
   children,
   tokens,
   onChange,
+  notifications = true,
 }: TexoThemeProviderProps) {
   const [history, setHistory] = useState<ThemeHistory>({
     future: [],
@@ -274,7 +280,7 @@ export function TexoThemeProvider({
       >
         <DatesProvider settings={{ locale: 'en' }}>
           <ModalsProvider>
-            <Notifications position="top-right" />
+            {notifications && <Notifications position="bottom-right" />}
             {children}
           </ModalsProvider>
         </DatesProvider>

@@ -25,4 +25,20 @@ export default {
       scopeLabel: 'trucks you dispatch',
     },
   },
+  search: [
+    {
+      table: 'trucks',
+      label: 'Trucks',
+      path: '/trucks/:id',
+      title: '{name}',
+      description: '{fleet} · {fuel_type} · dispatcher {dispatcher}',
+    },
+    {
+      table: 'invoices',
+      label: 'Invoices',
+      path: '/invoices/:id',
+      title: 'Invoice #{id}',
+      description: '{date} · {supplier} · {region}',
+    },
+  ],
 } satisfies TexoAppConfig;

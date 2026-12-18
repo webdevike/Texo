@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TexoThemeProvider } from '../texo-theme-provider';
 import { formatTexoValue } from './format';
+import { TexoRecordDetail } from './texo-record-detail';
 import { TexoKpiRow } from './texo-stat';
 import { TexoAsync } from './texo-states';
 import { TexoTableView, applyTexoFilters } from './texo-table-view';
@@ -58,7 +59,7 @@ describe('TexoTableView', () => {
       />,
     );
     expect(bodyRows()).toHaveLength(10);
-    expect(screen.getByText('23 invoices')).toBeTruthy();
+    expect(screen.getByText('1-10 of 23 invoices')).toBeTruthy();
 
     act(() => screen.getByRole('button', { name: /Total/ }).click());
     act(() => screen.getByRole('button', { name: /Total/ }).click());
@@ -161,7 +162,117 @@ describe('TexoAsync and TexoKpiRow', () => {
       />,
     );
     const [outstanding, savings] = screen.getAllByText('8%');
-    expect(outstanding.style.color).toContain('red');
-    expect(savings.style.color).toContain('teal');
+    expect(outstanding.closest('[data-tone]')?.getAttribute('data-tone')).toBe(
+      'bad',
+    );
+    expect(savings.closest('[data-tone]')?.getAttribute('data-tone')).toBe(
+      'good',
+    );
+  });
+});
+
+describe('TexoTableView columns and loading', () => {
+  type Row = Invoice & { region: string };
+  const rows: Row[] = invoices.map((i) => ({ ...i, region: 'West' }));
+  const columns = [
+    { key: 'date', label: 'Date', format: 'date' },
+    { key: 'supplier', label: 'Supplier' },
+    { key: 'region', label: 'Region' },
+    { key: 'total', label: 'Total', format: 'currency' },
+  ] as const;
+  const headers = () =>
+    within(screen.getByRole('table'))
+      .getAllByRole('columnheader')
+      .map((th) => th.textContent);
+
+  it('hides and shows columns from the Columns menu, never the first', async () => {
+    ui(
+      <TexoTableView
+        rows={rows}
+        columns={columns}
+        defaultHiddenColumns={['region']}
+      />,
+    );
+    expect(headers()).toEqual(['Date', 'Supplier', 'Total']);
+    act(() => screen.getByRole('button', { name: 'Columns' }).click());
+    const total = await screen.findByRole('checkbox', { name: 'Total' });
+    act(() => total.click());
+    expect(headers()).toEqual(['Date', 'Supplier']);
+    // jsdom has no layout, so the popover hides itself as detached after a rerender.
+    const region = screen.getByRole('checkbox', {
+      name: 'Region',
+      hidden: true,
+    });
+    act(() => region.click());
+    expect(headers()).toEqual(['Date', 'Supplier', 'Region']);
+    expect(
+      (
+        screen.getByRole('checkbox', {
+          name: 'Date',
+          hidden: true,
+        }) as HTMLInputElement
+      ).disabled,
+    ).toBe(true);
+  });
+
+  it('shows skeleton rows shaped like the table while loading', () => {
+    ui(<TexoTableView rows={[]} columns={columns} loading pageSize={5} />);
+    expect(headers()).toEqual(['Date', 'Supplier', 'Region', 'Total']);
+    expect(bodyRows()).toHaveLength(5);
+    expect(within(bodyRows()[0]).getAllByRole('cell')).toHaveLength(4);
+    expect(screen.queryByText('No matching rows')).toBeNull();
+  });
+});
+
+describe('TexoRecordDetail inline edit', () => {
+  const detail = (onSave: (value: string) => Promise<unknown> | void) =>
+    ui(
+      <TexoRecordDetail
+        title="Account"
+        sections={[
+          {
+            fields: [
+              {
+                label: 'Owner',
+                value: 'Dana Ortiz',
+                edit: { type: 'text', onSave },
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+  it('saves on Enter and cancels on Escape', async () => {
+    const onSave = vi.fn(() => Promise.resolve());
+    detail(onSave);
+    act(() => screen.getByRole('button', { name: 'Edit Owner' }).click());
+    let input = screen.getByRole('textbox', { name: 'Owner' });
+    fireEvent.change(input, { target: { value: 'Lee Park' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByText('Dana Ortiz')).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+
+    act(() => screen.getByRole('button', { name: 'Edit Owner' }).click());
+    input = screen.getByRole('textbox', { name: 'Owner' });
+    fireEvent.change(input, { target: { value: 'Lee Park' } });
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'Enter' });
+    });
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledWith('Lee Park');
+    expect(screen.getByText('Lee Park')).toBeTruthy();
+  });
+
+  it('reverts the value when the save fails', async () => {
+    detail(() => Promise.reject(new Error('Denied')));
+    act(() => screen.getByRole('button', { name: 'Edit Owner' }).click());
+    const input = screen.getByRole('textbox', { name: 'Owner' });
+    fireEvent.change(input, { target: { value: 'Lee Park' } });
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'Enter' });
+    });
+    expect(screen.getByText('Dana Ortiz')).toBeTruthy();
   });
 });

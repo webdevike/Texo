@@ -1,6 +1,7 @@
 import { IconCalendar } from '@tabler/icons-react';
 
 import { BaseDatePickerInput } from '../components';
+import classes from './texo-business.module.css';
 
 /** A date range as `YYYY-MM-DD` strings; `null` = open end. */
 export type TexoDateRange = [string | null, string | null];
@@ -60,6 +61,10 @@ export function TexoDateRangePicker({
       minDate={minDate}
       maxDate={maxDate}
       clearable={clearable}
+      clearButtonProps={{
+        'aria-label': 'Clear dates',
+        className: classes.clearButton,
+      }}
       miw="16rem"
       data-texo="date-range"
     />

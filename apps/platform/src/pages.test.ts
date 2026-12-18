@@ -80,6 +80,17 @@ test('pages.json: bad names, paths, keys and caps are refused with the entry', (
     [{ path: '/a/:id', file: 'A', title: 'A', nav: true }],
     'cannot be in the nav',
   );
+  refuses(
+    [{ path: '/a', file: 'A', title: 'A', icon: 'IconTruck' }],
+    '"icon" must be one of "home"',
+  );
+  expect(
+    parseManifest(
+      JSON.stringify([{ path: '/a', file: 'A', title: 'A', icon: 'truck' }]),
+      'base/pages.json',
+      true,
+    ),
+  ).toEqual([{ path: '/a', file: 'A', title: 'A', icon: 'truck' }]);
   refuses([{ file: 'A', remove: true }], 'base layer cannot remove');
   refuses(
     [{ file: 'A', remove: true, path: '/a' }],

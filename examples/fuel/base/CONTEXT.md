@@ -4,8 +4,9 @@ diesel/gas price for its region. Fictional data, USD and US gallons, 90 days end
 The platform's layer guide above covers layers, pages and URLs, the data client, imports, the theme and the Ask AI chat.
 
 ## Pages
-The team default pages (`base/pages.json`): Overview (`/overview`), Invoices (`/invoices`), Trucks (`/trucks`), each
-`<Name>.tsx` in `base/`.
+The team default pages (`base/pages.json`), each `<Name>.tsx` in `base/`: Overview (`/overview`: stats for a 7, 30 or
+90 day range, overpaid per day, fills that need attention, suppliers), Invoices (`/invoices`) and Trucks (`/trucks`)
+as tables whose rows open the record pages InvoiceDetail (`/invoices/:id`) and TruckDetail (`/trucks/:id`).
 
 ## Data (`@fuel/api`)
 - `useRows` fetches 100 rows per page until it has them all. `fairMargin` (USD/gal). Types `Truck`, `Invoice`, `Wholesale`, `Sum`.

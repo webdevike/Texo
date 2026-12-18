@@ -395,6 +395,7 @@ export default defineDocs([
     do: [
       'Use it for every sidebar destination, with an 18px Tabler icon and a one or two word label.',
       'Pass `href` for links and `active` for the current page.',
+      'Pass `collapsed` for an icon-only rail; the label moves into a tooltip.',
     ],
     dont: [
       "Do not style sidebar rows yourself; the theme's sidebar settings drive height and active color.",

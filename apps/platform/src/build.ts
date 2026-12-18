@@ -125,16 +125,17 @@ function entrySource(guard: Guard, user: string) {
     .map((f) => resolve(f));
   const themeList = `[${themes.map((_, i) => 'theme' + i).join(', ')}]`;
   return [
-    `import { mountAssistant, mountLayer } from ${JSON.stringify(resolve(shellDir, 'layer.tsx'))}`,
+    `import { layerTokens, mountAssistant, mountLayer } from ${JSON.stringify(resolve(shellDir, 'layer.tsx'))}`,
     ...pages.map(
       (p, i) =>
         `import page${i} from ${JSON.stringify(pick(guard, user, p.file))}`,
     ),
     `import Assistant from ${JSON.stringify(pick(guard, user, assistantPage))}`,
     ...themes.map((t, i) => `import theme${i} from ${JSON.stringify(t)}`),
-    `export const pages = ${JSON.stringify(pages.map(({ path, title, nav }) => ({ path, title, nav })))}`,
+    `export const pages = ${JSON.stringify(pages.map(({ path, title, nav, icon }) => ({ path, title, nav, icon })))}`,
     `export const mount = (el, ctx) => mountLayer(el, ctx, [${pages.map((_, i) => `{ ...pages[${i}], Page: page${i} }`).join(', ')}], ${themeList})`,
     `export const assistant = (el, ctx) => mountAssistant(el, ctx, Assistant, ${themeList})`,
+    `export const tokens = layerTokens(${themeList})`,
     `const stylesheet = ${JSON.stringify(stylesheetMark)}`,
     'export const styles = new URL(stylesheet, import.meta.url).href',
   ].join('\n');

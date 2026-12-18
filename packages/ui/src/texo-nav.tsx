@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
-import { BaseNavLink, BaseStack, BaseText } from './components';
+import { BaseNavLink, BaseStack, BaseText, BaseTooltip } from './components';
 import { useTexoTheme } from './texo-theme-provider';
 
 /**
@@ -14,8 +14,11 @@ export interface TexoNavItemProps {
   active?: boolean;
   icon?: ReactNode;
   label: string;
-  onClick?: () => void;
+  /** Gets the click event, so a link can let modified clicks (open in a new tab) through. */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
   href?: string;
+  /** Icon only (a collapsed sidebar): the label moves to a tooltip and the accessible name. */
+  collapsed?: boolean;
 }
 
 export function TexoNavItem({
@@ -24,13 +27,16 @@ export function TexoNavItem({
   label,
   onClick,
   href,
+  collapsed = false,
 }: TexoNavItemProps) {
-  return (
+  const item = (
     <BaseNavLink
       active={active}
+      aria-current={active && href ? 'page' : undefined}
+      aria-label={collapsed ? label : undefined}
       component={href ? 'a' : 'button'}
       href={href}
-      label={label}
+      label={collapsed ? null : label}
       leftSection={icon}
       onClick={onClick}
       styles={{
@@ -46,9 +52,17 @@ export function TexoNavItem({
               }
             : {}),
         },
+        section: collapsed ? { marginInlineEnd: 0 } : undefined,
       }}
       variant="subtle"
     />
+  );
+  return collapsed ? (
+    <BaseTooltip label={label} position="right" withinPortal>
+      {item}
+    </BaseTooltip>
+  ) : (
+    item
   );
 }
 

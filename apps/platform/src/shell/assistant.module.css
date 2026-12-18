@@ -1,23 +1,18 @@
-/* The page and the Ask AI panel side by side: the page column shrinks while the panel is open. */
-.row {
-  display: flex;
-  align-items: flex-start;
-}
-
-.main {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* Integrated, not an overlay: sticky beside the page, full viewport height, slides by its width. */
+/* Integrated, not an overlay: beside the page inside the content surface, its full height, slides by its width
+   (the page column shrinks while it is open). */
 .aside {
-  position: sticky;
-  top: 0;
+  position: relative;
   flex: none;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
   background: var(--mantine-color-body);
-  transition: width 200ms ease;
+  transition: width 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aside {
+    transition: none;
+  }
 }
 
 .aside[data-open] {

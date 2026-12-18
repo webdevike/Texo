@@ -35,8 +35,10 @@
 "Business": [
 "TexoKpiRow: The headline numbers of a page on one bordered surface separated by hairlines [items, loading]",
 "TexoStat: One key number with label, change and context, [label, value, format, delta]",
-"TexoTableView: A complete table for a page: search, filter chips, a date range, sortable headers, formatted cells, pagination [columns, rows, noun, search]",
-"TexoRecordDetail: One record in a panel, drawer or modal: title, status, actions, then labeled values [sections, title, subtitle, status]",
+"TexoTableView: A complete table for a page: search, filter chips, a date range, a Columns menu, sortable sticky headers, formatted cells, pagination [columns, rows, noun, search]",
+"TexoRecordDetail: One record in a panel, drawer or modal, or as a full record page [sections, title, variant, subtitle]",
+"TexoActivity: A quiet timeline of what happened to a record [items, loading]",
+"TexoItemList: Flat rows separated by hairlines on one bordered surface, [items, maxItems, emptyText]",
 "TexoFilterBar: Search box, filter chips over typed fields, an optional date range [fields, filters, onFiltersChange, onSearchChange]"
 ],
 "Dates and time": [
