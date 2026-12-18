@@ -14,7 +14,14 @@
  * The tree is committed to the orphan branch `ui-release` and tagged `ui-v<version>`. Consumers:
  *   "@texo/ui": "github:webdevike/Texo#ui-v0.5.0"
  *
+ * The same run ships @texo/platform at the same version: its TypeScript source as is (Bun runs the CLI, Vite builds
+ * the shell, Alchemy bundles the Worker), tests left out, @texo/tokens' source copied in as src/tokens/ (not published
+ * on its own), committed to `platform-release` and tagged `platform-v<version>`. Platform apps (`texo init --platform`):
+ *   "@texo/platform": "github:webdevike/Texo#platform-v0.5.0"
+ *
  * Usage: node packages/ui/release.mts [--dry-run]   (bump packages/ui/package.json first)
+ * A dry run commits and tags both trees locally and leaves them in temp dirs; `npm pack` in either makes a tarball
+ * an app can install as a `file:` dependency.
  */
 import { execFileSync } from 'node:child_process';
 import {
@@ -27,12 +34,14 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const pkgDir = import.meta.dirname;
 const root = resolve(pkgDir, '../..');
 const dryRun = process.argv.includes('--dry-run');
 const BRANCH = 'ui-release';
+const PLATFORM_BRANCH = 'platform-release';
+const REPO = 'github:webdevike/Texo';
 
 function sh(cmd: string, args: string[], cwd = root) {
   return execFileSync(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'inherit'] })
@@ -40,32 +49,89 @@ function sh(cmd: string, args: string[], cwd = root) {
     .trim();
 }
 
-/** `catalog:` versions from pnpm-workspace.yaml, so the published package.json has real ranges. */
-const catalog = Object.fromEntries(
-  [
-    ...readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8')
-      .split(/\ncatalog:\n/)[1]
-      .split(/\n\S/)[0]
-      .matchAll(/^\s+'?([^':]+)'?:\s*(\S+)\s*$/gm),
-  ].map(([, name, version]) => [name, version]),
-);
+/**
+ * `catalog:` and `catalog:<name>` versions from pnpm-workspace.yaml (`catalog:` and `catalogs:`), so the published
+ * package.json files have real ranges.
+ */
+const workspaceYaml = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
+/** The indented body of block `key:` at `indent`, up to the next line at that indent or less. */
+const block = (text: string, key: string, indent = '') =>
+  text
+    .split(new RegExp(`\\n${indent}${key}:\\n`))[1]
+    ?.split(new RegExp(`\\n${indent}\\S`))[0] ?? '';
+const entries = (body: string): Record<string, string> =>
+  Object.fromEntries(
+    [...body.matchAll(/^\s+'?([^':]+)'?:\s*(\S+)\s*$/gm)].map(
+      ([, name, version]) => [name, version],
+    ),
+  );
+const named = block(workspaceYaml, 'catalogs');
+const catalogs: Record<string, Record<string, string>> = {
+  '': entries(block(workspaceYaml, 'catalog')),
+  ...Object.fromEntries(
+    [...named.matchAll(/^ {2}([\w-]+):$/gm)].map(([, name]) => [
+      name,
+      entries(block(`\n${named}`, name, '  ')),
+    ]),
+  ),
+};
 const resolveVersions = (deps: Record<string, string> = {}) =>
   Object.fromEntries(
-    Object.entries(deps).map(([name, v]) => [
-      name,
-      v === 'catalog:' ? catalog[name] : v,
-    ]),
+    Object.entries(deps).map(([name, v]) => {
+      const from = /^catalog:(.*)$/.exec(v)?.[1];
+      if (from === undefined) return [name, v];
+      const version = catalogs[from]?.[name];
+      if (!version)
+        throw new Error(`${name}: no ${v} entry in pnpm-workspace.yaml`);
+      return [name, version];
+    }),
   );
 
 const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
 const tag = `ui-v${pkg.version}`;
+const platformTag = `platform-v${pkg.version}`;
 const remote = sh('git', ['remote', 'get-url', 'origin']);
 const sourceSha = sh('git', ['rev-parse', '--short', 'HEAD']);
 
-if (!dryRun && sh('git', ['ls-remote', '--tags', remote, tag])) {
-  throw new Error(
-    `${tag} already exists on ${remote}; bump packages/ui/package.json version first`,
+for (const t of dryRun ? [] : [tag, platformTag])
+  if (sh('git', ['ls-remote', '--tags', remote, t]))
+    throw new Error(
+      `${t} already exists on ${remote}; bump packages/ui/package.json version first`,
+    );
+
+/** A temp git repo for `branch` whose next commit sits on the branch's last release, when there is one. */
+function releaseTree(branch: string) {
+  const work = mkdtempSync(join(tmpdir(), `texo-${branch}-`));
+  sh('git', ['init', '-q', '-b', branch], work);
+  try {
+    sh('git', ['fetch', '-q', remote, branch], work);
+    // The fresh index is empty, so `git add -A` in commitTree stages exactly this release's tree (files dropped since
+    // the previous release show as deleted).
+    sh('git', ['reset', '-q', '--soft', 'FETCH_HEAD'], work);
+  } catch {
+    console.log(`${branch} does not exist yet; creating it`);
+  }
+  return work;
+}
+
+function commitTree(work: string, subject: string, releaseTag: string) {
+  writeFileSync(join(work, '.gitignore'), 'node_modules\n*.tgz\n');
+  sh('git', ['add', '-A'], work);
+  sh(
+    'git',
+    [
+      '-c',
+      'user.name=texo-release',
+      '-c',
+      'user.email=texo-release@users.noreply.github.com',
+      'commit',
+      '-q',
+      '-m',
+      `${subject} ${pkg.version}\n\nBuilt from ${sourceSha}.`,
+    ],
+    work,
   );
+  sh('git', ['tag', releaseTag], work);
 }
 
 console.log(`building @texo/ui ${pkg.version} from ${sourceSha}`);
@@ -180,17 +246,7 @@ for (const file of AI_PACKAGES.flatMap((name) =>
 
 sh('bun', ['src/generate.ts', '--check'], join(root, 'packages/manifest'));
 
-const work = mkdtempSync(join(tmpdir(), 'texo-ui-release-'));
-sh('git', ['init', '-q', '-b', BRANCH], work);
-try {
-  sh('git', ['fetch', '-q', remote, BRANCH], work);
-  // The new commit sits on the previous release; the fresh index is empty, so `git add -A` below
-  // stages exactly this release's tree (files dropped since then show as deleted).
-  sh('git', ['reset', '-q', '--soft', 'FETCH_HEAD'], work);
-} catch {
-  console.log(`${BRANCH} does not exist yet; creating it`);
-}
-
+const work = releaseTree(BRANCH);
 cpSync(join(pkgDir, 'dist'), join(work, 'dist'), { recursive: true });
 cpSync(join(pkgDir, 'README.md'), join(work, 'README.md'));
 cpSync(join(root, 'CHANGELOG.md'), join(work, 'CHANGELOG.md'));
@@ -285,37 +341,104 @@ writeFileSync(
   join(work, 'package.json'),
   JSON.stringify(published, null, 2) + '\n',
 );
-writeFileSync(join(work, '.gitignore'), 'node_modules\n');
+commitTree(work, '@texo/ui', tag);
 
-sh('git', ['add', '-A'], work);
-sh(
-  'git',
-  [
-    '-c',
-    'user.name=texo-release',
-    '-c',
-    'user.email=texo-release@users.noreply.github.com',
-    'commit',
-    '-q',
-    '-m',
-    `@texo/ui ${pkg.version}\n\nBuilt from ${sourceSha}.`,
-  ],
-  work,
+// @texo/platform: src/ as is, without tests.
+console.log(`packaging @texo/platform ${pkg.version}`);
+const platformDir = join(root, 'apps/platform');
+const platformPkg = JSON.parse(
+  readFileSync(join(platformDir, 'package.json'), 'utf8'),
 );
-sh('git', ['tag', tag], work);
+const platformWork = releaseTree(PLATFORM_BRANCH);
+const notTest = (path: string) => !/\.test\.tsx?$/.test(path);
+const platformSrc = join(platformWork, 'src');
+cpSync(join(platformDir, 'src'), platformSrc, {
+  recursive: true,
+  filter: notTest,
+});
+// @texo/tokens is not published on its own: its source ships as src/tokens/ and the platform imports it by path.
+const tokensDir = join(platformSrc, 'tokens');
+cpSync(join(root, 'packages/tokens/src'), tokensDir, {
+  recursive: true,
+  filter: notTest,
+});
+for (const file of walk(platformSrc).filter(
+  (f) => /\.tsx?$/.test(f) && !f.startsWith(tokensDir),
+)) {
+  const text = readFileSync(file, 'utf8');
+  const rel = relative(dirname(file), tokensDir);
+  const tokens = rel.startsWith('.') ? rel : `./${rel}`;
+  const rewritten = text.replace(
+    /(['"])@texo\/tokens(\/mantine)?\1/g,
+    (_, quote: string, sub?: string) =>
+      `${quote}${tokens}/${sub ? 'mantine' : 'index'}${quote}`,
+  );
+  // Any other workspace package would be missing from the installed artifact (gen.ts writes @texo/platform imports).
+  const stray = /\bfrom\s+['"](@texo\/(?!(?:ui|platform)['"/])[^'"]+)['"]/.exec(
+    rewritten,
+  );
+  if (stray)
+    throw new Error(
+      `${relative(platformWork, file)} imports ${stray[1]}, which @texo/platform does not ship`,
+    );
+  if (rewritten !== text) writeFileSync(file, rewritten);
+}
+cpSync(join(platformDir, 'README.md'), join(platformWork, 'README.md'));
+cpSync(join(root, 'CHANGELOG.md'), join(platformWork, 'CHANGELOG.md'));
+
+const platformDeps = platformPkg.dependencies as Record<string, string>;
+const workspaceDeps = Object.keys(platformDeps).filter(
+  (name) =>
+    name.startsWith('@texo/') && !['@texo/ui', '@texo/tokens'].includes(name),
+);
+if (workspaceDeps.length)
+  throw new Error(
+    `@texo/platform depends on ${workspaceDeps.join(', ')}: ship it in the artifact (like @texo/tokens) first`,
+  );
+const platformPublished = {
+  name: platformPkg.name,
+  version: pkg.version,
+  description: platformPkg.description,
+  license: pkg.license,
+  repository: { ...pkg.repository, directory: 'apps/platform' },
+  type: 'module',
+  files: ['src', 'README.md', 'CHANGELOG.md'],
+  exports: platformPkg.exports,
+  dependencies: {
+    ...resolveVersions(
+      Object.fromEntries(
+        Object.entries(platformDeps).filter(
+          ([name]) => !name.startsWith('@texo/'),
+        ),
+      ),
+    ),
+    // The same release of @texo/ui (an app installs the same spec, so npm keeps one copy).
+    '@texo/ui': `${REPO}#${tag}`,
+  },
+};
+writeFileSync(
+  join(platformWork, 'package.json'),
+  JSON.stringify(platformPublished, null, 2) + '\n',
+);
+commitTree(platformWork, '@texo/platform', platformTag);
 
 if (dryRun) {
   console.log(
-    `dry run: would push ${BRANCH} and ${tag} to ${remote}; tree left at ${work}`,
+    `dry run: would push ${BRANCH} and ${tag}, ${PLATFORM_BRANCH} and ${platformTag} to ${remote}; trees left at\n  @texo/ui        ${work}\n  @texo/platform  ${platformWork}`,
   );
 } else {
-  sh(
-    'git',
-    ['push', '-q', remote, `HEAD:refs/heads/${BRANCH}`, `refs/tags/${tag}`],
-    work,
-  );
-  rmSync(work, { recursive: true, force: true });
+  for (const [dir, branch, t] of [
+    [work, BRANCH, tag],
+    [platformWork, PLATFORM_BRANCH, platformTag],
+  ]) {
+    sh(
+      'git',
+      ['push', '-q', remote, `HEAD:refs/heads/${branch}`, `refs/tags/${t}`],
+      dir,
+    );
+    rmSync(dir, { recursive: true, force: true });
+  }
   console.log(
-    `pushed ${BRANCH} and ${tag}. Consumers: "@texo/ui": "github:webdevike/Texo#${tag}"`,
+    `pushed ${BRANCH}, ${tag}, ${PLATFORM_BRANCH} and ${platformTag}. Consumers: "@texo/ui": "${REPO}#${tag}", "@texo/platform": "${REPO}#${platformTag}"`,
   );
 }

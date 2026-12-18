@@ -1,6 +1,16 @@
 # Changelog
 
-`@texo/ui` releases, tagged `ui-v<version>` on the `ui-release` branch.
+`@texo/ui` releases, tagged `ui-v<version>` on the `ui-release` branch, and from the next release `@texo/platform` at the same version, tagged `platform-v<version>` on the `platform-release` branch.
+
+## Unreleased
+
+### Release and `texo init`
+- The release ships `@texo/platform` beside `@texo/ui`: `"@texo/platform": "github:webdevike/Texo#platform-v<version>"`. A platform app no longer has to live in this repo's `examples/`.
+- `texo init <dir> --platform` scaffolds a platform app that runs on your machine with no cloud account: `texo.app.ts` (two sample users, Ask AI suggestions), `config/tables.yaml`, the base layer (a list page, a record page, the Ask AI chat, theme, `CONTEXT.md`), and `load.ts`, which loads `data/<table>.json` or `.csv` (gitignored, sample rows to start) into the database. `--ui` and `--platform-spec` pin other package specs.
+- In a folder with `texo.app.ts`, `texo gen`, `build`, `dev`, `load`, `watch` and `deploy` run the app's own `@texo/platform` CLI (needs Bun).
+
+### Repository
+- `pnpm icm` skips workspace packages git does not track, so an app dropped into `examples/` without committing it needs no row in `AGENTS.md` or a `CONTEXT.md`.
 
 ## 0.5.0 (2026-12-18)
 

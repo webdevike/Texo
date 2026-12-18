@@ -15,7 +15,7 @@ pnpm monorepo (`pnpm install`, Node 22+, Bun for the platform and the manifest g
 | `packages/manifest` | `@texo/manifest` | The agent-facing manifest, generated from the ui types and `docs/*.docs.tsx`: `manifest.json` (index, ~9k tokens) and `components/<Name>.json` (one per component). |
 | `packages/eslint-plugin` | `@texo/eslint-plugin` | Guardrails for AI-written pages, run by Oxlint as a JS plugin: allowed imports only, no raw colors or px, no raw HTML or scripts, no foreign network. `lintSource()` for checking a page in memory. |
 | `packages/quality` | `@texo/quality` | The quality gate: overlap, clipped text, WCAG contrast, spacing drift, tiny targets and horizontal overflow, measured on the rendered page (Playwright). CLI `texo-quality <url>`. |
-| `packages/cli` | `@texo/cli` | `texo init` (a ready app: theme file, guardrails, manifest wired into `AGENTS.md`, a first page) and `texo dev`. |
+| `packages/cli` | `@texo/cli` | `texo init` (a ready app: theme file, guardrails, manifest wired into `AGENTS.md`, a first page; `--platform` for a platform app), `texo dev` and, in a platform app, its platform commands. |
 | `apps/catalog` | | Every component's examples in every preset, from the same docs. Playwright visual snapshots plus the quality gate per preset and category. |
 | `apps/workspace` | | The Texo design workspace (`:4200`): pages, prototype requests, the token editor, canvas and agent chats. |
 | `apps/platform` | `@texo/platform` | The managed-app engine: one base app, one layer per user, the `claude -p` change loop, preview, publish and promote. See its README. |
@@ -52,6 +52,15 @@ npm run quality      # quality gate against the running app
 
 Consumers install `@texo/ui` from a release tag (no registry): `"@texo/ui": "github:webdevike/Texo#ui-v0.5.0"`. The package carries the library, `@texo/ui/ai-elements` and `@texo/ui/markdown` (apps import them as `@texo/ai-elements` and `@texo/markdown`: `texo init` aliases both in `vite.config.ts` and `tsconfig.json`), `@texo/ui/eslint`, `@texo/ui/quality`, the CLI, `manifest.json`, `components/` and `tokens.schema.json`.
 
+A platform app (per-user layers, Ask AI, the data API) lives in its own folder or repo, outside this one:
+
+```sh
+npx -p github:webdevike/Texo#ui-v<version> texo init my-app --platform   # --ui / --platform-spec <npm spec> to pin others
+cd my-app && npm install && npx texo gen && npx texo load --stage local && npx texo dev
+```
+
+It installs `@texo/platform` from its own release tag (`"@texo/platform": "github:webdevike/Texo#platform-v<version>"`), runs on this machine with no cloud account, and needs Bun: in a folder with `texo.app.ts`, `texo gen | build | dev | load | watch | deploy` run the app's `@texo/platform` CLI. Real data goes in the gitignored `data/` folder and into the database through `load.ts`, never into git.
+
 ## Develop
 
 ```sh
@@ -69,11 +78,11 @@ The catalog takes `&primary=<color>&scheme=dark` to check other primary colors a
 Bump `packages/ui/package.json`, add a `CHANGELOG.md` entry, then:
 
 ```sh
-node packages/ui/release.mts --dry-run   # build the artifact into a temp dir, print it
-node packages/ui/release.mts             # commit it to the ui-release branch and push tag ui-v<version>
+node packages/ui/release.mts --dry-run   # build both artifacts into temp dirs, print them
+node packages/ui/release.mts             # push ui-release + ui-v<version> and platform-release + platform-v<version>
 ```
 
-The script regenerates the manifest, bundles the workspace packages into `@texo/ui` and refuses to reuse a tag.
+The script regenerates the manifest, bundles the workspace packages into `@texo/ui`, packages `@texo/platform` at the same version (its source without tests, `@texo/tokens` copied in, `catalog:` versions resolved) and refuses to reuse a tag. `npm pack` in a dry-run tree makes a tarball an app can install as a `file:` dependency.
 
 ## Guardrails
 
@@ -124,4 +133,4 @@ gh api -X PUT repos/webdevike/Texo/branches/main/protection --input - <<'JSON'
 JSON
 ```
 
-The release script pushes the `ui-release` branch and `ui-v*` tags, not `main`, so it is unaffected.
+The release script pushes the `ui-release` and `platform-release` branches and `ui-v*` and `platform-v*` tags, not `main`, so it is unaffected.

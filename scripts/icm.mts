@@ -11,8 +11,10 @@
 //            (`repo:path`) are skipped.
 //
 // Checked files: AGENTS.md, CLAUDE.md, README.md, and in every workspace package its CONTEXT.md,
-// README.md and docs/*.md. Not checked: CHANGELOG.md (history), the CONTEXT.md files of an app's layers
-// (examples/*/base, examples/*/users/*: product content the platform feeds to its agent) and proof/.
+// README.md and docs/*.md. A workspace package git does not track (its package.json untracked or gitignored: an app
+// dropped into examples/ that lives in its own repo) is not part of this repo's docs: no router row, no CONTEXT.md.
+// Not checked: CHANGELOG.md (history), the CONTEXT.md files of an app's layers (examples/*/base, examples/*/users/*:
+// product content the platform feeds to its agent) and proof/.
 //
 // A recorded deviation is an HTML comment with a reason:
 //   <!-- icm: budget 800, <reason> -->   raises that file's budget
@@ -79,7 +81,18 @@ function bodyStart(fileLines: string[]): number {
 
 export function icm(): { errors: IcmError[]; files: number; paths: number } {
   const errors: IcmError[] = [];
-  const packages = workspacePackages();
+  const all = workspacePackages();
+  const inGit = new Set(
+    lines(
+      git([
+        'ls-files',
+        '--cached',
+        '--',
+        ...all.map((p) => `${p.dir}/package.json`),
+      ]),
+    ),
+  );
+  const packages = all.filter((p) => inGit.has(`${p.dir}/package.json`));
   const tracked = lines(
     git(['ls-files', '--cached', '--others', '--exclude-standard']),
   );
