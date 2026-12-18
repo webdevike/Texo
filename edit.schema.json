@@ -1,0 +1,4 @@
+{
+  "type":"object","additionalProperties":false,"required":["path","main"],
+  "properties":{"path":{"type":"string"},"main":{"type":"string"}}
+}
