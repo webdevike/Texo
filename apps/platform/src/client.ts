@@ -12,6 +12,7 @@ export {
   useNavigate,
   useParams,
   usePageTitle,
+  useSearchParam,
   type LinkProps,
   type NavigateOptions,
   type PathParams,
@@ -20,7 +21,9 @@ export {
 /**
  * Filters: `mine: true` = only the signed-in user's rows (their scope, e.g. a sales rep's orders and those orders'
  * invoices; everything for the owner). `<date field>_from`/`<date field>_to` (YYYY-MM-DD, inclusive) bound that date
- * field (`{closed_from: '2026-09-01'}`), plain `from`/`to` the table's first date field; any other field is equality.
+ * field (`{closed_from: '2026-09-01'}`), plain `from`/`to` the table's first date field; `q`: rows matching these words
+ * as the ⌘K search finds them (tables in the app's `search` only; `{mine: true, q}` is the palette's "See all"); any
+ * other field is equality.
  * `sort`: field names (computed fields and `id` too; on sums the group fields, `count` or a total), comma separated,
  * `-` first for descending: `'-past_due'`, `'office,-balance'`. `limit`: at most this many rows (lists) or groups (sums).
  */
@@ -30,6 +33,7 @@ export type Query = {
   to?: string;
   sort?: string;
   limit?: number;
+  q?: string;
 } & Record<string, string | number | boolean | undefined>;
 /**
  * One group of a sum: `count`, the total of every numeric and computed field and each group field by name (`Group`).

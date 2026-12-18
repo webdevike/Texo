@@ -212,10 +212,10 @@ test('a texo.dev.ts database outside the checkout is the one the server and texo
   }
 });
 
-type Found = Record<string, { name: string }[]>;
+type Found = Record<string, { rows: { name: string }[]; total: number }>;
 test('⌘K finds records through the server search, in the viewer scope', async () => {
   expect(
-    (await call<Found>('/api/search?q=loaded', 'sam')).trucks!.map(
+    (await call<Found>('/api/search?q=loaded', 'sam')).trucks!.rows.map(
       (t) => t.name,
     ),
   ).toEqual(['Loaded truck']);
@@ -229,7 +229,11 @@ test('⌘K finds records through the server search, in the viewer scope', async 
     '/api/search?' + new URLSearchParams({ q: other.name, kinds: 'trucks' }),
     'sam',
   );
-  expect(forSam.trucks!.map((t) => t.name)).not.toContain(other.name);
+  expect(forSam.trucks!.rows.map((t) => t.name)).not.toContain(other.name);
+  // More trucks match "T-" than the palette shows: its "See all" row opens Trucks filtered by the query.
+  const { total } = (await call<Found>('/api/search?q=T-&kinds=trucks', 'dana'))
+    .trucks!;
+  expect(total).toBeGreaterThan(5);
 
   const browser = await chromium.launch();
   try {
@@ -242,6 +246,22 @@ test('⌘K finds records through the server search, in the viewer scope', async 
       .getByPlaceholder('Search pages, records and actions')
       .fill('loaded');
     await page.getByText('Loaded truck').waitFor();
+    // The second line tells the truck apart: its id, then the search entry's description.
+    await page
+      .getByText('#900 · North · diesel · dispatcher Sam', { exact: true })
+      .waitFor();
+
+    const dana = await browser.newPage();
+    await dana.addInitScript(() => localStorage.setItem('user', 'dana'));
+    await dana.goto(server.origin + '/overview');
+    await dana.getByText('Local', { exact: true }).waitFor();
+    await dana.keyboard.press('ControlOrMeta+k');
+    await dana.getByPlaceholder('Search pages, records and actions').fill('T-');
+    await dana.getByText(`See all ${total} trucks matching 'T-'`).click();
+    await dana.waitForURL(server.origin + '/trucks?q=T-');
+    await dana
+      .getByText(`${total} trucks matching 'T-': all trucks in your fleets`)
+      .waitFor();
   } finally {
     await browser.close();
   }

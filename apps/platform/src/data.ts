@@ -89,7 +89,7 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
       }
     }
   }
-  for (const { table, path, title, description } of app.search ?? []) {
+  for (const { table, path, list, title, description } of app.search ?? []) {
     const config = data.tables[table];
     if (!config) {
       errors.push(`search: unknown table "${table}"`);
@@ -97,6 +97,10 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
     }
     if (!/\/:id(\/|$)/.test(path))
       errors.push(`search ${table}: path ${path} needs an :id parameter`);
+    if (list !== undefined && !/^\/[^:?#]*$/.test(list))
+      errors.push(
+        `search ${table}: list ${list} must be a page path without parameters`,
+      );
     const known = [
       'id',
       ...Object.keys(config.fields),

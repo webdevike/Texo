@@ -3,7 +3,7 @@ import { createClient } from '@texo/platform/client'
 import app from './texo.app'
 export type { Me, Query, Sum } from '@texo/platform/client'
 export type { AssistantAction, AssistantChange, AssistantData, AssistantMessage, AssistantProps, AssistantQuestion, AssistantReply, AssistantStep, ChangeState } from '@texo/platform/assistant'
-export { href, Link, useNavigate, useParams, usePageTitle, type LinkProps, type PathParams } from '@texo/platform/client'
+export { href, Link, useNavigate, useParams, usePageTitle, useSearchParam, type LinkProps, type PathParams } from '@texo/platform/client'
 
 export type Truck = {id: number, name: string, fleet: string, fuel_type: "diesel" | "gasoline", tank_gal: number, dispatcher: string | null}
 export type Invoice = {id: number, truck_id: number, date: string, gallons: number, price_paid: number, supplier: string, region: string, wholesale: number, savings: number}

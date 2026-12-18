@@ -52,11 +52,20 @@ function fail(message: string): false {
 }
 
 let baseCache: string | null | undefined;
-/** The commit range gates compare with, or null when there is none (no origin/main). */
+/**
+ * The commit range gates compare with, or null when there is none (no origin/main). GUARD_BASE counts only when it is
+ * an ancestor of HEAD: after a force push the commit before the push is not, and may not exist at all.
+ */
 function base(): string | null {
   if (baseCache !== undefined) return baseCache;
   const fromEnv = process.env.GUARD_BASE;
-  if (fromEnv && !/^0+$/.test(fromEnv)) return (baseCache = fromEnv);
+  if (fromEnv && !/^0+$/.test(fromEnv))
+    try {
+      git(['merge-base', '--is-ancestor', fromEnv, 'HEAD']);
+      return (baseCache = fromEnv);
+    } catch {
+      // not an ancestor (a force push): the merge-base below
+    }
   try {
     return (baseCache = git(['merge-base', 'HEAD', 'origin/main']).trim());
   } catch {

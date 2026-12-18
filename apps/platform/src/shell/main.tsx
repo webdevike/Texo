@@ -52,6 +52,7 @@ import {
   IconChevronRight,
   IconHistory,
   IconLayoutSidebarLeftCollapse,
+  IconList,
   IconLogout,
   IconMoon,
   IconSparkles,
@@ -59,10 +60,11 @@ import {
   IconUser,
 } from '@tabler/icons-react';
 import app from 'texo:app';
-import { fillTemplate, isUser, origin, stageLabel } from '../app';
+import { isUser, origin, stageLabel } from '../app';
 import type { AssistantProps, ChangeState } from '../assistant';
 import type { Overrides } from '../build';
-import { activeNav, fillPath, matchRoute } from '../pages';
+import { activeNav, matchRoute } from '../pages';
+import { recordGroups, type SearchFound } from '../search';
 import type { Router } from '../router';
 import {
   AssistantChat,
@@ -111,7 +113,6 @@ type Layer = ChatLayer & {
   tokens?: TexoTokens;
 };
 type Compare = { label: 'New' | 'Old'; url: string; version?: Version };
-type Row = Record<string, unknown> & { id: number };
 
 type UserId = string;
 const users = app.users;
@@ -162,6 +163,7 @@ const routeChanged = () => routeListeners.forEach((l) => l());
 addEventListener('popstate', routeChanged);
 const router: Router = {
   path: () => location.pathname,
+  search: () => location.search,
   subscribe(listener) {
     routeListeners.add(listener);
     return () => {
@@ -434,7 +436,7 @@ function Shell({
   /** The palette's records for `q`, found by the server in the viewer's scope (`GET /api/search`). */
   const [found, setFound] = useState<{
     q: string;
-    rows: Record<string, Row[]>;
+    rows: SearchFound;
   } | null>(null);
   const toast = useRef<string | null>(null);
   const [stage, setStage] = useState(preview ? stageLabel.preview : null);
@@ -672,7 +674,7 @@ function Shell({
     let live = true;
     const timer = setTimeout(
       () =>
-        api<Record<string, Row[]>>(
+        api<SearchFound>(
           user,
           'search?' + new URLSearchParams({ q: searchText }),
         ).then(
@@ -706,16 +708,16 @@ function Shell({
         })),
     },
     ...(searchText && records
-      ? (app.search ?? []).map((r) => ({
-          label: r.label,
-          items: (records[r.table] ?? []).map((row) => ({
-            id: r.path + row.id,
-            label: fillTemplate(r.title, row, showField),
-            description:
-              r.description && fillTemplate(r.description, row, showField),
-            run: () => go(fillPath(r.path, { id: row.id })),
-          })),
-        }))
+      ? recordGroups(app.search ?? [], records, searchText, showField).map(
+          (g) => ({
+            label: g.label,
+            items: g.items.map(({ to, all, ...item }) => ({
+              ...item,
+              icon: all && <IconList size={16} stroke={1.75} />,
+              run: () => go(to),
+            })),
+          }),
+        )
       : []),
     {
       label: 'Actions',

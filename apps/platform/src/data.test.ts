@@ -73,4 +73,10 @@ test('the ⌘K record search must name a real table, a record route and real fie
   expect(() =>
     validateData(data, app([{ ...ok, title: 'Order {numbr}' }])),
   ).toThrow('search orders: unknown field {numbr}');
+  expect(() =>
+    validateData(data, app([{ ...ok, title: '{id}', list: '/all-orders' }])),
+  ).not.toThrow();
+  expect(() =>
+    validateData(data, app([{ ...ok, title: '{id}', list: '/orders/:id' }])),
+  ).toThrow('search orders: list /orders/:id must be a page path');
 });

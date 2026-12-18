@@ -5,7 +5,7 @@ import {
   useTexoChartColors,
 } from '@texo/ui';
 import type { TexoTableViewColumn } from '@texo/ui';
-import { href, useMe, useNavigate, useRows } from '@fuel/api';
+import { href, useMe, useNavigate, useRows, useSearchParam } from '@fuel/api';
 import type { Truck } from '@fuel/api';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -22,11 +22,13 @@ export default function Trucks() {
   const me = useMe();
   const navigate = useNavigate();
   const colors = useTexoChartColors();
+  // `?q=` from the ⌘K palette's "See all": only the trucks its search matches.
+  const q = useSearchParam('q') ?? undefined;
   const {
     data: trucks = [],
     loading,
     error,
-  } = useRows('trucks', { mine: true });
+  } = useRows('trucks', { mine: true, q });
   const { data: invoices = [] } = useRows('invoices', { mine: true });
 
   // Overpaid per gallon, week by week, for the last 12 weeks of data.
@@ -98,7 +100,7 @@ export default function Trucks() {
   return (
     <TexoPageShell
       title="Trucks"
-      description={`${trucks.length} trucks: ${me.scopeLabel}. Totals cover the last 90 days.`}
+      description={`${trucks.length} trucks${q ? ` matching '${q}'` : ''}: ${me.scopeLabel}. Totals cover the last 90 days.`}
     >
       <TexoTableView
         rows={rows}

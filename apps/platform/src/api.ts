@@ -8,7 +8,8 @@
 //   PATCH  /api/t/<table>/<id>       write                        update
 //   DELETE /api/t/<table>/<id>       delete                       delete
 // Filters (lists and sums): `mine=1`; `<date field>_from=` / `<date field>_to=` (YYYY-MM-DD, inclusive) bound any
-// date field, plain `from`/`to` the table's first date field; `<field>=<value>` is equality.
+// date field, plain `from`/`to` the table's first date field; `q=<words>` matches as the ⌘K search does (`matching`,
+// tables with a `search` entry only); `<field>=<value>` is equality.
 // `sort` names fields, computed fields or `id` (on sums: the group fields, `count` or a total), comma separated,
 // `-` first for descending: `sort=-past_due,name`. A list's `limit` is its page size (capped at page_limit); a sum's
 // `limit` keeps the first groups. A sum row carries `key`, `count`, each group field by name and the totals; `key` is
@@ -25,6 +26,7 @@ import {
   isUser,
   templateFields,
   type TexoAppConfig,
+  type TexoRecordSearch,
   type TexoScope,
 } from './app';
 import type { DataConfig, FieldConfig } from './data';
@@ -82,6 +84,47 @@ const rowSchema = (fields: Readonly<Record<string, FieldConfig>>) =>
     )
     .strict();
 
+/** `text` as a LIKE pattern part: its own `%`, `_` and `\` match literally (`ESCAPE '\'`). */
+const literal = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+/** The words of a search query (at most 100 characters). */
+function searchWords(q: string) {
+  const text = q.trim();
+  if (text.length > 100) throw Error('Search for at most 100 characters');
+  return text.split(/\s+/).filter(Boolean);
+}
+/** The id a word names: `1008` or `#1008`. */
+const idWord = (word: string) => {
+  const digits = /^#?([1-9]\d{0,15})$/.exec(word)?.[1];
+  return digits === undefined ? undefined : Number(digits);
+};
+/**
+ * The rows of `kind` matching every word: each word is in one of the fields its title and description templates name
+ * (LIKE: case-insensitive for ASCII), or is the row's id (`1008`, `#1008`). Shared by the ⌘K search and list `q=`.
+ */
+function matching(
+  data: DataConfig,
+  kind: TexoRecordSearch,
+  words: readonly string[],
+) {
+  const { fields, computed = {} } = data.tables[kind.table]!;
+  const columns = [
+    ...new Set([kind.title, kind.description ?? ''].flatMap(templateFields)),
+  ].filter((c) => Object.hasOwn(fields, c) || Object.hasOwn(computed, c));
+  const clauses: string[] = [],
+    binds: Bind[] = [];
+  for (const word of words) {
+    const any = columns.map((c) => `${c} LIKE ? ESCAPE '\\'`);
+    binds.push(...columns.map(() => `%${literal(word)}%`));
+    const id = idWord(word);
+    if (id !== undefined) {
+      any.push('id = ?');
+      binds.push(id);
+    }
+    clauses.push(any.length ? `(${any.join(' OR ')})` : '0');
+  }
+  return { columns, clauses, binds };
+}
+
 /** The scope of `table` for one user: its own filters plus `ref IN (scoped rows)` for each scoped referenced table. */
 function scopeClauses(
   data: DataConfig,
@@ -115,13 +158,15 @@ function scopeClauses(
 
 /**
  * WHERE clause from the query string: `<date field>_from`/`_to` bound that date field (plain `from`/`to` the first
- * one), `mine=1` applies `scope`, any other field is equality. Throws on unknown filters and bad values.
+ * one), `mine=1` applies `scope`, `q` matches the words as `search` (the table's ⌘K entry) does, any other field is
+ * equality. Throws on unknown filters and bad values.
  */
 export function where(
   data: DataConfig,
   table: string,
   params: URLSearchParams,
   scope: TexoScope,
+  search?: TexoRecordSearch,
 ) {
   const fields = data.tables[table]!.fields;
   const dateCol = Object.keys(fields).find((k) => fields[k]!.type === 'date');
@@ -134,6 +179,14 @@ export function where(
       const scoped = scopeClauses(data, table, scope, new Set([table]));
       clauses.push(...scoped.clauses);
       binds.push(...scoped.binds);
+      continue;
+    }
+    if (key === 'q' && !Object.hasOwn(fields, key)) {
+      if (!search)
+        throw Error(`Unknown filter q: ${table} has no search entry`);
+      const matched = matching(data, search, searchWords(value));
+      clauses.push(...matched.clauses);
+      binds.push(...matched.binds);
       continue;
     }
     const range = /^(.+)_(from|to)$/.exec(key);
@@ -183,13 +236,18 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
     return ++hit.n > data.rate_limit_per_minute;
   }
 
+  const searchOf = (table: string) =>
+    app.search?.find((s) => s.table === table);
+
   /**
    * `GET /api/search`: the records the ⌘K palette finds, read in the database (not a capped client-side list). Each
    * kind is one of the app config's `search` entries (`kinds` = their tables, default all). A row matches when every
-   * word of `q` is in one of the fields its title and description templates name (LIKE: case-insensitive for ASCII;
-   * a whole number also matches the id when a template shows it). Always in the viewer's scope; the role needs read.
-   * Answers `{<table>: rows}`, at most `limit` (1-20, default 5) rows per kind: the title's first field equal to `q`
-   * first, then starting with it, then the rest (each newest first), so an exact name is never crowded out.
+   * word of `q` is in one of the fields its title and description templates name (LIKE: case-insensitive for ASCII)
+   * or is its id (`1008` or `#1008`). Always in the viewer's scope; the role needs read.
+   * Answers `{<table>: {rows, total}}`: `total` rows match, `rows` are the first `limit` (1-20, default 5) of them:
+   * the row whose id `q` names first, then the title's first field equal to `q`, then starting with it, then the rest
+   * (each newest first), so an id or an exact name is never crowded out. The rest are on the kind's list page
+   * (`/api/t/<table>?q=`).
    */
   async function search(req: Request, db: D1Database): Promise<Response> {
     if (limited(req.headers.get('CF-Connecting-IP') ?? 'local'))
@@ -202,54 +260,52 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
     const url = new URL(req.url);
     const q = (url.searchParams.get('q') ?? '').trim();
     if (q.length > 100) return fail('Search for at most 100 characters');
-    const words = q.split(/\s+/).filter(Boolean);
+    const words = searchWords(q);
     const limit = url.searchParams.get('limit') ?? '5';
     if (!/^([1-9]|1\d|20)$/.test(limit)) return fail('Bad limit: 1 to 20');
     const kinds = url.searchParams.get('kinds')?.split(',');
     const searchable = app.search ?? [];
     const unknown = kinds?.find((k) => !searchable.some((s) => s.table === k));
     if (unknown !== undefined) return fail(`Unknown search kind "${unknown}"`);
-    const found: Record<string, unknown[]> = {};
+    const found: Record<string, { rows: unknown[]; total: number }> = {};
     if (!words.length) return Response.json(found);
-    /** `text` as a LIKE pattern part: its own `%`, `_` and `\` match literally (`ESCAPE '\'`). */
-    const literal = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+    const id = words.length === 1 ? idWord(words[0]!) : undefined;
     for (const kind of searchable) {
       if (kinds && !kinds.includes(kind.table)) continue;
-      const { fields, computed = {} } = data.tables[kind.table]!;
-      const named = [
-        ...new Set(
-          [kind.title, kind.description ?? ''].flatMap(templateFields),
-        ),
-      ];
-      const columns = named.filter(
-        (c) => Object.hasOwn(fields, c) || Object.hasOwn(computed, c),
-      );
       const scoped = scopeClauses(
         data,
         kind.table,
         user.scope,
         new Set([kind.table]),
       );
-      const clauses = [...scoped.clauses],
-        binds: Bind[] = [...scoped.binds];
-      for (const word of words) {
-        const any = columns.map((c) => `${c} LIKE ? ESCAPE '\\'`);
-        binds.push(...columns.map(() => `%${literal(word)}%`));
-        if (named.includes('id') && /^[1-9]\d{0,15}$/.test(word)) {
-          any.push('id = ?');
-          binds.push(Number(word));
-        }
-        clauses.push(any.length ? `(${any.join(' OR ')})` : '0');
-      }
-      const lead = templateFields(kind.title).find((c) => columns.includes(c));
-      if (lead) binds.push(literal(q), `${literal(q)}%`);
-      const rows = await db
-        .prepare(
-          `SELECT * FROM ${kind.table}_view WHERE ${clauses.join(' AND ')} ORDER BY ${lead ? `CASE WHEN ${lead} LIKE ? ESCAPE '\\' THEN 0 WHEN ${lead} LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END, ` : ''}id DESC LIMIT ?`,
-        )
-        .bind(...binds, Number(limit))
-        .all();
-      found[kind.table] = rows.results;
+      const matched = matching(data, kind, words);
+      const filter = `FROM ${kind.table}_view WHERE ${[...scoped.clauses, ...matched.clauses].join(' AND ')}`;
+      const binds = [...scoped.binds, ...matched.binds];
+      const lead = templateFields(kind.title).find((c) =>
+        matched.columns.includes(c),
+      );
+      const ranks = [
+        ...(id === undefined ? [] : [{ sql: 'id = ?', bind: id }]),
+        ...(lead
+          ? [
+              { sql: `${lead} LIKE ? ESCAPE '\\'`, bind: literal(q) },
+              { sql: `${lead} LIKE ? ESCAPE '\\'`, bind: `${literal(q)}%` },
+            ]
+          : []),
+      ];
+      const rank = ranks.length
+        ? `CASE ${ranks.map((r, i) => `WHEN ${r.sql} THEN ${i}`).join(' ')} ELSE ${ranks.length} END, `
+        : '';
+      const [rows, total] = await db.batch([
+        db
+          .prepare(`SELECT * ${filter} ORDER BY ${rank}id DESC LIMIT ?`)
+          .bind(...binds, ...ranks.map((r) => r.bind), Number(limit)),
+        db.prepare(`SELECT COUNT(*) AS n ${filter}`).bind(...binds),
+      ]);
+      found[kind.table] = {
+        rows: rows!.results,
+        total: (total!.results[0] as { n: number }).n,
+      };
     }
     return Response.json(found);
   }
@@ -292,7 +348,13 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
             sort === null
               ? by
               : orderBy(sort, [...by, 'count', ...totals]).concat(by);
-          const w = where(data, table, url.searchParams, user.scope);
+          const w = where(
+            data,
+            table,
+            url.searchParams,
+            user.scope,
+            searchOf(table),
+          );
           const rows = await db
             .prepare(
               `SELECT ${by.join(', ')}, COUNT(*) AS count${totals.map((k) => `, ROUND(SUM(${k}),2) AS ${k}`).join('')} FROM ${view}${w.sql} GROUP BY ${by.join(', ')} ORDER BY ${order.join(', ')}${limit === null ? '' : ' LIMIT ?'}`,
@@ -335,7 +397,13 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
           1,
           Number(url.searchParams.get('page') ?? 1) || 1,
         );
-        const w = where(data, table, url.searchParams, user.scope);
+        const w = where(
+          data,
+          table,
+          url.searchParams,
+          user.scope,
+          searchOf(table),
+        );
         const dateCol = Object.keys(fields).find(
           (k) => fields[k]!.type === 'date',
         );
@@ -362,7 +430,7 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
             )
             .bind(...w.binds, limit, (page - 1) * limit),
           db
-            .prepare(`SELECT COUNT(*) AS n FROM ${table}${w.sql}`)
+            .prepare(`SELECT COUNT(*) AS n FROM ${view}${w.sql}`)
             .bind(...w.binds),
         ]);
         return Response.json({
