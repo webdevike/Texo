@@ -3,17 +3,17 @@
  * field is a closed set of names, never a raw color, font stack or pixel value. `resolveTokens`
  * turns a token set into the full theme; `toMantineTheme` maps that onto Mantine.
  */
-export declare const TEXO_PRESETS: readonly ["calm", "bold", "fun", "compact", "dark"];
-export declare const TEXO_COLOR_SCHEMES: readonly ["light", "dark"];
+export declare const TEXO_PRESETS: readonly ['calm', 'bold', 'fun', 'compact', 'dark'];
+export declare const TEXO_COLOR_SCHEMES: readonly ['light', 'dark'];
 /** Mantine's palettes. Any of them can be the primary color; all of them are available to `color` props. */
-export declare const TEXO_COLORS: readonly ["blue", "indigo", "violet", "grape", "pink", "red", "orange", "yellow", "lime", "green", "teal", "cyan"];
-export declare const TEXO_FONTS: readonly ["system", "inter", "nunito", "space-grotesk", "fraunces", "jetbrains-mono"];
-export declare const TEXO_TYPE_SCALES: readonly ["small", "default", "large"];
-export declare const TEXO_DENSITIES: readonly ["compact", "comfortable", "spacious"];
-export declare const TEXO_RADII: readonly ["none", "small", "medium", "large", "round"];
-export declare const TEXO_SHADOWS: readonly ["none", "subtle", "soft", "lifted"];
-export declare const TEXO_SURFACES: readonly ["plain", "tinted"];
-export declare const TEXO_BORDERS: readonly ["hairline", "strong"];
+export declare const TEXO_COLORS: readonly ['blue', 'indigo', 'violet', 'grape', 'pink', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan'];
+export declare const TEXO_FONTS: readonly ['system', 'inter', 'nunito', 'space-grotesk', 'fraunces', 'jetbrains-mono'];
+export declare const TEXO_TYPE_SCALES: readonly ['small', 'default', 'large'];
+export declare const TEXO_DENSITIES: readonly ['compact', 'comfortable', 'spacious'];
+export declare const TEXO_RADII: readonly ['none', 'small', 'medium', 'large', 'round'];
+export declare const TEXO_SHADOWS: readonly ['none', 'subtle', 'soft', 'lifted'];
+export declare const TEXO_SURFACES: readonly ['plain', 'tinted'];
+export declare const TEXO_BORDERS: readonly ['hairline', 'strong'];
 export type TexoPresetName = (typeof TEXO_PRESETS)[number];
 export type TexoColorScheme = (typeof TEXO_COLOR_SCHEMES)[number];
 export type TexoColorName = (typeof TEXO_COLORS)[number];

@@ -1,6 +1,6 @@
 import { type TexoColorName, type TexoColorScheme, type TexoTokenValues, type TexoTokens } from './contract';
 import { PALETTES } from './palettes';
-export declare const TEXO_SIZES: readonly ["xs", "sm", "md", "lg", "xl"];
+export declare const TEXO_SIZES: readonly ['xs', 'sm', 'md', 'lg', 'xl'];
 export type TexoSize = (typeof TEXO_SIZES)[number];
 /** Spacing adds `2xs` for the tight title + description unit (`<BaseStack gap="2xs">`). */
 export type TexoSpacingKey = '2xs' | TexoSize;

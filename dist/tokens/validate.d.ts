@@ -13,12 +13,12 @@ export type TexoTokensResult = {
 export declare function parseTokens(input: unknown): TexoTokensResult;
 /** JSON Schema (draft 2020-12) of a theme file, generated from the same contract. */
 export declare const TEXO_TOKENS_SCHEMA: {
-    readonly $schema: "https://json-schema.org/draft/2020-12/schema";
-    readonly $id: "https://github.com/webdevike/Texo/packages/tokens/schema.json";
-    readonly title: "Texo theme tokens";
-    readonly type: "object";
+    readonly $schema: 'https://json-schema.org/draft/2020-12/schema';
+    readonly $id: 'https://github.com/webdevike/Texo/packages/tokens/schema.json';
+    readonly title: 'Texo theme tokens';
+    readonly type: 'object';
     readonly additionalProperties: false;
-    readonly required: readonly ["preset"];
+    readonly required: readonly ['preset'];
     readonly properties: {
         [k: string]: {
             description: string;
@@ -26,16 +26,16 @@ export declare const TEXO_TOKENS_SCHEMA: {
             minItems: number;
             maxItems: number;
             items: {
-                enum: readonly ["calm", "bold", "fun", "compact", "dark"] | readonly ["light", "dark"] | readonly ["blue", "indigo", "violet", "grape", "pink", "red", "orange", "yellow", "lime", "green", "teal", "cyan"] | readonly ["system", "inter", "nunito", "space-grotesk", "fraunces", "jetbrains-mono"] | readonly ["small", "default", "large"] | readonly ["compact", "comfortable", "spacious"] | readonly ["none", "small", "medium", "large", "round"] | readonly ["none", "subtle", "soft", "lifted"] | readonly ["plain", "tinted"] | readonly ["hairline", "strong"];
+                enum: readonly ["hairline", "strong"] | readonly ["light", "dark"] | readonly ["plain", "tinted"] | readonly ["compact", "comfortable", "spacious"] | readonly ["small", "default", "large"] | readonly ["none", "subtle", "soft", "lifted"] | readonly ["calm", "bold", "fun", "compact", "dark"] | readonly ["none", "small", "medium", "large", "round"] | readonly ["system", "inter", "nunito", "space-grotesk", "fraunces", "jetbrains-mono"] | readonly ["blue", "indigo", "violet", "grape", "pink", "red", "orange", "yellow", "lime", "green", "teal", "cyan"];
             };
             enum?: undefined;
         } | {
-            description: string;
-            enum: readonly ["calm", "bold", "fun", "compact", "dark"] | readonly ["light", "dark"] | readonly ["blue", "indigo", "violet", "grape", "pink", "red", "orange", "yellow", "lime", "green", "teal", "cyan"] | readonly ["system", "inter", "nunito", "space-grotesk", "fraunces", "jetbrains-mono"] | readonly ["small", "default", "large"] | readonly ["compact", "comfortable", "spacious"] | readonly ["none", "small", "medium", "large", "round"] | readonly ["none", "subtle", "soft", "lifted"] | readonly ["plain", "tinted"] | readonly ["hairline", "strong"];
             type?: undefined;
             minItems?: undefined;
             maxItems?: undefined;
             items?: undefined;
+            description: string;
+            enum: readonly ["hairline", "strong"] | readonly ["light", "dark"] | readonly ["plain", "tinted"] | readonly ["compact", "comfortable", "spacious"] | readonly ["small", "default", "large"] | readonly ["none", "subtle", "soft", "lifted"] | readonly ["calm", "bold", "fun", "compact", "dark"] | readonly ["none", "small", "medium", "large", "round"] | readonly ["system", "inter", "nunito", "space-grotesk", "fraunces", "jetbrains-mono"] | readonly ["blue", "indigo", "violet", "grape", "pink", "red", "orange", "yellow", "lime", "green", "teal", "cyan"];
         };
     };
 };
