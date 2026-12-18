@@ -50,7 +50,7 @@ npm run check        # typecheck + guardrails + build
 npm run quality      # quality gate against the running app
 ```
 
-Consumers install `@texo/ui` from a release tag (no registry): `"@texo/ui": "github:webdevike/Texo#ui-v0.4.0"`. The package carries the library, `@texo/ui/eslint`, `@texo/ui/quality`, the CLI, `manifest.json`, `components/` and `tokens.schema.json`.
+Consumers install `@texo/ui` from a release tag (no registry): `"@texo/ui": "github:webdevike/Texo#ui-v0.4.0"`. The package carries the library, `@texo/ui/ai-elements` and `@texo/ui/markdown` (apps import them as `@texo/ai-elements` and `@texo/markdown`: `texo init` aliases both in `vite.config.ts` and `tsconfig.json`), `@texo/ui/eslint`, `@texo/ui/quality`, the CLI, `manifest.json`, `components/` and `tokens.schema.json`.
 
 ## Develop
 

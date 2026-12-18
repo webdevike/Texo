@@ -71,7 +71,8 @@ function oxlintConfig(): string {
     categories: { correctness: 'off' },
     ...recommended({ api: [], files: ['src/**/*.{ts,tsx}'], ignores: ['src/main.tsx'], specifier: '@texo/ui/eslint' }),
   };
-  return `// Texo guardrails (Oxlint): only @texo/ui, Mantine, Tabler icons and your API client may be imported;
+  return `// Texo guardrails (Oxlint): only @texo/ui, @texo/ai-elements, @texo/markdown, Mantine, Tabler icons and your
+// API client may be imported;
 // no raw colors or pixel values (use theme tokens); no raw HTML, scripts or foreign network calls.
 // Add your API client module to \`api\` (for example ["@acme/api"]).
 // They cover everything under src/ except the app's bootstrap (src/main.tsx).
@@ -93,6 +94,11 @@ const FILES: Record<string, string> = {
         skipLibCheck: true,
         resolveJsonModule: true,
         types: ['vite/client'],
+        // @texo/ui ships the AI packages as subpaths; pages import them by their own names (vite.config.ts too).
+        paths: {
+          '@texo/ai-elements': ['./node_modules/@texo/ui/dist/ai-elements/index.d.ts'],
+          '@texo/markdown': ['./node_modules/@texo/ui/dist/markdown/index.d.ts'],
+        },
       },
       include: ['src'],
     },
@@ -104,6 +110,13 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  // @texo/ui ships the AI packages as subpaths; pages import them by their own names (tsconfig.json too).
+  resolve: {
+    alias: [
+      { find: /^@texo\\/ai-elements$/, replacement: '@texo/ui/ai-elements' },
+      { find: /^@texo\\/markdown$/, replacement: '@texo/ui/markdown' },
+    ],
+  },
 });
 `,
   '.oxlintrc.json': oxlintConfig(),
@@ -186,8 +199,9 @@ This app is built from Texo. Before writing or changing a page:
    every component with its purpose and key props. Then read
    \`node_modules/@texo/ui/components/<Name>.json\` for each component you use: full props, do/don't
    and a complete example. Use only what they list; do not guess props.
-2. Pages live in \`src/pages/\` and import only \`@texo/ui\`, \`@tabler/icons-react\` and the app's
-   API client. \`npm run lint\` enforces it (no raw colors or pixel values, no raw HTML, no fetch).
+2. Pages live in \`src/pages/\` and import only \`@texo/ui\`, \`@texo/ai-elements\` (chat and agent UI),
+   \`@texo/markdown\`, \`@tabler/icons-react\` and the app's API client. \`npm run lint\` enforces it
+   (no raw colors or pixel values, no raw HTML, no fetch).
 3. The look changes only through \`src/theme.json\` (tokens, schema in
    \`node_modules/@texo/ui/tokens.schema.json\`). "Make it fun" is \`{"preset": "fun"}\` plus copy.
 4. Check before you finish: \`npm run check\`, then \`npm run preview\` and \`npm run quality\`

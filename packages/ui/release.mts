@@ -5,12 +5,14 @@
  *   dist/eslint.js        @texo/eslint-plugin        -> .oxlintrc.json jsPlugins: "@texo/ui/eslint"
  *   dist/quality*.js      @texo/quality + CLI        -> texo-quality <url>
  *   dist/cli.js           texo init                  -> npx -p github:webdevike/Texo#ui-v<version> texo init my-app
+ *   dist/ai-elements/     @texo/ai-elements          -> "@texo/ui/ai-elements" (texo init aliases @texo/ai-elements to it)
+ *   dist/markdown/        @texo/markdown             -> "@texo/ui/markdown" (texo init aliases @texo/markdown to it)
  *   manifest.json         @texo/manifest index       -> node_modules/@texo/ui/manifest.json
  *   components/*.json     one file per component (full props, do/don't, example), read on demand
  *   tokens.schema.json    the theme file JSON Schema
  *
  * The tree is committed to the orphan branch `ui-release` and tagged `ui-v<version>`. Consumers:
- *   "@texo/ui": "github:webdevike/Texo#ui-v0.4.0"
+ *   "@texo/ui": "github:webdevike/Texo#ui-v0.5.0"
  *
  * Usage: node packages/ui/release.mts [--dry-run]   (bump packages/ui/package.json first)
  */
@@ -85,6 +87,28 @@ for (const file of ['quality-cli.js', 'cli.js']) {
   writeFileSync(path, `#!/usr/bin/env node\n${text}`);
 }
 
+// The AI packages the manifest documents beside @texo/ui, built by their own library builds and copied in
+// as subpaths; their imports of @texo/ui and @texo/markdown point at the bundled files.
+const AI_PACKAGES = ['markdown', 'ai-elements'];
+const aiDependencies: Record<string, string> = {};
+for (const name of AI_PACKAGES) {
+  const dir = join(root, 'packages', name);
+  sh(bin('vite'), ['build', '--configLoader', 'runner'], dir);
+  sh(bin('tsc'), ['-p', 'tsconfig.build.json'], dir);
+  cpSync(join(dir, 'dist'), join(pkgDir, 'dist', name), { recursive: true });
+  const { dependencies: deps = {} } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  for (const [dep, version] of Object.entries(deps as Record<string, string>)) if (!dep.startsWith('@texo/')) aiDependencies[dep] = version;
+}
+for (const file of AI_PACKAGES.flatMap((name) => walk(join(pkgDir, 'dist', name))).filter((f) => /\.(js|d\.ts)$/.test(f))) {
+  const rel = (target: string) => {
+    const path = relative(resolve(file, '..'), join(pkgDir, 'dist', target));
+    return path.startsWith('.') ? path : `./${path}`;
+  };
+  const text = readFileSync(file, 'utf8').replace(/(['"])@texo\/(ui|markdown)\1/g, (_, quote: string, name: string) =>
+    `${quote}${rel(name === 'ui' ? 'index.js' : 'markdown/index.js')}${quote}`);
+  writeFileSync(file, text);
+}
+
 sh('bun', ['src/generate.ts', '--check'], join(root, 'packages/manifest'));
 
 const work = mkdtempSync(join(tmpdir(), 'texo-ui-release-'));
@@ -118,6 +142,8 @@ const published = {
     './tanstack-start/vite': { types: './dist/tanstack-start/vite.d.ts', default: './dist/tanstack-start/vite.js' },
     './next': { types: './dist/next/index.d.ts', default: './dist/next/index.js' },
     './next/config': { types: './dist/next/config.d.ts', default: './dist/next/config.js' },
+    './ai-elements': { types: './dist/ai-elements/index.d.ts', default: './dist/ai-elements/index.js' },
+    './markdown': { types: './dist/markdown/index.d.ts', default: './dist/markdown/index.js' },
     './eslint': './dist/eslint.js',
     './quality': './dist/quality.js',
     './styles.css': './dist/texo-ui.css',
@@ -126,8 +152,11 @@ const published = {
     './tokens.schema.json': './tokens.schema.json',
     './package.json': './package.json',
   },
-  // Workspace packages are bundled; only the self-hosted fonts stay real dependencies.
-  dependencies: Object.fromEntries(Object.entries(dependencies as Record<string, string>).filter(([name]) => !name.startsWith('@texo/'))),
+  // Workspace packages are bundled; the self-hosted fonts and the markdown pipeline stay real dependencies.
+  dependencies: {
+    ...Object.fromEntries(Object.entries(dependencies as Record<string, string>).filter(([name]) => !name.startsWith('@texo/'))),
+    ...resolveVersions(aiDependencies),
+  },
   peerDependencies: {
     ...resolveVersions(peerDependencies),
     oxlint: '>=1.98',
