@@ -41,6 +41,15 @@ function deploy(stage:string){
     stdio:'inherit',env:{...process.env,ALCHEMY_TELEMETRY_DISABLED:'1'}
   })
 }
+// A completed deployment can precede propagation to workers.dev.
+async function verify(stage:string,html:string){
+  for(let attempt=0;attempt<30;attempt++){
+    await Bun.sleep(1500)
+    const response=await fetch(origin(stage),{cache:'no-store'})
+    if(response.ok && await response.text()===html) return
+  }
+  throw Error('Deployment not visible on '+stage)
+}
 async function poll(){
   const job=await api('pending')
   if(!job) return
@@ -58,7 +67,9 @@ async function poll(){
     writeFileSync(draft,JSON.stringify(candidate))
     writeFileSync(page,candidate.html)
     try{
-      deploy(reviewing?'preview':'prod')
+      const stage=reviewing?'preview':'prod'
+      deploy(stage)
+      await verify(stage,candidate.html)
       if(read(page)!==candidate.html) throw Error('File changed during deployment')
       if(!reviewing) git('commit','-m','Acme: publish approved dashboard '+id,'--',page)
     }finally{
