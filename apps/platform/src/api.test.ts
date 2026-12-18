@@ -587,3 +587,44 @@ test('fetchRows with limit stops after limit rows and is not truncated; fetchRow
     ]);
   });
 });
+
+test('updates and deletes by id stay in the scope: a row outside it is not found and unchanged', async () => {
+  const writers = createTableApi(
+    {
+      ...ledgerApp,
+      users: {
+        west: { ...viewer({ accounts: { office_id: 3 } }), role: 'editor' },
+      },
+    },
+    { ...ledger, roles: { editor: ['read', 'write', 'delete'] } },
+  );
+  const own = memoryD1(appDir);
+  const send = (method: string, path: string, body?: object) =>
+    writers(
+      new Request('https://app.test/api/t/' + path, {
+        method,
+        headers: { 'X-User': 'west' },
+        body: body && JSON.stringify(body),
+      }),
+      own,
+      path,
+    );
+  const balance = async (id: number) =>
+    (
+      await own
+        .prepare('SELECT balance FROM accounts WHERE id=?')
+        .bind(id)
+        .first<{ balance: number }>()
+    )?.balance;
+  // Ed (5) is in office 3, Ada (1) in office 1; payment 1 belongs to Ada, payment 5 to Ed.
+  expect((await send('PATCH', 'accounts/5', { balance: 1 })).status).toBe(200);
+  expect(await balance(5)).toBe(1);
+  expect((await send('PATCH', 'accounts/1', { balance: 1 })).status).toBe(404);
+  expect(await balance(1)).toBe(100);
+  expect((await send('DELETE', 'payments/1')).status).toBe(404);
+  expect((await send('DELETE', 'payments/5')).status).toBe(200);
+  const left = await own
+    .prepare('SELECT id FROM payments WHERE id IN (1, 5)')
+    .all<{ id: number }>();
+  expect(left.results.map((p) => p.id)).toEqual([1]);
+});
