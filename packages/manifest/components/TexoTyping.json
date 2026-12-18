@@ -1,0 +1,36 @@
+{
+ "name": "TexoTyping",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "Three dots in a bubble while the assistant works on a reply.",
+ "props": {
+  "label": "string - Who is typing, read by screen readers (\"Assistant is typing\")."
+ },
+ "do": [
+  "Show it as the last child of `TexoThread` from sending until the reply starts to arrive, then replace it with the bubbles."
+ ],
+ "dont": [
+  "Do not show it next to a streaming reply; the text is the signal."
+ ],
+ "examples": [
+  {
+   "title": "'Waiting for a reply'",
+   "code": [
+    "import { TexoBubbles, TexoThread, TexoTyping } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoThread>",
+    "      <TexoBubbles",
+    "        from=\"user\"",
+    "        bubbles={['Which orders are still unshipped?']}",
+    "      />",
+    "      <TexoTyping />",
+    "    </TexoThread>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

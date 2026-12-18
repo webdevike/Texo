@@ -1,0 +1,532 @@
+// One turn of a user's assistant, run by the watcher (cwd = the app) with the same Claude path as changes: `claude -p`
+// with no tools and a JSON schema, so the model only returns data. A turn is at most `maxSteps` model calls. Each call
+// returns a step: short bubbles to say and at most one tool. The read tools (`query` the user's data, read a `page`)
+// feed their result into the next call; every other tool ends the turn: start a draft `change`, `revise` it or step
+// `back` to a round, `decide` publish or discard on the user's words, propose a record `action` (the user confirms it
+// on a card), `ask` one clarifying question, or just answer. The Worker runs every tool as the turn's own user (chat.ts):
+// reads in their scope, actions checked for role and scope. Bubbles are posted as each step returns.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import type { TexoAppConfig } from './app';
+import type {
+  AssistantColumn,
+  AssistantData,
+  AssistantFormat,
+  AssistantReply,
+  AssistantValue,
+} from './assistant';
+import type { DataConfig } from './data';
+import type { Guard } from './guard';
+import { pagesFile } from './pages';
+
+/** A turn the Worker hands the watcher: whose it is, the conversation so far and their draft change, if any. */
+export type PendingTurn = {
+  id: string;
+  user: string;
+  history: { role: 'user' | 'assistant'; text: string }[];
+  draft: {
+    id: string;
+    state: string;
+    prompt: string;
+    rounds: { n: number; prompt: string; summary: string }[];
+  } | null;
+};
+
+/** A read of the user's data (always in their scope): a list, group totals, or one row by id. */
+export type TurnQuery = {
+  table: string;
+  kind?: 'list' | 'sum' | 'row';
+  by?: string[];
+  id?: number;
+  filters?: Record<string, string | number>;
+  sort?: string;
+  limit?: number;
+};
+/** What a step shows from a query's real rows: the model picks columns, never values. */
+export type TurnShow = {
+  /** The query's number in this turn (1 = the first). */
+  query: number;
+  kind: 'table' | 'stat' | 'bar' | 'line';
+  columns?: AssistantColumn[];
+  /** `bar`/`line`: the category or date column. */
+  x?: string;
+  /** `stat`: the field of the first row, its label and format. */
+  field?: string;
+  label?: string;
+  format?: AssistantFormat;
+};
+/** One model call's answer. */
+export type TurnStep = {
+  say?: string[];
+  query?: TurnQuery;
+  page?: string;
+  show?: TurnShow;
+  change?: { title: string; instruction: string };
+  revise?: string;
+  back?: number;
+  decide?: 'publish' | 'discard';
+  action?: {
+    op: 'update' | 'create';
+    table: string;
+    id?: number;
+    values: Record<string, string | number | null>;
+    title: string;
+  };
+  ask?: {
+    question: string;
+    options: { label: string; description?: string }[];
+  };
+  replies?: string[];
+};
+/** The model: the turn's input in, one step out. */
+export type TurnModel = (input: string) => TurnStep;
+
+export const maxSteps = 4;
+
+const format = {
+  type: 'string',
+  enum: ['number', 'currency', 'percent', 'date', 'text'],
+};
+const column = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['key', 'label'],
+  properties: { key: { type: 'string' }, label: { type: 'string' }, format },
+};
+/** The JSON schema of a step, for `claude --json-schema`. */
+export const stepSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['say'],
+  properties: {
+    say: { type: 'array', maxItems: 4, items: { type: 'string' } },
+    query: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['table'],
+      properties: {
+        table: { type: 'string' },
+        kind: { type: 'string', enum: ['list', 'sum', 'row'] },
+        by: { type: 'array', maxItems: 3, items: { type: 'string' } },
+        id: { type: 'integer' },
+        filters: {
+          type: 'object',
+          additionalProperties: { type: ['string', 'number'] },
+        },
+        sort: { type: 'string' },
+        limit: { type: 'integer', minimum: 1, maximum: 100 },
+      },
+    },
+    page: { type: 'string' },
+    show: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['query', 'kind'],
+      properties: {
+        query: { type: 'integer', minimum: 1 },
+        kind: { type: 'string', enum: ['table', 'stat', 'bar', 'line'] },
+        columns: { type: 'array', maxItems: 6, items: column },
+        x: { type: 'string' },
+        field: { type: 'string' },
+        label: { type: 'string' },
+        format,
+      },
+    },
+    change: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['title', 'instruction'],
+      properties: {
+        title: { type: 'string', maxLength: 80 },
+        instruction: { type: 'string' },
+      },
+    },
+    revise: { type: 'string' },
+    back: { type: 'integer', minimum: 1 },
+    decide: { type: 'string', enum: ['publish', 'discard'] },
+    action: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['op', 'table', 'values', 'title'],
+      properties: {
+        op: { type: 'string', enum: ['update', 'create'] },
+        table: { type: 'string' },
+        id: { type: 'integer' },
+        values: {
+          type: 'object',
+          additionalProperties: { type: ['string', 'number', 'null'] },
+        },
+        title: { type: 'string' },
+      },
+    },
+    ask: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['question', 'options'],
+      properties: {
+        question: { type: 'string' },
+        options: {
+          type: 'array',
+          minItems: 2,
+          maxItems: 4,
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['label'],
+            properties: {
+              label: { type: 'string' },
+              description: { type: 'string' },
+            },
+          },
+        },
+      },
+    },
+    replies: { type: 'array', maxItems: 4, items: { type: 'string' } },
+  },
+};
+
+/** Claude with no tools, MCP or workspace (an empty temp dir), as for changes: one step as data. */
+export const claudeTurn: TurnModel = (input) => {
+  const cwd = mkdtempSync(tmpdir() + '/texo-turn-');
+  try {
+    const out = execFileSync(
+      'claude',
+      [
+        '-p',
+        '--tools',
+        '',
+        '--strict-mcp-config',
+        '--output-format',
+        'json',
+        '--json-schema',
+        JSON.stringify(stepSchema),
+      ],
+      {
+        cwd,
+        encoding: 'utf8',
+        timeout: 180000,
+        stdio: ['pipe', 'pipe', 'pipe'],
+        input,
+      },
+    );
+    const result = JSON.parse(out);
+    if (result.is_error)
+      throw Error('Claude: ' + String(result.result).slice(0, 200));
+    return result.structured_output as TurnStep;
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+};
+
+/** How the model must write and what each tool does: the same for every app. */
+const rules = `How you write (this is a chat, not a document):
+- Short plain sentences, friendly and capable. Lead with the answer. Each bubble in \`say\` is one or two sentences;
+  use 1 to 3 bubbles. No headings, no bullet walls, no tables in text (use \`show\`), no em dashes. Bold a key number
+  with **...** at most once per bubble.
+- Never invent numbers or records: read them with \`query\` first, and only state what the results say.
+- Ask before guessing: when the request could mean clearly different things that change the result (which page, which
+  measure, which period, which record), use \`ask\` with one short question and 2 to 4 options in the user's words,
+  instead of acting. When a sensible default exists, use it and say which.
+- \`replies\`: 0 to 4 next steps the user may tap, each at most 24 characters, only answers your message makes
+  sensible. None when you \`ask\`.
+
+Each step returns one JSON object: \`say\` plus at most ONE of these tools.
+Read tools (their result comes back to you in the next step; \`say\` can be a short "let me check" or empty):
+- \`query\`: read the user's data, always limited to their scope. {table, kind: "list" (default) | "sum" | "row",
+  filters: {field: value, <date field>_from / _to: "YYYY-MM-DD"}, sort: "-field,other", limit, by: [fields] (sum:
+  one row per group with count and the totals of every number and computed field; a group by a reference field
+  also has \`<field>_label\`, the referenced row's name: show that, not the id), id (row)}.
+- \`page\`: read one of the user's pages (its file name, e.g. "Overview", or "Assistant" for this chat) to explain
+  what it shows and how a number is computed.
+Final tools (the turn ends):
+- answer: just \`say\`, optionally \`show\` a small view of one query's rows: {query: n (1 = this turn's first query),
+  kind: "table" (columns: [{key, label, format}], up to 6) | "stat" (field, label, format: one value of the first row)
+  | "bar" | "line" (x: the category or date key, columns: the series)}. format: number, currency, percent, date, text.
+- \`change\`: change their app (pages, layout, columns, charts, theme, new pages with URLs, this chat's look):
+  {title: what it is in a few words they would use ("Overpaid per truck chart on Overview"), instruction: one
+  precise instruction for the builder in plain words}. It builds a draft they compare (Current | New) and publish;
+  their app does not change until they publish. Only one change at a time.
+- \`revise\`: when their draft is ready (state preview) and they want it different: the refinement, as an
+  instruction. \`back\`: make an earlier round (its number) the draft again.
+- \`decide\`: "publish" or "discard" their draft in preview, only when they clearly said so.
+- \`action\`: change a record for them: {op: "update" (id required, read it first) | "create", table, values: only
+  the fields that change, title: what will happen in a few words, e.g. "Set truck T-12's dispatcher to Lee"}.
+  Nothing happens until they confirm on the card, so never say it is done.
+- \`ask\`: {question, options: [{label, description?}]} (see above).
+Never change anything they did not ask for. Things only an admin can do (the team default) are in the app's header,
+not yours.`;
+
+const permissionsOf = (data: DataConfig, role: string) =>
+  (data.roles[role] ?? []).join(', ') || 'nothing';
+
+/** The data model in a few lines per table, as the model reads it. */
+function dataModel(data: DataConfig) {
+  return Object.entries(data.tables)
+    .map(([name, t]) => {
+      const fields = Object.entries(t.fields).map(
+        ([k, f]) =>
+          `${k} (${f.type}${f.type === 'enum' ? ': ' + f.values!.join('|') : ''}${f.type === 'ref' ? ' -> ' + f.table : ''})`,
+      );
+      const computed = Object.entries(t.computed ?? {}).map(
+        ([k, sql]) => `${k} = ${sql}`,
+      );
+      return `- ${name}: id, ${fields.join(', ')}${computed.length ? `\n  computed: ${computed.join('; ')}` : ''}`;
+    })
+    .join('\n');
+}
+
+/** A query's rows, whatever its kind. */
+const rowsOf = (result: unknown): Record<string, AssistantValue>[] => {
+  if (!result || typeof result !== 'object') return [];
+  if ('rows' in result && Array.isArray(result.rows)) return result.rows;
+  if ('row' in result)
+    return result.row ? [result.row as Record<string, AssistantValue>] : [];
+  return [];
+};
+
+/** The view a step asked for, built from the real rows of its query; null when it names nothing that exists. */
+export function buildShow(
+  show: TurnShow | undefined,
+  results: unknown[],
+): AssistantData | null {
+  if (!show) return null;
+  const result = results[show.query - 1];
+  const rows = rowsOf(result);
+  if (!rows.length) return null;
+  const has = (key: string) => Object.hasOwn(rows[0]!, key);
+  const columns = (show.columns ?? []).filter((c) => has(c.key)).slice(0, 6);
+  const pick = (row: Record<string, AssistantValue>, cols: AssistantColumn[]) =>
+    Object.fromEntries(cols.map((c) => [c.key, row[c.key] ?? null]));
+  if (show.kind === 'stat') {
+    if (!show.field || !has(show.field)) return null;
+    return {
+      kind: 'stat',
+      label: show.label ?? show.field,
+      value: rows[0]![show.field] ?? null,
+      ...(show.format ? { format: show.format } : {}),
+    };
+  }
+  if (show.kind === 'table') {
+    if (!columns.length) return null;
+    const total =
+      result &&
+      typeof result === 'object' &&
+      'total' in result &&
+      typeof result.total === 'number'
+        ? result.total
+        : rows.length;
+    const shown = rows.slice(0, 20).map((r) => pick(r, columns));
+    return {
+      kind: 'table',
+      columns,
+      rows: shown,
+      ...(total > shown.length ? { total } : {}),
+    };
+  }
+  const x = show.x && has(show.x) ? show.x : null;
+  const series = columns.filter(
+    (c) => c.key !== x && typeof rows[0]![c.key] === 'number',
+  );
+  if (!x || !series.length) return null;
+  const xColumn = show.columns?.find((c) => c.key === x) ?? {
+    key: x,
+    label: x,
+  };
+  return {
+    kind: 'chart',
+    type: show.kind,
+    x: xColumn,
+    series,
+    rows: rows.slice(0, 24).map((r) => pick(r, [xColumn, ...series])),
+  };
+}
+
+/** Next steps the model offered, as taps that send their text. */
+const repliesOf = (replies: string[] | undefined): AssistantReply[] =>
+  [...new Set((replies ?? []).map((r) => r.replace(/\s+/g, ' ').trim()))]
+    .filter((r) => r.length > 0 && r.length <= 24)
+    .slice(0, 4)
+    .map((label) => ({ label, send: label }));
+
+const bubblesOf = (say: string[] | undefined) =>
+  (say ?? [])
+    .map((b) => b.trim())
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((b) => b.slice(0, 1200));
+
+export type TurnContext = {
+  app: TexoAppConfig;
+  data: DataConfig;
+  guard: Guard;
+  model: TurnModel;
+  /** POSTs to the Worker's `/api/<path>`; throws the Worker's error message. */
+  post(path: string, body: object): Promise<unknown>;
+  /** Called with each model input before the call. */
+  onInput(input: string): void;
+  /** Today, YYYY-MM-DD (tests pin it). */
+  today?: string;
+};
+
+/** The error a tool call came back with, in the Worker's words. */
+const reason = (e: unknown) => {
+  const text = e instanceof Error ? e.message : String(e);
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (parsed && typeof parsed === 'object' && 'error' in parsed)
+      return String(parsed.error);
+  } catch {
+    // plain text
+  }
+  return text;
+};
+
+/** The model's input for one step: who it serves, the app, the conversation, this turn's tool results. */
+function turnInput(
+  ctx: TurnContext,
+  turn: PendingTurn,
+  results: string[],
+  last: boolean,
+) {
+  const { app, data, guard } = ctx;
+  const me = app.users[turn.user]!;
+  const name = app.assistant?.name ?? 'Assistant';
+  const pages = guard
+    .pages(turn.user)
+    .map((p) => ({ path: p.path, title: p.title, file: p.file }));
+  const notes = existsSync('base/CONTEXT.md')
+    ? readFileSync('base/CONTEXT.md', 'utf8')
+    : '';
+  const draft = turn.draft
+    ? `${JSON.stringify(turn.draft)} (preview = ready to compare and refine; queued, editing, revising = being built; approved, publishing = being published)`
+    : 'none';
+  return [
+    `You are ${name}, ${me.name}'s personal assistant in ${app.title} (${app.description}).`,
+    app.assistant?.voice ? `Your voice: ${app.assistant.voice}` : '',
+    `Today is ${ctx.today ?? new Date().toISOString().slice(0, 10)}.`,
+    `You serve ${me.name} (${me.title}), role ${me.role}: may ${permissionsOf(data, me.role)}. Their data is "${me.scopeLabel}"; every read and change is limited to it.`,
+    '',
+    rules,
+    '',
+    `The data (tables, fields; computed fields are SQL):\n${dataModel(data)}`,
+    data.constants ? `Constants: ${JSON.stringify(data.constants)}` : '',
+    `Their pages (${pagesFile}): ${JSON.stringify(pages)}`,
+    notes ? `--- About this app (base/CONTEXT.md)\n${notes}` : '',
+    `--- Their draft change: ${draft}`,
+    '--- The conversation (oldest first; the last message is the one to answer)',
+    ...turn.history.map(
+      (m) => `${m.role === 'user' ? me.name : name}: ${m.text}`,
+    ),
+    results.length
+      ? '--- This turn so far (your tool results)\n' + results.join('\n')
+      : '',
+    '---',
+    last
+      ? 'This is your last step: answer now with what you have (no query or page).'
+      : 'Return the next step as JSON.',
+  ]
+    .filter((line) => line !== '')
+    .join('\n');
+}
+
+/** A page's source for `page`: one of the user's pages (their own file, else the team default's), or this chat. */
+function pageSource(guard: Guard, user: string, name: string) {
+  const file =
+    guard
+      .pages(user)
+      .find((p) => p.file === name || p.path === name || p.title === name)
+      ?.file ?? (name === 'Assistant' ? name : null);
+  if (!file) return `No page "${name}"`;
+  const own = `${guard.layerDir(user)}/${file}.tsx`;
+  const path = existsSync(own) ? own : `base/${file}.tsx`;
+  return `${path}:\n${readFileSync(path, 'utf8').slice(0, 12000)}`;
+}
+
+/** Runs one turn to its end: claims it, calls the model up to `maxSteps` times, posts every bubble, closes it. */
+export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
+  const key = 'turns/' + turn.id;
+  await ctx.post(key, { action: 'claim' });
+  const results: string[] = [];
+  const reads: unknown[] = [];
+  try {
+    for (let step = 1; step <= maxSteps; step++) {
+      const last = step === maxSteps;
+      const input = turnInput(ctx, turn, results, last);
+      ctx.onInput(input);
+      const s = ctx.model(input);
+      const bubbles = bubblesOf(s.say);
+      if (!last && (s.query || s.page)) {
+        if (bubbles.length)
+          await ctx.post(key, { action: 'say', message: { bubbles } });
+        if (s.query) {
+          let result: unknown;
+          try {
+            result = await ctx.post(key, { action: 'query', ...s.query });
+          } catch (e) {
+            result = { error: reason(e) };
+          }
+          reads.push(result);
+          results.push(
+            `[query ${reads.length}] ${JSON.stringify(s.query)} -> ${JSON.stringify(result).slice(0, 8000)}`,
+          );
+        } else
+          results.push(
+            `[page ${s.page}] ${pageSource(ctx.guard, turn.user, s.page!)}`,
+          );
+        continue;
+      }
+      const data = buildShow(s.show, reads);
+      const message = {
+        bubbles: bubbles.length ? bubbles : s.ask ? [] : ['Done.'],
+        ...(data ? { data } : {}),
+        ...(s.ask
+          ? {
+              question: {
+                text: s.ask.question,
+                options: s.ask.options.slice(0, 4),
+              },
+            }
+          : { replies: repliesOf(s.replies) }),
+      };
+      const tool = s.change
+        ? {
+            action: 'change',
+            title: s.change.title.slice(0, 80),
+            prompt: s.change.instruction,
+          }
+        : s.revise
+          ? { action: 'revise', prompt: s.revise }
+          : s.back
+            ? { action: 'revise', round: s.back }
+            : s.decide
+              ? { action: 'decide', decision: s.decide }
+              : s.action
+                ? { action: 'propose', ...s.action }
+                : { action: 'say' };
+      try {
+        await ctx.post(key, { ...tool, message });
+      } catch (e) {
+        // Refused (another change runs, no permission, outside their scope): the model explains it next step.
+        if (last) {
+          await ctx.post(key, {
+            action: 'say',
+            message: { bubbles: [`I could not do that: ${reason(e)}.`] },
+          });
+          break;
+        }
+        if (bubbles.length)
+          await ctx.post(key, { action: 'say', message: { bubbles } });
+        results.push(
+          `[${tool.action} refused] ${reason(e)}. Tell the user plainly, and what they can do instead.`,
+        );
+        continue;
+      }
+      break;
+    }
+    await ctx.post(key, { action: 'done' });
+  } catch (e) {
+    await ctx.post(key, { action: 'fail', error: reason(e).slice(0, 300) });
+    throw e;
+  }
+}

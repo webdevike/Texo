@@ -1,40 +1,54 @@
 import { expect, test } from 'bun:test';
-import { changeReply, changeSteps, type AssistantStep } from './assistant';
+import {
+  changeNote,
+  changeStatus,
+  changeSteps,
+  type AssistantStep,
+} from './assistant';
 
 const view = (steps: AssistantStep[]) =>
   steps.map((s) => `${s.id}:${s.status}`);
 
-test('the steps follow the change from the queue to live', () => {
+test('the steps follow the change from the queue through the builder to live', () => {
   expect(view(changeSteps('queued', null))).toEqual([
-    'queue:running',
-    'make:pending',
+    'plan:pending',
+    'build:pending',
+    'check:pending',
     'compare:pending',
     'publish:pending',
   ]);
-  expect(view(changeSteps('editing', null))).toEqual([
-    'queue:done',
-    'make:running',
+  expect(view(changeSteps('editing', null, 'editing', 'building'))).toEqual([
+    'plan:done',
+    'build:running',
+    'check:pending',
+    'compare:pending',
+    'publish:pending',
+  ]);
+  // The next round of a draft runs the same builder steps.
+  expect(view(changeSteps('revising', null, 'revising', 'checking'))).toEqual([
+    'plan:done',
+    'build:done',
+    'check:running',
     'compare:pending',
     'publish:pending',
   ]);
   expect(view(changeSteps('preview', null))).toEqual([
-    'queue:done',
-    'make:done',
+    'plan:done',
+    'build:done',
+    'check:done',
     'compare:done',
     'publish:pending',
   ]);
   expect(view(changeSteps('publishing', null))).toEqual([
-    'queue:done',
-    'make:done',
+    'plan:done',
+    'build:done',
+    'check:done',
     'compare:done',
     'publish:running',
   ]);
-  expect(view(changeSteps('live', null))).toEqual([
-    'queue:done',
-    'make:done',
-    'compare:done',
-    'publish:done',
-  ]);
+  expect(
+    view(changeSteps('live', null)).every((s) => s.endsWith(':done')),
+  ).toBe(true);
 });
 
 test('a failure lands on the step that was running, with the error', () => {
@@ -42,68 +56,57 @@ test('a failure lands on the step that was running, with the error', () => {
     'failed',
     'Layer guard: import "lodash" is not allowed',
     'editing',
+    'building',
   );
   expect(view(build)).toEqual([
-    'queue:done',
-    'make:error',
+    'plan:done',
+    'build:error',
+    'check:pending',
     'compare:pending',
     'publish:pending',
   ]);
   expect(build[1]!.detail).toBe('Layer guard: import "lodash" is not allowed');
-  expect(
-    changeReply(
-      'add a chart',
-      'failed',
-      'Layer guard: import "lodash" is not allowed',
-      'editing',
-    ),
-  ).toBe(
-    'That change failed: Layer guard: import "lodash" is not allowed. Your app is unchanged.',
-  );
+  expect(changeStatus(build, 'failed')).toBe('Could not build it');
 
   const publish = changeSteps(
     'failed',
     'Deployment not visible on prod',
     'publishing',
   );
-  expect(view(publish)).toEqual([
-    'queue:done',
-    'make:done',
-    'compare:done',
-    'publish:error',
-  ]);
-  expect(
-    changeReply(
-      'add a chart',
-      'failed',
-      'Deployment not visible on prod',
-      'publishing',
-    ),
-  ).toStartWith('Publishing failed: Deployment not visible on prod.');
+  expect(view(publish).at(-1)).toBe('publish:error');
+  expect(changeNote('failed', 'Deployment not visible on prod', 1)).toEqual({
+    bubbles: [
+      'Publishing failed: Deployment not visible on prod.',
+      'Your app is unchanged.',
+    ],
+  });
+  expect(changeNote('failed', 'No change', 0)!.bubbles[0]).toBe(
+    'I could not make that change: No change.',
+  );
 
-  // Never seen editing (refused before the next poll) or seen only after it failed (a reload): it failed while being made.
+  // Never seen editing (refused before the next poll): it failed while being planned.
   expect(
-    view(
-      changeSteps(
-        'failed',
-        'Layer guard: import "react" is not allowed',
-        'queued',
-      ),
-    ),
-  ).toEqual(['queue:done', 'make:error', 'compare:pending', 'publish:pending']);
-  expect(
-    changeSteps('failed', null).find((s) => s.status === 'error'),
-  ).toMatchObject({ id: 'make', detail: 'See the watcher log.' });
+    changeSteps('failed', null, 'queued').find((s) => s.status === 'error'),
+  ).toMatchObject({ id: 'plan', detail: 'See the watcher log.' });
 });
 
-test('a discard closes the publish step; a preview points at the compare bar', () => {
+test('a discard closes the publish step; the status reads in one line', () => {
   expect(changeSteps('discarded', null, 'preview').at(-1)).toEqual({
     id: 'publish',
     title: 'Discarded; nothing was published',
     status: 'done',
   });
-  expect(changeReply('  add a\nchart ', 'preview', null)).toBe(
-    'Your change is ready: "add a chart". Flip **Current | New** in the bar at the bottom to compare, then **Publish** or **Discard**.',
+  expect(changeStatus(changeSteps('queued', null), 'queued')).toBe(
+    'Waiting for the builder',
   );
-  expect(changeReply('add a chart', 'editing', null)).toBe('');
+  expect(
+    changeStatus(
+      changeSteps('editing', null, 'editing', 'planning'),
+      'editing',
+    ),
+  ).toBe('Planning the change');
+  expect(changeStatus(changeSteps('preview', null), 'preview')).toBe(
+    'Ready to compare',
+  );
+  expect(changeNote('editing', null, 0)).toBeNull();
 });

@@ -1,92 +1,51 @@
-// The Ask AI chat: how a person asks for changes to their app. The platform's panel renders this page with
-// AssistantProps (the platform's layer-guide.md, "The Ask AI chat"); a user's layer can replace it with users/<id>/Assistant.tsx.
-import { IconRocket, IconSparkles } from '@tabler/icons-react';
+// The Ask AI chat: this user's personal assistant. The platform's panel renders this page with AssistantProps (the
+// platform's layer-guide.md, "The Ask AI chat"); a user's layer can replace it with users/<id>/Assistant.tsx.
+import { IconSparkles } from '@tabler/icons-react';
 import {
+  TexoActionCard,
+  TexoBubbles,
   TexoChat,
-  TexoConfirmation,
-  TexoMessage,
-  TexoPlan,
+  TexoDataView,
   TexoPromptInput,
+  TexoQuestion,
+  TexoReplyChips,
   TexoSuggestion,
+  TexoThread,
+  TexoTyping,
+  TexoWorkCard,
+  useTexoEntrances,
+  type TexoWorkState,
 } from '@texo/ai-elements';
 import { BaseStack, BaseText, BaseThemeIcon } from '@texo/ui';
-import type { AssistantMessage, AssistantProps, ChangeState } from '@fuel/api';
+import type { AssistantChange, AssistantProps } from '@fuel/api';
 
-const working: ChangeState[] = ['queued', 'editing', 'approved', 'publishing'];
-const reviewed: ChangeState[] = [
-  'preview',
-  'approved',
-  'publishing',
-  'live',
-  'discarded',
-];
-const planTitle: Record<ChangeState, string> = {
-  queued: 'Making your change',
-  editing: 'Making your change',
-  preview: 'Made your change',
-  approved: 'Publishing your change',
-  publishing: 'Publishing your change',
-  live: 'Published your change',
-  failed: 'Change failed',
-  discarded: 'Discarded your change',
-};
-
-function Reply({
-  message,
-  publish,
-  discard,
-}: {
-  message: AssistantMessage;
-  publish(): void;
-  discard(): void;
-}) {
-  const change = message.change;
-  if (!change) return <TexoMessage from="assistant" text={message.text} />;
-  const running = working.includes(change.state);
-  return (
-    <TexoMessage from="assistant" text={message.text}>
-      <TexoPlan
-        title={planTitle[change.state]}
-        streaming={running}
-        defaultOpen={running || change.state === 'failed'}
-        steps={change.steps.map((step) => ({
-          id: step.id,
-          title: step.title,
-          status: step.status,
-          description: step.detail,
-        }))}
-      />
-      {reviewed.includes(change.state) && (
-        <TexoConfirmation
-          title="Publish this change?"
-          icon={<IconRocket size={18} />}
-          approveLabel="Publish"
-          denyLabel="Discard"
-          onApprove={publish}
-          onDeny={discard}
-          state={
-            change.state === 'preview'
-              ? 'requested'
-              : change.state === 'discarded'
-                ? 'denied'
-                : 'approved'
-          }
-        />
-      )}
-    </TexoMessage>
-  );
-}
+const workState = (change: AssistantChange): TexoWorkState =>
+  change.state === 'preview'
+    ? 'waiting'
+    : change.state === 'failed'
+      ? 'failed'
+      : ['live', 'discarded'].includes(change.state)
+        ? 'done'
+        : 'working';
 
 export default function Assistant({
+  name,
   messages,
-  job,
+  thinking,
+  question,
   suggestions,
   send,
-  publish,
-  discard,
+  reply,
+  back,
+  confirm,
+  cancel,
 }: AssistantProps) {
-  const busy = !!job && working.includes(job.state);
-  const reviewing = job?.state === 'preview';
+  const entering = useTexoEntrances(messages.map((m) => m.id));
+  const last = messages.at(-1);
+  // A change's card shows once, on the newest message about it.
+  const cardOn = new Map(
+    messages.flatMap((m) => (m.change ? [[m.change.id, m.id]] : [])),
+  );
   return (
     <TexoChat
       empty={
@@ -95,47 +54,91 @@ export default function Assistant({
             <IconSparkles size={24} />
           </BaseThemeIcon>
           <BaseStack align="center" gap="2xs">
-            <BaseText fw={600}>Ask for a change to your app</BaseText>
-            <BaseText size="sm" c="dimmed">
-              Say what you want to see. You get a new version to compare before
-              anything is published.
+            <BaseText fw={600}>Hi, I'm {name}</BaseText>
+            <BaseText size="sm" c="dimmed" ta="center">
+              Ask me about your fuel spend, change a record, or reshape your
+              app. Nothing changes until you say so.
             </BaseText>
           </BaseStack>
           <TexoSuggestion
             wrap
             suggestions={suggestions}
             onSelect={send}
-            disabled={!!job}
+            disabled={thinking}
           />
         </BaseStack>
       }
       input={
-        <TexoPromptInput
-          label="Ask for a change"
-          status={busy ? 'submitted' : 'ready'}
-          disabled={reviewing}
-          placeholder={
-            reviewing
-              ? 'Publish or discard this change first'
-              : busy
-                ? 'Working on your change'
-                : 'Ask for a change'
-          }
-          onSubmit={({ text }) => send(text)}
-        />
+        <BaseStack gap={0}>
+          {question && (
+            <TexoQuestion
+              question={question.text}
+              options={question.options}
+              onAnswer={send}
+              disabled={thinking}
+            />
+          )}
+          <TexoPromptInput
+            label={`Message ${name}`}
+            status={thinking ? 'submitted' : 'ready'}
+            placeholder={
+              question ? 'Or answer in your own words' : `Message ${name}`
+            }
+            onSubmit={({ text }) => send(text)}
+          />
+        </BaseStack>
       }
     >
-      {messages.map((message) =>
-        message.role === 'user' ? (
-          <TexoMessage key={message.id} from="user" text={message.text} />
-        ) : (
-          <Reply
-            key={message.id}
-            message={message}
-            publish={publish}
-            discard={discard}
-          />
-        ),
+      {messages.length > 0 && (
+        <TexoThread>
+          {messages.map((message) => {
+            const bubbles =
+              message.question && !message.bubbles.length
+                ? [message.question.text]
+                : message.bubbles;
+            const change = message.change;
+            const action = message.action;
+            return (
+              <TexoBubbles
+                key={message.id}
+                from={message.role}
+                bubbles={message.role === 'user' ? [message.text] : bubbles}
+                entering={entering.has(message.id)}
+              >
+                {message.data && <TexoDataView data={message.data} />}
+                {action && (
+                  <TexoActionCard
+                    title={action.title}
+                    record={
+                      action.record
+                        ? `${action.table} #${action.record}`
+                        : `New ${action.table} record`
+                    }
+                    changes={action.changes}
+                    state={action.state}
+                    error={action.error}
+                    onConfirm={() => confirm(action.id)}
+                    onCancel={() => cancel(action.id)}
+                  />
+                )}
+                {change && cardOn.get(change.id) === message.id && (
+                  <TexoWorkCard
+                    title={change.prompt}
+                    status={change.status}
+                    state={workState(change)}
+                    steps={change.steps}
+                    rounds={change.rounds}
+                    onBack={back}
+                  />
+                )}
+                {message === last && !thinking && message.replies && (
+                  <TexoReplyChips replies={message.replies} onSelect={reply} />
+                )}
+              </TexoBubbles>
+            );
+          })}
+          {thinking && <TexoTyping label={`${name} is typing`} />}
+        </TexoThread>
       )}
     </TexoChat>
   );

@@ -1,0 +1,101 @@
+{
+ "name": "TexoWorkCard",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A compact live card for work the assistant started: one line with its state, with steps and rounds on demand.",
+ "props": {
+  "state": "TexoWorkState (required)",
+  "status": "string (required) - Where it is now, in one line (\"Building it\", \"Ready to compare\").",
+  "title": "string (required) - What the work is (\"Add a savings chart to Overview\").",
+  "onBack": "(n: number) => void - Makes round `n` the draft again.",
+  "rounds": "TexoWorkRound[] - A draft's rounds, newest last; each earlier one can be made the draft again with `onBack`.",
+  "steps": "TexoWorkStep[] - The steps, shown when the card opens."
+ },
+ "do": [
+  "Set `state` to `working`, `waiting` (needs the person), `done` or `failed`; `status` is the one line beside it.",
+  "Pass `steps` to show progress; pass `rounds` (newest last) for a draft that was revised, and `onBack` to return to an earlier one while `waiting`."
+ ],
+ "dont": [
+  "Do not use it to confirm a record change; use `TexoActionCard`."
+ ],
+ "examples": [
+  {
+   "title": "'Building a page'",
+   "code": [
+    "import { TexoWorkCard } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoWorkCard",
+    "      title=\"Add an overdue invoices chart to Overview\"",
+    "      status=\"Building it\"",
+    "      state=\"working\"",
+    "      steps={[",
+    "        { id: 'read', title: 'Read the invoices', status: 'done' },",
+    "        {",
+    "          id: 'chart',",
+    "          title: 'Draw the chart',",
+    "          status: 'running',",
+    "          detail: 'Grouping by supplier',",
+    "        },",
+    "        { id: 'check', title: 'Check the page', status: 'pending' },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Draft with rounds'",
+   "code": [
+    "import { TexoWorkCard } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "export default function Example() {",
+    "  const [round, setRound] = useState(3);",
+    "  const rounds = [",
+    "    {",
+    "      n: 1,",
+    "      prompt: 'Show overdue invoices',",
+    "      summary: 'Added a table of overdue invoices',",
+    "    },",
+    "    {",
+    "      n: 2,",
+    "      prompt: 'Make it a chart',",
+    "      summary: 'Turned the table into a bar chart',",
+    "    },",
+    "    {",
+    "      n: 3,",
+    "      prompt: 'Group by supplier',",
+    "      summary: 'Grouped the bars by supplier',",
+    "    },",
+    "  ].slice(0, round);",
+    "  return (",
+    "    <TexoWorkCard",
+    "      title=\"Overdue invoices on Overview\"",
+    "      status=\"Ready to compare\"",
+    "      state=\"waiting\"",
+    "      rounds={rounds}",
+    "      onBack={(n) => setRound(n)}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoWorkStep": {
+   "id": "string (required)",
+   "title": "string (required)",
+   "status": "'pending' | 'running' | 'done' | 'error' (required)",
+   "detail": "string"
+  },
+  "TexoWorkRound": {
+   "n": "number (required)",
+   "prompt": "string (required)",
+   "summary": "string (required)"
+  },
+  "TexoWorkState": "'working' | 'waiting' | 'done' | 'failed'"
+ }
+}

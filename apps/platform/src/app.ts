@@ -45,6 +45,8 @@ export type TexoAppConfig = {
   search?: readonly TexoRecordSearch[];
   /** Ask AI's empty-state suggestions, in the app's own words ("Add a 90+ days column to Customers"). */
   suggestions?: readonly string[];
+  /** Each user's assistant: its name (default "Assistant") and voice, a line on how it talks ("warm and brief"). */
+  assistant?: { name?: string; voice?: string };
 };
 
 /**

@@ -13,6 +13,7 @@
     "./gen": "./src/gen.ts",
     "./guard": "./src/guard.ts",
     "./watch": "./src/watch.ts",
+    "./turn": "./src/turn.ts",
     "./build": "./src/build.ts",
     "./testing": "./src/testing.ts",
     "./cli": "./src/cli.ts",

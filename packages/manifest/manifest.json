@@ -251,6 +251,15 @@
 "BaseTableOfContents: A list of links to the headings of a long document"
 ],
 "AI chat": [
+"TexoThread: The messages of a texting-style assistant chat [children]",
+"TexoBubbles: One chat message as a run of short bubbles from one sender, with optional cards under it [bubbles, from, footer]",
+"TexoTyping: Three dots in a bubble while the assistant works on a reply",
+"TexoReplyChips: Tappable answers under the newest assistant message; a tap is sent like a typed message [onSelect, replies]",
+"useTexoEntrances: Which message ids arrived after the chat first showed messages,",
+"TexoQuestion: A clarifying question with tap-to-answer options [onAnswer, options, question, header]",
+"TexoWorkCard: A compact live card for work the assistant started [state, status, title, steps]",
+"TexoActionCard: A record change the assistant proposes, shown field by field with Confirm and Cancel [changes, onCancel, onConfirm, state]",
+"TexoDataView: A small view of real rows inside a chat reply [data]",
 "TexoMessageParts: Renders an AI SDK message with the AI elements [message]",
 "TexoStreamingMarkdown: Markdown written by a model in theme typography, safe to render while it streams [children, streaming]",
 "TexoCodeBlock: A code block with its language and a copy button, [code, language]",
