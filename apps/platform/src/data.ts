@@ -40,6 +40,11 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
   for (const [name, table] of Object.entries(data.tables)) {
     if (!/^[a-z_][a-z0-9_]*$/.test(name))
       errors.push(`table "${name}": use snake_case`);
+    // The platform's own tables (migrations/0001_platform.sql) and the migration log stay apart from the app's.
+    if (['changes', 'versions', 'd1_migrations'].includes(name))
+      errors.push(
+        `table "${name}": the platform's own table, pick another name`,
+      );
     for (const [col, f] of Object.entries(table.fields)) {
       if (!/^[a-z_][a-z0-9_]*$/.test(col) || col === 'id')
         errors.push(`${name}.${col}: bad field name`);

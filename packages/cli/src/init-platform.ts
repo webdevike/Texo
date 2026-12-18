@@ -109,8 +109,8 @@ export default {
 } satisfies TexoAppConfig;
 `;
 
-const TABLES = `# The app's data model. Change it, then run \`npm run gen\` (texo gen): it regenerates migrations/,
-# config/tables.gen.ts (the API reads it) and api.gen.ts (the typed client pages import as ${API}).
+const TABLES = `# The app's data model. Change it, then run \`npm run gen\` (texo gen): it adds a migration to migrations/ and
+# regenerates config/tables.gen.ts (the API reads it) and api.gen.ts (the typed client pages import as ${API}).
 page_limit: 500 # hard cap on rows per page
 rate_limit_per_minute: 600 # per client IP
 
@@ -776,7 +776,8 @@ The platform (\`node_modules/@texo/platform\`) owns the shell, the data API, the
 
 ## Files
 - \`texo.app.ts\`: name, users and what "mine" means for each, ⌘K search, Ask AI suggestions.
-- \`config/tables.yaml\`: tables, fields and roles. \`npm run gen\` regenerates \`migrations/\`, \`config/tables.gen.ts\`,
+- \`config/tables.yaml\`: tables, fields and roles. \`npm run gen\` adds a migration for each change to \`migrations/\`
+  (additive: new tables and fields; the database keeps its rows) and regenerates \`config/tables.gen.ts\`,
   \`api.gen.ts\` (the \`${API}\` client) and \`worker.gen.ts\`; never edit those by hand.
 - \`base/\`: \`pages.json\`, one \`<Name>.tsx\` per page, \`Assistant.tsx\` (the Ask AI chat), \`theme.json\` (Texo tokens)
   and \`CONTEXT.md\` (what the change agent reads about this app: keep it true when the data model changes).

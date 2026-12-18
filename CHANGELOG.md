@@ -13,6 +13,7 @@
 - Local stage: `texo dev` serves the app on `127.0.0.1` with its database in `.texo/local.sqlite`, and Ask AI works end to end on this machine (previews are kept builds at `/v/<id>/`, Publish rebuilds `dist/` and commits). The top bar's badge says `Local` or `Preview`.
 - An optional `texo.dev.ts` (`TexoDevConfig`) sets the local database file (`database`, e.g. in a private directory outside the checkout) and Ask AI's agent-input audit hook (`onAgentInput`) for `texo dev`, `texo load` and `texo watch`.
 - `.gitignore` names `.texo` with no trailing slash, so a `.texo` symlink is ignored too.
+- `texo gen` never rewrites an existing migration: a schema change is a new additive `NNNN_tables.sql` (new tables, `ADD COLUMN`, views rebuilt) diffed against `config/tables.migrated.json`, so the local database keeps its rows and Ask AI's change history. Changes that would lose rows are refused; the seed migration is written once; app tables may not take the platform's table names.
 - Real data: an app's `load.ts` (`TexoLoad`) puts rows into the local database outside migrations, from a gitignored data directory: `texo load --stage local`. Customer data never goes in Git or a seed migration.
 - Queries: `sort` (`-past_due,name`) and `limit` on lists, `<date field>_from`/`_to` on any date field, sums grouped by several fields (`useSum('t', ['office', 'status'])`) with `sort` and `limit`. Scope values may be lists (`{office_id: [5, 6]}`).
 - `useRows` returns `total` and `truncated`; a list cut at the read limit shows a quiet notice instead of wrong totals.

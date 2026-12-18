@@ -37,8 +37,15 @@ const usage =
   'Usage: texo gen | build | dev [--port N] | load [--stage local] [--data <dir>] | watch | deploy --stage preview|prod';
 
 if (command === 'gen') {
-  const { tables, seeded } = await generate(app);
-  console.log('tables', tables.join(', '), '| seed rows', seeded);
+  const { tables, migration, seeded } = await generate(app);
+  console.log(
+    'tables',
+    tables.join(', '),
+    '| migration',
+    migration ?? 'none (schema unchanged)',
+    '| seed rows',
+    seeded,
+  );
 } else if (command === 'build') {
   console.log('build', await buildLayers(app));
 } else if (command === 'dev') {
