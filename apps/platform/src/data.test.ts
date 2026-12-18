@@ -80,3 +80,46 @@ test('the ⌘K record search must name a real table, a record route and real fie
     validateData(data, app([{ ...ok, title: '{id}', list: '/orders/:id' }])),
   ).toThrow('search orders: list /orders/:id must be a page path');
 });
+
+test('a search kind prefers a known field with a string or number value, or the viewer home', () => {
+  const kind = (prefer: unknown) =>
+    app([
+      {
+        table: 'orders',
+        label: 'Orders',
+        path: '/orders/:id',
+        title: '{number}',
+        prefer: prefer as never,
+      },
+    ]);
+  for (const prefer of [
+    { field: 'number', value: 'A-1' },
+    [{ field: 'tax', value: 0 }, 'home', { field: 'id', value: 3 }],
+  ])
+    expect(() => validateData(data, kind(prefer))).not.toThrow();
+  expect(() =>
+    validateData(data, kind({ field: 'numbr', value: 'A-1' })),
+  ).toThrow('search orders: prefer needs a known field');
+  expect(() => validateData(data, kind(['mine']))).toThrow(
+    `search orders: prefer needs a known field (or 'home'), not "mine"`,
+  );
+  for (const value of [null, Number.NaN, ['A-1']])
+    expect(() => validateData(data, kind({ field: 'number', value }))).toThrow(
+      'search orders: prefer number needs a string or number value',
+    );
+  expect(() =>
+    validateData(
+      data,
+      app([], {
+        rep: {
+          name: 'Rae',
+          title: 'rep',
+          role: 'viewer',
+          scope: {},
+          home: { orders: { numbr: 'A-1' } },
+          scopeLabel: 'every order',
+        },
+      }),
+    ),
+  ).toThrow('user rep: home names unknown field orders.numbr');
+});
