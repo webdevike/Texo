@@ -59,7 +59,8 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'jsdom',
-    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    setupFiles: ['./test-setup.ts'],
     reporters: ['default'],
   },
 }));

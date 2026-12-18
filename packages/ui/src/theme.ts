@@ -1,12 +1,7 @@
+import { TEXO_DEFAULT_TOKENS, resolveTokens } from '@texo/tokens';
+import { toMantineTheme } from '@texo/tokens/mantine';
+
 import { createTheme } from './mantine';
 
-export const theme = createTheme({
-  primaryColor: 'blue',
-  defaultRadius: 'md',
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-  headings: {
-    fontFamily:
-      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-  },
-});
+/** Mantine theme of the default tokens (Calm), for `BaseProvider` used without `TexoThemeProvider`. */
+export const theme = createTheme(toMantineTheme(resolveTokens(TEXO_DEFAULT_TOKENS)));

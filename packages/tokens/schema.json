@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/webdevike/Texo/packages/tokens/schema.json",
+  "title": "Texo theme tokens",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "preset"
+  ],
+  "properties": {
+    "preset": {
+      "description": "Starting point; every other token defaults to the preset's value.",
+      "enum": [
+        "calm",
+        "bold",
+        "fun",
+        "compact",
+        "dark"
+      ]
+    },
+    "colorScheme": {
+      "description": "Light or dark UI.",
+      "enum": [
+        "light",
+        "dark"
+      ]
+    },
+    "primaryColor": {
+      "description": "Brand color: buttons, links, active states, the first chart series.",
+      "enum": [
+        "blue",
+        "indigo",
+        "violet",
+        "grape",
+        "pink",
+        "red",
+        "orange",
+        "yellow",
+        "lime",
+        "green",
+        "teal",
+        "cyan"
+      ]
+    },
+    "accentColors": {
+      "description": "Exactly four colors for chart series after the primary.",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "enum": [
+          "blue",
+          "indigo",
+          "violet",
+          "grape",
+          "pink",
+          "red",
+          "orange",
+          "yellow",
+          "lime",
+          "green",
+          "teal",
+          "cyan"
+        ]
+      }
+    },
+    "font": {
+      "description": "Body text font.",
+      "enum": [
+        "system",
+        "inter",
+        "nunito",
+        "space-grotesk",
+        "fraunces",
+        "jetbrains-mono"
+      ]
+    },
+    "headingFont": {
+      "description": "Title font.",
+      "enum": [
+        "system",
+        "inter",
+        "nunito",
+        "space-grotesk",
+        "fraunces",
+        "jetbrains-mono"
+      ]
+    },
+    "typeScale": {
+      "description": "Font sizes for text and titles.",
+      "enum": [
+        "small",
+        "default",
+        "large"
+      ]
+    },
+    "density": {
+      "description": "Spacing scale plus table and sidebar row heights.",
+      "enum": [
+        "compact",
+        "comfortable",
+        "spacious"
+      ]
+    },
+    "radius": {
+      "description": "Corner rounding of cards, inputs and buttons.",
+      "enum": [
+        "none",
+        "small",
+        "medium",
+        "large",
+        "round"
+      ]
+    },
+    "shadow": {
+      "description": "Elevation of overlays and shadow props; cards stay flat.",
+      "enum": [
+        "none",
+        "subtle",
+        "soft",
+        "lifted"
+      ]
+    },
+    "surface": {
+      "description": "Plain neutral surfaces, or surfaces tinted with the primary color.",
+      "enum": [
+        "plain",
+        "tinted"
+      ]
+    },
+    "border": {
+      "description": "Border weight of cards, inputs and tables.",
+      "enum": [
+        "hairline",
+        "strong"
+      ]
+    }
+  }
+}

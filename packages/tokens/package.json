@@ -8,12 +8,13 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./mantine": "./src/mantine.ts",
     "./schema.json": "./schema.json"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "schema": "node scripts/schema.mts"
+    "schema": "bun scripts/schema.mts"
   },
   "peerDependencies": {
     "@mantine/core": "catalog:"

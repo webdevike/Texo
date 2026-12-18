@@ -2,7 +2,7 @@ import { memo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { BaseBox, BaseCode, BaseText, BaseTitle, type BaseBoxProps } from './components';
-import type { TexoSize } from './texo-theme-provider';
+import type { TexoSize } from '@texo/tokens';
 import classes from './texo-markdown.module.css';
 
 const plugins = [remarkGfm];

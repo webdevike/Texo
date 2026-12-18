@@ -1,56 +1,42 @@
 import { useEffect, useRef } from 'react';
+import { parseTokens, type TexoTokens } from '@texo/tokens';
 
-import {
-  TEXO_THEME_PRESETS,
-  useTexoTheme,
-  type TexoThemeConfig,
-} from './texo-theme-provider';
+import { useTexoTheme } from './texo-theme-provider';
 
 /**
- * The admin persists its theme under this localStorage key. Apps framed under
- * the same origin read it at boot and follow edits live through `storage` events.
+ * The workspace persists the framed app's theme tokens under this localStorage key. Apps framed
+ * under the same origin read it at boot and follow edits live through `storage` events.
  */
 export const TEXO_THEME_KEY = 'texo.theme';
 
-export interface TexoThemeState {
-  config: TexoThemeConfig;
-  preset: string;
-}
-
-/** Saved theme merged over the default preset; undefined when absent, invalid, or on the server. */
-export function readTexoTheme(): TexoThemeState | undefined {
+/** Saved tokens; undefined when absent, invalid, or on the server. */
+export function readTexoTheme(): TexoTokens | undefined {
   if (typeof localStorage === 'undefined') return undefined;
   try {
-    const raw = localStorage.getItem(TEXO_THEME_KEY);
-    if (!raw) return undefined;
-    const saved = JSON.parse(raw) as Partial<TexoThemeState>;
-    if (!saved.config) return undefined;
-    return {
-      config: { ...TEXO_THEME_PRESETS[0].config, ...saved.config },
-      preset: saved.preset ?? 'custom',
-    };
+    const parsed = parseTokens(JSON.parse(localStorage.getItem(TEXO_THEME_KEY) ?? 'null'));
+    return parsed.ok ? parsed.tokens : undefined;
   } catch {
     return undefined;
   }
 }
 
-export function writeTexoTheme(config: TexoThemeConfig, preset: string) {
-  localStorage.setItem(TEXO_THEME_KEY, JSON.stringify({ config, preset }));
+export function writeTexoTheme(tokens: TexoTokens) {
+  localStorage.setItem(TEXO_THEME_KEY, JSON.stringify(tokens));
 }
 
 /**
- * Follows the admin's saved theme. Applies it after mount (so server-rendered
- * markup stays deterministic) and on every later `storage` event.
+ * Follows the workspace's saved theme. Applies it after mount (so server-rendered markup stays
+ * deterministic) and on every later `storage` event.
  */
 export function TexoThemeSync() {
-  const { updateConfig } = useTexoTheme();
-  // updateConfig is recreated per render; applying on mount must not re-trigger.
-  const update = useRef(updateConfig);
-  update.current = updateConfig;
+  const { setTokens } = useTexoTheme();
+  // setTokens is recreated per render; applying on mount must not re-trigger.
+  const update = useRef(setTokens);
+  update.current = setTokens;
   useEffect(() => {
     const apply = () => {
       const next = readTexoTheme();
-      if (next) update.current(() => next.config);
+      if (next) update.current((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
     };
     apply();
     const onStorage = (event: StorageEvent) => {

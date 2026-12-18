@@ -1,0 +1,168 @@
+/**
+ * The theme contract. Users and agents change how an app looks ONLY through these tokens: every
+ * field is a closed set of names, never a raw color, font stack or pixel value. `resolveTokens`
+ * turns a token set into the full theme; `toMantineTheme` maps that onto Mantine.
+ */
+
+export const TEXO_PRESETS = ['calm', 'bold', 'fun', 'compact', 'dark'] as const;
+export const TEXO_COLOR_SCHEMES = ['light', 'dark'] as const;
+/** Mantine's palettes. Any of them can be the primary color; all of them are available to `color` props. */
+export const TEXO_COLORS = [
+  'blue', 'indigo', 'violet', 'grape', 'pink', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan',
+] as const;
+export const TEXO_FONTS = ['system', 'inter', 'nunito', 'space-grotesk', 'fraunces', 'jetbrains-mono'] as const;
+export const TEXO_TYPE_SCALES = ['small', 'default', 'large'] as const;
+export const TEXO_DENSITIES = ['compact', 'comfortable', 'spacious'] as const;
+export const TEXO_RADII = ['none', 'small', 'medium', 'large', 'round'] as const;
+export const TEXO_SHADOWS = ['none', 'subtle', 'soft', 'lifted'] as const;
+export const TEXO_SURFACES = ['plain', 'tinted'] as const;
+export const TEXO_BORDERS = ['hairline', 'strong'] as const;
+
+export type TexoPresetName = (typeof TEXO_PRESETS)[number];
+export type TexoColorScheme = (typeof TEXO_COLOR_SCHEMES)[number];
+export type TexoColorName = (typeof TEXO_COLORS)[number];
+export type TexoFontName = (typeof TEXO_FONTS)[number];
+export type TexoTypeScale = (typeof TEXO_TYPE_SCALES)[number];
+export type TexoDensity = (typeof TEXO_DENSITIES)[number];
+export type TexoRadius = (typeof TEXO_RADII)[number];
+export type TexoShadow = (typeof TEXO_SHADOWS)[number];
+export type TexoSurface = (typeof TEXO_SURFACES)[number];
+export type TexoBorder = (typeof TEXO_BORDERS)[number];
+
+/** Every token with a value: what a preset defines and what `resolveTokens` works from. */
+export interface TexoTokenValues {
+  /** Light or dark UI. */
+  colorScheme: TexoColorScheme;
+  /** Brand color: buttons, links, active states, the first chart series. */
+  primaryColor: TexoColorName;
+  /** Chart series colors after the primary, in order. */
+  accentColors: [TexoColorName, TexoColorName, TexoColorName, TexoColorName];
+  /** Body text font. */
+  font: TexoFontName;
+  /** Title font. */
+  headingFont: TexoFontName;
+  /** Font sizes for text and titles. */
+  typeScale: TexoTypeScale;
+  /** Spacing scale plus table and sidebar row heights. */
+  density: TexoDensity;
+  /** Corner rounding of cards, inputs and buttons. */
+  radius: TexoRadius;
+  /** Elevation of overlays (menus, popovers, modals) and `shadow` props. Cards stay flat. */
+  shadow: TexoShadow;
+  /** Plain neutral surfaces, or surfaces tinted with the primary color. */
+  surface: TexoSurface;
+  /** Border weight of cards, inputs and tables. */
+  border: TexoBorder;
+}
+
+/**
+ * A theme as stored in a theme file (`theme.json`, `texo.theme.json`): a preset name plus any
+ * tokens that differ from it. Layers merge by spreading: `{ ...base, ...user }`.
+ */
+export type TexoTokens = { preset: TexoPresetName } & Partial<TexoTokenValues>;
+
+export interface TexoPresetDefinition {
+  name: TexoPresetName;
+  label: string;
+  description: string;
+  tokens: TexoTokenValues;
+}
+
+export const TEXO_PRESET_DEFINITIONS: Record<TexoPresetName, TexoPresetDefinition> = {
+  calm: {
+    name: 'calm',
+    label: 'Calm',
+    description: 'Quiet, neutral business UI: Inter, soft corners, hairline borders.',
+    tokens: {
+      colorScheme: 'light', primaryColor: 'indigo', accentColors: ['teal', 'orange', 'grape', 'cyan'],
+      font: 'inter', headingFont: 'inter', typeScale: 'default', density: 'comfortable',
+      radius: 'medium', shadow: 'subtle', surface: 'plain', border: 'hairline',
+    },
+  },
+  bold: {
+    name: 'bold',
+    label: 'Bold',
+    description: 'Confident and graphic: Space Grotesk titles, tight corners, strong borders, larger type.',
+    tokens: {
+      colorScheme: 'light', primaryColor: 'violet', accentColors: ['orange', 'teal', 'pink', 'yellow'],
+      font: 'inter', headingFont: 'space-grotesk', typeScale: 'large', density: 'comfortable',
+      radius: 'small', shadow: 'none', surface: 'plain', border: 'strong',
+    },
+  },
+  fun: {
+    name: 'fun',
+    label: 'Fun',
+    description: 'Playful and warm: rounded Nunito, round corners, tinted surfaces, roomy spacing.',
+    tokens: {
+      colorScheme: 'light', primaryColor: 'grape', accentColors: ['orange', 'cyan', 'lime', 'pink'],
+      font: 'nunito', headingFont: 'nunito', typeScale: 'large', density: 'spacious',
+      radius: 'round', shadow: 'soft', surface: 'tinted', border: 'hairline',
+    },
+  },
+  compact: {
+    name: 'compact',
+    label: 'Compact',
+    description: 'Dense data work: smaller type, tight spacing, short rows, square-ish corners.',
+    tokens: {
+      colorScheme: 'light', primaryColor: 'blue', accentColors: ['teal', 'orange', 'violet', 'pink'],
+      font: 'inter', headingFont: 'inter', typeScale: 'small', density: 'compact',
+      radius: 'small', shadow: 'subtle', surface: 'plain', border: 'hairline',
+    },
+  },
+  dark: {
+    name: 'dark',
+    label: 'Dark',
+    description: 'Low-light dark UI with a teal accent.',
+    tokens: {
+      colorScheme: 'dark', primaryColor: 'teal', accentColors: ['blue', 'orange', 'grape', 'yellow'],
+      font: 'inter', headingFont: 'inter', typeScale: 'default', density: 'comfortable',
+      radius: 'medium', shadow: 'soft', surface: 'plain', border: 'hairline',
+    },
+  },
+};
+
+export const TEXO_DEFAULT_TOKENS: TexoTokens = { preset: 'calm' };
+
+/** Font stacks for each approved font. Webfonts are self-hosted by @texo/ui (Fontsource). */
+export const TEXO_FONT_STACKS: Record<TexoFontName, { label: string; stack: string }> = {
+  system: {
+    label: 'System',
+    stack: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  },
+  inter: { label: 'Inter', stack: '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
+  nunito: { label: 'Nunito', stack: '"Nunito Variable", Nunito, ui-rounded, -apple-system, sans-serif' },
+  'space-grotesk': { label: 'Space Grotesk', stack: '"Space Grotesk Variable", "Space Grotesk", -apple-system, sans-serif' },
+  fraunces: { label: 'Fraunces', stack: '"Fraunces Variable", Fraunces, Georgia, serif' },
+  'jetbrains-mono': { label: 'JetBrains Mono', stack: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace' },
+};
+
+/** Every token and its allowed values, for docs, validation messages and the JSON schema. */
+export const TEXO_TOKEN_VALUES = {
+  preset: TEXO_PRESETS,
+  colorScheme: TEXO_COLOR_SCHEMES,
+  primaryColor: TEXO_COLORS,
+  accentColors: TEXO_COLORS,
+  font: TEXO_FONTS,
+  headingFont: TEXO_FONTS,
+  typeScale: TEXO_TYPE_SCALES,
+  density: TEXO_DENSITIES,
+  radius: TEXO_RADII,
+  shadow: TEXO_SHADOWS,
+  surface: TEXO_SURFACES,
+  border: TEXO_BORDERS,
+} as const;
+
+export const TEXO_TOKEN_DOCS: Record<keyof typeof TEXO_TOKEN_VALUES, string> = {
+  preset: 'Starting point; every other token defaults to the preset\'s value.',
+  colorScheme: 'Light or dark UI.',
+  primaryColor: 'Brand color: buttons, links, active states, the first chart series.',
+  accentColors: 'Exactly four colors for chart series after the primary.',
+  font: 'Body text font.',
+  headingFont: 'Title font.',
+  typeScale: 'Font sizes for text and titles.',
+  density: 'Spacing scale plus table and sidebar row heights.',
+  radius: 'Corner rounding of cards, inputs and buttons.',
+  shadow: 'Elevation of overlays and shadow props; cards stay flat.',
+  surface: 'Plain neutral surfaces, or surfaces tinted with the primary color.',
+  border: 'Border weight of cards, inputs and tables.',
+};

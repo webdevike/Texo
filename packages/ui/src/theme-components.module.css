@@ -1,20 +1,27 @@
-.card {
+.card,
+.paper {
   /* Mantine's Paper border color is scheme-scoped (gray-3/dark-4); the theme's border wins. */
   border-color: var(--mantine-color-default-border);
+}
+
+.card[data-with-border],
+.paper[data-with-border] {
+  border-width: var(--texo-border-width);
+}
+
+.card {
   background: var(--texo-color-card);
-  box-shadow: var(--texo-card-shadow);
 }
 
 .input:where(:not([data-variant='unstyled'])) {
   background: var(--texo-color-input);
   border-color: var(--mantine-color-default-border);
-  box-shadow: var(--texo-control-shadow);
+  border-width: var(--texo-border-width);
 }
 
 .checkboxInput {
   background: var(--texo-color-input);
   border-color: var(--mantine-color-default-border);
-  box-shadow: var(--texo-control-shadow);
 }
 
 .checkboxInput:checked {

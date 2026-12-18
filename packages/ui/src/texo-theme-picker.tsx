@@ -10,7 +10,7 @@ import {
   BaseUnstyledButton,
 } from './components';
 import classes from './texo-theme-picker.module.css';
-import type { TexoThemeConfig } from './texo-theme-provider';
+import type { TexoThemeConfig } from '@texo/tokens';
 
 export interface TexoThemePickerOption {
   config: TexoThemeConfig;

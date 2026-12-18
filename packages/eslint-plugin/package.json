@@ -1,0 +1,15 @@
+{
+  "name": "@texo/eslint-plugin",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Guardrails for AI-built Texo apps: allowed imports, tokens instead of raw colors and pixels, no raw HTML, scripts or foreign network calls.",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": { "eslint": ">=9" },
+  "devDependencies": { "@typescript-eslint/utils": "^8.76.0", "@typescript-eslint/rule-tester": "^8.76.0" }
+}
