@@ -1,0 +1,68 @@
+{
+ "name": "BaseDrawer",
+ "kind": "component",
+ "category": "Overlays",
+ "summary": "A panel that slides in from the edge for secondary work next to the page: filters, a record's details, a longer edit form.",
+ "props": {
+  "onClose": "() => void (required)",
+  "opened": "boolean (required)",
+  "children": "React.ReactNode",
+  "closeOnClickOutside": "boolean = true",
+  "closeOnEscape": "boolean = true",
+  "id": "string",
+  "keepMountedMode": "\"activity\" | \"display-none\" = 'activity'",
+  "lockScroll": "boolean = true",
+  "offset": "number | string = 0",
+  "onEnterTransitionEnd": "() => void",
+  "onExitTransitionEnd": "() => void",
+  "padding": "MantineSpacing = 'md'",
+  "position": "\"left\" | \"right\" | \"top\" | \"bottom\" = 'left'",
+  "radius": "MantineRadius = 0",
+  "returnFocus": "boolean = true",
+  "scrollAreaComponent": "ScrollAreaComponent = 'div'",
+  "shadow": "MantineShadow = 'xl'",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "stackId": "string",
+  "title": "React.ReactNode",
+  "trapFocus": "boolean = true",
+  "withCloseButton": "boolean = true",
+  "withinPortal": "boolean = true",
+  "withOverlay": "boolean = true"
+ },
+ "do": [
+  "Use `position=\"right\"` for details and filters; keep the page visible behind it.",
+  "Put the apply or save action at the bottom of the drawer."
+ ],
+ "dont": [
+  "Do not use a drawer for the main content of a page."
+ ],
+ "examples": [
+  {
+   "title": "Filters",
+   "code": [
+    "import { BaseButton, BaseCheckbox, BaseDrawer, BaseStack, useBaseDisclosure } from '@texo/ui';",
+    "import { IconFilter } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const [opened, { open, close }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <>",
+    "      <BaseButton variant=\"default\" leftSection={<IconFilter size={16} />} onClick={open}>",
+    "        Filters",
+    "      </BaseButton>",
+    "      <BaseDrawer opened={opened} onClose={close} position=\"right\" title=\"Filter fill-ups\">",
+    "        <BaseStack gap=\"md\">",
+    "          <BaseStack gap=\"xs\">",
+    "            <BaseCheckbox label=\"Only overpaid\" defaultChecked />",
+    "            <BaseCheckbox label=\"Include trucks in the shop\" />",
+    "          </BaseStack>",
+    "          <BaseButton onClick={close}>Apply filters</BaseButton>",
+    "        </BaseStack>",
+    "      </BaseDrawer>",
+    "    </>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

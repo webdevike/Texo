@@ -1,0 +1,47 @@
+{
+ "name": "BaseChip",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "Compact toggle pills for quick filters above a list, one or several at a time with `BaseChip.Group`.",
+ "props": {
+  "children": "React.ReactNode (required)",
+  "checked": "boolean",
+  "color": "MantineColor = theme.primaryColor",
+  "defaultChecked": "boolean",
+  "icon": "React.ReactNode",
+  "id": "string",
+  "onChange": "(checked: boolean) => void",
+  "radius": "MantineRadius = 'xl'",
+  "rootRef": "React.Ref<HTMLDivElement>",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'sm'",
+  "type": "\"radio\" | \"checkbox\" = 'checkbox'"
+ },
+ "do": [
+  "Use `BaseChip.Group multiple` for filters that combine.",
+  "Keep chip labels to one or two words."
+ ],
+ "dont": [
+  "Do not use chips as form fields with a Save button; use BaseCheckbox."
+ ],
+ "examples": [
+  {
+   "title": "Filters",
+   "code": [
+    "import { BaseChip, BaseGroup } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseChip.Group multiple defaultValue={['open', 'disputed']}>",
+    "      <BaseGroup gap=\"xs\">",
+    "        <BaseChip value=\"open\" variant=\"light\">Open</BaseChip>",
+    "        <BaseChip value=\"disputed\" variant=\"light\">Disputed</BaseChip>",
+    "        <BaseChip value=\"paid\" variant=\"light\">Paid</BaseChip>",
+    "        <BaseChip value=\"void\" variant=\"light\">Void</BaseChip>",
+    "      </BaseGroup>",
+    "    </BaseChip.Group>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

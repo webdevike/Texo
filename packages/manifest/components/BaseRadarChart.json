@@ -1,0 +1,58 @@
+{
+ "name": "BaseRadarChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Scores on five to eight criteria as a polygon, for comparing two suppliers or vendors side by side.",
+ "props": {
+  "data": "Record<string, any>[] (required)",
+  "dataKey": "string (required)",
+  "series": "RadarChartSeries[] (required)",
+  "accessibilityLayer": "boolean",
+  "children": "React.ReactNode",
+  "gridColor": "MantineColor",
+  "textColor": "MantineColor",
+  "tooltipAnimationDuration": "number = 0",
+  "withDots": "boolean = false",
+  "withLegend": "boolean = false",
+  "withPolarAngleAxis": "boolean = true",
+  "withPolarGrid": "boolean = true.",
+  "withPolarRadiusAxis": "boolean = false",
+  "withTooltip": "boolean = false"
+ },
+ "do": [
+  "Score every criterion on the same 0 to 100 scale.",
+  "Compare at most three series, with `opacity` around 0.2 and `withLegend`."
+ ],
+ "examples": [
+  {
+   "title": "'Supplier scorecard'",
+   "code": [
+    "import { BaseRadarChart, useTexoChartColors } from '@texo/ui';",
+    "",
+    "const supplierScores = [",
+    "  { metric: 'Price', quickFill: 62, petroPoint: 84 },",
+    "  { metric: 'Reliability', quickFill: 91, petroPoint: 73 },",
+    "  { metric: 'Coverage', quickFill: 88, petroPoint: 65 },",
+    "  { metric: 'Payment terms', quickFill: 70, petroPoint: 80 },",
+    "  { metric: 'Invoice accuracy', quickFill: 58, petroPoint: 92 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BaseRadarChart",
+    "      h={280}",
+    "      data={supplierScores}",
+    "      dataKey=\"metric\"",
+    "      withLegend",
+    "      series={[",
+    "        { name: 'quickFill', label: 'QuickFill', color: colors[0], opacity: 0.2 },",
+    "        { name: 'petroPoint', label: 'PetroPoint', color: colors[1], opacity: 0.2 },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

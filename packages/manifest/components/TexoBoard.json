@@ -1,0 +1,73 @@
+{
+ "name": "TexoBoard",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A kanban board over one status field: one column per status with its cards and count, drag a card to change its status.",
+ "props": {
+  "columns": "readonly TexoBoardColumn<T>[] (required)",
+  "onMove": "(cardId: string, column: string) => void (required)",
+  "renderCard": "(card: T) => ReactNode (required)",
+  "onOpen": "(card: T) => void"
+ },
+ "do": [
+  "Build columns from your records (one per status option) and update the record in `onMove(cardId, columnId)`.",
+  "Keep cards to two or three lines: an id or title, the customer, one formatted number.",
+  "Give the board a container with a fixed `h`; columns scroll inside it."
+ ],
+ "dont": [
+  "Do not use it for more than about six statuses; use `TexoTableView` with a status filter."
+ ],
+ "examples": [
+  {
+   "title": "'Order pipeline'",
+   "code": [
+    "import { BaseBox, BaseGroup, BaseStack, BaseText, TexoBoard, formatTexoValue, useBaseListState } from '@texo/ui';",
+    "",
+    "const orders = [",
+    "  { id: 'ORD-4821', customer: 'Harbor Logistics', amount: 4280, status: 'quoted' },",
+    "  { id: 'ORD-4822', customer: 'Bayside Grocers', amount: 1960, status: 'quoted' },",
+    "  { id: 'ORD-4815', customer: 'Northline Builders', amount: 7340, status: 'dispatched' },",
+    "  { id: 'ORD-4809', customer: 'Cedar Farms', amount: 2510, status: 'delivered' },",
+    "  { id: 'ORD-4811', customer: 'Metro Hardware', amount: 3890, status: 'delivered' },",
+    "];",
+    "const orderStages = [",
+    "  { id: 'quoted', label: 'Quoted' },",
+    "  { id: 'dispatched', label: 'Dispatched' },",
+    "  { id: 'delivered', label: 'Delivered' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [items, handlers] = useBaseListState(orders);",
+    "  return (",
+    "    <BaseBox h={300}>",
+    "      <TexoBoard",
+    "        columns={orderStages.map((stage) => {",
+    "          const cards = items.filter((order) => order.status === stage.id);",
+    "          return { ...stage, cards, total: cards.length };",
+    "        })}",
+    "        onMove={(cardId, column) => handlers.applyWhere((order) => order.id === cardId, (order) => ({ ...order, status: column }))}",
+    "        renderCard={(order) => (",
+    "          <BaseStack gap=\"2xs\">",
+    "            <BaseGroup justify=\"space-between\" gap=\"xs\">",
+    "              <BaseText size=\"sm\" fw={600}>{order.customer}</BaseText>",
+    "              <BaseText size=\"sm\">{formatTexoValue(order.amount, 'currency', { digits: 0 })}</BaseText>",
+    "            </BaseGroup>",
+    "            <BaseText size=\"xs\" c=\"dimmed\">{order.id}</BaseText>",
+    "          </BaseStack>",
+    "        )}",
+    "      />",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoBoardColumn": {
+   "id": "string (required)",
+   "label": "string (required)",
+   "cards": "readonly T[] (required)",
+   "total": "number (required)"
+  }
+ }
+}

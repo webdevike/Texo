@@ -1,0 +1,45 @@
+{
+ "name": "BaseWaffleChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "A 10 by 10 grid of cells where each cell is one percent, for making a share feel concrete.",
+ "props": {
+  "data": "WaffleChartCell[] (required)",
+  "cellRadius": "number = 0",
+  "columns": "number = 10",
+  "emptyColor": "MantineColor",
+  "fillDirection": "\"left-to-right\" | \"right-to-left\" | \"top-to-bottom\" | \"bottom-to-top\" = 'left-to-right'",
+  "gap": "number = 2",
+  "legendPosition": "\"left\" | \"right\" | \"top\" | \"bottom\" = 'bottom'",
+  "rows": "number = 10",
+  "size": "number",
+  "total": "number",
+  "withLegend": "boolean = true",
+  "withTooltip": "boolean = false"
+ },
+ "do": [
+  "Make values add up to 100 (or set `total`) and keep two or three segments.",
+  "Keep the legend on so segments have names."
+ ],
+ "examples": [
+  {
+   "title": "'Fill-up pricing'",
+   "code": [
+    "import { BaseWaffleChart } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseWaffleChart",
+    "      data={[",
+    "        { name: 'Fair price', value: 64, color: 'teal.6' },",
+    "        { name: 'Overpaid', value: 36, color: 'red.6' },",
+    "      ]}",
+    "      size={200}",
+    "      cellRadius={2}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

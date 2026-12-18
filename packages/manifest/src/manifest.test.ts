@@ -1,41 +1,51 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { lintSource } from '@texo/eslint-plugin';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-interface Entry {
+interface Detail {
   name: string;
   summary: string;
   props?: Record<string, string>;
-  examples: { title: string; code: string }[];
+  examples: { title: string; code: string[] }[];
+  related?: Detail[];
 }
-let manifest: { components: Entry[] };
+let index: { components: Record<string, string[]> };
+let details: Detail[];
+const dir = new URL('..', import.meta.url);
 
 beforeAll(() => {
   // Regenerate from source; --check fails when a component export has no docs.
-  execFileSync('bun', ['src/generate.ts', ...(process.env.TEXO_DOCS_PARTIAL ? [] : ['--check'])], { cwd: new URL('..', import.meta.url).pathname, stdio: 'pipe' });
-  manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+  execFileSync('bun', ['src/generate.ts', ...(process.env.TEXO_DOCS_PARTIAL ? [] : ['--check'])], { cwd: dir.pathname, stdio: 'pipe' });
+  index = JSON.parse(readFileSync(new URL('manifest.json', dir), 'utf8'));
+  details = readdirSync(new URL('components', dir))
+    .filter((f) => f !== 'hooks.json')
+    .flatMap((f) => {
+      const detail: Detail = JSON.parse(readFileSync(new URL(`components/${f}`, dir), 'utf8'));
+      return [detail, ...(detail.related ?? [])];
+    });
 }, 120_000);
 
-describe('manifest.json', () => {
-  it('documents every entry with a summary and at least one example', () => {
-    for (const entry of manifest.components) {
-      expect(entry.summary, entry.name).toBeTruthy();
-      expect(entry.examples.length, entry.name).toBeGreaterThan(0);
+describe('manifest', () => {
+  it('lists every component in the index and has a detail file for each one', () => {
+    const listed = Object.values(index.components).flat().map((line) => line.split(':')[0]);
+    expect(listed.sort()).toEqual(details.map((d) => d.name).sort());
+    for (const d of details) {
+      expect(d.summary, d.name).toBeTruthy();
+      expect(d.examples.length, d.name).toBeGreaterThan(0);
     }
   });
 
-  it('stays small enough for an agent to read (about 100k tokens)', () => {
-    const bytes = readFileSync(new URL('../manifest.json', import.meta.url)).byteLength;
-    expect(bytes).toBeLessThan(450_000);
+  it('keeps the index an agent always reads near 10k tokens', () => {
+    expect(readFileSync(new URL('manifest.json', dir)).byteLength).toBeLessThan(40_000);
   });
 
   it('every example passes the Texo guardrails, so agents copy compliant code', async () => {
     const failures: string[] = [];
-    for (const entry of manifest.components) {
-      for (const example of entry.examples) {
-        const result = await lintSource(example.code, `${entry.name}.tsx`, { api: [] });
-        if (!result.ok) failures.push(`${entry.name} / ${example.title}: ${result.messages.map((m) => `${m.ruleId} ${m.message}`).join('; ')}`);
+    for (const d of details) {
+      for (const example of d.examples) {
+        const result = await lintSource(example.code.join('\n'), `${d.name}.tsx`, { api: [] });
+        if (!result.ok) failures.push(`${d.name} / ${example.title}: ${result.messages.map((m) => `${m.ruleId} ${m.message}`).join('; ')}`);
       }
     }
     expect(failures).toEqual([]);

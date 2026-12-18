@@ -1,0 +1,63 @@
+{
+ "name": "BaseSplitter",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Resizable panes separated by draggable handles, for a list next to a detail view or an editor next to a preview.",
+ "props": {
+  "children": "React.ReactNode",
+  "handleColor": "MantineColor",
+  "handleIcon": "React.ReactNode",
+  "lineSize": "number | string = 2",
+  "onCollapseChange": "(panelIndex: number, collapsed: boolean) => void",
+  "onResizeEnd": "(handleIndex: number, sizes: SplitterPaneSize[]) => void",
+  "onResizeStart": "(handleIndex: number) => void",
+  "onSizeChange": "(sizes: SplitterPaneSize[]) => void",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "redistribute": "'nearest' | 'equal' | UseSplitterRedistributeFn",
+  "resetOnDoubleClick": "boolean = true",
+  "shiftStep": "SplitterStep = 10",
+  "sizes": "SplitterPaneSize[]",
+  "splitterRef": "React.RefObject<UseSplitterReturnValue | null>",
+  "step": "SplitterStep = 1",
+  "withHandle": "boolean = true"
+ },
+ "do": [
+  "Give the splitter a fixed `h` and each `BaseSplitter.Pane` a `defaultSize` plus `min` so a pane never collapses to nothing.",
+  "For a plain list and detail page, try TexoListDetail first."
+ ],
+ "examples": [
+  {
+   "title": "'Trucks and detail'",
+   "code": [
+    "import { BaseSplitter, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "const trucks = [",
+    "  { id: 'T-01', driver: 'Maria Lopez', route: 'Fresno to Bakersfield', status: 'On route' },",
+    "  { id: 'T-03', driver: 'Dev Patel', route: 'Stockton yard', status: 'Loading' },",
+    "  { id: 'T-05', driver: 'Sam Okafor', route: 'Modesto to Merced', status: 'On route' },",
+    "  { id: 'T-07', driver: 'Lena Brandt', route: 'Visalia depot', status: 'Idle' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseSplitter h={200}>",
+    "      <BaseSplitter.Pane defaultSize=\"40%\" min=\"25%\">",
+    "        <BaseStack gap=\"xs\" p=\"sm\">",
+    "          {trucks.map((truck) => (",
+    "            <BaseText key={truck.id} size=\"sm\">{truck.id}, {truck.driver}</BaseText>",
+    "          ))}",
+    "        </BaseStack>",
+    "      </BaseSplitter.Pane>",
+    "      <BaseSplitter.Pane defaultSize=\"60%\" min=\"30%\">",
+    "        <BaseStack gap=\"2xs\" p=\"sm\">",
+    "          <BaseText fw={600}>T-01, Maria Lopez</BaseText>",
+    "          <BaseText size=\"sm\" c=\"dimmed\">On route, Fresno to Bakersfield. ETA 3:40 PM.</BaseText>",
+    "        </BaseStack>",
+    "      </BaseSplitter.Pane>",
+    "    </BaseSplitter>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

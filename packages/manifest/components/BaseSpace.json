@@ -1,0 +1,32 @@
+{
+ "name": "BaseSpace",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "An empty spacer of a token height or width, for the rare gap that a parent `gap` cannot express.",
+ "props": {},
+ "do": [
+  "Prefer `gap` on the parent BaseStack or BaseGroup; use BaseSpace only between inline or legacy content.",
+  "Use tokens: `h=\"md\"`, `w=\"sm\"`."
+ ],
+ "dont": [
+  "Do not chain several spacers to push content around."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseBox, BaseSpace, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBox>",
+    "      <BaseText size=\"sm\">Fuel card ending 4417 was declined at QuickFill, Fresno.</BaseText>",
+    "      <BaseSpace h=\"sm\" />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">The driver paid with a backup card. No action needed.</BaseText>",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

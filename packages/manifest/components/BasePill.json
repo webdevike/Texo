@@ -1,0 +1,41 @@
+{
+ "name": "BasePill",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A small removable token for a selected value, used inside BasePillsInput or to list active filters.",
+ "props": {
+  "disabled": "boolean",
+  "onRemove": "() => void",
+  "radius": "MantineRadius = 'xl'",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'sm'",
+  "withRemoveButton": "boolean = false"
+ },
+ "do": [
+  "Set `withRemoveButton` and `onRemove` when the value can be dropped.",
+  "Group pills with `BasePill.Group`."
+ ],
+ "dont": [
+  "Do not use pills for status; use BaseBadge."
+ ],
+ "examples": [
+  {
+   "title": "ActiveFilters",
+   "code": [
+    "import { BasePill, useBaseListState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [filters, handlers] = useBaseListState(['Supplier: QuickFill', 'Truck: T-03', 'Overpaid only']);",
+    "  return (",
+    "    <BasePill.Group>",
+    "      {filters.map((filter, index) => (",
+    "        <BasePill key={filter} withRemoveButton onRemove={() => handlers.remove(index)}>",
+    "          {filter}",
+    "        </BasePill>",
+    "      ))}",
+    "    </BasePill.Group>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

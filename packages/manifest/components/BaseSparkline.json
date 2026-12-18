@@ -1,0 +1,53 @@
+{
+ "name": "BaseSparkline",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "A tiny axis-free trend line beside a number, to show direction at a glance in a row or stat.",
+ "props": {
+  "data": "(number | null)[] (required)",
+  "color": "MantineColor = theme.primaryColor",
+  "connectNulls": "boolean = true",
+  "curveType": "\"bump\" | \"linear\" | \"natural\" | \"monotone\" | \"step\" | \"stepBefore\" | \"stepAfter\" = 'linear'",
+  "fillOpacity": "number = 0.6",
+  "strokeWidth": "number = 2",
+  "trendColors": "SparklineTrendColors",
+  "withGradient": "boolean = true"
+ },
+ "do": [
+  "Give it a fixed `w` and `h` and put the current value next to it.",
+  "For costs use `trendColors={{ positive: \"red\", negative: \"teal\" }}` so a rise reads as bad news."
+ ],
+ "dont": [
+  "Do not use it where the reader needs exact values; use a line chart with axes."
+ ],
+ "examples": [
+  {
+   "title": "'Cost per mile'",
+   "code": [
+    "import { BaseGroup, BaseSparkline, BaseStack, BaseText, formatTexoValue } from '@texo/ui';",
+    "import { IconGasStation } from '@tabler/icons-react';",
+    "",
+    "const weeklyCostPerMile = [0.61, 0.63, 0.6, 0.66, 0.68, 0.65, 0.71, 0.73];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"md\">",
+    "      <IconGasStation size={18} />",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Fuel cost per mile, last 8 weeks</BaseText>",
+    "        <BaseText fw={600}>{formatTexoValue(0.73, 'currency')}</BaseText>",
+    "      </BaseStack>",
+    "      <BaseSparkline",
+    "        w={160}",
+    "        h={48}",
+    "        data={weeklyCostPerMile}",
+    "        curveType=\"monotone\"",
+    "        trendColors={{ positive: 'red.6', negative: 'teal.6' }}",
+    "      />",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

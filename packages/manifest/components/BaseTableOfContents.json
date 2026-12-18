@@ -1,0 +1,59 @@
+{
+ "name": "BaseTableOfContents",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "A list of links to the headings of a long document that tracks the one in view, for policies, reports and help pages.",
+ "props": {
+  "color": "MantineColor = theme.primaryColor",
+  "depthOffset": "number | string",
+  "initialData": "InitialTableOfContentsData[]",
+  "minDepthToOffset": "number",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "reinitializeRef": "React.RefObject<() => void>",
+  "scrollSpyOptions": "UseScrollSpyOptions",
+  "size": "MantineSize | (string & {}) | number = 'md'"
+ },
+ "do": [
+  "Scope `scrollSpyOptions.selector` to the document (`#policy :is(h3, h4)`) so headings elsewhere on the page are ignored.",
+  "Use `getControlProps` to scroll to the heading and show its text.",
+  "Use `variant=\"light\"` and `size=\"sm\"`."
+ ],
+ "dont": [
+  "Do not use it for app navigation; use BaseNavLink or TexoNav."
+ ],
+ "examples": [
+  {
+   "title": "'Policy outline'",
+   "code": [
+    "import { BaseGroup, BaseStack, BaseTableOfContents, BaseText, BaseTitle } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup align=\"flex-start\" gap=\"xl\" wrap=\"nowrap\">",
+    "      <BaseTableOfContents",
+    "        w={180}",
+    "        variant=\"light\"",
+    "        color=\"primary\"",
+    "        size=\"sm\"",
+    "        radius=\"sm\"",
+    "        scrollSpyOptions={{ selector: '#fuel-policy :is(h3, h4)' }}",
+    "        getControlProps={({ data }) => ({",
+    "          onClick: () => data.getNode().scrollIntoView({ behavior: 'smooth', block: 'nearest' }),",
+    "          children: data.value,",
+    "        })}",
+    "      />",
+    "      <BaseStack id=\"fuel-policy\" gap=\"sm\" flex={1}>",
+    "        <BaseTitle order={3}>Approved suppliers</BaseTitle>",
+    "        <BaseText size=\"sm\">Fill up at QuickFill, PetroPoint or Harbor Energy where a fleet price is on file.</BaseText>",
+    "        <BaseTitle order={4}>Out of network</BaseTitle>",
+    "        <BaseText size=\"sm\">Other stations are allowed when the tank is below a quarter. Add a note.</BaseText>",
+    "        <BaseTitle order={3}>Reimbursement</BaseTitle>",
+    "        <BaseText size=\"sm\">Receipts are paid within 3 business days of upload.</BaseText>",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

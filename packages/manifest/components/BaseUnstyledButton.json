@@ -1,0 +1,40 @@
+{
+ "name": "BaseUnstyledButton",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "A button with no visual style, for making a custom block (a list row, a tile) clickable and keyboard accessible.",
+ "props": {},
+ "do": [
+  "Use it when a whole row or tile is the click target, so it gets focus and keyboard support for free.",
+  "Give it a quiet hover through the theme (`bg` on hover via a class or a parent), never a shadow or lift."
+ ],
+ "dont": [
+  "Do not use it for normal actions; BaseButton and BaseActionIcon carry the right states."
+ ],
+ "examples": [
+  {
+   "title": "'Clickable row'",
+   "code": [
+    "import { BaseGroup, BaseStack, BaseText, BaseUnstyledButton } from '@texo/ui';",
+    "import { IconTruck } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseUnstyledButton w=\"100%\" p=\"xs\" style={{ borderRadius: 'var(--mantine-radius-sm)' }}>",
+    "      <BaseGroup justify=\"space-between\" wrap=\"nowrap\">",
+    "        <BaseGroup gap=\"sm\" wrap=\"nowrap\">",
+    "          <IconTruck size={18} />",
+    "          <BaseStack gap=\"2xs\">",
+    "            <BaseText size=\"sm\" fw={600}>T-05, Sam Okafor</BaseText>",
+    "            <BaseText size=\"xs\" c=\"dimmed\">Modesto to Merced, ETA 4:10 PM</BaseText>",
+    "          </BaseStack>",
+    "        </BaseGroup>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">View</BaseText>",
+    "      </BaseGroup>",
+    "    </BaseUnstyledButton>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "name": "BaseRadialBarChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Concentric rings showing a percentage per item, for a handful of utilization or completion rates.",
+ "props": {
+  "data": "Record<string, any>[] (required)",
+  "dataKey": "string (required)",
+  "accessibilityLayer": "boolean",
+  "barSize": "number",
+  "emptyBackgroundColor": "string",
+  "endAngle": "number = -270",
+  "startAngle": "number = 90",
+  "withBackground": "boolean = true",
+  "withLabels": "boolean = false",
+  "withLegend": "boolean = false",
+  "withTooltip": "boolean = true"
+ },
+ "do": [
+  "Give each row a `color` and keep values on a 0 to 100 scale.",
+  "Turn on `withLegend` so rings have names."
+ ],
+ "dont": [
+  "Do not show more than five rings; use `BaseBarsList` for longer lists."
+ ],
+ "examples": [
+  {
+   "title": "'Truck utilization'",
+   "code": [
+    "import { BaseRadialBarChart, useTexoChartColors } from '@texo/ui';",
+    "",
+    "const truckUtilization = [",
+    "  { name: 'T-01', utilization: 92 },",
+    "  { name: 'T-03', utilization: 81 },",
+    "  { name: 'T-05', utilization: 67 },",
+    "  { name: 'T-07', utilization: 44 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BaseRadialBarChart",
+    "      h={240}",
+    "      data={truckUtilization.map((row, i) => ({ ...row, color: colors[i] }))}",
+    "      dataKey=\"utilization\"",
+    "      withLegend",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

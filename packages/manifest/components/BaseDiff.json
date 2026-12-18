@@ -1,0 +1,42 @@
+{
+ "name": "BaseDiff",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "Shows what changed between two versions of a text, such as an edited contract term, a config change or an invoice correction.",
+ "props": {
+  "currentValue": "string (required)",
+  "previousValue": "string (required)",
+  "addColor": "MantineColor",
+  "contextLines": "number",
+  "diffMethod": "\"chars\" | \"words\" | \"lines\"",
+  "expandLabel": "(hiddenCount: number) => string",
+  "mode": "\"split\" | \"unified\"",
+  "removeColor": "MantineColor",
+  "withLineNumbers": "boolean"
+ },
+ "do": [
+  "Use `mode=\"unified\"` in narrow spaces and `split` in full-width panels.",
+  "Set `contextLines` for long texts so only the changes and their neighbors show."
+ ],
+ "dont": [
+  "Do not use it for numbers in a table; show old and new values in columns."
+ ],
+ "examples": [
+  {
+   "title": "ContractTerm",
+   "code": [
+    "import { BaseDiff } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseDiff",
+    "      previousValue={'Payment due in 30 days.\\nFair margin: $0.40 per gallon.\\nLate fee: 2%.'}",
+    "      currentValue={'Payment due in 30 days.\\nFair margin: $0.35 per gallon.\\nLate fee: 1.5%.'}",
+    "      diffMethod=\"words\"",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "name": "BaseBadge",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A short label for a status or category (Paid, Overdue, In the shop) next to a record.",
+ "props": {
+  "children": "React.ReactNode",
+  "circle": "boolean",
+  "color": "MantineColor = theme.primaryColor",
+  "fullWidth": "boolean = false",
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = 'xl'",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'md'"
+ },
+ "do": [
+  "Use `variant=\"light\"` for statuses: teal or green for good, red for bad, yellow or orange for attention, gray for neutral.",
+  "Keep the text to one or two words and the same wording everywhere for the same status."
+ ],
+ "dont": [
+  "Do not use `variant=\"filled\"` red for a warning; filled badges shout and pull focus from the data.",
+  "Do not use a badge as a button."
+ ],
+ "examples": [
+  {
+   "title": "'Invoice statuses'",
+   "code": [
+    "import { BaseBadge, BaseGroup } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"xs\">",
+    "      <BaseBadge variant=\"light\" color=\"teal\">Paid</BaseBadge>",
+    "      <BaseBadge variant=\"light\" color=\"yellow\">Due soon</BaseBadge>",
+    "      <BaseBadge variant=\"light\" color=\"red\">Overdue</BaseBadge>",
+    "      <BaseBadge variant=\"light\" color=\"gray\">Draft</BaseBadge>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

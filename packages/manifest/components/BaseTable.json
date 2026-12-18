@@ -1,0 +1,71 @@
+{
+ "name": "BaseTable",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A plain HTML table with theme styles, for small fixed grids (a spec sheet, a price breakdown) inside another block.",
+ "props": {
+  "borderColor": "MantineColor",
+  "captionSide": "\"top\" | \"bottom\" = bottom",
+  "data": "TableData",
+  "highlightOnHover": "boolean = false",
+  "highlightOnHoverColor": "MantineColor",
+  "horizontalSpacing": "MantineSpacing = xs",
+  "layout": "\"fixed\" | \"-moz-initial\" | \"inherit\" | \"initial\" | \"revert\" | \"revert-layer\" | \"unset\" | \"auto\" = auto",
+  "stickyHeader": "boolean = false",
+  "stickyHeaderOffset": "number | string = 0",
+  "striped": "boolean | 'odd' | 'even' = false",
+  "stripedColor": "MantineColor",
+  "tabularNums": "boolean = false",
+  "verticalSpacing": "MantineSpacing = xs",
+  "withColumnBorders": "boolean = false",
+  "withRowBorders": "boolean = true",
+  "withTableBorder": "boolean = false"
+ },
+ "do": [
+  "For any list of records the user scans, sorts or filters, use `TexoTableView` instead.",
+  "Right-align numeric columns with `ta=\"right\"` on both the header and the cells."
+ ],
+ "dont": [
+  "Do not hand-build record lists, search or pagination on `BaseTable`; `TexoTableView` already does it."
+ ],
+ "examples": [
+  {
+   "title": "'Truck specs'",
+   "code": [
+    "import { BaseTable, formatTexoValue } from '@texo/ui';",
+    "",
+    "const truckSpecs = [",
+    "  { truck: 'T-01', model: 'Freightliner Cascadia', year: 2022, mpg: 7.4 },",
+    "  { truck: 'T-03', model: 'Kenworth T680', year: 2021, mpg: 6.9 },",
+    "  { truck: 'T-05', model: 'Volvo VNL 760', year: 2023, mpg: 7.8 },",
+    "  { truck: 'T-07', model: 'Peterbilt 579', year: 2020, mpg: 6.4 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseTable highlightOnHover>",
+    "      <BaseTable.Thead>",
+    "        <BaseTable.Tr>",
+    "          <BaseTable.Th>Truck</BaseTable.Th>",
+    "          <BaseTable.Th>Model</BaseTable.Th>",
+    "          <BaseTable.Th ta=\"right\">Year</BaseTable.Th>",
+    "          <BaseTable.Th ta=\"right\">Fuel economy</BaseTable.Th>",
+    "        </BaseTable.Tr>",
+    "      </BaseTable.Thead>",
+    "      <BaseTable.Tbody>",
+    "        {truckSpecs.map((row) => (",
+    "          <BaseTable.Tr key={row.truck}>",
+    "            <BaseTable.Td>{row.truck}</BaseTable.Td>",
+    "            <BaseTable.Td>{row.model}</BaseTable.Td>",
+    "            <BaseTable.Td ta=\"right\">{row.year}</BaseTable.Td>",
+    "            <BaseTable.Td ta=\"right\">{formatTexoValue(row.mpg, 'number', { digits: 1 })} mpg</BaseTable.Td>",
+    "          </BaseTable.Tr>",
+    "        ))}",
+    "      </BaseTable.Tbody>",
+    "    </BaseTable>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

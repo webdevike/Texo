@@ -1,0 +1,62 @@
+{
+ "name": "BaseColorInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A text field with a color dropdown, for a customer-chosen color such as a brand color on invoices or a route color on a map.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "closeOnColorSwatchClick": "boolean = false",
+  "defaultValue": "string",
+  "disallowInput": "boolean",
+  "eyeDropperIcon": "React.ReactNode",
+  "fixOnBlur": "boolean = true",
+  "format": "\"hex\" | \"hexa\" | \"rgba\" | \"rgb\" | \"hsl\" | \"hsla\" = 'hex'",
+  "fullWidth": "boolean = false",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "onChange": "(value: string) => void",
+  "onChangeEnd": "(value: string) => void",
+  "pointer": "boolean = false",
+  "swatches": "string[]",
+  "swatchesPerRow": "number = 7",
+  "value": "string",
+  "withEyeDropper": "boolean = true",
+  "withPicker": "boolean = true",
+  "withPreview": "boolean = true"
+ },
+ "do": [
+  "Store the color as data (`format=\"hex\"`) and use it only for that customer content.",
+  "Explain where the color shows up in `description`."
+ ],
+ "dont": [
+  "Do not use it to restyle the app; theme changes go through tokens."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseColorInput } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseColorInput",
+    "      label=\"Invoice accent color\"",
+    "      description=\"Used for the header bar on PDF invoices sent to customers\"",
+    "      format=\"hex\"",
+    "      defaultValue=\"#1c7ed6\"",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

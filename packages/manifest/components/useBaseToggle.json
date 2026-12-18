@@ -1,0 +1,31 @@
+{
+ "name": "useBaseToggle",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "Cycles through a fixed list of values (list or chart, ascending or descending) with one `toggle` call.",
+ "signature": "<T = boolean>(options?: readonly T[]) => UseToggleReturnValue<T>",
+ "do": [
+  "Pass the options as a tuple; `toggle()` moves to the next, `toggle(value)` jumps to one."
+ ],
+ "dont": [
+  "Do not use it for plain open and closed; use `useBaseDisclosure`."
+ ],
+ "examples": [
+  {
+   "title": "View",
+   "code": [
+    "import { BaseGroup, BaseSegmentedControl, BaseText, useBaseToggle } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [view, toggle] = useBaseToggle(['List', 'Chart']);",
+    "  return (",
+    "    <BaseGroup justify=\"space-between\">",
+    "      <BaseText size=\"sm\">Showing fill-ups as a {view.toLowerCase()}</BaseText>",
+    "      <BaseSegmentedControl size=\"xs\" data={['List', 'Chart']} value={view} onChange={(value) => toggle(value)} />",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

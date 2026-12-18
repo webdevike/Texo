@@ -1,0 +1,36 @@
+{
+ "name": "useBaseDisclosure",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "A boolean with `open`, `close` and `toggle` handlers, the standard state for modals, drawers, popovers and show-more sections.",
+ "signature": "(initialState?: boolean, options?: UseDisclosureOptions) => UseDisclosureReturnValue",
+ "do": [
+  "Use one disclosure per overlay and pass `close` straight to its `onClose`.",
+  "Start closed (`useBaseDisclosure(false)`)."
+ ],
+ "examples": [
+  {
+   "title": "ShowMore",
+   "code": [
+    "import { BaseButton, BaseStack, BaseText, useBaseDisclosure } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [opened, { toggle }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <BaseStack gap=\"xs\" align=\"flex-start\">",
+    "      <BaseText size=\"sm\">Invoice 4821 from QuickFill, $826.20 for 212.4 gallons.</BaseText>",
+    "      {opened && (",
+    "        <BaseText size=\"sm\" c=\"dimmed\">",
+    "          Wholesale that day was $3.12/gal, so a fair total was $737.03. You overpaid $89.17.",
+    "        </BaseText>",
+    "      )}",
+    "      <BaseButton variant=\"subtle\" size=\"xs\" onClick={toggle}>",
+    "        {opened ? 'Hide calculation' : 'Show calculation'}",
+    "      </BaseButton>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

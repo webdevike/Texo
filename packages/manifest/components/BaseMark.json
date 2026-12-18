@@ -1,0 +1,31 @@
+{
+ "name": "BaseMark",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "Inline highlighted text, for marking the one word or figure in a sentence the reader must notice.",
+ "props": {
+  "color": "MantineColor = yellow"
+ },
+ "do": [
+  "Mark one short phrase per paragraph at most."
+ ],
+ "dont": [
+  "Do not mark whole sentences or use it as a status color; use a BaseBadge for status."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseMark, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseText size=\"sm\">",
+    "      T-03 paid <BaseMark>$0.42 above wholesale</BaseMark> per gallon at QuickFill this week.",
+    "    </BaseText>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

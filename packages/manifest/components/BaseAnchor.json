@@ -1,0 +1,49 @@
+{
+ "name": "BaseAnchor",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "A themed text link, for navigation inside a sentence, a record id that opens its detail, or an external document.",
+ "props": {
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "inherit": "boolean = false",
+  "inline": "boolean = false",
+  "lineClamp": "number",
+  "size": "MantineFontSize | MantineLineHeight = 'md'",
+  "textWrap": "\"wrap\" | \"nowrap\" | \"balance\" | \"pretty\" | \"stable\"",
+  "truncate": "TextTruncate",
+  "underline": "\"hover\" | \"always\" | \"never\" | \"not-hover\" = hover"
+ },
+ "do": [
+  "Link the thing itself (\"INV-2041\", \"Harbor Energy contract\"), never \"click here\".",
+  "For external links set `target=\"_blank\"` and add a 14 px external-link icon.",
+  "Keep `underline=\"hover\"` in tables and lists; use `underline=\"always\"` inside paragraphs."
+ ],
+ "dont": [
+  "Do not use an anchor for an action that changes data; use BaseButton."
+ ],
+ "examples": [
+  {
+   "title": "'Inline and external'",
+   "code": [
+    "import { BaseAnchor, BaseGroup, BaseStack, BaseText } from '@texo/ui';",
+    "import { IconExternalLink } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseText size=\"sm\">",
+    "        Overpayment flagged on <BaseAnchor href=\"#inv-2041\" underline=\"always\">INV-2041</BaseAnchor> from Harbor Energy.",
+    "      </BaseText>",
+    "      <BaseAnchor href=\"https://example.com/contracts/harbor-energy.pdf\" target=\"_blank\" size=\"sm\">",
+    "        <BaseGroup gap=\"2xs\" component=\"span\">",
+    "          Harbor Energy contract",
+    "          <IconExternalLink size={14} />",
+    "        </BaseGroup>",
+    "      </BaseAnchor>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

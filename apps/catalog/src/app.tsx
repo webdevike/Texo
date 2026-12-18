@@ -1,6 +1,5 @@
 import { IconCheck, IconLayoutGrid, IconSearch, IconX } from '@tabler/icons-react';
 import { TEXO_DOC_CATEGORIES, TEXO_DOCS, type TexoComponentDocs } from '@texo/manifest/docs';
-import manifest from '@texo/manifest/manifest.json';
 import {
   BaseBadge,
   BaseBox,
@@ -27,15 +26,18 @@ import { Component, useEffect, useState, type ReactNode } from 'react';
 
 import classes from './app.module.css';
 
+/** One `components/<Name>.json` of the manifest. */
 interface ManifestEntry {
   name: string;
   /** Prop name -> `type = default (required) - description`. */
   props?: Record<string, string>;
-  inputProps?: true;
   signature?: string;
-  examples: { title: string; code: string }[];
+  examples: { title: string; code: string[] }[];
+  /** APIs named like the component (`baseSpotlight`), documented in its file. */
+  related?: ManifestEntry[];
 }
-const entriesByName = new Map((manifest.components as ManifestEntry[]).map((e) => [e.name, e]));
+const details = import.meta.glob<ManifestEntry>(['../../../packages/manifest/components/*.json', '!**/hooks.json'], { eager: true, import: 'default' });
+const entriesByName = new Map(Object.values(details).flatMap((e) => [e, ...(e.related ?? [])]).map((e) => [e.name, e]));
 
 /** Location state: `?preset=fun&c=BaseButton` or `?preset=fun&view=all&category=Charts`. */
 interface Route {
@@ -132,7 +134,7 @@ function Rules({ docs }: { docs: TexoComponentDocs }) {
 
 function Props({ entry }: { entry: ManifestEntry }) {
   if (entry.signature) return <BaseCode block>{entry.signature}</BaseCode>;
-  const props = Object.entries({ ...(entry.inputProps ? manifest.inputProps.props : {}), ...entry.props });
+  const props = Object.entries(entry.props ?? {});
   if (!props.length) return null;
   return (
     <BaseTable.ScrollContainer minWidth="40rem">
@@ -186,7 +188,7 @@ function ComponentPage({ docs }: { docs: TexoComponentDocs }) {
           <BaseTitle order={4}>Example code</BaseTitle>
           {entry.examples.map((example) => (
             <BaseSpoiler key={example.title} maxHeight={160} showLabel="Show all" hideLabel="Show less">
-              <BaseCode block>{example.code}</BaseCode>
+              <BaseCode block>{example.code.join('\n')}</BaseCode>
             </BaseSpoiler>
           ))}
         </BaseStack>

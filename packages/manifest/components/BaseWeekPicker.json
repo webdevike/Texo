@@ -1,0 +1,67 @@
+{
+ "name": "BaseWeekPicker",
+ "kind": "component",
+ "category": "Dates and time",
+ "summary": "An inline calendar that selects whole weeks, for a schedule panel.",
+ "props": {
+  "allowDeselect": "Type extends 'default' ? boolean : never",
+  "allowSingleDateInRange": "Type extends 'range' ? boolean : never",
+  "columnsToScroll": "number",
+  "date": "DateStringValue | Date",
+  "defaultDate": "DateStringValue | Date",
+  "defaultLevel": "\"month\" | \"year\" | \"decade\"",
+  "defaultValue": "DatePickerValue<Type>",
+  "enableKeyboardNavigation": "boolean",
+  "excludeDate": "(date: DateStringValue) => boolean",
+  "firstDayOfWeek": "0 | 2 | 1 | 3 | 4 | 5 | 6 = 1 – Monday",
+  "fullWidth": "boolean = false",
+  "headerControlsOrder": "('previous' | 'next' | 'level')[] = ['previous', 'level', 'next']",
+  "hideOutsideDates": "boolean = false",
+  "hideWeekdays": "boolean = false",
+  "highlightToday": "boolean = false",
+  "level": "\"month\" | \"year\" | \"decade\"",
+  "locale": "string",
+  "maxDate": "DateStringValue | Date",
+  "maxLevel": "\"month\" | \"year\" | \"decade\" = 'decade'",
+  "minDate": "DateStringValue | Date",
+  "numberOfColumns": "number = 1",
+  "onChange": "(value: DatePickerValue<Type, DateStringValue>) => void",
+  "onDateChange": "(date: DateStringValue) => void",
+  "onLevelChange": "(level: CalendarLevel) => void",
+  "onMonthMouseEnter": "(event: React.MouseEvent<HTMLButtonElement>, date: DateStringValue) => void",
+  "onMonthSelect": "(date: DateStringValue) => void",
+  "onNextDecade": "(date: DateStringValue) => void",
+  "onNextMonth": "(date: DateStringValue) => void",
+  "onNextYear": "(date: DateStringValue) => void",
+  "onPreviousDecade": "(date: DateStringValue) => void",
+  "onPreviousMonth": "(date: DateStringValue) => void",
+  "onPreviousYear": "(date: DateStringValue) => void",
+  "onYearMouseEnter": "(event: React.MouseEvent<HTMLButtonElement>, date: DateStringValue) => void",
+  "onYearSelect": "(date: DateStringValue) => void",
+  "presets": "WeekPickerPreset<Type>[]",
+  "renderDay": "RenderDay",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+  "type": "\"default\" | \"multiple\" | \"range\"",
+  "value": "DatePickerValue<Type>",
+  "weekdayFormat": "DateLabelFormat = 'dd'",
+  "weekendDays": "DayOfWeek[]",
+  "withCellSpacing": "boolean = true",
+  "withNativeLevelSelect": "boolean = false",
+  "yearsSelectRange": "[number, number]"
+ },
+ "do": [
+  "Set `defaultDate` to the month of the current week."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseWeekPicker } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseWeekPicker defaultDate=\"2026-12-01\" defaultValue=\"2026-12-14\" />;",
+    "}"
+   ]
+  }
+ ]
+}

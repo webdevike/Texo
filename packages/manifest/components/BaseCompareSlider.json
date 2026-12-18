@@ -1,0 +1,57 @@
+{
+ "name": "BaseCompareSlider",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "Two layers with a draggable divider, for before and after comparisons (a redesigned invoice, a damage photo, an optimized route).",
+ "props": {
+  "after": "React.ReactNode",
+  "before": "React.ReactNode",
+  "changePositionOnHover": "boolean = false",
+  "defaultPosition": "number = 50",
+  "disabled": "boolean",
+  "handle": "React.ReactNode",
+  "keyboardStep": "number = 5",
+  "onPositionChange": "(position: number) => void",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "position": "number",
+  "transition": "boolean | number = false",
+  "withHandle": "boolean = true"
+ },
+ "do": [
+  "Give both sides the same size and say which side is which inside each layer.",
+  "Set a fixed `h` so the comparison never collapses."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseBox, BaseCompareSlider, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseCompareSlider",
+    "      h={180}",
+    "      defaultPosition={50}",
+    "      before={",
+    "        <BaseBox h=\"100%\" p=\"md\" bg=\"var(--mantine-color-default-hover)\">",
+    "          <BaseStack gap=\"2xs\">",
+    "            <BaseText fw={600} fz=\"sm\">Before</BaseText>",
+    "            <BaseText fz=\"sm\">Route 12: 14 stops, 212 miles</BaseText>",
+    "          </BaseStack>",
+    "        </BaseBox>",
+    "      }",
+    "      after={",
+    "        <BaseBox h=\"100%\" p=\"md\" bg=\"var(--mantine-primary-color-light)\">",
+    "          <BaseStack gap=\"2xs\" align=\"flex-end\">",
+    "            <BaseText fw={600} fz=\"sm\">After</BaseText>",
+    "            <BaseText fz=\"sm\">Route 12: 14 stops, 168 miles</BaseText>",
+    "          </BaseStack>",
+    "        </BaseBox>",
+    "      }",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

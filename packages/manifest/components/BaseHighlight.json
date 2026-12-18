@@ -1,0 +1,49 @@
+{
+ "name": "BaseHighlight",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "Text with matching substrings highlighted, for showing why a search result matched the query.",
+ "props": {
+  "children": "string (required)",
+  "highlight": "string | string[] | HighlightTerm[] (required)",
+  "accentInsensitive": "boolean = true",
+  "caseInsensitive": "boolean = true",
+  "color": "MantineColor | string = 'yellow'",
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "highlightStyles": "React.CSSProperties | ((theme: MantineTheme) => React.CSSProperties)",
+  "inherit": "boolean = false",
+  "inline": "boolean = false",
+  "lineClamp": "number",
+  "size": "MantineFontSize | MantineLineHeight = 'md'",
+  "span": "boolean",
+  "textWrap": "\"wrap\" | \"nowrap\" | \"balance\" | \"pretty\" | \"stable\"",
+  "truncate": "TextTruncate",
+  "wholeWord": "boolean = false"
+ },
+ "do": [
+  "Pass the user's search string as `highlight`; matching is case-insensitive.",
+  "Use it in search results and filtered lists, not in static copy."
+ ],
+ "dont": [
+  "Do not use it for emphasis in normal text; use BaseMark or `fw`."
+ ],
+ "examples": [
+  {
+   "title": "'Search result'",
+   "code": [
+    "import { BaseHighlight, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"2xs\">",
+    "      <BaseHighlight highlight=\"quickfill\" size=\"sm\" fw={500}>",
+    "        QuickFill, 1820 Blackstone Ave, Fresno",
+    "      </BaseHighlight>",
+    "      <BaseText size=\"xs\" c=\"dimmed\">14 fill-ups in December</BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -5,15 +5,10 @@
  * (example bodies copied verbatim with the imports and sample data they use); tokens and presets
  * from @texo/tokens. Run: `pnpm --filter @texo/manifest generate`.
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import ts from 'typescript';
-import {
-  TEXO_FONT_STACKS,
-  TEXO_PRESET_DEFINITIONS,
-  TEXO_TOKEN_DOCS,
-  TEXO_TOKEN_VALUES,
-} from '@texo/tokens';
+import { TEXO_PRESET_DEFINITIONS, TEXO_TOKEN_VALUES } from '@texo/tokens';
 
 import { TEXO_AGENT_RULES, TEXO_ALLOWED_IMPORTS, TEXO_NOT_DOCUMENTED } from './rules';
 
@@ -264,10 +259,10 @@ const hooks = [...uiExports.keys()]
   .sort()
   .map((name) => ({ name, signature: signatureOf(name) }));
 
-/** Exported Texo types that documented props mention (`TexoTableViewColumn`, `TexoFormat`), so agents see their shape. */
-function referencedTypes() {
+/** Exported Texo types that `texts` mention (`TexoTableViewColumn`, `TexoFormat`), transitively, so agents see their shape. */
+function referencedTypes(texts: string[]) {
   const out: Record<string, ManifestProps | string> = {};
-  const pending = entries.flatMap((e) => [...Object.values(e.props ?? {}), e.signature ?? '']);
+  const pending = [...texts];
   while (pending.length) {
     for (const [name] of pending.pop()!.matchAll(/\bTexo[A-Z]\w*/g)) {
       if (name in out || documented.has(name) || !uiExports.has(name)) continue;
@@ -293,47 +288,89 @@ function referencedTypes() {
   return out;
 }
 
+// ---- output ----------------------------------------------------------------------------------
+// Two levels, so a change request pays only for what it uses: manifest.json is the index an agent
+// always reads (rules, tokens, every component with its purpose and key props); components/<Name>.json
+// holds one component's full props, do/don't, complete examples and the Texo types they mention.
 const pkg = JSON.parse(readFileSync(join(uiDir, 'package.json'), 'utf8')) as { version: string };
-const manifest = {
-  $schema: 'https://github.com/webdevike/Texo/packages/manifest/README.md',
+const inputProps = Object.fromEntries(Object.entries(propsOf('BaseTextInput') ?? {}).filter(([name]) => INPUT_PROPS.includes(name)));
+
+// File names must differ in more than case (macOS): an API named like a component
+// (`baseSpotlight` / `BaseSpotlight`) is documented inside that component's file, under `related`.
+const componentFile = new Map(entries.filter((e) => e.kind === 'component').map((e) => [e.name.toLowerCase(), e.name]));
+const fileOf = (entry: ManifestEntry) => (entry.kind === 'component' ? entry.name : componentFile.get(entry.name.toLowerCase()) ?? entry.name);
+
+/** Required props, then the props the examples set (`size=`), in order of use: what a first draft needs. */
+function keyProps(entry: ManifestEntry): string[] {
+  const names = Object.keys({ ...entry.props, ...(entry.inputProps ? inputProps : {}) });
+  const required = names.filter((n) => entry.props?.[n]?.includes('(required)'));
+  const code = entry.examples.map((e) => e.code).join('\n');
+  const used = names
+    .map((n) => [n, code.search(new RegExp(`\\s${n}[=\\s/>]`))] as const)
+    .filter(([n, at]) => at >= 0 && !required.includes(n))
+    .sort((a, b) => a[1] - b[1])
+    .map(([n]) => n);
+  return [...required, ...used].slice(0, 4);
+}
+
+const index = {
   name: '@texo/ui',
   version: pkg.version,
   about:
-    'Texo is the component system an AI composes business app pages from. Read `rules` first, then pick components by category; examples are complete files. Everything here imports from `@texo/ui`. `Base*` components are Mantine\'s under a `Base` prefix (BaseButton = Mantine Button) with Mantine\'s props; `props` lists each one as `type = default (required) - description`, leaving out styling plumbing. Components with `"inputProps": true` also take `inputProps`.',
+    'Texo is the component system an AI composes business app pages from. Read `rules`, pick components from `components` (by category: "Name: purpose [key props]"), then read `components/<Name>.json` next to this file for each one you use: full props (`type = default (required) - description`), do/don\'t, a complete example file and the Texo types it needs. Hook signatures: `components/hooks.json`. Everything imports from `@texo/ui`; `Base*` is Mantine under a `Base` prefix (BaseButton = Mantine Button) with Mantine\'s props.',
   rules: TEXO_AGENT_RULES,
   imports: TEXO_ALLOWED_IMPORTS,
   tokens: {
     about:
-      'The only way to change how the app looks. A theme file is {"preset": ..., plus any tokens to override}. Layers merge by spreading. Raw colors, fonts or pixel values are refused.',
-    tokens: Object.fromEntries(
-      Object.entries(TEXO_TOKEN_VALUES).map(([key, values]) => [key, { description: TEXO_TOKEN_DOCS[key as keyof typeof TEXO_TOKEN_DOCS], values }]),
-    ),
-    presets: Object.fromEntries(
-      Object.values(TEXO_PRESET_DEFINITIONS).map((p) => [p.name, { label: p.label, description: p.description, tokens: p.tokens }]),
-    ),
-    fonts: Object.fromEntries(Object.entries(TEXO_FONT_STACKS).map(([k, v]) => [k, v.label])),
-    example: { preset: 'fun', primaryColor: 'orange', colorScheme: 'light' },
+      'The only way to change how the app looks: a theme file {"preset": ..., plus any tokens to override}, e.g. {"preset":"fun","primaryColor":"orange"}. Raw colors, fonts or pixel values are refused.',
+    presets: Object.fromEntries(Object.values(TEXO_PRESET_DEFINITIONS).map((p) => [p.name, p.description])),
+    values: TEXO_TOKEN_VALUES,
   },
-  categories: [...new Set(entries.map((e) => e.category))],
-  inputProps: {
-    about: 'Every component with "inputProps": true also takes these input wrapper props.',
-    props: Object.fromEntries(Object.entries(propsOf('BaseTextInput') ?? {}).filter(([name]) => INPUT_PROPS.includes(name))),
-  },
-  components: entries,
-  types: referencedTypes(),
-  hooks,
+  components: Object.fromEntries(
+    [...new Set(entries.map((e) => e.category))].map((category) => [
+      category,
+      entries
+        .filter((e) => e.category === category)
+        .map((e) => {
+          const props = e.kind === 'component' ? keyProps(e) : [];
+          const file = fileOf(e) === e.name ? '' : ` (in ${fileOf(e)}.json)`;
+          return `${e.name}: ${e.summary}${props.length ? ` [${props.join(', ')}]` : ''}${file}`;
+        }),
+    ]),
+  ),
+  hooks: `${hooks.length} more Mantine hooks as useBase* (useBaseDebouncedValue, useBaseLocalStorage, ...): names and signatures in components/hooks.json.`,
 };
 
-// Compact for agents (whitespace costs tokens), one component or hook per line for readable diffs.
-const lines = Object.entries(manifest).map(([key, value]) =>
-  Array.isArray(value) && typeof value[0] === 'object'
-    ? `${JSON.stringify(key)}: [\n${value.map((v) => JSON.stringify(v)).join(',\n')}\n]`
+const detailsDir = join(root, 'components');
+rmSync(detailsDir, { recursive: true, force: true });
+mkdirSync(detailsDir);
+const detailFiles = new Map<string, Record<string, unknown>>();
+for (const entry of entries) {
+  const { inputProps: shared, ...rest } = entry;
+  const detail = {
+    ...rest,
+    ...(shared ? { props: { ...inputProps, ...entry.props } } : {}),
+    // One line per array item: short lines stay readable for tools that cut long ones.
+    examples: entry.examples.map((e) => ({ title: e.title, code: e.code.split('\n') })),
+  };
+  const types = referencedTypes([...Object.values(detail.props ?? {}), entry.signature ?? '', ...entry.examples.map((e) => e.code)]);
+  const full = Object.keys(types).length ? { ...detail, types } : detail;
+  const file = fileOf(entry);
+  if (file === entry.name) detailFiles.set(file, { ...full, ...detailFiles.get(file) });
+  else detailFiles.set(file, { ...detailFiles.get(file), related: [...((detailFiles.get(file)?.related as unknown[]) ?? []), full] });
+}
+for (const [file, detail] of detailFiles) writeFileSync(join(detailsDir, `${file}.json`), JSON.stringify(detail, null, 1) + '\n');
+writeFileSync(join(detailsDir, 'hooks.json'), JSON.stringify({ hooks }, null, 1) + '\n');
+// Compact (whitespace costs tokens), one key or category per line for readable diffs.
+const lines = Object.entries(index).map(([key, value]) =>
+  key === 'components'
+    ? `"components": {\n${Object.entries(value as Record<string, string[]>).map(([c, list]) => `${JSON.stringify(c)}: [\n${list.map((l) => JSON.stringify(l)).join(',\n')}\n]`).join(',\n')}\n}`
     : `${JSON.stringify(key)}: ${JSON.stringify(value)}`,
 );
 writeFileSync(join(root, 'manifest.json'), `{\n${lines.join(',\n')}\n}\n`);
-const bytes = Buffer.byteLength(JSON.stringify(manifest));
+const bytes = Buffer.byteLength(JSON.stringify(index));
 console.log(
-  `manifest.json: ${entries.length} documented exports, ${hooks.length} more hooks, ${Math.round(bytes / 1024)} KB (~${Math.round(bytes / 4 / 1000)}k tokens)`,
+  `manifest.json: ${entries.length} documented exports, ${hooks.length} more hooks, ${Math.round(bytes / 1024)} KB (~${Math.round(bytes / 4 / 1000)}k tokens) + components/<Name>.json`,
 );
 if (undocumented.length) console.log(`undocumented components (${undocumented.length}): ${undocumented.join(', ')}`);
 if (process.argv.includes('--check') && undocumented.length) problems.push(`${undocumented.length} components have no docs`);

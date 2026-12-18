@@ -1,0 +1,74 @@
+{
+ "name": "BaseSlider",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "Pick one value on a bounded scale by dragging, for thresholds and tolerances where the exact number matters less than the position.",
+ "props": {
+  "color": "MantineColor = theme.primaryColor",
+  "defaultValue": "number",
+  "disabled": "boolean",
+  "domain": "[number, number] = [min, max]",
+  "inverted": "boolean = false",
+  "label": "React.ReactNode | ((value: number) => React.ReactNode)",
+  "labelAlwaysOn": "boolean = false",
+  "largeStep": "number = 10 × step",
+  "marks": "SliderMark[]",
+  "max": "number = 100",
+  "min": "number = 0",
+  "name": "string",
+  "onChange": "(value: number) => void",
+  "onChangeEnd": "(value: number) => void",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "precision": "number",
+  "radius": "MantineRadius = 'xl'",
+  "restrictToMarks": "boolean = false",
+  "scale": "(value: number) => number",
+  "showLabelOnHover": "boolean = true",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "startPointValue": "number",
+  "step": "number = 1",
+  "thumbChildren": "React.ReactNode",
+  "thumbLabel": "string",
+  "thumbSize": "number | string",
+  "thumbValueText": "string | ((value: number) => string)",
+  "value": "number"
+ },
+ "do": [
+  "Label the field with text above it and show the current value in the label.",
+  "Add `marks` at meaningful stops and set `step` to the precision the business needs.",
+  "Format the thumb label with `label={(value) => ...}`."
+ ],
+ "dont": [
+  "Do not use it when users must type an exact amount; use BaseNumberInput."
+ ],
+ "examples": [
+  {
+   "title": "Threshold",
+   "code": [
+    "import { BaseSlider, BaseStack, BaseText, useBaseInputState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [value, setValue] = useBaseInputState(25);",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={500} fz=\"sm\">Overcharge alert: ${value}</BaseText>",
+    "        <BaseText c=\"dimmed\" fz=\"xs\">Flag fill-ups that cost this much more than the fair price</BaseText>",
+    "      </BaseStack>",
+    "      <BaseSlider",
+    "        value={value}",
+    "        onChange={setValue}",
+    "        min={0}",
+    "        max={100}",
+    "        step={5}",
+    "        label={(v) => `$${v}`}",
+    "        marks={[{ value: 0, label: '$0' }, { value: 50, label: '$50' }, { value: 100, label: '$100' }]}",
+    "        mb=\"md\"",
+    "      />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

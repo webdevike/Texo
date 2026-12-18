@@ -1,0 +1,53 @@
+{
+ "name": "BaseCodeHighlight",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "A read-only code block with a copy button, for showing API snippets, webhook payloads or config the user must copy.",
+ "props": {
+  "code": "string (required)",
+  "background": "MantineColor",
+  "codeColorScheme": "'dark' | 'light' | (string & {})",
+  "collapseCodeLabel": "string = 'Collapse code'",
+  "controls": "React.ReactNode[]",
+  "copiedLabel": "string = 'Copied'",
+  "copyLabel": "string = 'Copy'",
+  "defaultExpanded": "boolean",
+  "expandCodeLabel": "string = 'Expand code'",
+  "expanded": "boolean",
+  "language": "string",
+  "maxCollapsedHeight": "number | string = 180px",
+  "onExpandedChange": "(expanded: boolean) => void",
+  "radius": "MantineRadius = 0",
+  "withBorder": "boolean = false",
+  "withCopyButton": "boolean = true",
+  "withExpandButton": "boolean = false",
+  "withFirstLineIndentation": "boolean = false",
+  "withLineNumbers": "boolean = false"
+ },
+ "do": [
+  "Set `language` and keep `withCopyButton`; add `withExpandButton` for long snippets.",
+  "Use `withBorder` so the block reads as one surface."
+ ],
+ "dont": [
+  "Do not use it for editable code; use `BaseJsonInput` or a text area."
+ ],
+ "examples": [
+  {
+   "title": "ApiCall",
+   "code": [
+    "import { BaseCodeHighlight } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseCodeHighlight",
+    "      withBorder",
+    "      radius=\"md\"",
+    "      language=\"bash\"",
+    "      code={'curl https://api.example.com/v1/fillups \\\\\\n  -H \"Authorization: Bearer $FLEET_TOKEN\" \\\\\\n  -d truck=T-03'}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

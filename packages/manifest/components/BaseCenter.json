@@ -1,0 +1,40 @@
+{
+ "name": "BaseCenter",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Centers its child horizontally and vertically, for an icon in a fixed box or a lone message in an empty area.",
+ "props": {
+  "children": "React.ReactNode",
+  "inline": "boolean"
+ },
+ "do": [
+  "Give it a height (`h={120}`) when centering vertically.",
+  "Use `inline` to center an icon next to text inside a link or button."
+ ],
+ "dont": [
+  "Do not build empty states from it; use TexoEmptyState."
+ ],
+ "examples": [
+  {
+   "title": "'Icon tile'",
+   "code": [
+    "import { BaseCenter, BaseGroup, BaseStack, BaseText } from '@texo/ui';",
+    "import { IconGasStation } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"sm\">",
+    "      <BaseCenter w={40} h={40} bg=\"var(--mantine-color-primary-light)\" style={{ borderRadius: 'var(--mantine-radius-md)' }}>",
+    "        <IconGasStation size={18} />",
+    "      </BaseCenter>",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={600} size=\"sm\">QuickFill, Fresno</BaseText>",
+    "        <BaseText size=\"xs\" c=\"dimmed\">Last fill-up Dec 14, 2026</BaseText>",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "name": "BaseGaugeChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "One ratio on a half-ring dial against a goal, for a share or score with a clear target.",
+ "props": {
+  "value": "number (required)",
+  "endAngle": "number = 120",
+  "filledColor": "MantineColor",
+  "label": "React.ReactNode",
+  "max": "number = 100",
+  "min": "number = 0",
+  "roundCaps": "boolean = false",
+  "sections": "GaugeChartSection[]",
+  "size": "number = 200",
+  "startAngle": "number = -120",
+  "target": "number",
+  "targetColor": "MantineColor",
+  "targetSize": "number = 2",
+  "thickness": "number = 12",
+  "trackColor": "MantineColor",
+  "valueFormatter": "(value: number) => string = (v) => String(v)"
+ },
+ "do": [
+  "Show the goal with `target` and the value in `label`.",
+  "Use it once per page at most; put other ratios in `TexoKpiRow`."
+ ],
+ "examples": [
+  {
+   "title": "'Fair-price share'",
+   "code": [
+    "import { BaseGaugeChart, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"2xs\" align=\"center\">",
+    "      <BaseGaugeChart",
+    "        value={64}",
+    "        target={75}",
+    "        size={200}",
+    "        filledColor=\"primary.6\"",
+    "        roundCaps",
+    "        valueFormatter={(v) => `${v}%`}",
+    "      />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">Fill-ups at a fair price, goal 75%</BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

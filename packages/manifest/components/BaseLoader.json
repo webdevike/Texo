@@ -1,0 +1,39 @@
+{
+ "name": "BaseLoader",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "A small spinner for a short wait inside a control or next to a label, such as a row saving or a value recalculating.",
+ "props": {
+  "children": "React.ReactNode",
+  "color": "MantineColor = theme.primaryColor",
+  "loaders": "MantineLoadersRecord",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "type": "MantineLoader = 'oval'"
+ },
+ "do": [
+  "Pair it with a word that says what is happening (\"Recalculating\").",
+  "Use `size=\"sm\"` inline; buttons take `loading` instead."
+ ],
+ "dont": [
+  "Do not use a spinner for a whole page or table; use `TexoAsync` or `BaseSkeleton`, which keep the layout."
+ ],
+ "examples": [
+  {
+   "title": "Inline",
+   "code": [
+    "import { BaseGroup, BaseLoader, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"xs\">",
+    "      <BaseLoader size=\"sm\" />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        Recalculating overpayments for T-03",
+    "      </BaseText>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

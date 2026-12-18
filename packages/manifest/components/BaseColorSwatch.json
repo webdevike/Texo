@@ -1,0 +1,44 @@
+{
+ "name": "BaseColorSwatch",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A small filled circle that shows a color, for legends and for showing which color a record (route, tag) uses.",
+ "props": {
+  "color": "string (required)",
+  "children": "React.ReactNode",
+  "radius": "MantineRadius = 1000",
+  "size": "React.CSSProperties['width'] = 28",
+  "withShadow": "boolean = true"
+ },
+ "do": [
+  "Pass theme colors as `var(--mantine-color-<name>-<shade>)`.",
+  "Always put a text label next to it; color alone carries no meaning."
+ ],
+ "examples": [
+  {
+   "title": "Legend",
+   "code": [
+    "import { BaseColorSwatch, BaseGroup, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseGroup gap=\"xs\">",
+    "        <BaseColorSwatch color=\"var(--mantine-color-teal-6)\" size={14} />",
+    "        <BaseText fz=\"sm\">On time</BaseText>",
+    "      </BaseGroup>",
+    "      <BaseGroup gap=\"xs\">",
+    "        <BaseColorSwatch color=\"var(--mantine-color-yellow-6)\" size={14} />",
+    "        <BaseText fz=\"sm\">Delayed under 1 hour</BaseText>",
+    "      </BaseGroup>",
+    "      <BaseGroup gap=\"xs\">",
+    "        <BaseColorSwatch color=\"var(--mantine-color-red-6)\" size={14} />",
+    "        <BaseText fz=\"sm\">Delayed over 1 hour</BaseText>",
+    "      </BaseGroup>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

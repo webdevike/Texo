@@ -5,7 +5,8 @@
  *   dist/eslint.js        @texo/eslint-plugin        -> import texo from '@texo/ui/eslint'
  *   dist/quality*.js      @texo/quality + CLI        -> texo-quality <url>
  *   dist/cli.js           texo init                  -> npx github:webdevike/Texo#ui-v<version> init my-app
- *   manifest.json         @texo/manifest output      -> node_modules/@texo/ui/manifest.json
+ *   manifest.json         @texo/manifest index       -> node_modules/@texo/ui/manifest.json
+ *   components/*.json     one file per component (full props, do/don't, example), read on demand
  *   tokens.schema.json    the theme file JSON Schema
  *
  * The tree is committed to the orphan branch `ui-release` and tagged `ui-v<version>`. Consumers:
@@ -100,12 +101,13 @@ cpSync(join(pkgDir, 'dist'), join(work, 'dist'), { recursive: true });
 cpSync(join(pkgDir, 'README.md'), join(work, 'README.md'));
 cpSync(join(root, 'CHANGELOG.md'), join(work, 'CHANGELOG.md'));
 cpSync(join(root, 'packages/manifest/manifest.json'), join(work, 'manifest.json'));
+cpSync(join(root, 'packages/manifest/components'), join(work, 'components'), { recursive: true });
 cpSync(join(root, 'packages/tokens/schema.json'), join(work, 'tokens.schema.json'));
 
 const { scripts: _scripts, devDependencies: _dev, dependencies, peerDependencies, exports: _exports, ...meta } = pkg;
 const published = {
   ...meta,
-  files: ['dist', 'manifest.json', 'tokens.schema.json', 'README.md', 'CHANGELOG.md'],
+  files: ['dist', 'manifest.json', 'components', 'tokens.schema.json', 'README.md', 'CHANGELOG.md'],
   main: './dist/index.js',
   types: './dist/index.d.ts',
   bin: { texo: './dist/cli.js', 'texo-quality': './dist/quality-cli.js' },
@@ -119,6 +121,7 @@ const published = {
     './quality': './dist/quality.js',
     './styles.css': './dist/texo-ui.css',
     './manifest.json': './manifest.json',
+    './components/*': './components/*',
     './tokens.schema.json': './tokens.schema.json',
     './package.json': './package.json',
   },

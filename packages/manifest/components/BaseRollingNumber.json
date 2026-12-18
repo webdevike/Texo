@@ -1,0 +1,44 @@
+{
+ "name": "BaseRollingNumber",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A number that rolls its digits when the value changes, for live counters such as gallons pumped today.",
+ "props": {
+  "value": "number (required)",
+  "animationDuration": "number = 600",
+  "decimalScale": "number",
+  "decimalSeparator": "string = '.'",
+  "fixedDecimalScale": "boolean = false",
+  "prefix": "string",
+  "suffix": "string",
+  "tabularNumbers": "boolean = true",
+  "thousandSeparator": "string | boolean = false",
+  "timingFunction": "string = 'ease'",
+  "withLiveRegion": "boolean = false"
+ },
+ "do": [
+  "Use it only for values that change while the user watches; static numbers belong in `TexoStat`.",
+  "Set `thousandSeparator` and `decimalScale` to match how the number is shown elsewhere."
+ ],
+ "examples": [
+  {
+   "title": "'Live gallons'",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseRollingNumber, BaseStack, BaseText, useBaseCounter } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [gallons, { increment }] = useBaseCounter(4812);",
+    "  return (",
+    "    <BaseGroup gap=\"md\">",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Gallons pumped today</BaseText>",
+    "        <BaseRollingNumber value={gallons} thousandSeparator fz=\"xl\" fw={700} />",
+    "      </BaseStack>",
+    "      <BaseButton variant=\"default\" onClick={increment}>Record fill-up</BaseButton>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

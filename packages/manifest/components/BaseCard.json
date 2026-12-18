@@ -1,0 +1,53 @@
+{
+ "name": "BaseCard",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A surface with full-bleed sections, for one self-contained object (a record preview, a plan, a file) when TexoSection does not fit.",
+ "props": {
+  "children": "React.ReactNode",
+  "orientation": "\"horizontal\" | \"vertical\" = 'vertical'",
+  "padding": "MantineSpacing = 'md'",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "shadow": "MantineShadow",
+  "withBorder": "boolean"
+ },
+ "do": [
+  "Prefer TexoSection for page blocks and TexoKpiRow for headline numbers; use a card for a single object with an image or footer.",
+  "Use `withBorder` and no `shadow`: a surface has a border or a shadow, never both.",
+  "Use `BaseCard.Section` with `withBorder` for a header or footer strip that reaches the edges."
+ ],
+ "dont": [
+  "Do not build stat tiles or record lists from stacks of shadowed cards (card soup); use TexoKpiRow or a TexoTableView.",
+  "Do not put cards inside a TexoSection or other cards."
+ ],
+ "examples": [
+  {
+   "title": "'Record preview'",
+   "code": [
+    "import { BaseBadge, BaseCard, BaseGroup, BaseStack, BaseText, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseCard withBorder radius=\"md\" padding=\"md\" maw={360}>",
+    "      <BaseStack gap=\"sm\">",
+    "        <BaseGroup justify=\"space-between\" wrap=\"nowrap\">",
+    "          <BaseStack gap=\"2xs\">",
+    "            <BaseText fw={600}>T-03, Freightliner Cascadia</BaseText>",
+    "            <BaseText size=\"sm\" c=\"dimmed\">Driver Dev Patel, Stockton yard</BaseText>",
+    "          </BaseStack>",
+    "          <BaseBadge variant=\"light\" color=\"yellow\">Loading</BaseBadge>",
+    "        </BaseGroup>",
+    "      </BaseStack>",
+    "      <BaseCard.Section withBorder inheritPadding py=\"xs\" mt=\"md\">",
+    "        <BaseGroup justify=\"space-between\">",
+    "          <BaseText size=\"sm\" c=\"dimmed\">Fuel this month</BaseText>",
+    "          <BaseText size=\"sm\" fw={600}>{formatTexoValue(1840, 'currency')}</BaseText>",
+    "        </BaseGroup>",
+    "      </BaseCard.Section>",
+    "    </BaseCard>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

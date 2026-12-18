@@ -1,0 +1,49 @@
+{
+ "name": "BaseColorPicker",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "An inline saturation and hue picker, for settings pages where the user picks a color for their own content.",
+ "props": {
+  "alphaLabel": "string",
+  "defaultValue": "string",
+  "focusable": "boolean = true",
+  "format": "\"hex\" | \"hexa\" | \"rgba\" | \"rgb\" | \"hsl\" | \"hsla\" = 'hex'",
+  "fullWidth": "boolean = false",
+  "hueLabel": "string",
+  "name": "string",
+  "onChange": "(value: string) => void",
+  "onChangeEnd": "(value: string) => void",
+  "onColorSwatchClick": "(color: string) => void",
+  "saturationLabel": "string",
+  "size": "MantineSize | (string & {}) = 'md'",
+  "swatches": "string[]",
+  "swatchesPerRow": "number = 7",
+  "value": "string",
+  "withPicker": "boolean = true"
+ },
+ "do": [
+  "Pair it with a label and the current value as text.",
+  "Use BaseColorInput instead inside dense forms."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseColorPicker, BaseStack, BaseText, useBaseInputState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [color, setColor] = useBaseInputState('#2f9e44');",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={500} fz=\"sm\">Route color</BaseText>",
+    "        <BaseText c=\"dimmed\" fz=\"xs\">Shown for route 12 on the dispatch map ({color})</BaseText>",
+    "      </BaseStack>",
+    "      <BaseColorPicker format=\"hex\" value={color} onChange={setColor} />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "name": "BaseCodeHighlightTabs",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "Several code files in one block with a tab per file, for setup instructions that come in more than one language or file.",
+ "props": {
+  "code": "CodeHighlightTabsCode[] (required)",
+  "activeTab": "number",
+  "background": "MantineColor",
+  "codeColorScheme": "'dark' | 'light' | (string & {})",
+  "collapseCodeLabel": "string = 'Collapse code'",
+  "controls": "React.ReactNode[]",
+  "copiedLabel": "string = 'Copied'",
+  "copyLabel": "string = 'Copy'",
+  "defaultActiveTab": "number",
+  "defaultExpanded": "boolean",
+  "expandCodeLabel": "string = 'Expand code'",
+  "expanded": "boolean",
+  "maxCollapsedHeight": "number | string = 180px",
+  "onExpandedChange": "(expanded: boolean) => void",
+  "onTabChange": "(tab: number) => void",
+  "radius": "MantineRadius = 0",
+  "withBorder": "boolean = false",
+  "withCopyButton": "boolean = true",
+  "withExpandButton": "boolean = false",
+  "withFirstLineIndentation": "boolean = false",
+  "withLineNumbers": "boolean = false"
+ },
+ "do": [
+  "Give each tab a `fileName` the user recognizes.",
+  "Keep it to two to four tabs."
+ ],
+ "examples": [
+  {
+   "title": "Webhook",
+   "code": [
+    "import { BaseCodeHighlightTabs } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseCodeHighlightTabs",
+    "      withBorder",
+    "      radius=\"md\"",
+    "      code={[",
+    "        { fileName: 'webhook.ts', language: 'ts', code: \"app.post('/fuel', (req, res) => {\\n  audit(req.body);\\n  res.sendStatus(200);\\n});\" },",
+    "        { fileName: 'payload.json', language: 'json', code: '{\\n  \"event\": \"fillup.created\",\\n  \"truck\": \"T-03\"\\n}' },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

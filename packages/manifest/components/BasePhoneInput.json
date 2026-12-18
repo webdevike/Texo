@@ -1,0 +1,69 @@
+{
+ "name": "BasePhoneInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A phone field with a country picker and per-country formatting, for customer and driver contacts.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "defaultCountry": "string",
+  "defaultValue": "string",
+  "dropdownOpened": "boolean",
+  "excludeCountries": "string[]",
+  "international": "boolean = true",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "maxDropdownHeight": "number | string = 250",
+  "nationalPrefixBehavior": "\"auto\" | \"strip\" | \"preserve\" = 'auto'",
+  "nothingFoundMessage": "React.ReactNode",
+  "onChange": "(rawValue: string, details: PhoneInputChangeDetails) => void",
+  "onCountryChange": "(country: PhoneInputCountryData) => void",
+  "onDropdownClose": "() => void",
+  "onDropdownOpen": "() => void",
+  "onlyCountries": "string[]",
+  "pointer": "boolean = false",
+  "preferredCountries": "string[]",
+  "renderCountryOption": "(country: PhoneInputCountryData) => React.ReactNode",
+  "renderFlag": "(country: PhoneInputCountryData | null) => React.ReactNode",
+  "resolveCountry": "(rawValue: string, countries: PhoneInputCountryData[]) => string | undefined",
+  "searchable": "boolean = true",
+  "searchPlaceholder": "string = 'Search countries'",
+  "selectCountryLabel": "string = 'Select country'",
+  "value": "string",
+  "valueFormat": "\"international\" | \"national\" = 'international'",
+  "withChevron": "boolean = false",
+  "withCountryAutoDetect": "boolean = false",
+  "withExtension": "boolean = false"
+ },
+ "do": [
+  "Set `defaultCountry` (ISO2, like \"us\") to the market most users are in.",
+  "Pin the common countries with `preferredCountries`."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BasePhoneInput } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BasePhoneInput",
+    "      label=\"Driver mobile\"",
+    "      description=\"Used for route changes and card lock alerts\"",
+    "      defaultCountry=\"us\"",
+    "      preferredCountries={['us', 'ca', 'mx']}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

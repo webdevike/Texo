@@ -1,0 +1,74 @@
+{
+ "name": "TexoFilterBar",
+ "kind": "component",
+ "category": "Business",
+ "summary": "Search box, filter chips over typed fields, an optional date range and a result count, for lists you filter yourself or through the API.",
+ "props": {
+  "fields": "readonly TexoFilterField[] (required)",
+  "filters": "readonly TexoFilter[] (required)",
+  "onFiltersChange": "(filters: TexoFilter[]) => void (required)",
+  "onSearchChange": "(search: string) => void (required)",
+  "search": "string (required)",
+  "actions": "ReactNode - Right-aligned actions (e.g.",
+  "dateRange": "{ value: TexoDateRange; onChange: (value: TexoDateRange) => void; today?: Date } - Adds a date range picker (with quick picks) to the bar.",
+  "noun": "string - Noun for the total, singular (\"issue\").",
+  "searchPlaceholder": "string",
+  "total": "number - Matching row count, shown as \"1,234 issues\"."
+ },
+ "do": [
+  "Describe fields with a `kind` (`enum` with `options`, `number`, `date`, `string`).",
+  "Use `applyTexoFilters(rows, filters)` to filter loaded rows."
+ ],
+ "dont": [
+  "Do not use it above a TexoTableView that already has `filters`; that table renders its own bar."
+ ],
+ "examples": [
+  {
+   "title": "Suppliers",
+   "code": [
+    "import { BaseButton, TexoFilterBar, type TexoDateRange, type TexoFilter, useBaseSetState } from '@texo/ui';",
+    "import { IconPlus } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState<{ search: string; filters: TexoFilter[]; range: TexoDateRange }>({",
+    "    search: '',",
+    "    filters: [{ field: 'supplier', op: 'in', value: ['QuickFill'] }],",
+    "    range: [null, null],",
+    "  });",
+    "  return (",
+    "    <TexoFilterBar",
+    "      fields={[",
+    "        { name: 'supplier', kind: 'enum', label: 'Supplier', options: ['QuickFill', 'PetroPoint', 'RoadStar Fuel'] },",
+    "        { name: 'gallons', kind: 'number', label: 'Gallons' },",
+    "      ]}",
+    "      filters={state.filters}",
+    "      onFiltersChange={(filters) => setState({ filters })}",
+    "      search={state.search}",
+    "      onSearchChange={(search) => setState({ search })}",
+    "      dateRange={{ value: state.range, onChange: (range) => setState({ range }), today: new Date('2026-12-17') }}",
+    "      total={42}",
+    "      noun=\"invoice\"",
+    "      actions={<BaseButton leftSection={<IconPlus size={16} />}>New invoice</BaseButton>}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoDateRange": "[string | null, string | null]",
+  "TexoFilter": {
+   "field": "string (required)",
+   "op": "TexoFilterOp (required)",
+   "value": "unknown"
+  },
+  "TexoFilterOp": "'eq' | 'ne' | 'in' | 'nin' | 'lt' | 'lte' | 'gt' | 'gte' | 'contains' | 'isNull'",
+  "TexoFilterField": {
+   "name": "string (required)",
+   "kind": "TexoFilterKind (required)",
+   "label": "ReactNode",
+   "options": "string[] - Enum choices."
+  },
+  "TexoFilterKind": "'string' | 'number' | 'boolean' | 'enum' | 'date' | 'relation'"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "name": "BaseActionBar",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "A bar that appears at the bottom of the screen while rows are selected, for bulk actions on the selection.",
+ "props": {
+  "children": "React.ReactNode (required)",
+  "opened": "boolean (required)",
+  "aria-label": "string",
+  "closeOnEscape": "boolean",
+  "onClose": "() => void",
+  "position": "AffixPosition = { bottom: 0, right: 0 }",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "shadow": "MantineShadow",
+  "withBorder": "boolean",
+  "withinPortal": "boolean = true"
+ },
+ "do": [
+  "Open it only while at least one item is selected, show the count, and clear the selection from its close button.",
+  "Keep two or three actions with labels; destructive ones last.",
+  "In a preview region use `withinPortal={false}` inside a box with `contain: paint` so it stays inside."
+ ],
+ "dont": [
+  "Do not keep it open with nothing selected or use it for page-level actions."
+ ],
+ "examples": [
+  {
+   "title": "'Bulk approve'",
+   "code": [
+    "import { BaseActionBar, BaseBox, BaseButton, BaseCheckbox, BaseStack, BaseText, useBaseInputState } from '@texo/ui';",
+    "",
+    "const openInvoices = [",
+    "  { id: 'INV-2041', supplier: 'Harbor Energy', amount: '$1,326.40' },",
+    "  { id: 'INV-2038', supplier: 'QuickFill', amount: '$842.10' },",
+    "  { id: 'INV-2033', supplier: 'RoadStar Fuel', amount: '$517.75' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [selected, setSelected] = useBaseInputState<string[]>([]);",
+    "  return (",
+    "    <BaseBox h={220} pos=\"relative\" style={{ contain: 'paint' }}>",
+    "      <BaseCheckbox.Group value={selected} onChange={setSelected} label=\"Open invoices\" description=\"Select invoices to approve\">",
+    "        <BaseStack gap=\"xs\" mt=\"xs\">",
+    "          {openInvoices.map((invoice) => (",
+    "            <BaseCheckbox key={invoice.id} value={invoice.id} label={`${invoice.id}, ${invoice.supplier}, ${invoice.amount}`} />",
+    "          ))}",
+    "        </BaseStack>",
+    "      </BaseCheckbox.Group>",
+    "      <BaseActionBar",
+    "        opened={selected.length > 0}",
+    "        onClose={() => setSelected([])}",
+    "        withinPortal={false}",
+    "        position={{ bottom: 'xs', left: 0, right: 0 }}",
+    "        aria-label=\"Invoice actions\"",
+    "      >",
+    "        <BaseText size=\"sm\">{selected.length} selected</BaseText>",
+    "        <BaseActionBar.Divider />",
+    "        <BaseButton size=\"xs\" variant=\"light\">Approve</BaseButton>",
+    "        <BaseButton size=\"xs\" variant=\"subtle\" color=\"gray\">Export</BaseButton>",
+    "        <BaseActionBar.CloseButton aria-label=\"Clear selection\" />",
+    "      </BaseActionBar>",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

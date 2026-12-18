@@ -1,0 +1,54 @@
+{
+ "name": "BaseTimeGrid",
+ "kind": "component",
+ "category": "Dates and time",
+ "summary": "A grid of time slot buttons, for booking a pickup, a call or an appointment from a fixed set of free slots.",
+ "props": {
+  "data": "string[] (required)",
+  "allowDeselect": "boolean = false",
+  "amPmLabels": "TimePickerAmPmLabels = { am: 'AM', pm: 'PM' }",
+  "defaultValue": "string | null",
+  "disabled": "boolean",
+  "disableTime": "string[] | ((time: string) => boolean)",
+  "format": "\"24h\" | \"12h\" = '24h'",
+  "maxTime": "string",
+  "minTime": "string",
+  "onChange": "(value: string | null) => void",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'sm'",
+  "value": "string | null",
+  "withSeconds": "boolean = false"
+ },
+ "do": [
+  "Disable taken slots with `disableTime`.",
+  "Set `format=\"12h\"` for US users and lay out with `simpleGridProps`."
+ ],
+ "examples": [
+  {
+   "title": "Pickup",
+   "code": [
+    "import { BaseStack, BaseText, BaseTimeGrid } from '@texo/ui';",
+    "",
+    "const pickupSlots = ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={500} fz=\"sm\">Pickup slot, Friday Dec 19</BaseText>",
+    "        <BaseText c=\"dimmed\" fz=\"xs\">Grey slots are already booked</BaseText>",
+    "      </BaseStack>",
+    "      <BaseTimeGrid",
+    "        data={pickupSlots}",
+    "        defaultValue=\"10:00\"",
+    "        format=\"12h\"",
+    "        disableTime={['09:00', '14:00']}",
+    "        simpleGridProps={{ cols: 4, spacing: 'xs' }}",
+    "      />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

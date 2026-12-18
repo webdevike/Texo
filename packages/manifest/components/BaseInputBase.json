@@ -1,0 +1,44 @@
+{
+ "name": "BaseInputBase",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "An input with label, description and error built in that renders any element via `component`, for custom triggers and read-only values that must align with other fields.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "multiline": "boolean = false",
+  "pointer": "boolean = false",
+  "withAria": "boolean = true"
+ },
+ "do": [
+  "Use `component=\"button\"` with `pointer` as the target of a custom BaseCombobox.",
+  "Use it to show a locked value in the same shape as the editable fields around it."
+ ],
+ "examples": [
+  {
+   "title": "ReadOnly",
+   "code": [
+    "import { BaseInputBase } from '@texo/ui';",
+    "import { IconBuildingWarehouse } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseInputBase component=\"div\" label=\"Billing account\" description=\"Set by your administrator\" leftSection={<IconBuildingWarehouse size={16} />}>",
+    "      Northwind Logistics (ACC-1042)",
+    "    </BaseInputBase>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

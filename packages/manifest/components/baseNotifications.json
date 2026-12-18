@@ -1,0 +1,41 @@
+{
+ "name": "baseNotifications",
+ "kind": "function",
+ "category": "Hooks and APIs",
+ "summary": "Shows a toast after an action finishes (saved, exported, failed) with `baseNotifications.show({ title, message, color })`; the provider renders it.",
+ "signature": "{ readonly show: typeof showNotification; readonly hide: typeof hideNotification; readonly update: typeof updateNotification; readonly promise: typeof promiseNotification; readonly clean: typeof cleanNotifications; readonly cleanQueue: typeof cleanNotificationsQueue; readonly updateState: typeof upd",
+ "do": [
+  "Show one after every action whose result is not visible on the page (export started, invoice sent).",
+  "Use `color=\"teal\"` with `IconCheck` for success and `color=\"red\"` for failure, with a message that says what happened.",
+  "Use `baseNotifications.update` with the same `id` to turn a `loading` toast into its result."
+ ],
+ "dont": [
+  "Do not toast on page load or for every keystroke save."
+ ],
+ "examples": [
+  {
+   "title": "Success",
+   "code": [
+    "import { BaseButton, baseNotifications } from '@texo/ui';",
+    "import { IconCheck } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseButton",
+    "      onClick={() =>",
+    "        baseNotifications.show({",
+    "          title: 'Invoice sent',",
+    "          message: 'Invoice 4821 was emailed to Acme Logistics.',",
+    "          color: 'teal',",
+    "          icon: <IconCheck size={18} />,",
+    "        })",
+    "      }",
+    "    >",
+    "      Send invoice",
+    "    </BaseButton>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

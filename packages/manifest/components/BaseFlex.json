@@ -1,0 +1,42 @@
+{
+ "name": "BaseFlex",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A flex container with every flexbox option, including responsive direction, for layouts BaseStack and BaseGroup cannot express.",
+ "props": {
+  "align": "StyleProp<React.CSSProperties['alignItems']>",
+  "columnGap": "StyleProp<MantineSpacing>",
+  "direction": "StyleProp<React.CSSProperties['flexDirection']>",
+  "gap": "StyleProp<MantineSpacing>",
+  "justify": "StyleProp<React.CSSProperties['justifyContent']>",
+  "rowGap": "StyleProp<MantineSpacing>",
+  "wrap": "StyleProp<React.CSSProperties['flexWrap']>"
+ },
+ "do": [
+  "Reach for it when the direction changes by breakpoint: `direction={{ base: \"column\", sm: \"row\" }}`.",
+  "Use token gaps (`gap=\"md\"`) and give the growing child `flex={1}`."
+ ],
+ "dont": [
+  "Do not use it for a plain column or row; BaseStack and BaseGroup read more clearly."
+ ],
+ "examples": [
+  {
+   "title": "'Responsive direction'",
+   "code": [
+    "import { BaseButton, BaseFlex, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseFlex direction={{ base: 'column', sm: 'row' }} gap=\"md\" align={{ base: 'stretch', sm: 'center' }}>",
+    "      <BaseStack gap=\"2xs\" flex={1}>",
+    "        <BaseText fw={600}>Invoice INV-2041</BaseText>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Harbor Energy, due Dec 30, 2026</BaseText>",
+    "      </BaseStack>",
+    "      <BaseButton variant=\"default\">Mark as paid</BaseButton>",
+    "    </BaseFlex>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "name": "TexoListDetail",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A list with a slide-out detail panel that resizes the list instead of covering it (a drawer on small screens).",
+ "props": {
+  "detail": "ReactNode | null (required) - The open record (usually a TexoRecordDetail); `null` closes the panel.",
+  "list": "ReactNode (required) - The list or table.",
+  "onClose": "() => void (required)",
+  "label": "string - Accessible name of the panel (\"Invoice details\").",
+  "width": "string - Panel width on wide screens (default `26rem`)."
+ },
+ "do": [
+  "Open it from `onRowClick` of a TexoTableView and pass the same id as `activeId`.",
+  "Put a TexoRecordDetail in `detail`."
+ ],
+ "dont": [
+  "Do not use a modal for record details the user compares against the list."
+ ],
+ "examples": [
+  {
+   "title": "Invoices",
+   "code": [
+    "import { TexoListDetail, TexoRecordDetail, TexoTableView, formatTexoValue, useBaseSetState } from '@texo/ui';",
+    "",
+    "const invoices = [",
+    "  { id: 1, date: '2026-12-14', truck: 'T-03', supplier: 'QuickFill', gallons: 212.4, overpaid: 118.2 },",
+    "  { id: 2, date: '2026-12-13', truck: 'T-01', supplier: 'PetroPoint', gallons: 180.0, overpaid: -6.4 },",
+    "  { id: 3, date: '2026-12-12', truck: 'T-07', supplier: 'RoadStar Fuel', gallons: 96.5, overpaid: 41.9 },",
+    "  { id: 4, date: '2026-12-11', truck: 'T-03', supplier: 'Harbor Energy', gallons: 201.1, overpaid: 12.0 },",
+    "  { id: 5, date: '2026-12-10', truck: 'T-05', supplier: 'QuickFill', gallons: 150.3, overpaid: 87.5 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState<{ open: number | null }>({ open: 3 });",
+    "  const open = invoices.find((i) => i.id === state.open);",
+    "  return (",
+    "    <TexoListDetail",
+    "      label=\"Invoice details\"",
+    "      onClose={() => setState({ open: null })}",
+    "      list={",
+    "        <TexoTableView",
+    "          rows={invoices}",
+    "          activeId={state.open}",
+    "          onRowClick={(row) => setState({ open: row.id })}",
+    "          columns={[",
+    "            { key: 'date', label: 'Date', format: 'date' },",
+    "            { key: 'supplier', label: 'Supplier' },",
+    "            { key: 'overpaid', label: 'Overpaid', format: 'currency' },",
+    "          ]}",
+    "        />",
+    "      }",
+    "      detail={",
+    "        open ? (",
+    "          <TexoRecordDetail",
+    "            title={`Invoice #${open.id}`}",
+    "            subtitle={`${open.truck} · ${formatTexoValue(open.date, 'date')}`}",
+    "            sections={[{ fields: [{ label: 'Supplier', value: open.supplier }, { label: 'Overpaid', value: open.overpaid, format: 'currency' }] }]}",
+    "          />",
+    "        ) : null",
+    "      }",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

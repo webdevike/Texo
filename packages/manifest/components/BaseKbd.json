@@ -1,0 +1,29 @@
+{
+ "name": "BaseKbd",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "A keyboard key, for showing shortcuts in help text, menus and empty states.",
+ "props": {
+  "size": "MantineSize | number | (string & {}) = 'sm'"
+ },
+ "do": [
+  "Show one key per BaseKbd and join a chord with \" + \" text.",
+  "Use `size=\"xs\"` inside menus and tooltips."
+ ],
+ "examples": [
+  {
+   "title": "Shortcut",
+   "code": [
+    "import { BaseKbd, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseText size=\"sm\" c=\"dimmed\">",
+    "      Press <BaseKbd size=\"xs\">⌘</BaseKbd> + <BaseKbd size=\"xs\">K</BaseKbd> to search trucks, drivers and invoices.",
+    "    </BaseText>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

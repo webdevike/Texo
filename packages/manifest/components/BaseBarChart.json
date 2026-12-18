@@ -1,0 +1,83 @@
+{
+ "name": "BaseBarChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Bars for comparing amounts across categories or periods; stack them when the series are parts of one total.",
+ "props": {
+  "data": "Record<string, any>[] (required)",
+  "dataKey": "string (required)",
+  "series": "BarChartSeries[] (required)",
+  "accessibilityLayer": "boolean",
+  "barLabelColor": "MantineColor",
+  "children": "React.ReactNode",
+  "cursorFill": "MantineColor",
+  "fillOpacity": "number = 1",
+  "gridAxis": "\"x\" | \"y\" | \"xy\" | \"none\"",
+  "gridColor": "MantineColor",
+  "maxBarWidth": "number",
+  "minBarSize": "number = 0",
+  "orientation": "\"horizontal\" | \"vertical\"",
+  "referenceAreas": "ChartReferenceAreaProps[]",
+  "referenceDots": "ChartReferenceDotProps[]",
+  "referenceLines": "ChartReferenceLineProps[]",
+  "rightYAxisLabel": "string",
+  "strokeDasharray": "string | number",
+  "textColor": "MantineColor",
+  "tickLine": "\"x\" | \"y\" | \"xy\" | \"none\"",
+  "tooltipAnimationDuration": "number",
+  "type": "\"percent\" | \"default\" | \"stacked\" | \"waterfall\" = 'default'",
+  "unit": "string",
+  "valueFormatter": "(value: number) => string",
+  "withBarValueLabel": "boolean = false",
+  "withBrush": "boolean",
+  "withLegend": "boolean",
+  "withRightYAxis": "boolean",
+  "withTooltip": "boolean",
+  "withXAxis": "boolean",
+  "withYAxis": "boolean",
+  "xAxisLabel": "string",
+  "yAxisLabel": "string"
+ },
+ "do": [
+  "Use `type=\"stacked\"` when the series add up (spend per depot makes up total spend).",
+  "Use `orientation=\"vertical\"` for long category names like supplier names.",
+  "Sort categories by value unless they are periods."
+ ],
+ "dont": [
+  "Do not use a bar chart for a single number; use `TexoStat` or `TexoKpiRow`."
+ ],
+ "examples": [
+  {
+   "title": "'Spend by depot'",
+   "code": [
+    "import { BaseBarChart, formatTexoValue, useTexoChartColors } from '@texo/ui';",
+    "",
+    "const spendByDepot = [",
+    "  { month: 'Sep', north: 6120, south: 4980, harbor: 3950 },",
+    "  { month: 'Oct', north: 6840, south: 5210, harbor: 4330 },",
+    "  { month: 'Nov', north: 6390, south: 5060, harbor: 4120 },",
+    "  { month: 'Dec', north: 6010, south: 5320, harbor: 3870 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BaseBarChart",
+    "      h={240}",
+    "      data={spendByDepot}",
+    "      dataKey=\"month\"",
+    "      type=\"stacked\"",
+    "      withLegend",
+    "      series={[",
+    "        { name: 'north', label: 'North depot', color: colors[0] },",
+    "        { name: 'south', label: 'South depot', color: colors[1] },",
+    "        { name: 'harbor', label: 'Harbor depot', color: colors[2] },",
+    "      ]}",
+    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

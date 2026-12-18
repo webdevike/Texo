@@ -1,0 +1,56 @@
+{
+ "name": "BasePinInput",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A row of single-character boxes for one-time codes and short PINs.",
+ "props": {
+  "ariaLabel": "string",
+  "autoFocus": "boolean = false",
+  "defaultValue": "string",
+  "disabled": "boolean",
+  "error": "boolean",
+  "form": "string",
+  "gap": "MantineSpacing = 'sm'",
+  "id": "string",
+  "inputMode": "\"text\" | \"search\" | \"none\" | \"email\" | \"tel\" | \"url\" | \"numeric\" | \"decimal\"",
+  "inputType": "React.HTMLInputTypeAttribute",
+  "length": "number = 4",
+  "manageFocus": "boolean = true",
+  "mask": "boolean = false",
+  "name": "string",
+  "onChange": "(value: string) => void",
+  "onComplete": "(value: string) => void",
+  "oneTimeCode": "boolean = true",
+  "placeholder": "string = '○'",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "readOnly": "boolean",
+  "rootRef": "React.Ref<HTMLDivElement>",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'sm'",
+  "type": "'alphanumeric' | 'number' | RegExp = 'alphanumeric'",
+  "value": "string"
+ },
+ "do": [
+  "Set `length` and `type=\"number\"` for numeric codes, and `oneTimeCode` for SMS codes.",
+  "Pair it with a label text above it, since it has no `label` prop."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BasePinInput, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={500} fz=\"sm\">Verification code</BaseText>",
+    "        <BaseText c=\"dimmed\" fz=\"xs\">Sent by SMS to the number ending in 4412</BaseText>",
+    "      </BaseStack>",
+    "      <BasePinInput length={6} type=\"number\" oneTimeCode aria-label=\"Verification code\" />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

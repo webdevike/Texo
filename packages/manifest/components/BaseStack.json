@@ -1,0 +1,42 @@
+{
+ "name": "BaseStack",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A vertical flex column with one gap between children; the default way to lay out anything top to bottom.",
+ "props": {
+  "align": "React.CSSProperties['alignItems'] = 'stretch'",
+  "gap": "MantineSpacing = 'md'",
+  "justify": "React.CSSProperties['justifyContent'] = 'flex-start'"
+ },
+ "do": [
+  "Let `gap` encode grouping: `gap=\"2xs\"` for a title and its description, `sm` or `md` between blocks, `lg` or `xl` between page sections.",
+  "Nest stacks to make units: a tight inner stack per group inside a looser outer stack."
+ ],
+ "dont": [
+  "Do not add `mt`/`mb` to each child to space them; set one `gap` on the stack."
+ ],
+ "examples": [
+  {
+   "title": "'Title and description unit'",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseStack, BaseText, BaseTitle } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"md\">",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseTitle order={4}>Truck T-03</BaseTitle>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Freightliner Cascadia, assigned to Dev Patel</BaseText>",
+    "      </BaseStack>",
+    "      <BaseText size=\"sm\">Next service due Jan 8, 2027 at 182,000 miles.</BaseText>",
+    "      <BaseGroup gap=\"xs\">",
+    "        <BaseButton size=\"xs\">Schedule service</BaseButton>",
+    "        <BaseButton size=\"xs\" variant=\"default\">View history</BaseButton>",
+    "      </BaseGroup>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

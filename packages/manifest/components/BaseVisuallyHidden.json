@@ -1,0 +1,31 @@
+{
+ "name": "BaseVisuallyHidden",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "Text that screen readers announce but the screen does not show, for labels of icon-only controls and extra context.",
+ "props": {},
+ "do": [
+  "Use it inside icon-only buttons, or pass `aria-label` directly when the component supports it."
+ ],
+ "dont": [
+  "Do not hide information sighted users also need."
+ ],
+ "examples": [
+  {
+   "title": "IconButton",
+   "code": [
+    "import { BaseActionIcon, BaseVisuallyHidden } from '@texo/ui';",
+    "import { IconPrinter } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseActionIcon variant=\"default\" size=\"lg\">",
+    "      <IconPrinter size={16} />",
+    "      <BaseVisuallyHidden>Print invoice 4821</BaseVisuallyHidden>",
+    "    </BaseActionIcon>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

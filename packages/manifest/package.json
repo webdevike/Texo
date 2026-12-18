@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./docs": "./docs/index.ts",
-    "./manifest.json": "./manifest.json"
+    "./manifest.json": "./manifest.json",
+    "./components/*": "./components/*"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

@@ -1,0 +1,36 @@
+{
+ "name": "BaseInlineCodeHighlight",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "A short piece of code inside a sentence, such as a field name, an event name or a CLI flag.",
+ "props": {
+  "code": "string (required)",
+  "background": "MantineColor",
+  "language": "string",
+  "radius": "MantineRadius = 'sm'",
+  "withBorder": "boolean = false",
+  "withFirstLineIndentation": "boolean = false"
+ },
+ "do": [
+  "Keep it to one token or a short expression inside running text."
+ ],
+ "dont": [
+  "Do not use it for multi-line code; use `BaseCodeHighlight`."
+ ],
+ "examples": [
+  {
+   "title": "InText",
+   "code": [
+    "import { BaseInlineCodeHighlight, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseText size=\"sm\">",
+    "      Subscribe to <BaseInlineCodeHighlight code=\"fillup.created\" language=\"txt\" /> to get every new fill-up as it happens.",
+    "    </BaseText>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

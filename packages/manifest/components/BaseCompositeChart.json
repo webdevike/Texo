@@ -1,0 +1,83 @@
+{
+ "name": "BaseCompositeChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Bars and lines on one time axis, for a volume and a related amount that should be read together.",
+ "props": {
+  "data": "Record<string, any>[] (required)",
+  "dataKey": "string (required)",
+  "series": "CompositeChartSeries[] (required)",
+  "accessibilityLayer": "boolean",
+  "children": "React.ReactNode",
+  "connectNulls": "boolean = true",
+  "curveType": "\"bump\" | \"linear\" | \"natural\" | \"monotone\" | \"step\" | \"stepBefore\" | \"stepAfter\" = 'monotone'",
+  "gridAxis": "\"x\" | \"y\" | \"xy\" | \"none\"",
+  "gridColor": "MantineColor",
+  "maxBarWidth": "number",
+  "minBarSize": "number = 0",
+  "referenceAreas": "ChartReferenceAreaProps[]",
+  "referenceDots": "ChartReferenceDotProps[]",
+  "referenceLines": "ChartReferenceLineProps[]",
+  "rightYAxisLabel": "string",
+  "strokeDasharray": "string | number",
+  "strokeWidth": "number = 2",
+  "textColor": "MantineColor",
+  "tickLine": "\"x\" | \"y\" | \"xy\" | \"none\"",
+  "tooltipAnimationDuration": "number",
+  "unit": "string",
+  "valueFormatter": "(value: number) => string",
+  "withBarValueLabel": "boolean = false",
+  "withBrush": "boolean",
+  "withDots": "boolean = true",
+  "withLegend": "boolean",
+  "withPointLabels": "boolean = false",
+  "withRightYAxis": "boolean",
+  "withTooltip": "boolean",
+  "withXAxis": "boolean",
+  "withYAxis": "boolean",
+  "xAxisLabel": "string",
+  "yAxisLabel": "string"
+ },
+ "do": [
+  "Give each series a `type` (`bar`, `line` or `area`); the volume is the bar, the rate or amount the line.",
+  "Put a series with a different unit on a right axis: `withRightYAxis` and `yAxisId: \"right\"`."
+ ],
+ "dont": [
+  "Do not mix more than three series."
+ ],
+ "examples": [
+  {
+   "title": "'Gallons and overpaid'",
+   "code": [
+    "import { BaseCompositeChart, formatTexoValue, useTexoChartColors } from '@texo/ui';",
+    "",
+    "const gallonsAndOverpaid = [",
+    "  { month: 'Jul', gallons: 8120, overpaid: 1710 },",
+    "  { month: 'Aug', gallons: 8440, overpaid: 1810 },",
+    "  { month: 'Sep', gallons: 7960, overpaid: 1160 },",
+    "  { month: 'Oct', gallons: 8730, overpaid: 1660 },",
+    "  { month: 'Nov', gallons: 8310, overpaid: 1160 },",
+    "  { month: 'Dec', gallons: 8050, overpaid: 690 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BaseCompositeChart",
+    "      h={240}",
+    "      data={gallonsAndOverpaid}",
+    "      dataKey=\"month\"",
+    "      withLegend",
+    "      withRightYAxis",
+    "      series={[",
+    "        { name: 'gallons', label: 'Gallons', type: 'bar', color: colors[0] },",
+    "        { name: 'overpaid', label: 'Overpaid (USD)', type: 'line', color: colors[1], yAxisId: 'right' },",
+    "      ]}",
+    "      valueFormatter={(v) => formatTexoValue(v, 'integer')}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

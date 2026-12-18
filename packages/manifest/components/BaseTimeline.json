@@ -1,0 +1,51 @@
+{
+ "name": "BaseTimeline",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "A vertical list of dated events, for the history of a record (order placed, approved, dispatched).",
+ "props": {
+  "active": "number",
+  "align": "\"left\" | \"right\" = 'left'",
+  "bulletSize": "number | string = 20",
+  "children": "React.ReactNode",
+  "color": "MantineColor = theme.primaryColor",
+  "lineWidth": "number | string",
+  "radius": "MantineRadius = 'xl'",
+  "reverseActive": "boolean = false"
+ },
+ "do": [
+  "Set `active` to the index of the latest finished step; later steps stay gray.",
+  "Give each item a `title` and one dimmed line with the date and who did it."
+ ],
+ "dont": [
+  "Do not use it for steps the user still has to do; use `BaseStepper`."
+ ],
+ "examples": [
+  {
+   "title": "'Order history'",
+   "code": [
+    "import { BaseText, BaseTimeline } from '@texo/ui';",
+    "import { IconCheck, IconFileInvoice, IconTruck, IconTruckDelivery } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseTimeline active={2} bulletSize={24} lineWidth={2}>",
+    "      <BaseTimeline.Item title=\"Order placed\" bullet={<IconFileInvoice size={14} />}>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Dec 12, 2026 by Harbor Logistics</BaseText>",
+    "      </BaseTimeline.Item>",
+    "      <BaseTimeline.Item title=\"Approved\" bullet={<IconCheck size={14} />}>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Dec 13, 2026 by Dana Ortiz</BaseText>",
+    "      </BaseTimeline.Item>",
+    "      <BaseTimeline.Item title=\"Dispatched on T-03\" bullet={<IconTruck size={14} />}>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Dec 14, 2026, ETA 2:40 pm</BaseText>",
+    "      </BaseTimeline.Item>",
+    "      <BaseTimeline.Item title=\"Delivered\" bullet={<IconTruckDelivery size={14} />}>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Pending</BaseText>",
+    "      </BaseTimeline.Item>",
+    "    </BaseTimeline>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

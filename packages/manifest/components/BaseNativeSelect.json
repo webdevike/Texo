@@ -1,0 +1,39 @@
+{
+ "name": "BaseNativeSelect",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A browser-native select for short static lists where the OS picker is better, mostly on mobile.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "data": "ComboboxStringGroupData",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'"
+ },
+ "do": [
+  "Use it for short, fixed lists (units, page size) in mobile-first forms."
+ ],
+ "dont": [
+  "Do not use it when users need search or rich options; use BaseSelect."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseNativeSelect } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseNativeSelect label=\"Fuel unit\" description=\"Used on every report\" data={['Gallons', 'Liters']} defaultValue=\"Gallons\" />;",
+    "}"
+   ]
+  }
+ ]
+}

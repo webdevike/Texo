@@ -1,0 +1,47 @@
+{
+ "name": "BaseMarquee",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "Continuously scrolls a row of items, for a passive ticker such as partner logos or live status on a wall display.",
+ "props": {
+  "children": "React.ReactNode (required)",
+  "duration": "number = 100000",
+  "fadeEdgeColor": "string = 'var(--mantine-color-body)'",
+  "fadeEdges": "boolean = true",
+  "fadeEdgeSize": "string = '5%'",
+  "gap": "MantineSpacing = 'md'",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "pauseOnHover": "boolean = false",
+  "repeat": "number = 4",
+  "reverse": "boolean = false"
+ },
+ "do": [
+  "Set `pauseOnHover` so people can read an item.",
+  "Use it only for content nobody has to act on."
+ ],
+ "dont": [
+  "Do not put important numbers or actions in a marquee; they are hard to read while moving."
+ ],
+ "examples": [
+  {
+   "title": "Suppliers",
+   "code": [
+    "import { BaseBadge, BaseMarquee } from '@texo/ui';",
+    "",
+    "const suppliers = ['QuickFill', 'PetroPoint', 'RoadStar Fuel', 'Harbor Energy', 'Summit Diesel', 'Valley Fuel Co'];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseMarquee pauseOnHover gap=\"sm\" duration={30000}>",
+    "      {suppliers.map((supplier) => (",
+    "        <BaseBadge key={supplier} variant=\"light\" color=\"gray\" size=\"lg\">",
+    "          {supplier}",
+    "        </BaseBadge>",
+    "      ))}",
+    "    </BaseMarquee>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

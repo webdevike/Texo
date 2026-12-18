@@ -1,0 +1,42 @@
+{
+ "name": "useBaseDebouncedValue",
+ "kind": "hook",
+ "category": "Hooks and APIs",
+ "summary": "A copy of a value that updates only after it stops changing, so search boxes filter or query once the user pauses typing.",
+ "signature": "<T = any>(value: T, wait: number, options?: UseDebouncedValueOptions) => UseDebouncedValueReturnValue<T>",
+ "do": [
+  "Debounce search text by about 300 ms before filtering or calling the API.",
+  "Show results from the debounced value, the input from the live one."
+ ],
+ "examples": [
+  {
+   "title": "CustomerSearch",
+   "code": [
+    "import { BaseStack, BaseText, BaseTextInput, useBaseDebouncedValue, useBaseInputState } from '@texo/ui';",
+    "import { IconSearch } from '@tabler/icons-react';",
+    "",
+    "const customers = ['Acme Logistics', 'Bluewater Freight', 'Cedar Hauling', 'Delta Movers', 'Evergreen Transport', 'Fairway Couriers'];",
+    "",
+    "export default function Example() {",
+    "  const [query, setQuery] = useBaseInputState('');",
+    "  const [debounced] = useBaseDebouncedValue(query, 300);",
+    "  const matches = customers.filter((name) => name.toLowerCase().includes(debounced.toLowerCase()));",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseTextInput",
+    "        aria-label=\"Search customers\"",
+    "        placeholder=\"Search customers\"",
+    "        leftSection={<IconSearch size={16} />}",
+    "        value={query}",
+    "        onChange={setQuery}",
+    "      />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        {matches.length ? matches.join(', ') : 'No customers match'}",
+    "      </BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

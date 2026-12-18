@@ -4,13 +4,14 @@ import { checkPage, snapshotName } from '@texo/quality';
 import { TEXO_PRESETS } from '@texo/tokens';
 
 const manifest = JSON.parse(readFileSync(new URL('../../../packages/manifest/manifest.json', import.meta.url), 'utf8')) as {
-  categories: string[];
+  components: Record<string, string[]>;
 };
+const categories = Object.keys(manifest.components);
 
 // Every category page in every preset: zero quality-gate errors, no example that failed to render,
 // and a screenshot that must not drift.
 for (const preset of TEXO_PRESETS) {
-  for (const category of manifest.categories) {
+  for (const category of categories) {
     test(`${category} in ${preset}`, async ({ page }) => {
       await page.goto(`/?preset=${preset}&view=all&category=${encodeURIComponent(category)}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);

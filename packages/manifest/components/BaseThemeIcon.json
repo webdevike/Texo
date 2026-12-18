@@ -1,0 +1,43 @@
+{
+ "name": "BaseThemeIcon",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "An icon on a tinted square, for marking the type of a row or section (a truck, an invoice) at a glance.",
+ "props": {
+  "children": "React.ReactNode",
+  "color": "MantineColor = theme.primaryColor",
+  "gradient": "MantineGradient = theme.defaultGradient",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "size": "MantineSize | (string & {}) | number = 'md'"
+ },
+ "do": [
+  "Use `variant=\"light\"` with the theme primary or a status color, and an 18px Tabler icon.",
+  "Pair it with a title and description as one unit."
+ ],
+ "dont": [
+  "Do not put a theme icon on every row of a list; it becomes noise."
+ ],
+ "examples": [
+  {
+   "title": "'Record header'",
+   "code": [
+    "import { BaseGroup, BaseStack, BaseText, BaseThemeIcon } from '@texo/ui';",
+    "import { IconTruckDelivery } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"sm\">",
+    "      <BaseThemeIcon variant=\"light\" size=\"lg\" radius=\"md\">",
+    "        <IconTruckDelivery size={18} />",
+    "      </BaseThemeIcon>",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={600}>Order 4821</BaseText>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Harbor Logistics, 14 pallets</BaseText>",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

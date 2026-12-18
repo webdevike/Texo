@@ -1,0 +1,69 @@
+{
+ "name": "BaseFloatingIndicator",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "A highlight that glides to the selected control, for building custom segmented switches and tab bars.",
+ "props": {
+  "parent": "HTMLElement | null | undefined (required)",
+  "target": "HTMLElement | null | undefined (required)",
+  "displayAfterTransitionEnd": "boolean = false",
+  "onTransitionEnd": "() => void",
+  "onTransitionStart": "() => void",
+  "transitionDuration": "number | string = 150"
+ },
+ "do": [
+  "Reach for `BaseSegmentedControl` or `BaseTabs` first; use this only for a custom control they cannot express.",
+  "Keep the parent and the selected control in `useBaseSetState` via ref callbacks, set only when they change."
+ ],
+ "examples": [
+  {
+   "title": "PeriodSwitch",
+   "code": [
+    "import { BaseBox, BaseFloatingIndicator, BaseGroup, BaseText, BaseUnstyledButton, useBaseSetState } from '@texo/ui';",
+    "",
+    "const periods = ['Week', 'Month', 'Quarter', 'Year'];",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState<{ period: string; parent: HTMLDivElement | null; target: HTMLButtonElement | null }>({",
+    "    period: 'Month',",
+    "    parent: null,",
+    "    target: null,",
+    "  });",
+    "  return (",
+    "    <BaseBox",
+    "      pos=\"relative\"",
+    "      p=\"2xs\"",
+    "      bg=\"var(--mantine-color-default-hover)\"",
+    "      bdrs=\"md\"",
+    "      w=\"fit-content\"",
+    "      ref={(node: HTMLDivElement | null) => {",
+    "        if (node && node !== state.parent) setState({ parent: node });",
+    "      }}",
+    "    >",
+    "      <BaseGroup gap={0} wrap=\"nowrap\">",
+    "        {periods.map((period) => (",
+    "          <BaseUnstyledButton",
+    "            key={period}",
+    "            px=\"sm\"",
+    "            py=\"2xs\"",
+    "            pos=\"relative\"",
+    "            aria-pressed={state.period === period}",
+    "            onClick={() => setState({ period })}",
+    "            ref={(node: HTMLButtonElement | null) => {",
+    "              if (node && period === state.period && node !== state.target) setState({ target: node });",
+    "            }}",
+    "          >",
+    "            <BaseText size=\"sm\" fw={500} pos=\"relative\" style={{ zIndex: 1 }}>",
+    "              {period}",
+    "            </BaseText>",
+    "          </BaseUnstyledButton>",
+    "        ))}",
+    "      </BaseGroup>",
+    "      <BaseFloatingIndicator target={state.target} parent={state.parent} bg=\"var(--mantine-color-body)\" bdrs=\"sm\" />",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "name": "BasePopover",
+ "kind": "component",
+ "category": "Overlays",
+ "summary": "A small floating panel anchored to a button for a quick setting or a short form that should not leave the page.",
+ "props": {
+  "arrowOffset": "number = 5",
+  "arrowPosition": "\"center\" | \"side\" | \"merge\"",
+  "arrowRadius": "number = 0",
+  "arrowSize": "number = 7",
+  "children": "React.ReactNode",
+  "clickOutsideCapture": "boolean = false",
+  "clickOutsideEvents": "string[]",
+  "closeOnClickOutside": "boolean = true",
+  "closeOnEscape": "boolean = true",
+  "defaultOpened": "boolean",
+  "disabled": "boolean",
+  "floatingStrategy": "\"fixed\" | \"absolute\" = 'absolute'",
+  "hideDetached": "boolean = true",
+  "id": "string",
+  "keepMountedMode": "\"activity\" | \"display-none\" = 'activity'",
+  "middlewares": "PopoverMiddlewares = { flip: true, shift: true, inline: false }",
+  "offset": "number | FloatingAxesOffsets = 8",
+  "onChange": "(opened: boolean) => void",
+  "onClose": "() => void",
+  "onDismiss": "() => void",
+  "onEnterTransitionEnd": "() => void",
+  "onExitTransitionEnd": "() => void",
+  "onOpen": "() => void",
+  "onPositionChange": "(position: FloatingPosition) => void",
+  "opened": "boolean",
+  "position": "\"left\" | \"right\" | \"top\" | \"bottom\" | \"top-end\" | \"top-start\" | \"bottom-end\" | \"bottom-start\" | \"left-end\" | \"left-start\" | \"right-end\" | \"right-start\" = 'bottom'",
+  "preventPositionChangeWhenVisible": "boolean = true",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "returnFocus": "boolean = false",
+  "shadow": "MantineShadow",
+  "trapFocus": "boolean = false",
+  "width": "PopoverWidth = 'max-content'",
+  "withArrow": "boolean = false",
+  "withinPortal": "boolean = true",
+  "withOverlay": "boolean = false",
+  "withRoles": "boolean = true"
+ },
+ "do": [
+  "Use `withArrow` and `trapFocus` when it holds inputs.",
+  "Keep it to one decision; larger edits belong in a drawer."
+ ],
+ "dont": [
+  "Do not use a popover for read-only hints; use `BaseTooltip` or `BaseHoverCard`."
+ ],
+ "examples": [
+  {
+   "title": "QuickSetting",
+   "code": [
+    "import { BaseButton, BasePopover, BaseStack, BaseTextInput } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BasePopover width={280} position=\"bottom-start\" withArrow trapFocus>",
+    "      <BasePopover.Target>",
+    "        <BaseButton variant=\"default\">Fair margin: $0.35/gal</BaseButton>",
+    "      </BasePopover.Target>",
+    "      <BasePopover.Dropdown>",
+    "        <BaseStack gap=\"sm\">",
+    "          <BaseTextInput label=\"Fair margin per gallon\" description=\"Added to wholesale before comparing\" defaultValue=\"0.35\" />",
+    "          <BaseButton size=\"xs\">Save</BaseButton>",
+    "        </BaseStack>",
+    "      </BasePopover.Dropdown>",
+    "    </BasePopover>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

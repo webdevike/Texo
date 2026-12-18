@@ -1,0 +1,40 @@
+{
+ "name": "TexoNavItem",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "One row of the app sidebar (icon and label) that follows the theme's sidebar density and active indicator.",
+ "props": {
+  "label": "string (required)",
+  "active": "boolean",
+  "href": "string",
+  "icon": "ReactNode",
+  "onClick": "() => void"
+ },
+ "do": [
+  "Use it for every sidebar destination, with an 18px Tabler icon and a one or two word label.",
+  "Pass `href` for links and `active` for the current page."
+ ],
+ "dont": [
+  "Do not style sidebar rows yourself; the theme's sidebar settings drive height and active color."
+ ],
+ "examples": [
+  {
+   "title": "Sidebar",
+   "code": [
+    "import { BaseStack, TexoNavItem } from '@texo/ui';",
+    "import { IconFileInvoice, IconLayoutDashboard, IconSettings, IconTruck } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap={0} maw={240}>",
+    "      <TexoNavItem href=\"#overview\" icon={<IconLayoutDashboard size={18} />} label=\"Overview\" />",
+    "      <TexoNavItem href=\"#trucks\" icon={<IconTruck size={18} />} label=\"Trucks\" active />",
+    "      <TexoNavItem href=\"#invoices\" icon={<IconFileInvoice size={18} />} label=\"Invoices\" />",
+    "      <TexoNavItem href=\"#settings\" icon={<IconSettings size={18} />} label=\"Settings\" />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

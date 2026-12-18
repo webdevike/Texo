@@ -1,0 +1,37 @@
+{
+ "name": "BaseHueSlider",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A horizontal slider over the hue spectrum (0 to 360), for building a custom color control.",
+ "props": {
+  "value": "number (required)",
+  "focusable": "boolean = true",
+  "onChange": "(value: number) => void",
+  "onChangeEnd": "(value: number) => void",
+  "onScrubEnd": "() => void",
+  "onScrubStart": "() => void",
+  "size": "MantineSize | (string & {}) = 'md'"
+ },
+ "do": [
+  "Show the chosen value next to the label.",
+  "Prefer BaseColorInput unless the design needs separate controls."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseHueSlider, BaseStack, BaseText, useBaseInputState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [hue, setHue] = useBaseInputState(200);",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseText fw={500} fz=\"sm\">Map tag hue: {hue}</BaseText>",
+    "      <BaseHueSlider value={hue} onChange={setHue} />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

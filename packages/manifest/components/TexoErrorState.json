@@ -1,0 +1,26 @@
+{
+ "name": "TexoErrorState",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "A failed load: what failed, the reason, and a retry.",
+ "props": {
+  "error": "unknown (required) - The error (an Error, a message string, or anything with a message).",
+  "onRetry": "() => void - Shows a Retry button.",
+  "title": "ReactNode"
+ },
+ "do": [
+  "Pass the error from the hook as is; give `onRetry` when the load can be repeated."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { TexoErrorState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <TexoErrorState title=\"Could not load invoices\" error={new Error('The data service did not answer.')} onRetry={() => undefined} />;",
+    "}"
+   ]
+  }
+ ]
+}

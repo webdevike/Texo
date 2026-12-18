@@ -1,0 +1,65 @@
+{
+ "name": "BaseDonutChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Parts of a small whole (three to five slices) with the total in the middle, such as how many trucks are on route.",
+ "props": {
+  "data": "DonutChartCell[] (required)",
+  "accessibilityLayer": "boolean",
+  "chartLabel": "string | number",
+  "children": "React.ReactNode",
+  "endAngle": "number = 360",
+  "labelColor": "MantineColor",
+  "labelsType": "\"percent\" | \"name\" | \"value\"",
+  "paddingAngle": "number = 0",
+  "size": "number = 160",
+  "startAngle": "number = 0",
+  "strokeColor": "MantineColor",
+  "strokeWidth": "number = 1",
+  "thickness": "number = 20",
+  "tooltipAnimationDuration": "number = 0",
+  "tooltipDataSource": "\"segment\" | \"all\" = 'all'",
+  "valueFormatter": "(value: number) => string",
+  "withLabels": "boolean = false",
+  "withLabelsLine": "boolean = true",
+  "withLegend": "boolean = false",
+  "withTooltip": "boolean = true"
+ },
+ "do": [
+  "Put the total in `chartLabel` and turn on `withLegend` or a list beside it so slices have names.",
+  "Use status colors (teal good, orange attention, gray neutral) for statuses, theme colors from `useTexoChartColors()` otherwise."
+ ],
+ "dont": [
+  "Do not use it for more than five slices or for values that do not add up to a whole."
+ ],
+ "examples": [
+  {
+   "title": "'Fleet status'",
+   "code": [
+    "import { BaseDonutChart, BaseGroup, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "const fleetStatus = [",
+    "  { name: 'On route', value: 9, color: 'teal.6' },",
+    "  { name: 'In the shop', value: 2, color: 'orange.6' },",
+    "  { name: 'Idle', value: 1, color: 'gray.5' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"xl\">",
+    "      <BaseDonutChart data={fleetStatus} chartLabel=\"12 trucks\" size={160} thickness={22} />",
+    "      <BaseStack gap=\"xs\">",
+    "        {fleetStatus.map((s) => (",
+    "          <BaseGroup key={s.name} gap=\"xs\">",
+    "            <BaseText size=\"sm\" fw={600} w={24} ta=\"right\">{s.value}</BaseText>",
+    "            <BaseText size=\"sm\" c=\"dimmed\">{s.name}</BaseText>",
+    "          </BaseGroup>",
+    "        ))}",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

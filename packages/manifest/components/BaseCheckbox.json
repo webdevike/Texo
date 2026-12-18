@@ -1,0 +1,55 @@
+{
+ "name": "BaseCheckbox",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "An on or off choice that is applied when the form is saved, or several choices from a small list with `BaseCheckbox.Group`.",
+ "props": {
+  "color": "MantineColor = theme.primaryColor",
+  "description": "React.ReactNode",
+  "error": "React.ReactNode",
+  "icon": "CheckboxIconComponent",
+  "iconColor": "MantineColor",
+  "id": "string",
+  "indeterminate": "boolean",
+  "label": "React.ReactNode",
+  "labelPosition": "\"left\" | \"right\" = 'right'",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "rootRef": "React.Ref<HTMLDivElement>",
+  "size": "MantineSize | (string & {}) = 'sm'"
+ },
+ "do": [
+  "Use `BaseCheckbox.Group` with a `label` for a list of related options.",
+  "Write labels as the true statement (\"Email me a weekly summary\").",
+  "Use BaseSwitch instead when the change applies immediately."
+ ],
+ "examples": [
+  {
+   "title": "Group",
+   "code": [
+    "import { BaseCheckbox, BaseStack } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseCheckbox.Group label=\"Alert me when\" description=\"Alerts go to the fleet manager\" defaultValue={['overpaid']}>",
+    "      <BaseStack gap=\"xs\" mt=\"xs\">",
+    "        <BaseCheckbox value=\"overpaid\" label=\"A fill-up is more than $25 over wholesale\" />",
+    "        <BaseCheckbox value=\"offroute\" label=\"A card is used off the planned route\" />",
+    "        <BaseCheckbox value=\"weekend\" label=\"A card is used on a weekend\" />",
+    "      </BaseStack>",
+    "    </BaseCheckbox.Group>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Single",
+   "code": [
+    "import { BaseCheckbox } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseCheckbox label=\"Email me a weekly audit summary\" description=\"Every Monday at 8:00\" defaultChecked />;",
+    "}"
+   ]
+  }
+ ]
+}

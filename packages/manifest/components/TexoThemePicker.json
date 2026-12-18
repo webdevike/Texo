@@ -1,0 +1,135 @@
+{
+ "name": "TexoThemePicker",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "A select of named themes, each shown with its color swatches, for letting users pick the app's look (Calm, Bold, Fun, Compact, Dark).",
+ "props": {
+  "onChange": "(value: string) => void (required)",
+  "options": "TexoThemePickerOption[] (required)",
+  "value": "string (required)"
+ },
+ "do": [
+  "Pass `TEXO_THEME_PRESETS` as `options`; each option already carries its label and resolved config.",
+  "In an app, wire `onChange` to `useTexoTheme().applyPreset` so the choice restyles the whole app."
+ ],
+ "dont": [
+  "Do not build theme pickers from color inputs; themes change through tokens."
+ ],
+ "examples": [
+  {
+   "title": "Presets",
+   "code": [
+    "import { BaseStack, BaseText, TEXO_THEME_PRESETS, TexoThemePicker, useBaseSetState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useBaseSetState({ preset: 'calm' });",
+    "  return (",
+    "    <BaseStack gap=\"2xs\" maw={280}>",
+    "      <BaseText size=\"sm\" fw={500}>",
+    "        Theme",
+    "      </BaseText>",
+    "      <TexoThemePicker options={TEXO_THEME_PRESETS} value={state.preset} onChange={(preset) => setState({ preset })} />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoThemePickerOption": {
+   "config": "TexoThemeConfig (required)",
+   "label": "string (required)",
+   "value": "string (required)"
+  },
+  "TexoThemeConfig": {
+   "tokens": "TexoTokenValues & { preset: TexoTokens['preset'] } (required) - The token values this theme was resolved from (preset merged with overrides).",
+   "colorScheme": "TexoColorScheme (required)",
+   "primaryColor": "TexoColorName (required)",
+   "primaryPalette": "Palette (required)",
+   "palettes": "Record<TexoPaletteName, Palette> (required)",
+   "roles": "Record<TexoColorScheme, Record<TexoPaletteName, TexoColorRoles>> (required) - Per palette and scheme: contrast-safe text and filled colors.",
+   "semantic": "Record<TexoColorScheme, TexoSemanticColors> (required)",
+   "chartColors": "[string, string, string, string, string] (required) - Primary first, then the accent colors (hex, readable on the scheme's body).",
+   "chartSeries": "[string, string, string, string, string] (required) - Mantine color names for the chart series, e.g.",
+   "fontFamily": "string (required)",
+   "fontFamilyHeadings": "string (required)",
+   "fontFamilyMonospace": "string (required)",
+   "fontSizes": "Record<TexoSize, string> (required)",
+   "lineHeights": "Record<TexoSize, string> (required)",
+   "headingSizes": "Record<TexoHeading, { fontSize: string; lineHeight: string; fontWeight: string }> (required)",
+   "spacing": "Record<TexoSpacingKey, string> (required)",
+   "radius": "Record<TexoSize, string> (required)",
+   "defaultRadius": "TexoSize (required)",
+   "shadows": "Record<TexoSize, string> (required)",
+   "borderWidth": "string (required)",
+   "table": "TexoTableConfig (required)",
+   "sidebar": "TexoSidebarConfig (required)"
+  },
+  "TexoSidebarConfig": {
+   "activeIndicator": "'fill' | 'subtle' | 'text' (required)",
+   "collapsible": "boolean (required)",
+   "density": "'compact' | 'comfortable' (required)",
+   "hierarchy": "'flat' | 'tree' (required)",
+   "nestedIndent": "'tight' | 'default' (required)",
+   "sections": "'plain' | 'labeled' | 'collapsible' (required)",
+   "width": "'compact' | 'default' | 'wide' (required)"
+  },
+  "TexoTableConfig": {
+   "borders": "'horizontal' | 'grid' | 'none' (required)",
+   "density": "'compact' | 'comfortable' (required)",
+   "header": "'plain' | 'muted' | 'primary' (required)",
+   "hover": "boolean (required)",
+   "stickyHeader": "boolean (required)",
+   "striped": "boolean (required)"
+  },
+  "TexoSize": "(typeof TEXO_SIZES)[number]",
+  "TexoSpacingKey": "'2xs' | TexoSize",
+  "TexoHeading": "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'",
+  "TexoColorScheme": "(typeof TEXO_COLOR_SCHEMES)[number]",
+  "TexoSemanticColors": {
+   "body": "string (required)",
+   "surface": "string (required)",
+   "card": "string (required)",
+   "popover": "string (required)",
+   "input": "string (required)",
+   "muted": "string (required)",
+   "border": "string (required)",
+   "text": "string (required)",
+   "dimmed": "string (required)",
+   "placeholder": "string (required)"
+  },
+  "TexoPaletteName": "keyof typeof PALETTES",
+  "TexoColorRoles": {
+   "text": "string (required) - `c=\"red\"`, links, outline buttons: reaches 4.5:1 on body, surface and card.",
+   "filled": "string (required) - Filled background (buttons, badges) and the text drawn on it, 4.5:1 apart.",
+   "filledHover": "string (required)",
+   "onFilled": "string (required)",
+   "light": "string (required) - `variant=\"light\"` tint (translucent, sits on any surface) and its hover.",
+   "lightHover": "string (required)",
+   "onLight": "string (required) - Text on the light tint: 4.5:1 on the tint over body, surface, card and muted."
+  },
+  "TexoColorName": "(typeof TEXO_COLORS)[number]",
+  "TexoTokenValues": {
+   "colorScheme": "TexoColorScheme (required) - Light or dark UI.",
+   "primaryColor": "TexoColorName (required) - Brand color: buttons, links, active states, the first chart series.",
+   "accentColors": "[TexoColorName, TexoColorName, TexoColorName, TexoColorName] (required) - Chart series colors after the primary, in order.",
+   "font": "TexoFontName (required) - Body text font.",
+   "headingFont": "TexoFontName (required) - Title font.",
+   "typeScale": "TexoTypeScale (required) - Font sizes for text and titles.",
+   "density": "TexoDensity (required) - Spacing scale plus table and sidebar row heights.",
+   "radius": "TexoRadius (required) - Corner rounding of cards, inputs and buttons.",
+   "shadow": "TexoShadow (required) - Elevation of overlays (menus, popovers, modals) and `shadow` props.",
+   "surface": "TexoSurface (required) - Plain neutral surfaces, or surfaces tinted with the primary color.",
+   "border": "TexoBorder (required) - Border weight of cards, inputs and tables."
+  },
+  "TexoTokens": "{ preset: TexoPresetName } & Partial<TexoTokenValues>",
+  "TexoPresetName": "(typeof TEXO_PRESETS)[number]",
+  "TexoBorder": "(typeof TEXO_BORDERS)[number]",
+  "TexoSurface": "(typeof TEXO_SURFACES)[number]",
+  "TexoShadow": "(typeof TEXO_SHADOWS)[number]",
+  "TexoRadius": "(typeof TEXO_RADII)[number]",
+  "TexoDensity": "(typeof TEXO_DENSITIES)[number]",
+  "TexoTypeScale": "(typeof TEXO_TYPE_SCALES)[number]",
+  "TexoFontName": "(typeof TEXO_FONTS)[number]"
+ }
+}

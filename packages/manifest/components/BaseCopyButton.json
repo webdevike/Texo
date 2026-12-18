@@ -1,0 +1,42 @@
+{
+ "name": "BaseCopyButton",
+ "kind": "component",
+ "category": "Buttons and actions",
+ "summary": "Copies a value to the clipboard and tells its child whether it just did, for ids, links and keys users paste elsewhere.",
+ "props": {
+  "children": "(payload: { copied: boolean; copy: () => void; }) => React.ReactNode (required)",
+  "value": "string (required)",
+  "timeout": "number = 1000"
+ },
+ "do": [
+  "Render a button or action icon from the `copied` flag: swap the icon to a check and the label to \"Copied\".",
+  "Keep `timeout` around 2000 ms so the confirmation is noticed."
+ ],
+ "examples": [
+  {
+   "title": "'Copy invoice link'",
+   "code": [
+    "import { BaseButton, BaseCopyButton } from '@texo/ui';",
+    "import { IconCheck, IconCopy } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseCopyButton value=\"https://fleet.example.com/invoices/INV-2041\" timeout={2000}>",
+    "      {({ copied, copy }) => (",
+    "        <BaseButton",
+    "          size=\"xs\"",
+    "          variant={copied ? 'light' : 'default'}",
+    "          color={copied ? 'teal' : undefined}",
+    "          leftSection={copied ? <IconCheck size={16} /> : <IconCopy size={16} />}",
+    "          onClick={copy}",
+    "        >",
+    "          {copied ? 'Copied' : 'Copy invoice link'}",
+    "        </BaseButton>",
+    "      )}",
+    "    </BaseCopyButton>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

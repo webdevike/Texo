@@ -1,0 +1,49 @@
+{
+ "name": "TexoSection",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A titled block of a page (one chart, one table, one list) on a single bordered surface.",
+ "props": {
+  "children": "ReactNode (required)",
+  "actions": "ReactNode - Small controls right of the title (a segmented control, a link).",
+  "description": "ReactNode",
+  "flush": "boolean - Remove the surface padding, e.g.",
+  "title": "ReactNode",
+  "variant": "\"bordered\" | \"plain\" - `bordered` (default) puts the content on one bordered surface; `plain` leaves it on the page (for a table or KPI row that already draws its own surface)."
+ },
+ "do": [
+  "Give every chart or list its own section with a title that says what it shows.",
+  "Use `description` for the unit or method (\"USD overpaid vs wholesale + $0.35/gal\").",
+  "Use `variant=\"plain\"` around a TexoTableView or TexoKpiRow, which draw their own surface."
+ ],
+ "dont": [
+  "Do not nest sections or put cards inside a section.",
+  "Do not wrap every number in its own section: use TexoKpiRow."
+ ],
+ "examples": [
+  {
+   "title": "Chart",
+   "code": [
+    "import { BaseBarChart, TexoSection, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoSection title=\"Overpaid by supplier\" description=\"USD above wholesale plus a fair margin\">",
+    "      <BaseBarChart",
+    "        h={220}",
+    "        data={[",
+    "          { supplier: 'QuickFill', overpaid: 6120 },",
+    "          { supplier: 'RoadStar Fuel', overpaid: 4210 },",
+    "          { supplier: 'Harbor Energy', overpaid: 2080 },",
+    "        ]}",
+    "        dataKey=\"supplier\"",
+    "        series={[{ name: 'overpaid', label: 'Overpaid', color: 'primary.6' }]}",
+    "        valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "      />",
+    "    </TexoSection>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

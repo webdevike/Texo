@@ -1,0 +1,46 @@
+{
+ "name": "TexoMarkdown",
+ "kind": "component",
+ "category": "Data display",
+ "summary": "Safe GitHub-flavored Markdown (headings, lists, tables, links) in theme typography, for notes, AI summaries and help text.",
+ "props": {
+  "children": "string (required)",
+  "c": "BaseBoxProps['c']",
+  "size": "TexoSize"
+ },
+ "do": [
+  "Use it for text that arrives as Markdown (assistant answers, notes); raw HTML is ignored and unsafe links are dropped.",
+  "Set `size` to match the surrounding text (`sm` in panels)."
+ ],
+ "dont": [
+  "Do not build page layout from Markdown; use components for structure and Markdown only for prose."
+ ],
+ "examples": [
+  {
+   "title": "'Weekly summary'",
+   "code": [
+    "import { TexoMarkdown } from '@texo/ui';",
+    "",
+    "const weeklySummary = `### Fuel audit, week of Dec 8",
+    "",
+    "Overpaid **$412.60** on 9 of 61 fill-ups, down from $588.10 the week before.",
+    "",
+    "- **QuickFill** on I-80 charged $0.48 over wholesale on 5 fills.",
+    "- T-03 filled twice on Dec 11; the second fill was 38 gallons.",
+    "",
+    "| Supplier | Fills | Overpaid |",
+    "| --- | ---: | ---: |",
+    "| QuickFill | 5 | $301.20 |",
+    "| PetroPoint | 3 | $88.40 |",
+    "| Harbor Energy | 1 | $23.00 |`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoMarkdown size=\"sm\">{weeklySummary}</TexoMarkdown>;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoSize": "(typeof TEXO_SIZES)[number]"
+ }
+}

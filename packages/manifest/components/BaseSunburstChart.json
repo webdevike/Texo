@@ -1,0 +1,63 @@
+{
+ "name": "BaseSunburstChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Nested rings for a two-level breakdown of a total, such as spend by depot and then by category.",
+ "props": {
+  "data": "SunburstChartData[] (required)",
+  "children": "React.ReactNode",
+  "dataKey": "string = 'value'",
+  "endAngle": "number = 360",
+  "gap": "number = 1",
+  "innerRadius": "number = 50",
+  "size": "number = 300",
+  "startAngle": "number = 0",
+  "strokeColor": "MantineColor",
+  "tooltipAnimationDuration": "number = 0",
+  "valueFormatter": "(value: number) => string",
+  "withLabels": "boolean = false",
+  "withTooltip": "boolean = true"
+ },
+ "do": [
+  "Color the top level with `useTexoChartColors()`; children inherit unless given their own color.",
+  "Keep it to two levels and format values with `valueFormatter`."
+ ],
+ "examples": [
+  {
+   "title": "'Spend by depot'",
+   "code": [
+    "import { BaseSunburstChart, formatTexoValue, useTexoChartColors } from '@texo/ui';",
+    "",
+    "const spendTree = [",
+    "  {",
+    "    name: 'North depot',",
+    "    children: [",
+    "      { name: 'Diesel', value: 51200 },",
+    "      { name: 'Repairs', value: 9800 },",
+    "      { name: 'Tires', value: 4100 },",
+    "    ],",
+    "  },",
+    "  {",
+    "    name: 'South depot',",
+    "    children: [",
+    "      { name: 'Diesel', value: 41200 },",
+    "      { name: 'Repairs', value: 8500 },",
+    "      { name: 'Tires', value: 5600 },",
+    "    ],",
+    "  },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BaseSunburstChart",
+    "      data={spendTree.map((depot, i) => ({ ...depot, color: colors[i] }))}",
+    "      size={240}",
+    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

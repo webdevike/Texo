@@ -1,0 +1,66 @@
+{
+ "name": "BaseFloatingWindow",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A draggable panel that floats above the page, for notes or a live view the user keeps open while working elsewhere.",
+ "props": {
+  "axis": "\"x\" | \"y\"",
+  "constrainOffset": "number",
+  "constrainToViewport": "boolean",
+  "dimensions": "FloatingWindowDimensions",
+  "dragHandleSelector": "string",
+  "enabled": "boolean",
+  "excludeDragHandleSelector": "string",
+  "initialPosition": "FloatingWindowPositionConfig",
+  "onDragEnd": "() => void",
+  "onDragStart": "() => void",
+  "onPositionChange": "(pos: FloatingWindowPosition) => void",
+  "onResizeEnd": "() => void",
+  "onResizeStart": "() => void",
+  "onSizeChange": "(size: FloatingWindowSize) => void",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "setPositionRef": "React.RefObject<SetFloatingWindowPosition | null>",
+  "shadow": "MantineShadow",
+  "withBorder": "boolean",
+  "withinPortal": "boolean = true"
+ },
+ "do": [
+  "Open it from a button and give it a close control; render nothing while closed.",
+  "Use `withBorder` and no shadow, and keep it small (`w={260}`).",
+  "Inside a preview region use `withinPortal={false}` in a container with `contain: paint` so it stays inside."
+ ],
+ "dont": [
+  "Do not use it for confirmations or forms that block work; use BaseModal."
+ ],
+ "examples": [
+  {
+   "title": "'Dispatch notes'",
+   "code": [
+    "import { BaseBox, BaseButton, BaseCloseButton, BaseFloatingWindow, BaseGroup, BaseStack, BaseText, useBaseDisclosure } from '@texo/ui';",
+    "import { IconNotes } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const [opened, { open, close }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <BaseBox h={220} pos=\"relative\" style={{ contain: 'paint' }}>",
+    "      <BaseButton size=\"xs\" variant=\"default\" leftSection={<IconNotes size={16} />} onClick={open}>",
+    "        Open dispatch notes",
+    "      </BaseButton>",
+    "      {opened && (",
+    "        <BaseFloatingWindow withinPortal={false} initialPosition={{ top: 48, left: 0 }} w={260} p=\"sm\" withBorder radius=\"md\">",
+    "          <BaseStack gap=\"xs\">",
+    "            <BaseGroup justify=\"space-between\" wrap=\"nowrap\">",
+    "              <BaseText fw={600} size=\"sm\">Dispatch notes</BaseText>",
+    "              <BaseCloseButton size=\"sm\" aria-label=\"Close notes\" onClick={close} />",
+    "            </BaseGroup>",
+    "            <BaseText size=\"sm\">T-03 leaves Stockton at 2 PM. Call the dock before arrival.</BaseText>",
+    "          </BaseStack>",
+    "        </BaseFloatingWindow>",
+    "      )}",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

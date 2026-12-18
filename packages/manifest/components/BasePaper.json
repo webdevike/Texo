@@ -1,0 +1,39 @@
+{
+ "name": "BasePaper",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A raw surface (background, radius, and a border or a shadow) for custom blocks no Texo component covers.",
+ "props": {
+  "radius": "MantineRadius = theme.defaultRadius",
+  "shadow": "MantineShadow",
+  "withBorder": "boolean"
+ },
+ "do": [
+  "Reach for TexoSection first (a titled block) and TexoKpiRow for numbers; use BasePaper only when neither fits.",
+  "Give it a border OR a shadow, never both: `withBorder` for page blocks, `shadow` only for something that floats above the page.",
+  "Keep one surface per block and separate rows inside it with BaseDivider."
+ ],
+ "dont": [
+  "Do not stack shadowed papers into card soup; a list of records is one surface with dividers, or a TexoTableView.",
+  "Do not nest a paper inside a TexoSection or another paper."
+ ],
+ "examples": [
+  {
+   "title": "'Bordered block'",
+   "code": [
+    "import { BasePaper, BaseStack, BaseText, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BasePaper withBorder radius=\"md\" p=\"md\">",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={600}>Next payment run</BaseText>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Dec 20, 2026, 6 invoices, {formatTexoValue(9420, 'currency')}</BaseText>",
+    "      </BaseStack>",
+    "    </BasePaper>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

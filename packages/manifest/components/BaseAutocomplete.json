@@ -1,0 +1,71 @@
+{
+ "name": "BaseAutocomplete",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A free text field that suggests known values as the user types, when any text is allowed but most answers repeat.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "autoSelectOnBlur": "boolean = false",
+  "clearable": "boolean = false",
+  "clearSectionMode": "\"rightSection\" | \"both\" | \"clear\" = 'both'",
+  "data": "ComboboxGenericData",
+  "defaultDropdownOpened": "boolean",
+  "defaultValue": "string",
+  "dropdownOpened": "boolean",
+  "filter": "OptionsFilter<Value>",
+  "floatingHeight": "'viewport'",
+  "limit": "number",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "maxDropdownHeight": "number | string",
+  "onChange": "(value: string) => void",
+  "onClear": "() => void",
+  "onDropdownClose": "() => void",
+  "onDropdownOpen": "() => void",
+  "onOptionSubmit": "(value: Value) => void",
+  "openOnFocus": "boolean = true",
+  "renderOption": "RenderAutocompleteOption",
+  "selectFirstOptionOnChange": "boolean",
+  "selectFirstOptionOnDropdownOpen": "boolean",
+  "value": "string",
+  "withScrollArea": "boolean"
+ },
+ "do": [
+  "Use it when the value may be new (a customer not yet in the system); use BaseSelect when it must be one of the list."
+ ],
+ "dont": [
+  "Do not rely on it to validate; the user can submit text that is not in `data`."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseAutocomplete } from '@texo/ui';",
+    "import { IconSearch } from '@tabler/icons-react';",
+    "",
+    "const customers = ['Northwind Logistics', 'Harbor Freight Co.', 'Bluebird Couriers', 'Summit Haulage', 'Redline Movers'];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseAutocomplete",
+    "      label=\"Customer\"",
+    "      description=\"Start typing to reuse an existing customer\"",
+    "      placeholder=\"Northwind Logistics\"",
+    "      leftSection={<IconSearch size={16} />}",
+    "      data={customers}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

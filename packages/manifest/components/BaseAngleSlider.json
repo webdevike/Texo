@@ -1,0 +1,54 @@
+{
+ "name": "BaseAngleSlider",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A round dial for an angle from 0 to 359, for headings, orientations and rotation settings.",
+ "props": {
+  "defaultValue": "number",
+  "disabled": "boolean",
+  "formatLabel": "(value: number) => React.ReactNode",
+  "marks": "{ value: number; label?: string; }[]",
+  "name": "string",
+  "onChange": "(value: number) => void",
+  "onChangeEnd": "(value: number) => void",
+  "onScrubEnd": "() => void",
+  "onScrubStart": "() => void",
+  "restrictToMarks": "boolean = false",
+  "size": "number = 60",
+  "step": "number = 1",
+  "thumbSize": "number",
+  "value": "number",
+  "withLabel": "boolean = true"
+ },
+ "do": [
+  "Use `marks` for compass points and `formatLabel` to add the unit.",
+  "Snap with `step` (for example 15) when exact degrees do not matter."
+ ],
+ "examples": [
+  {
+   "title": "Heading",
+   "code": [
+    "import { BaseAngleSlider, BaseGroup, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"md\">",
+    "      <BaseAngleSlider",
+    "        defaultValue={90}",
+    "        step={15}",
+    "        size={100}",
+    "        formatLabel={(v) => `${v}°`}",
+    "        marks={[{ value: 0 }, { value: 90 }, { value: 180 }, { value: 270 }]}",
+    "        aria-label=\"Dock door heading\"",
+    "      />",
+    "      <BaseStack gap=\"2xs\">",
+    "        <BaseText fw={500} fz=\"sm\">Dock door heading</BaseText>",
+    "        <BaseText c=\"dimmed\" fz=\"xs\">Trucks approach from this direction</BaseText>",
+    "      </BaseStack>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

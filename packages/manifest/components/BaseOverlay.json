@@ -1,0 +1,47 @@
+{
+ "name": "BaseOverlay",
+ "kind": "component",
+ "category": "Overlays",
+ "summary": "A translucent layer over one block, used to dim or lock content (a plan-gated preview, a section being replaced).",
+ "props": {
+  "backgroundOpacity": "number = 0.6",
+  "blur": "number | string = 0",
+  "center": "boolean = false",
+  "children": "React.ReactNode",
+  "color": "React.CSSProperties['backgroundColor'] = #000",
+  "fixed": "boolean = false",
+  "gradient": "string",
+  "radius": "MantineRadius = 0"
+ },
+ "do": [
+  "Put it inside a `BaseBox` with `pos=\"relative\"` and a fixed `h` so it covers only that block.",
+  "Use the body color with `blur` so text on top stays readable in every theme."
+ ],
+ "dont": [
+  "Do not use it as a page-wide loading screen; use `BaseLoadingOverlay` on the block that loads."
+ ],
+ "examples": [
+  {
+   "title": "LockedPreview",
+   "code": [
+    "import { BaseBox, BaseButton, BaseOverlay, BaseStack, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBox pos=\"relative\" h={140}>",
+    "      <BaseStack gap=\"2xs\" p=\"md\">",
+    "        <BaseText fw={600}>Supplier price trends</BaseText>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">",
+    "          Daily wholesale against what each supplier charged.",
+    "        </BaseText>",
+    "      </BaseStack>",
+    "      <BaseOverlay color=\"var(--mantine-color-body)\" backgroundOpacity={0.85} blur={2} center radius=\"md\">",
+    "        <BaseButton size=\"xs\">Upgrade to see trends</BaseButton>",
+    "      </BaseOverlay>",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

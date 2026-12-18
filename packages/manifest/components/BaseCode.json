@@ -1,0 +1,46 @@
+{
+ "name": "BaseCode",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "Inline or block monospace text, for ids, API keys, file names and short snippets users copy.",
+ "props": {
+  "block": "boolean",
+  "color": "MantineColor"
+ },
+ "do": [
+  "Use inline for ids and references (`PO-88213`), `block` for multi-line snippets.",
+  "Pair a copyable value with BaseCopyButton."
+ ],
+ "dont": [
+  "Do not use it for numbers in tables; right-aligned BaseText reads better."
+ ],
+ "examples": [
+  {
+   "title": "Inline",
+   "code": [
+    "import { BaseCode, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseText size=\"sm\">",
+    "      Fuel card ending in <BaseCode>4417</BaseCode> is linked to purchase order <BaseCode>PO-88213</BaseCode>.",
+    "    </BaseText>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Block",
+   "code": [
+    "import { BaseCode } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "          <BaseCode block>{`GET /api/invoices?status=overdue&supplier=quickfill",
+    "  Authorization: Bearer <your key>`}</BaseCode>",
+    "        );",
+    "}"
+   ]
+  }
+ ]
+}

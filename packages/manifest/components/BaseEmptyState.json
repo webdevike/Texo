@@ -1,0 +1,49 @@
+{
+ "name": "BaseEmptyState",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "A centered icon, title, description and action for a place that has nothing to show yet, such as a new workspace or an inbox with nothing left.",
+ "props": {
+  "align": "\"center\" | \"left\" | \"right\" = 'center'",
+  "children": "React.ReactNode",
+  "color": "MantineColor = theme.primaryColor",
+  "description": "React.ReactNode",
+  "icon": "React.ReactNode",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'md'",
+  "title": "React.ReactNode",
+  "variant": "\"filled\" | \"light\"",
+  "withIndicatorBackground": "boolean = false"
+ },
+ "do": [
+  "Say what will appear here and give the one action that fills it.",
+  "Use `variant=\"light\"` for the indicator so it reads as calm, not as an error."
+ ],
+ "dont": [
+  "Do not use it for data-driven blocks; wrap those in `TexoAsync` (or use `TexoEmptyState`) so loading, error and empty look the same everywhere.",
+  "Do not show it while data is still loading."
+ ],
+ "examples": [
+  {
+   "title": "FirstRun",
+   "code": [
+    "import { BaseButton, BaseEmptyState } from '@texo/ui';",
+    "import { IconFileInvoice, IconPlus } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseEmptyState",
+    "      variant=\"light\"",
+    "      icon={<IconFileInvoice size={24} />}",
+    "      title=\"No invoices yet\"",
+    "      description=\"Upload a supplier invoice and every fill-up on it is checked against wholesale.\"",
+    "    >",
+    "      <BaseEmptyState.Actions>",
+    "        <BaseButton leftSection={<IconPlus size={16} />}>Upload invoice</BaseButton>",
+    "      </BaseEmptyState.Actions>",
+    "    </BaseEmptyState>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

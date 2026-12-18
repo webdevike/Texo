@@ -1,0 +1,70 @@
+{
+ "name": "BaseCandlestickChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Open, high, low and close per period, for market prices such as weekly wholesale diesel.",
+ "props": {
+  "data": "Record<string, any>[] (required)",
+  "dataKey": "string (required)",
+  "accessibilityLayer": "boolean",
+  "candleStrokeWidth": "number = 1",
+  "children": "React.ReactNode",
+  "dataKeys": "CandlestickChartDataKeys = `{ open: 'open', high: 'high', low: 'low', close: 'close' }`",
+  "downColor": "MantineColor = 'red.6'",
+  "gridAxis": "\"x\" | \"y\" | \"xy\" | \"none\"",
+  "gridColor": "MantineColor",
+  "labels": "Partial<CandlestickChartLabels> = `{ open: 'Open', high: 'High', low: 'Low', close: 'Close' }`",
+  "maxCandleWidth": "number",
+  "referenceAreas": "ChartReferenceAreaProps[]",
+  "referenceDots": "ChartReferenceDotProps[]",
+  "referenceLines": "ChartReferenceLineProps[]",
+  "strokeDasharray": "string | number",
+  "textColor": "MantineColor",
+  "tickLine": "\"x\" | \"y\" | \"xy\" | \"none\"",
+  "tooltipAnimationDuration": "number",
+  "unit": "string",
+  "upColor": "MantineColor = 'teal.6'",
+  "valueFormatter": "(value: number) => string",
+  "withTooltip": "boolean",
+  "withXAxis": "boolean",
+  "withYAxis": "boolean",
+  "xAxisLabel": "string",
+  "yAxisLabel": "string"
+ },
+ "do": [
+  "Map your field names with `dataKeys` when they are not `open`, `high`, `low`, `close`.",
+  "Keep the default teal up and red down colors; they read as good and bad news."
+ ],
+ "dont": [
+  "Do not use it for amounts that have no open and close (spend, counts); use a bar or line chart."
+ ],
+ "examples": [
+  {
+   "title": "'Wholesale diesel'",
+   "code": [
+    "import { BaseCandlestickChart, formatTexoValue } from '@texo/ui';",
+    "",
+    "const wholesaleWeeks = [",
+    "  { week: 'Nov 3', open: 3.18, high: 3.29, low: 3.14, close: 3.21 },",
+    "  { week: 'Nov 10', open: 3.21, high: 3.24, low: 3.11, close: 3.18 },",
+    "  { week: 'Nov 17', open: 3.18, high: 3.33, low: 3.17, close: 3.26 },",
+    "  { week: 'Nov 24', open: 3.26, high: 3.27, low: 3.08, close: 3.12 },",
+    "  { week: 'Dec 1', open: 3.12, high: 3.15, low: 3.02, close: 3.08 },",
+    "  { week: 'Dec 8', open: 3.08, high: 3.19, low: 3.06, close: 3.15 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseCandlestickChart",
+    "      h={240}",
+    "      data={wholesaleWeeks}",
+    "      dataKey=\"week\"",
+    "      yAxisProps={{ domain: [3, 3.4] }}",
+    "      valueFormatter={(v) => formatTexoValue(v, 'currency')}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "name": "BaseMiniCalendar",
+ "kind": "component",
+ "category": "Dates and time",
+ "summary": "A compact horizontal strip of days, for switching the day of a schedule or dispatch board.",
+ "props": {
+  "date": "Date | string",
+  "defaultDate": "Date | string",
+  "locale": "string",
+  "maxDate": "Date | string",
+  "minDate": "Date | string",
+  "numberOfDays": "number = 7",
+  "onChange": "(date: string) => void",
+  "onDateChange": "(date: string) => void",
+  "onNext": "() => void",
+  "onPrevious": "() => void",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'sm'",
+  "value": "Date | string | null"
+ },
+ "do": [
+  "Show 5 to 7 days with `numberOfDays`.",
+  "Put it above the list it filters."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseMiniCalendar, useBaseInputState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [day, setDay] = useBaseInputState<string | null>('2026-12-18');",
+    "  return <BaseMiniCalendar value={day} onChange={setDay} defaultDate=\"2026-12-15\" numberOfDays={6} />;",
+    "}"
+   ]
+  }
+ ]
+}

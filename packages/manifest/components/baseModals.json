@@ -1,0 +1,46 @@
+{
+ "name": "baseModals",
+ "kind": "function",
+ "category": "Hooks and APIs",
+ "summary": "Opens ready-made modals imperatively; `baseModals.openConfirmModal` is the standard \"are you sure\" step before a destructive action.",
+ "signature": "{ open: (payload: ModalSettings) => string; close: (id: string) => void; closeAll: () => void; openConfirmModal: (payload: OpenConfirmModal) => string; openContextModal: <TKey extends MantineModal>(payload: OpenContextModal<Parameters<MantineModals[TKey]>[0][\"innerProps\"]> & { modal: TKey; } & DataA",
+ "do": [
+  "Name the exact thing that will be lost in the title and say whether it can be undone.",
+  "Label buttons with the action (\"Delete truck\"), not \"Yes\"; set `confirmProps: { color: 'red' }` for destructive actions."
+ ],
+ "dont": [
+  "Do not confirm actions that are easy to undo; act and offer undo in a notification instead."
+ ],
+ "examples": [
+  {
+   "title": "ConfirmDelete",
+   "code": [
+    "import { BaseButton, BaseText, baseModals, baseNotifications } from '@texo/ui';",
+    "import { IconTrash } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseButton",
+    "      color=\"red\"",
+    "      variant=\"light\"",
+    "      leftSection={<IconTrash size={16} />}",
+    "      onClick={() =>",
+    "        baseModals.openConfirmModal({",
+    "          title: 'Delete truck T-03?',",
+    "          children: (",
+    "            <BaseText size=\"sm\">Its 412 fill-ups and 2 invoices are deleted too. This cannot be undone.</BaseText>",
+    "          ),",
+    "          labels: { confirm: 'Delete truck', cancel: 'Keep truck' },",
+    "          confirmProps: { color: 'red' },",
+    "          onConfirm: () => baseNotifications.show({ message: 'T-03 deleted', color: 'teal' }),",
+    "        })",
+    "      }",
+    "    >",
+    "      Delete truck",
+    "    </BaseButton>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

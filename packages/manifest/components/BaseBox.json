@@ -1,0 +1,30 @@
+{
+ "name": "BaseBox",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A plain element that takes every Mantine style prop, for the rare wrapper no other layout component fits (a sized or positioned container).",
+ "props": {},
+ "do": [
+  "Use it for a fixed-size or relatively positioned wrapper: `<BaseBox h={200} pos=\"relative\">`.",
+  "Use style props with tokens (`p=\"md\"`, `bg=\"var(--mantine-color-default-hover)\"`) instead of `style`."
+ ],
+ "dont": [
+  "Do not use it where BaseStack or BaseGroup would lay out the children."
+ ],
+ "examples": [
+  {
+   "title": "'Positioned wrapper'",
+   "code": [
+    "import { BaseBox, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseBox pos=\"relative\" p=\"md\" bg=\"var(--mantine-color-default-hover)\" style={{ borderRadius: 'var(--mantine-radius-md)' }}>",
+    "      <BaseText size=\"sm\">Route map for T-05 loads here once the driver checks in.</BaseText>",
+    "    </BaseBox>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -172,8 +172,10 @@ export default function Home() {
 
 This app is built from Texo. Before writing or changing a page:
 
-1. Read \`node_modules/@texo/ui/manifest.json\`: the rules, every component with props and
-   complete examples, and the theme tokens. Use only what it lists; do not guess props.
+1. Read \`node_modules/@texo/ui/manifest.json\` (about 10k tokens): the rules, the theme tokens and
+   every component with its purpose and key props. Then read
+   \`node_modules/@texo/ui/components/<Name>.json\` for each component you use: full props, do/don't
+   and a complete example. Use only what they list; do not guess props.
 2. Pages live in \`src/pages/\` and import only \`@texo/ui\`, \`@tabler/icons-react\` and the app's
    API client. \`npm run lint\` enforces it (no raw colors or pixel values, no raw HTML, no fetch).
 3. The look changes only through \`src/theme.json\` (tokens, schema in

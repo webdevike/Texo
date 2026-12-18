@@ -1,0 +1,60 @@
+{
+ "name": "BaseList",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "A bulleted or numbered list, for steps, requirements and short sets of facts in text.",
+ "props": {
+  "center": "boolean = false",
+  "children": "React.ReactNode",
+  "icon": "React.ReactNode",
+  "listStyleType": "React.CSSProperties['listStyleType']",
+  "reversed": "boolean",
+  "size": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" = 'md'",
+  "spacing": "MantineSpacing = 0",
+  "start": "number",
+  "type": "\"ordered\" | \"unordered\" = 'unordered'",
+  "withPadding": "boolean = false"
+ },
+ "do": [
+  "Use `type=\"ordered\"` for steps that happen in order.",
+  "Use `size=\"sm\"` and `spacing=\"xs\"` in sections; an `icon` per item for checklists."
+ ],
+ "dont": [
+  "Do not use it for records with several fields; use TexoTableView or a TexoFieldList."
+ ],
+ "examples": [
+  {
+   "title": "Checklist",
+   "code": [
+    "import { BaseList } from '@texo/ui';",
+    "import { IconCircleCheck } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseList size=\"sm\" spacing=\"xs\" icon={<IconCircleCheck size={16} color=\"var(--mantine-color-teal-6)\" />} center>",
+    "      <BaseList.Item>Fuel receipt uploaded</BaseList.Item>",
+    "      <BaseList.Item>Odometer reading matches the trip log</BaseList.Item>",
+    "      <BaseList.Item>Supplier price within 2% of wholesale</BaseList.Item>",
+    "    </BaseList>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Steps",
+   "code": [
+    "import { BaseList } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseList type=\"ordered\" size=\"sm\" spacing=\"xs\">",
+    "      <BaseList.Item>Export the December fuel card statement.</BaseList.Item>",
+    "      <BaseList.Item>Upload it under Imports.</BaseList.Item>",
+    "      <BaseList.Item>Review flagged fill-ups before Dec 31, 2026.</BaseList.Item>",
+    "    </BaseList>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

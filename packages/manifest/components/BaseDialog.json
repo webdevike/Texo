@@ -1,0 +1,57 @@
+{
+ "name": "BaseDialog",
+ "kind": "component",
+ "category": "Overlays",
+ "summary": "A small non-blocking box in the corner of the screen for a background task the user may want to act on, like an import that needs review.",
+ "props": {
+  "opened": "boolean (required)",
+  "children": "React.ReactNode",
+  "onClose": "() => void",
+  "position": "AffixPosition = { bottom: 0, right: 0 }",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "shadow": "MantineShadow",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "withBorder": "boolean",
+  "withCloseButton": "boolean = false",
+  "withinPortal": "boolean = true"
+ },
+ "do": [
+  "Keep it to one sentence and at most one action.",
+  "Use it only while the background task is relevant; close it when done."
+ ],
+ "dont": [
+  "Do not use it for confirmations of finished actions; use `baseNotifications.show`."
+ ],
+ "examples": [
+  {
+   "title": "ImportReview",
+   "code": [
+    "import { BaseButton, BaseDialog, BaseStack, BaseText, useBaseDisclosure } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [opened, { toggle, close }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <>",
+    "      <BaseButton variant=\"default\" onClick={toggle}>",
+    "        Show import status",
+    "      </BaseButton>",
+    "      <BaseDialog opened={opened} withCloseButton onClose={close} size=\"lg\">",
+    "        <BaseStack gap=\"sm\">",
+    "          <BaseStack gap=\"2xs\">",
+    "            <BaseText fw={600}>3 invoices need review</BaseText>",
+    "            <BaseText size=\"sm\" c=\"dimmed\">",
+    "              Their gallons do not match the card transactions.",
+    "            </BaseText>",
+    "          </BaseStack>",
+    "          <BaseButton size=\"xs\" onClick={close}>",
+    "            Review invoices",
+    "          </BaseButton>",
+    "        </BaseStack>",
+    "      </BaseDialog>",
+    "    </>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

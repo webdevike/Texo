@@ -1,0 +1,44 @@
+{
+ "name": "BaseSpoiler",
+ "kind": "component",
+ "category": "Typography",
+ "summary": "Clips long content to a max height with a show more control, for long notes, descriptions or terms inside a record.",
+ "props": {
+  "hideLabel": "React.ReactNode (required)",
+  "showLabel": "React.ReactNode (required)",
+  "controlRef": "React.Ref<HTMLButtonElement>",
+  "defaultExpanded": "boolean = false",
+  "expanded": "boolean",
+  "hideAriaLabel": "string",
+  "maxHeight": "number = 100",
+  "onExpandedChange": "(expanded: boolean) => void",
+  "showAriaLabel": "string",
+  "transitionDuration": "number = 200"
+ },
+ "do": [
+  "Set `maxHeight` to about three lines of text and clear labels (\"Show full note\", \"Show less\")."
+ ],
+ "dont": [
+  "Do not hide the only important fact in the clipped part."
+ ],
+ "examples": [
+  {
+   "title": "'Long note'",
+   "code": [
+    "import { BaseSpoiler, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseSpoiler maxHeight={64} showLabel=\"Show full note\" hideLabel=\"Show less\">",
+    "      <BaseText size=\"sm\">",
+    "        Harbor Energy agreed to credit the December overcharge on the next statement. The credit covers 4 fill-ups at the Stockton",
+    "        terminal between Dec 2 and Dec 11, 2026, where the posted rack price was not applied. Finance will confirm the credit when the",
+    "        January statement arrives, and dispatch should keep routing T-03 to Stockton until then.",
+    "      </BaseText>",
+    "    </BaseSpoiler>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

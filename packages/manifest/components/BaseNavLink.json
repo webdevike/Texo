@@ -1,0 +1,50 @@
+{
+ "name": "BaseNavLink",
+ "kind": "component",
+ "category": "Navigation",
+ "summary": "A sidebar row with icon, label, optional description and nested children, for custom navigation lists.",
+ "props": {
+  "active": "boolean = false",
+  "children": "React.ReactNode",
+  "childrenOffset": "MantineSpacing = 'lg'",
+  "color": "MantineColor = theme.primaryColor",
+  "defaultOpened": "boolean",
+  "description": "React.ReactNode",
+  "disabled": "boolean = false",
+  "disableRightSectionRotation": "boolean = false",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "noWrap": "boolean = false",
+  "onChange": "(opened: boolean) => void",
+  "onClick": "React.MouseEventHandler<HTMLElement>",
+  "onKeyDown": "React.KeyboardEventHandler<HTMLElement>",
+  "opened": "boolean",
+  "rightSection": "React.ReactNode"
+ },
+ "do": [
+  "In the app sidebar use `TexoNavItem` and `TexoNavSection`, which follow the theme's sidebar settings; use `BaseNavLink` for in-page lists.",
+  "Mark the current item with `active` and give every row a 16px icon or none."
+ ],
+ "examples": [
+  {
+   "title": "Nested",
+   "code": [
+    "import { BaseNavLink, BaseStack } from '@texo/ui';",
+    "import { IconChartBar, IconLayoutDashboard, IconTruck } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap={0} maw={260}>",
+    "      <BaseNavLink href=\"#overview\" label=\"Overview\" leftSection={<IconLayoutDashboard size={16} />} />",
+    "      <BaseNavLink label=\"Fleet\" leftSection={<IconTruck size={16} />} defaultOpened>",
+    "        <BaseNavLink href=\"#trucks\" label=\"Trucks\" active />",
+    "        <BaseNavLink href=\"#drivers\" label=\"Drivers\" />",
+    "      </BaseNavLink>",
+    "      <BaseNavLink href=\"#reports\" label=\"Reports\" description=\"Monthly fuel and cost summaries\" leftSection={<IconChartBar size={16} />} />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "name": "BaseModal",
+ "kind": "component",
+ "category": "Overlays",
+ "summary": "A centered dialog that blocks the page for one focused task: a short form, a review step or a choice the user must make now.",
+ "props": {
+  "onClose": "() => void (required)",
+  "opened": "boolean (required)",
+  "centered": "boolean = false",
+  "children": "React.ReactNode",
+  "closeOnClickOutside": "boolean = true",
+  "closeOnEscape": "boolean = true",
+  "fullScreen": "boolean = false",
+  "id": "string",
+  "keepMountedMode": "\"activity\" | \"display-none\" = 'activity'",
+  "lockScroll": "boolean = true",
+  "onEnterTransitionEnd": "() => void",
+  "onExitTransitionEnd": "() => void",
+  "padding": "MantineSpacing = 'md'",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "returnFocus": "boolean = true",
+  "scrollAreaComponent": "ScrollAreaComponent = 'div'",
+  "shadow": "MantineShadow = 'xl'",
+  "size": "MantineSize | (string & {}) | number = 'md'",
+  "stackId": "string",
+  "title": "React.ReactNode",
+  "trapFocus": "boolean = true",
+  "withCloseButton": "boolean = true",
+  "withinPortal": "boolean = true",
+  "withOverlay": "boolean = true",
+  "xOffset": "React.CSSProperties['marginLeft'] = 5vw",
+  "yOffset": "React.CSSProperties['marginTop'] = 5dvh"
+ },
+ "do": [
+  "Open it from a button with `useBaseDisclosure`; it renders closed until then.",
+  "Give it a `title` that names the task and end with one primary action on the right.",
+  "For a plain \"are you sure\" confirmation, use `baseModals.openConfirmModal` instead of building one."
+ ],
+ "dont": [
+  "Do not put long forms or tables in a modal; use a page or a `BaseDrawer`.",
+  "Do not open a modal from inside another modal."
+ ],
+ "examples": [
+  {
+   "title": "EditForm",
+   "code": [
+    "import { BaseButton, BaseGroup, BaseModal, BaseStack, BaseTextInput, useBaseDisclosure } from '@texo/ui';",
+    "import { IconPencil } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const [opened, { open, close }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <>",
+    "      <BaseButton variant=\"default\" leftSection={<IconPencil size={16} />} onClick={open}>",
+    "        Rename truck",
+    "      </BaseButton>",
+    "      <BaseModal opened={opened} onClose={close} title=\"Rename truck T-03\">",
+    "        <BaseStack gap=\"md\">",
+    "          <BaseTextInput label=\"Display name\" defaultValue=\"T-03 Kenworth\" data-autofocus />",
+    "          <BaseGroup justify=\"flex-end\" gap=\"sm\">",
+    "            <BaseButton variant=\"default\" onClick={close}>",
+    "              Cancel",
+    "            </BaseButton>",
+    "            <BaseButton onClick={close}>Save</BaseButton>",
+    "          </BaseGroup>",
+    "        </BaseStack>",
+    "      </BaseModal>",
+    "    </>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

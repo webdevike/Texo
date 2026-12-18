@@ -1,0 +1,63 @@
+{
+ "name": "BasePieChart",
+ "kind": "component",
+ "category": "Charts",
+ "summary": "Shares of a whole as pie slices with percentage labels, for a spend mix with three to five parts.",
+ "props": {
+  "data": "PieChartCell[] (required)",
+  "accessibilityLayer": "boolean",
+  "children": "React.ReactNode",
+  "endAngle": "number = 360",
+  "labelColor": "MantineColor",
+  "labelsPosition": "\"inside\" | \"outside\" = 'outside'",
+  "labelsType": "\"percent\" | \"name\" | \"value\" = 'value'",
+  "paddingAngle": "number = 0",
+  "size": "number = 160",
+  "startAngle": "number = 0",
+  "strokeColor": "MantineColor",
+  "strokeWidth": "number = 1",
+  "tooltipAnimationDuration": "number = 0",
+  "tooltipDataSource": "\"segment\" | \"all\" = 'all'",
+  "valueFormatter": "(value: number) => string",
+  "withLabels": "boolean = false",
+  "withLabelsLine": "boolean = true",
+  "withLegend": "boolean = false",
+  "withTooltip": "boolean = false"
+ },
+ "do": [
+  "Use `withLabels labelsType=\"percent\"` and a legend or list so slices have names.",
+  "Color slices with `useTexoChartColors()` in order of size."
+ ],
+ "dont": [
+  "Do not use pies to compare periods; use a stacked bar chart."
+ ],
+ "examples": [
+  {
+   "title": "'Spend mix'",
+   "code": [
+    "import { BasePieChart, formatTexoValue, useTexoChartColors } from '@texo/ui';",
+    "",
+    "const spendMix = [",
+    "  { name: 'Diesel', value: 92400 },",
+    "  { name: 'Repairs', value: 18300 },",
+    "  { name: 'Tires', value: 9700 },",
+    "  { name: 'Tolls', value: 5200 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const colors = useTexoChartColors();",
+    "  return (",
+    "    <BasePieChart",
+    "      data={spendMix.map((slice, i) => ({ ...slice, color: colors[i] }))}",
+    "      size={180}",
+    "      withLabels",
+    "      labelsType=\"percent\"",
+    "      withLegend",
+    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

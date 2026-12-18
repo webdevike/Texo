@@ -1,0 +1,54 @@
+{
+ "name": "BaseTextarea",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A multi-line text field for notes, dispute reasons and delivery instructions.",
+ "props": {
+  "description": "React.ReactNode",
+  "disabled": "boolean | undefined",
+  "error": "React.ReactNode",
+  "label": "React.ReactNode",
+  "leftSection": "React.ReactNode",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "required": "boolean | undefined = false",
+  "rightSection": "React.ReactNode",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "withAsterisk": "boolean = false",
+  "autosize": "boolean = false",
+  "bottomSection": "React.ReactNode",
+  "loading": "boolean = false",
+  "loadingPosition": "\"left\" | \"right\" = 'right'",
+  "maxRows": "number",
+  "minRows": "number",
+  "pointer": "boolean = false",
+  "resize": "\"-moz-initial\" | \"inherit\" | \"initial\" | \"revert\" | \"revert-layer\" | \"unset\" | \"horizontal\" | \"vertical\" | \"none\" | \"both\" | \"block\" | \"inline\" = 'none'"
+ },
+ "do": [
+  "Use `autosize` with `minRows` and `maxRows` so short notes stay compact.",
+  "Say what the note is for in `description` (who reads it)."
+ ],
+ "dont": [
+  "Do not use it for structured data such as JSON; use BaseJsonInput."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseTextarea } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseTextarea",
+    "      label=\"Dispute reason\"",
+    "      description=\"Sent to the supplier with the invoice\"",
+    "      placeholder=\"Charged $4.89/gal, wholesale that day was $3.12/gal.\"",
+    "      autosize",
+    "      minRows={3}",
+    "      maxRows={6}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

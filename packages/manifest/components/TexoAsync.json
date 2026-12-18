@@ -1,0 +1,40 @@
+{
+ "name": "TexoAsync",
+ "kind": "component",
+ "category": "Feedback and states",
+ "summary": "Shows the right state for data from a hook: error with retry, loading skeleton, empty state, or the content.",
+ "props": {
+  "children": "ReactNode (required)",
+  "empty": "boolean - True when loaded without error but there is nothing to show.",
+  "emptyAction": "ReactNode",
+  "emptyDescription": "ReactNode",
+  "emptyTitle": "ReactNode",
+  "error": "unknown",
+  "loading": "boolean",
+  "onRetry": "() => void",
+  "rows": "number - Skeleton rows while loading."
+ },
+ "do": [
+  "Wrap every data-driven block: `<TexoAsync loading={loading} error={error} empty={rows.length === 0}>`.",
+  "Write an `emptyTitle` that names the missing thing."
+ ],
+ "dont": [
+  "Do not render \"Loading...\" text or raw error strings yourself."
+ ],
+ "examples": [
+  {
+   "title": "Empty",
+   "code": [
+    "import { BaseText, TexoAsync } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoAsync empty emptyTitle=\"No trucks assigned\" emptyDescription=\"Trucks you dispatch show up here.\">",
+    "      <BaseText>Never shown</BaseText>",
+    "    </TexoAsync>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

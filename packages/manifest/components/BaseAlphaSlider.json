@@ -1,0 +1,38 @@
+{
+ "name": "BaseAlphaSlider",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "A slider for color opacity (0 to 1) over a checkerboard, for a custom color control next to BaseHueSlider.",
+ "props": {
+  "color": "string (required)",
+  "value": "number (required)",
+  "focusable": "boolean = true",
+  "onChange": "(value: number) => void",
+  "onChangeEnd": "(value: number) => void",
+  "onScrubEnd": "() => void",
+  "onScrubStart": "() => void",
+  "size": "MantineSize | (string & {}) = 'md'"
+ },
+ "do": [
+  "Pass the base `color` it fades; theme variables work.",
+  "Show the value as a percentage."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseAlphaSlider, BaseStack, BaseText, useBaseInputState } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  const [alpha, setAlpha] = useBaseInputState(0.6);",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseText fw={500} fz=\"sm\">Zone fill opacity: {Math.round(alpha * 100)}%</BaseText>",
+    "      <BaseAlphaSlider color=\"var(--mantine-color-teal-6)\" value={alpha} onChange={setAlpha} />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

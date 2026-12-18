@@ -1,0 +1,81 @@
+{
+ "name": "BaseDropzone",
+ "kind": "component",
+ "category": "Media and misc",
+ "summary": "A drop area for uploading files (invoices, receipts, CSV imports) by dragging or clicking, with accept and reject states.",
+ "props": {
+  "onDrop": "(files: FileWithPath[]) => void (required)",
+  "accept": "Accept | string[]",
+  "acceptColor": "MantineColor = theme.primaryColor",
+  "activateOnClick": "boolean",
+  "activateOnDrag": "boolean",
+  "activateOnKeyboard": "boolean",
+  "autoFocus": "boolean | undefined",
+  "disabled": "boolean = false",
+  "dragEventsBubbling": "boolean",
+  "loading": "boolean = false",
+  "maxFiles": "number",
+  "maxSize": "number",
+  "multiple": "boolean = true",
+  "name": "string",
+  "onDragEnter": "(event: React.DragEvent<HTMLElement>) => void",
+  "onDragLeave": "(event: React.DragEvent<HTMLElement>) => void",
+  "onDragOver": "(event: React.DragEvent<HTMLElement>) => void",
+  "onDropAny": "(files: FileWithPath[], fileRejections: FileRejection[]) => void",
+  "onFileDialogCancel": "() => void",
+  "onFileDialogOpen": "() => void",
+  "onReject": "(fileRejections: FileRejection[]) => void",
+  "openRef": "React.Ref<() => void | undefined>",
+  "preventDropOnDocument": "boolean",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "rejectColor": "MantineColor = 'red'",
+  "useFsAccessApi": "boolean = false",
+  "validator": "<T extends File>(file: T) => FileError | FileError[] | null"
+ },
+ "do": [
+  "Say which files are accepted and the size limit in the idle text, and set `accept` and `maxSize` to match.",
+  "Use `BaseDropzone.Accept`, `.Reject` and `.Idle` to swap the icon as the user drags.",
+  "Report the result with `baseNotifications.show` from `onDrop` and `onReject`."
+ ],
+ "dont": [
+  "Do not use it for a single optional attachment in a form; use `BaseFileInput`."
+ ],
+ "examples": [
+  {
+   "title": "Invoices",
+   "code": [
+    "import { BaseDropzone, BaseGroup, BaseStack, BaseText, baseNotifications } from '@texo/ui';",
+    "import { IconFileInvoice, IconUpload, IconX } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseDropzone",
+    "      accept={['application/pdf', 'image/png', 'image/jpeg']}",
+    "      maxSize={10 * 1024 * 1024}",
+    "      onDrop={(files) => baseNotifications.show({ color: 'teal', message: `${files.length} invoice(s) uploaded` })}",
+    "      onReject={() => baseNotifications.show({ color: 'red', message: 'Only PDF, PNG or JPG under 10 MB' })}",
+    "    >",
+    "      <BaseGroup justify=\"center\" gap=\"md\" mih={120} wrap=\"nowrap\">",
+    "        <BaseDropzone.Accept>",
+    "          <IconUpload size={32} color=\"var(--mantine-color-primary-6)\" />",
+    "        </BaseDropzone.Accept>",
+    "        <BaseDropzone.Reject>",
+    "          <IconX size={32} color=\"var(--mantine-color-red-6)\" />",
+    "        </BaseDropzone.Reject>",
+    "        <BaseDropzone.Idle>",
+    "          <IconFileInvoice size={32} color=\"var(--mantine-color-dimmed)\" />",
+    "        </BaseDropzone.Idle>",
+    "        <BaseStack gap=\"2xs\">",
+    "          <BaseText fw={600}>Drop supplier invoices here</BaseText>",
+    "          <BaseText size=\"sm\" c=\"dimmed\">",
+    "            PDF, PNG or JPG, up to 10 MB each",
+    "          </BaseText>",
+    "        </BaseStack>",
+    "      </BaseGroup>",
+    "    </BaseDropzone>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

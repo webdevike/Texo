@@ -1,0 +1,42 @@
+{
+ "name": "BaseSegmentedControl",
+ "kind": "component",
+ "category": "Inputs",
+ "summary": "Switch between two to five views or modes in place, like a period or a chart metric.",
+ "props": {
+  "data": "SegmentedControlData<Value> (required)",
+  "color": "MantineColor",
+  "defaultValue": "Value",
+  "disabled": "boolean",
+  "fullWidth": "boolean = false",
+  "name": "string",
+  "onChange": "(value: Value) => void",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "radius": "MantineRadius = theme.defaultRadius",
+  "readOnly": "boolean",
+  "size": "MantineSize | (string & {}) = 'sm'",
+  "transitionDuration": "number = 200",
+  "transitionTimingFunction": "string = ease",
+  "value": "Value",
+  "withItemsBorders": "boolean = true"
+ },
+ "do": [
+  "Use it for view switches in a toolbar, with short labels.",
+  "Keep the options mutually exclusive and always visible."
+ ],
+ "dont": [
+  "Do not use it for navigation between pages; use BaseTabs."
+ ],
+ "examples": [
+  {
+   "title": "Default",
+   "code": [
+    "import { BaseSegmentedControl } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseSegmentedControl data={['Day', 'Week', 'Month', 'Quarter']} defaultValue=\"Month\" />;",
+    "}"
+   ]
+  }
+ ]
+}

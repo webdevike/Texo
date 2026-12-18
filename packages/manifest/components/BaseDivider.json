@@ -1,0 +1,58 @@
+{
+ "name": "BaseDivider",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "A hairline between groups of content inside one surface, optionally labeled.",
+ "props": {
+  "color": "MantineColor",
+  "label": "React.ReactNode",
+  "labelPosition": "\"center\" | \"left\" | \"right\" = 'center'",
+  "orientation": "\"horizontal\" | \"vertical\" = 'horizontal'",
+  "size": "MantineSize | number | (string & {}) = 'xs'"
+ },
+ "do": [
+  "Use it to separate groups inside a section instead of adding another card.",
+  "Use `label` to name the next group in a long form or list."
+ ],
+ "dont": [
+  "Do not put a divider between every row of a list that already has spacing."
+ ],
+ "examples": [
+  {
+   "title": "'Between groups'",
+   "code": [
+    "import { BaseDivider, BaseGroup, BaseStack, BaseText, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"sm\">",
+    "      <BaseGroup justify=\"space-between\">",
+    "        <BaseText size=\"sm\">Subtotal</BaseText>",
+    "        <BaseText size=\"sm\">{formatTexoValue(1240, 'currency')}</BaseText>",
+    "      </BaseGroup>",
+    "      <BaseGroup justify=\"space-between\">",
+    "        <BaseText size=\"sm\">Fuel surcharge</BaseText>",
+    "        <BaseText size=\"sm\">{formatTexoValue(86.4, 'currency')}</BaseText>",
+    "      </BaseGroup>",
+    "      <BaseDivider />",
+    "      <BaseGroup justify=\"space-between\">",
+    "        <BaseText fw={600}>Total due</BaseText>",
+    "        <BaseText fw={600}>{formatTexoValue(1326.4, 'currency')}</BaseText>",
+    "      </BaseGroup>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Labeled",
+   "code": [
+    "import { BaseDivider } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return <BaseDivider label=\"Archived invoices\" labelPosition=\"left\" />;",
+    "}"
+   ]
+  }
+ ]
+}

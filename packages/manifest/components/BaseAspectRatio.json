@@ -1,0 +1,31 @@
+{
+ "name": "BaseAspectRatio",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Keeps its child at a fixed width-to-height ratio, for images, maps and video embeds that must not jump while loading.",
+ "props": {
+  "ratio": "number = 1"
+ },
+ "do": [
+  "Set `ratio` as a fraction (`16 / 9`, `4 / 3`, `1`).",
+  "Constrain the width with `maw` or the parent; the height follows."
+ ],
+ "examples": [
+  {
+   "title": "'Map placeholder'",
+   "code": [
+    "import { BaseAspectRatio, BaseCenter, BaseText } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseAspectRatio ratio={16 / 9} maw={360}>",
+    "      <BaseCenter bg=\"var(--mantine-color-default-hover)\" style={{ borderRadius: 'var(--mantine-radius-md)' }}>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Route map, Fresno to Bakersfield</BaseText>",
+    "      </BaseCenter>",
+    "    </BaseAspectRatio>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

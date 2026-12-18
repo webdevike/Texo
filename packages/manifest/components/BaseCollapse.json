@@ -1,0 +1,57 @@
+{
+ "name": "BaseCollapse",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Animates content open and closed by height, for optional details, advanced filters or a \"show more\" block.",
+ "props": {
+  "expanded": "boolean (required)",
+  "animateOpacity": "boolean = true",
+  "keepMountedMode": "\"activity\" | \"display-none\" = 'activity'",
+  "onTransitionEnd": "() => void",
+  "onTransitionStart": "() => void",
+  "orientation": "\"horizontal\" | \"vertical\" = 'vertical'",
+  "transitionDuration": "number = 200",
+  "transitionTimingFunction": "string = ease"
+ },
+ "do": [
+  "Drive `expanded` from `useBaseDisclosure` and label the toggle with what it reveals.",
+  "Rotate a chevron icon on the toggle so the state is visible."
+ ],
+ "dont": [
+  "Do not hide the main answer of the page in a collapse."
+ ],
+ "examples": [
+  {
+   "title": "'Show details'",
+   "code": [
+    "import { BaseButton, BaseCollapse, BaseGroup, BaseStack, BaseText, useBaseDisclosure } from '@texo/ui';",
+    "import { IconChevronDown } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  const [opened, { toggle }] = useBaseDisclosure(false);",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <BaseGroup justify=\"space-between\">",
+    "        <BaseText fw={600}>INV-2041, Harbor Energy</BaseText>",
+    "        <BaseButton",
+    "          size=\"xs\"",
+    "          variant=\"subtle\"",
+    "          onClick={toggle}",
+    "          rightSection={<IconChevronDown size={16} style={{ transform: opened ? 'rotate(180deg)' : undefined }} />}",
+    "        >",
+    "          {opened ? 'Hide line items' : 'Show line items'}",
+    "        </BaseButton>",
+    "      </BaseGroup>",
+    "      <BaseCollapse expanded={opened}>",
+    "        <BaseStack gap=\"2xs\">",
+    "          <BaseText size=\"sm\">Diesel, 201.1 gal at $4.12</BaseText>",
+    "          <BaseText size=\"sm\">Fuel surcharge, $18.00</BaseText>",
+    "        </BaseStack>",
+    "      </BaseCollapse>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}
