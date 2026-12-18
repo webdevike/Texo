@@ -28,8 +28,8 @@ export interface TexoProject {
   themePath: string;
 }
 
-export const PROJECT_FILE = 'texo.json';
-export const THEME_FILE = 'texo.theme.json';
+const PROJECT_FILE = 'texo.json';
+const THEME_FILE = 'texo.theme.json';
 
 export function resolveProjectFile(path: string) {
   const target = resolve(path);

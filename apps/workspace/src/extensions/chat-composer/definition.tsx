@@ -7,7 +7,7 @@ export type ChatComposerDemoProps = {
   placeholder: string;
 };
 
-export function ChatComposerDemo({ contextLabel, source, placeholder }: ChatComposerDemoProps) {
+function ChatComposerDemo({ contextLabel, source, placeholder }: ChatComposerDemoProps) {
   const [draft, setDraft] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [streaming, setStreaming] = useState(false);

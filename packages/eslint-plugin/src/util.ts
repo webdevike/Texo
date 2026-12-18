@@ -35,7 +35,7 @@ export function table(words: readonly string[]): Record<string, true> {
 /** A variable holding CSS: `const styles = {...}`, `const cardStyle = {...}`. */
 const STYLE_VARIABLE = /^(style|styles|sx)$|Styles?$/;
 
-export function keyName(node: TSESTree.Node): string | undefined {
+function keyName(node: TSESTree.Node): string | undefined {
   if (node.type === 'Identifier') return node.name;
   if (node.type === 'Literal' && typeof node.value === 'string') return node.value;
   return undefined;

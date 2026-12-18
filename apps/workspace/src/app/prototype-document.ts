@@ -39,7 +39,7 @@ function label(value: unknown, name: string): asserts value is string {
     );
 }
 
-export function validatePrototypeDocument(
+function validatePrototypeDocument(
   value: unknown,
 ): asserts value is PrototypeDocument {
   object(value, 'Document');

@@ -3,7 +3,7 @@ import { setup, transition } from 'xstate'
 // One change to a layer. A request (queued) is edited by the agent, previewed, approved by the user, then published.
 // `accept` (watcher only) skips the preview for an admin's Promote whose page already works for every viewer:
 // the admin's click is the approval, as with Restore, which starts at `approved`.
-export const change = setup({
+const change = setup({
   types: { events: {} as { type: 'claim' | 'accept' | 'ready' | 'approve' | 'discard' | 'publish' | 'done' | 'fail' } }
 }).createMachine({
   id: 'change', initial: 'queued',

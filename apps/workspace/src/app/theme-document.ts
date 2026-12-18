@@ -8,7 +8,7 @@ import { object } from './canvas-document';
  * design decision ships with the app, while localStorage stays the live channel
  * between the admin and the frame during a session.
  */
-export function validateThemeDocument(value: unknown): asserts value is TexoTokens {
+function validateThemeDocument(value: unknown): asserts value is TexoTokens {
   const parsed = parseTokens(value);
   if (!parsed.ok) throw new Error(`texo.theme.json: ${parsed.errors.join('; ')}`);
 }

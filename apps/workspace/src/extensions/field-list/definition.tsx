@@ -34,7 +34,7 @@ function reorder(items: TexoFieldListItem[], parentId: string | null, ids: strin
   return items.map((i) => (i.id === parentId && i.children ? { ...i, children: reorder(i.children, null, ids) } : i));
 }
 
-export function FieldListDemo({ showBadges, editable, addLabel }: FieldListDemoProps) {
+function FieldListDemo({ showBadges, editable, addLabel }: FieldListDemoProps) {
   const [items, setItems] = useState(DEMO);
   const [editing, setEditing] = useState<string | null>(null);
   const strip = (list: TexoFieldListItem[]): TexoFieldListItem[] =>

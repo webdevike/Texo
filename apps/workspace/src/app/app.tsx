@@ -390,7 +390,7 @@ function ThemePage() {
   );
 }
 
-export function App() {
+function App() {
   const { pathname } = useLocation();
   const customId = pathname.startsWith('/custom/') ? pathname.slice('/custom/'.length) : null;
   const label = (customId ? projectComponents[customId as keyof typeof projectComponents]?.name : undefined)

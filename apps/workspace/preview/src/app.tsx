@@ -16,7 +16,7 @@ type PageModule = {
 
 const modules = import.meta.glob<PageModule>('./pages/*.tsx', { eager: true });
 
-export const pages = Object.entries(modules)
+const pages = Object.entries(modules)
   .flatMap(([path, module]) => {
     if (!module.default) return [];
     const id = module.page?.id ?? path.replace(/^.*\/([^/]+)\.tsx$/, '$1');
