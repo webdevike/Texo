@@ -88,19 +88,27 @@ export default function Trucks() {
 const manifest = (file = 'TruckLog') =>
   JSON.stringify([{ path: '/trucks/:id/log', file, title: 'Truck' }], null, 2);
 
-test('a read by id stays in the viewer scope: an out-of-scope or unknown id is not found', async () => {
-  expect((await get('sam', `trucks/${samTruck.id}`)).status).toBe(200);
-  expect((await get('sam', `trucks/${raeTruck.id}`)).status).toBe(404);
-  expect((await get('dana', `trucks/${raeTruck.id}`)).status).toBe(200);
+test('a read by id stays in the viewer scope: an out-of-scope or unknown id answers 200 null', async () => {
+  /** The row a read by id answers; every answer is a 200 (no console error for a scoped detail page). */
+  async function row(user: string, path: string) {
+    const res = await get(user, path);
+    expect(res.status).toBe(200);
+    return res.json();
+  }
+  expect(await row('sam', `trucks/${samTruck.id}`)).toMatchObject({
+    id: samTruck.id,
+  });
+  expect(await row('sam', `trucks/${raeTruck.id}`)).toBeNull();
+  expect(await row('dana', `trucks/${raeTruck.id}`)).toMatchObject({
+    id: raeTruck.id,
+  });
   for (const id of ['0', '9999', '1 OR 1=1', '-1'])
-    expect((await get('dana', `trucks/${id}`)).status).toBe(404);
+    expect(await row('dana', `trucks/${id}`)).toBeNull();
   // Invoices are scoped through their truck.
   const invoices: Page<{ id: number }> = await (
     await get('dana', `invoices?truck_id=${raeTruck.id}&limit=1`)
   ).json();
-  expect((await get('sam', `invoices/${invoices.rows[0]!.id}`)).status).toBe(
-    404,
-  );
+  expect(await row('sam', `invoices/${invoices.rows[0]!.id}`)).toBeNull();
 });
 
 test('an ask adds a detail page (file + pages.json entry); a renamed page loses its old file; unscoped or unlisted pages are refused', () => {

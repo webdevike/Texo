@@ -7,6 +7,8 @@
   "scripts": {
     "gen": "bun ../../apps/platform/src/cli.ts gen",
     "build": "bun ../../apps/platform/src/cli.ts build",
+    "dev": "bun ../../apps/platform/src/cli.ts dev",
+    "load": "bun ../../apps/platform/src/cli.ts load --stage local",
     "watch": "bun ../../apps/platform/src/cli.ts watch",
     "deploy:preview": "bun ../../apps/platform/src/cli.ts deploy --stage preview",
     "deploy:prod": "bun ../../apps/platform/src/cli.ts deploy --stage prod",

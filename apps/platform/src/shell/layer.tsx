@@ -1,6 +1,7 @@
 // Platform frame for one built layer (/u/<user>.js): the Texo theme from base/theme.json merged with
 // users/<id>/theme.json (following the shell's light/dark choice), Mantine modals, and the page whose route matches the
-// URL. The shell draws the nav, breadcrumbs and toasts around it. Pages come from users/<id>/ when present, else base/;
+// URL, under a quiet notice while a list on it was read only in part. The shell draws the nav, breadcrumbs and toasts
+// around it. Pages come from users/<id>/ when present, else base/;
 // the shell owns the URL (`ctx.router`). The layer's Assistant page renders the Ask AI chat in its own root, in the
 // same theme, with props from the shell.
 import {
@@ -12,7 +13,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { Alert, Button, Container } from '@mantine/core';
+import { Alert, Button, Container, Text } from '@mantine/core';
 import {
   TEXO_DEFAULT_TOKENS,
   type TexoColorScheme,
@@ -20,7 +21,7 @@ import {
 } from '@texo/tokens';
 import { TexoEmptyState, TexoThemeProvider, useTexoTheme } from '@texo/ui';
 import type { AssistantProps } from '../assistant';
-import { setSession } from '../client';
+import { setSession, truncatedReads } from '../client';
 import { matchRoute, type Page } from '../pages';
 import { RouteContext, type Router } from '../router';
 
@@ -118,6 +119,27 @@ function FollowScheme({
   return null;
 }
 
+/** A quiet line per list on screen that stopped before every matching row (client.ts reads at most 50 pages). */
+function TruncationNotice() {
+  const reads = useSyncExternalStore(
+    truncatedReads.subscribe,
+    truncatedReads.current,
+  );
+  const lines = [
+    ...new Set(
+      reads.map(
+        (r) =>
+          `Showing the first ${r.read.toLocaleString()} of ${r.total.toLocaleString()} rows in ${r.table}; narrow the filters to see the rest.`,
+      ),
+    ),
+  ];
+  return lines.map((line) => (
+    <Text key={line} size="xs" c="dimmed" mb="sm">
+      {line}
+    </Text>
+  ));
+}
+
 /** The page for the current URL; `/` opens the first nav page; an unknown path says so. */
 function Routes({ routes, router }: { routes: Route[]; router: Router }) {
   const path = useSyncExternalStore(router.subscribe, router.path);
@@ -129,6 +151,7 @@ function Routes({ routes, router }: { routes: Route[]; router: Router }) {
   }, [root]);
   return (
     <Container size="80rem" px={{ base: 'md', sm: 'xl' }} pt="xl" pb="xl">
+      <TruncationNotice />
       {match ? (
         <Boundary key={path}>
           <RouteContext.Provider value={{ router, params: match.params }}>

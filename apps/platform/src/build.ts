@@ -213,28 +213,66 @@ function layerGuard(app: TexoAppConfig, guard: Guard): Plugin {
   };
 }
 
-export const buildId = (app: TexoAppConfig) =>
+/**
+ * Outside this repo `@texo/ai-elements` and `@texo/markdown` ship inside the @texo/ui release as its subpaths
+ * (`@texo/ui/ai-elements`); layer pages keep importing them by their own names. The subpath wins when @texo/ui has it
+ * (an app's tsconfig `paths` may point the bare name at the subpath's .d.ts, which Vite would otherwise follow).
+ */
+const releasedSubpaths: Plugin = {
+  name: 'texo-released-subpaths',
+  resolveId: {
+    order: 'pre',
+    async handler(source, importer) {
+      if (source !== '@texo/ai-elements' && source !== '@texo/markdown')
+        return null;
+      // Resolved from the app's root (not the layer page, whose imports the layer guard checks by name).
+      const root = resolve('texo.app.ts'),
+        subpath = './' + source.slice(6);
+      const ui = await this.resolve('@texo/ui/package.json', root, {
+        skipSelf: true,
+      });
+      const exports: unknown =
+        ui && JSON.parse(readFileSync(ui.id, 'utf8')).exports;
+      return exports && typeof exports === 'object' && subpath in exports
+        ? this.resolve('@texo/ui' + subpath.slice(1), root, { skipSelf: true })
+        : this.resolve(source, importer, { skipSelf: true });
+    },
+  },
+};
+
+/** The id of the build in `outDir`: a hash of every user's layer module. */
+export const buildId = (app: TexoAppConfig, outDir = 'dist') =>
   createHash('sha256')
     .update(
       Object.keys(app.users)
-        .map((u) => readFileSync(`dist/u/${u}.js`, 'utf8'))
+        .map((u) => readFileSync(`${outDir}/u/${u}.js`, 'utf8'))
         .join('\0'),
     )
     .digest('hex')
     .slice(0, 12);
 
-export async function buildLayers(app: TexoAppConfig) {
+export type BuildOptions = {
+  /** Where the build goes (default `dist`, what a stage serves). */
+  outDir?: string;
+  /** Copy every kept build into `<outDir>/v/` for History (default true; the local stage serves builds/ directly). */
+  versions?: boolean;
+};
+
+export async function buildLayers(
+  app: TexoAppConfig,
+  { outDir = 'dist', versions = true }: BuildOptions = {},
+) {
   const guard = createGuard(app);
   await build({
     configFile: false,
     root: shellDir,
     logLevel: 'warn',
-    plugins: [react(), layerGuard(app, guard)],
+    plugins: [react(), releasedSubpaths, layerGuard(app, guard)],
     resolve: {
       dedupe: ['react', 'react-dom', '@mantine/core', '@mantine/hooks'],
     },
     build: {
-      outDir: resolve('dist'),
+      outDir: resolve(outDir),
       emptyOutDir: true,
       modulePreload: { polyfill: false },
       chunkSizeWarningLimit: 5000,
@@ -259,22 +297,24 @@ export async function buildLayers(app: TexoAppConfig) {
   // All CSS is one stylesheet, linked by the shell's index.html. Each layer module exports the URL of its own build's
   // stylesheet, so the shell can style a preview or a kept build that uses components the current build does not.
   const stylesheet =
-    '../assets/' + readdirSync('dist/assets').find((f) => f.endsWith('.css'))!; // the shell's Mantine CSS at least
+    '../assets/' +
+    readdirSync(`${outDir}/assets`).find((f) => f.endsWith('.css'))!; // the shell's Mantine CSS at least
   for (const user of Object.keys(app.users)) {
-    const file = `dist/u/${user}.js`;
+    const file = `${outDir}/u/${user}.js`;
     writeFileSync(
       file,
       readFileSync(file, 'utf8').replace(stylesheetMark, stylesheet),
     );
   }
-  const id = buildId(app),
+  const id = buildId(app, outDir),
     keep = 'builds/' + id;
   if (!existsSync(keep)) {
-    cpSync('dist/u', keep + '/u', { recursive: true });
-    cpSync('dist/assets', keep + '/assets', { recursive: true });
+    cpSync(`${outDir}/u`, keep + '/u', { recursive: true });
+    cpSync(`${outDir}/assets`, keep + '/assets', { recursive: true });
   }
-  for (const kept of readdirSync('builds'))
-    cpSync('builds/' + kept, 'dist/v/' + kept, { recursive: true });
+  if (versions)
+    for (const kept of readdirSync('builds'))
+      cpSync('builds/' + kept, `${outDir}/v/` + kept, { recursive: true });
   // Each user's own pages (the ones Promote can make the team default).
   const overrides: Overrides = Object.fromEntries(
     Object.keys(app.users).map((u) => [
@@ -285,6 +325,9 @@ export async function buildLayers(app: TexoAppConfig) {
         .map(({ file, title }) => ({ file, title })),
     ]),
   );
-  writeFileSync('dist/layers.json', JSON.stringify({ build: id, overrides }));
+  writeFileSync(
+    `${outDir}/layers.json`,
+    JSON.stringify({ build: id, overrides }),
+  );
   return id;
 }

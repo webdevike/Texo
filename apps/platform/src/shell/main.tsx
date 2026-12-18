@@ -59,7 +59,7 @@ import {
   IconUser,
 } from '@tabler/icons-react';
 import app from 'texo:app';
-import { fillTemplate, isUser, origin } from '../app';
+import { fillTemplate, isUser, origin, stageLabel } from '../app';
 import type { AssistantProps, ChangeState } from '../assistant';
 import type { Overrides } from '../build';
 import { activeNav, fillPath, matchRoute } from '../pages';
@@ -115,8 +115,23 @@ type Row = Record<string, unknown> & { id: number };
 
 type UserId = string;
 const users = app.users;
-const previewOrigin = origin(app, 'preview');
-const preview = location.origin === previewOrigin;
+// A local-only app (`texo dev`) has no preview stage: its previews are kept builds on its own origin.
+const previewOrigin = app.workersSubdomain ? origin(app, 'preview') : '';
+const preview = !!previewOrigin && location.origin === previewOrigin;
+/** The stage badge's words ("Local", "Preview"), from the Worker's stage; production shows none. */
+const stageBadge: Promise<string | null> = fetch('/api/stage')
+  .then((r) => (r.ok ? r.json() : null))
+  .then(
+    (s: { stage: string; label: string } | null) =>
+      s && s.stage !== 'prod' ? s.label : preview ? stageLabel.preview : null,
+    () => (preview ? stageLabel.preview : null),
+  );
+/** Ask AI's empty state when the app names no suggestions of its own. */
+const defaultSuggestions = (nav: ShellPage[]) => [
+  `Add a chart to ${nav[0]?.title ?? 'the first page'}`,
+  `Add a column to ${nav[1]?.title ?? nav[0]?.title ?? 'a list'}`,
+  'Make this assistant compact',
+];
 const finished = ['live', 'failed', 'discarded'];
 const status: Record<string, string> = {
   queued: 'Waiting for the watcher…',
@@ -206,19 +221,8 @@ async function api<T>(user: UserId, path: string, body?: object): Promise<T> {
   if (!res.ok) throw Error(await res.text());
   return res.json();
 }
-/** The viewer's rows of a table (their scope), for the palette; at most 10 pages. */
-async function scopedRows(user: UserId, table: string): Promise<Row[]> {
-  const rows: Row[] = [];
-  for (let page = 1; page <= 10; page++) {
-    const res = await api<{ rows: Row[]; total: number }>(
-      user,
-      `t/${table}?mine=1&limit=100&page=${page}`,
-    );
-    rows.push(...res.rows);
-    if (rows.length >= res.total || !res.rows.length) break;
-  }
-  return rows;
-}
+/** Typing pause before the palette asks the server for records. */
+const searchDelay = 150;
 
 /** The last theme the shell showed for a user (with their light/dark choice), so a reload paints in it before the
  *  layer loads. */
@@ -427,20 +431,17 @@ function Shell({
   const path = useSyncExternalStore(router.subscribe, router.path);
   const [pageTitle, setPageTitle] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [records, setRecords] = useState<
-    | {
-        label: string;
-        path: string;
-        title: string;
-        description?: string;
-        rows: Row[];
-      }[]
-    | null
-  >(null);
+  /** The palette's records for `q`, found by the server in the viewer's scope (`GET /api/search`). */
+  const [found, setFound] = useState<{
+    q: string;
+    rows: Record<string, Row[]>;
+  } | null>(null);
   const toast = useRef<string | null>(null);
+  const [stage, setStage] = useState(preview ? stageLabel.preview : null);
 
   useEffect(() => {
     titleListener = setPageTitle;
+    stageBadge.then(setStage);
   }, []);
   useEffect(() => {
     fetch('/layers.json')
@@ -485,7 +486,7 @@ function Shell({
         setJob(next);
         conversation.track(next);
         if (next.state === 'preview') {
-          const url = `${next.url ?? previewOrigin}/u/${user}.js?v=${next.id}`;
+          const url = `${next.url || previewOrigin}/u/${user}.js?v=${next.id}`;
           await load(url);
           if (!stop)
             setCompare((c) => (c?.url === url ? c : { label: 'New', url }));
@@ -573,9 +574,9 @@ function Shell({
     messages: conversation.messages,
     job: active && { id: active.id, state: active.state, error: active.error },
     suggestions: [
-      `Add a chart to ${nav[0]?.title ?? 'the first page'}`,
-      `Add a column to ${nav[1]?.title ?? nav[0]?.title ?? 'a list'}`,
-      'Make this assistant compact',
+      ...(users[user]!.suggestions ??
+        app.suggestions ??
+        defaultSuggestions(nav)),
     ],
     send(text) {
       const prompt = text.trim();
@@ -633,15 +634,31 @@ function Shell({
     );
   });
 
-  const loadRecords = () => {
-    if (records || !app.search?.length) return;
-    Promise.all(
-      app.search.map(async (s) => ({
-        ...s,
-        rows: await scopedRows(user, s.table),
-      })),
-    ).then(setRecords, (e) => setNote((e as Error).message));
-  };
+  const searchText = query.trim();
+  useEffect(() => {
+    if (!searchText || !app.search?.length) return;
+    let live = true;
+    const timer = setTimeout(
+      () =>
+        api<Record<string, Row[]>>(
+          user,
+          'search?' + new URLSearchParams({ q: searchText }),
+        ).then(
+          (rows) => live && setFound({ q: searchText, rows }),
+          (e) => {
+            if (!live) return;
+            setNote((e as Error).message);
+            setFound({ q: searchText, rows: {} });
+          },
+        ),
+      searchDelay,
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [searchText]);
+  const records = found?.q === searchText ? found.rows : null;
   const go = (to: string) => router.navigate(to);
   const others = Object.keys(users).filter((id) => id !== user);
   const palette: PaletteGroup[] = [
@@ -656,24 +673,16 @@ function Shell({
           run: () => go(p.path),
         })),
     },
-    ...(query.trim()
-      ? (records ?? []).map((r) => ({
+    ...(searchText && records
+      ? (app.search ?? []).map((r) => ({
           label: r.label,
-          items: r.rows
-            .map((row) => ({
-              row,
-              label: fillTemplate(r.title, row, showField),
-              description:
-                r.description && fillTemplate(r.description, row, showField),
-            }))
-            .filter((x) => matches(query, `${x.label} ${x.description ?? ''}`))
-            .slice(0, 5)
-            .map(({ row, label, description }) => ({
-              id: r.path + row.id,
-              label,
-              description,
-              run: () => go(fillPath(r.path, { id: row.id })),
-            })),
+          items: (records[r.table] ?? []).map((row) => ({
+            id: r.path + row.id,
+            label: fillTemplate(r.title, row, showField),
+            description:
+              r.description && fillTemplate(r.description, row, showField),
+            run: () => go(fillPath(r.path, { id: row.id })),
+          })),
         }))
       : []),
     {
@@ -806,7 +815,7 @@ function Shell({
           narrow={drawer}
           collapsed={collapsed}
           onSidebar={toggleSidebar}
-          preview={preview}
+          stage={stage}
           onHistory={preview ? undefined : () => setHistoryOpen(true)}
           assistant={
             preview
@@ -921,8 +930,7 @@ function Shell({
         query={query}
         onQuery={setQuery}
         groups={palette}
-        onOpen={loadRecords}
-        loading={!!app.search?.length && !records}
+        loading={!!searchText && !!app.search?.length && !records}
       />
 
       <Drawer

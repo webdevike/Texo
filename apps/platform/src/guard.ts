@@ -194,6 +194,39 @@ export function createGuard(app: TexoAppConfig, root = process.cwd()): Guard {
         `Layer guard: refused diff outside ${layerDir(layer)}/: ${bad.join(', ') || 'empty'}`,
       );
   }
+  /**
+   * Module specifiers from the syntax tree (imports, re-exports, `import('x')` types) must be allowlisted; dynamic
+   * `import()`, `import.meta`, `require()` and `import x = require()` are refused. Words in strings and JSX text are
+   * copy, not imports.
+   */
+  function checkImports(source: string) {
+    const dynamic = Error(
+      'Layer guard: dynamic import, import.meta and require are not allowed',
+    );
+    visit(parsePage(source).file, (n) => {
+      const spec =
+        (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) &&
+        n.moduleSpecifier
+          ? n.moduleSpecifier
+          : ts.isImportTypeNode(n) && ts.isLiteralTypeNode(n.argument)
+            ? n.argument.literal
+            : undefined;
+      if (spec) {
+        const name = ts.isStringLiteral(spec) ? spec.text : spec.getText();
+        if (!allowedImports.includes(name))
+          throw Error(`Layer guard: import "${name}" is not allowed`);
+      }
+      if (
+        ts.isImportEqualsDeclaration(n) ||
+        (ts.isMetaProperty(n) &&
+          n.keywordToken === ts.SyntaxKind.ImportKeyword) ||
+        (ts.isCallExpression(n) &&
+          (n.expression.kind === ts.SyntaxKind.ImportKeyword ||
+            (ts.isIdentifier(n.expression) && n.expression.text === 'require')))
+      )
+        throw dynamic;
+    });
+  }
   /** A theme file must be Texo tokens; the error lists what parseTokens refused. */
   function checkTheme(path: string, source: string): TexoTokens {
     let json: unknown;
@@ -220,15 +253,7 @@ export function createGuard(app: TexoAppConfig, root = process.cwd()): Guard {
     if (!path.endsWith('.tsx')) return source;
     if (!/export default function \w+\s*\(/.test(source))
       throw Error(`Layer guard: ${path} needs export default function`);
-    for (const [, spec] of source.matchAll(
-      /\b(?:from|import)\s*['"]([^'"]*)['"]/g,
-    ))
-      if (!allowedImports.includes(spec!))
-        throw Error(`Layer guard: import "${spec}" is not allowed`);
-    if (/\bimport\s*[(.]|\brequire\s*\(/.test(source))
-      throw Error(
-        'Layer guard: dynamic import, import.meta and require are not allowed',
-      );
+    checkImports(source);
     // Lowercase only: in JSX `<Link>` is a component, `<link>` the HTML tag.
     if (
       /dangerouslySetInnerHTML|<\s*(script|iframe|object|embed|link|meta|base)\b/.test(

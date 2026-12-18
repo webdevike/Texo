@@ -396,7 +396,8 @@ type TopBarProps = {
   narrow: boolean;
   collapsed: boolean;
   onSidebar(): void;
-  preview: boolean;
+  /** The stage badge ("Local", "Preview"); null in production. */
+  stage: string | null;
   onHistory?: () => void;
   assistant?: {
     open: boolean;
@@ -412,7 +413,7 @@ export function TopBar({
   narrow,
   collapsed,
   onSidebar,
-  preview,
+  stage,
   onHistory,
   assistant,
 }: TopBarProps) {
@@ -482,9 +483,9 @@ export function TopBar({
           )}
         </Breadcrumbs>
       </nav>
-      {preview && (
+      {stage && (
         <Badge variant="light" color="violet" size="sm">
-          Preview
+          {stage}
         </Badge>
       )}
       <Group gap="xs" wrap="nowrap" ml="auto">
@@ -560,13 +561,12 @@ export function Palette({
   query,
   onQuery,
   groups,
-  onOpen,
   loading,
 }: {
   query: string;
   onQuery(query: string): void;
   groups: PaletteGroup[];
-  onOpen(): void;
+  /** Records for the query are still on their way from the server. */
   loading: boolean;
 }) {
   const empty = groups.every((g) => !g.items.length);
@@ -576,7 +576,6 @@ export function Palette({
       onQueryChange={onQuery}
       shortcut="mod + K"
       tagsToIgnore={[]}
-      onSpotlightOpen={onOpen}
       scrollable
       maxHeight={440}
       size={640}
@@ -630,7 +629,7 @@ export function Palette({
           ))}
         {empty && (
           <Spotlight.Empty>
-            {loading ? 'Loading records' : 'Nothing matches'}
+            {loading ? 'Searching records…' : 'Nothing matches'}
           </Spotlight.Empty>
         )}
       </Spotlight.ActionsList>

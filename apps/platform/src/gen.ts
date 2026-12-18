@@ -2,12 +2,22 @@
 //   config/tables.gen.ts          the parsed config the Worker API reads
 //   api.gen.ts                    row types, constants, the data client bound to them and the page routing API (pages import it as app.apiModule)
 //   worker.gen.ts                 the Worker entry Alchemy deploys
-//   migrations/0001_platform.sql  the platform's tables (changes, versions)
-//   migrations/0002_tables.sql    the app's tables + <table>_view with computed fields
-//   migrations/0003_seed.sql      the statements returned by the app's seed.ts default export, when it has one
+//   migrations/0001_platform.sql  the platform's tables (changes, versions), its own migration: app changes never touch it
+//   migrations/0002_tables.sql    the app's tables + <table>_view with computed fields (the first gen)
+//   migrations/NNNN_tables.sql    after that, each schema change as a new additive migration (CREATE / ALTER ADD COLUMN,
+//                                 views rebuilt); an existing migration is never rewritten, so a database keeps its rows
+//   migrations/NNNN_seed.sql      the statements of the app's seed.ts default export, written once (demo rows)
+//   config/tables.migrated.json   the tables and constants migrations/ builds, which the next gen diffs against
 import { parse } from 'yaml';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { resolve } from 'node:path';
+import * as prettier from 'prettier';
 import type { TexoAppConfig } from './app';
 import { validateData, type DataConfig, type FieldConfig } from './data';
 
@@ -32,37 +42,104 @@ const rowType = (table: string) =>
 export const sqlValue = (v: string | number) =>
   typeof v === 'number' ? String(v) : `'${v.replace(/'/g, "''")}'`;
 
-export function tablesSql(data: DataConfig) {
-  const ddl: string[] = [];
-  for (const [name, table] of Object.entries(data.tables)) {
-    const cols = Object.entries(table.fields).map(
-      ([col, f]) =>
-        `  ${col} ${sqlType[f.type]}${f.required ? ' NOT NULL' : ''}${f.type === 'ref' ? ` REFERENCES ${f.table}(id)` : ''}`,
-    );
-    ddl.push(
-      `CREATE TABLE ${name} (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n${cols.join(',\n')}\n);`,
-    );
-    const expand = (expr: string): string =>
-      expr.replace(/\{(\w+)\}/g, (_, key: string) => {
-        if (data.constants && Object.hasOwn(data.constants, key))
-          return String(data.constants[key]);
-        if (table.computed && Object.hasOwn(table.computed, key))
-          return `(${expand(table.computed[key]!)})`;
-        throw Error(`${name}: unknown {${key}} in a computed field`);
-      });
-    const computed = Object.entries(table.computed ?? {})
-      .map(([col, expr]) => `,\n  ${expand(expr)} AS ${col}`)
-      .join('');
-    ddl.push(
-      `CREATE VIEW ${name}_view AS SELECT ${name}.*${computed}\nFROM ${name};`,
-    );
-    for (const [col, f] of Object.entries(table.fields))
-      if (f.type === 'date' || f.type === 'ref')
-        ddl.push(`CREATE INDEX ${name}_${col} ON ${name}(${col});`);
-  }
+/** What the app's migrations build: the part of the data config the SQL depends on. */
+type Schema = Pick<DataConfig, 'tables' | 'constants'>;
+const migratedPath = 'config/tables.migrated.json';
+
+/** A column's definition; `required` becomes NOT NULL only in CREATE TABLE (an added column has no value yet). */
+const columnSql = (col: string, f: FieldConfig, required = f.required) =>
+  `${col} ${sqlType[f.type]}${required ? ' NOT NULL' : ''}${f.type === 'ref' ? ` REFERENCES ${f.table}(id)` : ''}`;
+
+const indexed = (f: FieldConfig) => f.type === 'date' || f.type === 'ref';
+const indexSql = (name: string, col: string) =>
+  `CREATE INDEX ${name}_${col} ON ${name}(${col});`;
+
+function viewSql(schema: Schema, name: string) {
+  const table = schema.tables[name]!;
+  const expand = (expr: string): string =>
+    expr.replace(/\{(\w+)\}/g, (_, key: string) => {
+      if (schema.constants && Object.hasOwn(schema.constants, key))
+        return String(schema.constants[key]);
+      if (table.computed && Object.hasOwn(table.computed, key))
+        return `(${expand(table.computed[key]!)})`;
+      throw Error(`${name}: unknown {${key}} in a computed field`);
+    });
+  const computed = Object.entries(table.computed ?? {})
+    .map(([col, expr]) => `,\n  ${expand(expr)} AS ${col}`)
+    .join('');
+  return `CREATE VIEW ${name}_view AS SELECT ${name}.*${computed}\nFROM ${name};`;
+}
+
+/** A whole table: CREATE TABLE, its view and its indexes. */
+function createSql(schema: Schema, name: string) {
+  const fields = Object.entries(schema.tables[name]!.fields);
+  return [
+    `CREATE TABLE ${name} (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n${fields.map(([col, f]) => '  ' + columnSql(col, f)).join(',\n')}\n);`,
+    viewSql(schema, name),
+    ...fields.filter(([, f]) => indexed(f)).map(([col]) => indexSql(name, col)),
+  ];
+}
+
+const header = '-- Generated by texo gen from config/tables.yaml\n';
+
+/** The first tables migration: every table from scratch. */
+export function tablesSql(data: Schema) {
   return (
-    '-- Generated by texo gen from config/tables.yaml\n' + ddl.join('\n') + '\n'
+    header +
+    Object.keys(data.tables)
+      .flatMap((name) => createSql(data, name))
+      .join('\n') +
+    '\n'
   );
+}
+
+/**
+ * The additive migration from what the migrations built (`before`) to `after`: new tables, new columns (ALTER TABLE
+ * ADD COLUMN, nullable: existing rows have no value; the API still requires the field on writes) with their indexes,
+ * and every view whose SQL or columns changed, rebuilt. `null` when the SQL would not change. Refuses what would lose
+ * or rewrite rows (a removed table or field, a changed type, `required` or ref target): that takes a migration written
+ * by hand.
+ */
+function migrationSql(before: Schema, after: Schema): string | null {
+  const refused: string[] = [];
+  const ddl: string[] = [];
+  const views: string[] = [];
+  for (const [name, table] of Object.entries(before.tables)) {
+    const now = after.tables[name];
+    if (!now) {
+      refused.push(`table ${name} removed`);
+      continue;
+    }
+    for (const [col, f] of Object.entries(table.fields)) {
+      const g = now.fields[col];
+      if (!g) refused.push(`${name}.${col} removed`);
+      else if (columnSql(col, f) !== columnSql(col, g))
+        refused.push(`${name}.${col} changed (${columnSql(col, g)})`);
+    }
+  }
+  if (refused.length)
+    throw Error(
+      `config/tables.yaml: texo gen writes additive migrations only (${refused.join('; ')}). Write that migration by hand in migrations/ and update ${migratedPath} to match, or undo the change.`,
+    );
+  for (const [name, table] of Object.entries(after.tables)) {
+    const old = before.tables[name];
+    if (!old) {
+      ddl.push(...createSql(after, name));
+      continue;
+    }
+    const added = Object.entries(table.fields).filter(
+      ([col]) => !Object.hasOwn(old.fields, col),
+    );
+    for (const [col, f] of added) {
+      ddl.push(`ALTER TABLE ${name} ADD COLUMN ${columnSql(col, f, false)};`);
+      if (indexed(f)) ddl.push(indexSql(name, col));
+    }
+    const view = viewSql(after, name);
+    if (added.length || view !== viewSql(before, name))
+      views.push(`DROP VIEW ${name}_view;`, view);
+  }
+  const all = [...ddl, ...views];
+  return all.length ? header + all.join('\n') + '\n' : null;
 }
 
 function tsType(f: FieldConfig) {
@@ -111,15 +188,72 @@ import { config } from './config/tables.gen'
 export default createWorker(app, config)
 `;
 
+/**
+ * Writes `migrations/<name>` once: an existing migration may already be applied to a database, so it is never
+ * rewritten (`same` refuses one whose content differs, for the platform's own).
+ */
+function writeMigration(name: string, sql: string, same = false) {
+  const path = 'migrations/' + name;
+  if (!existsSync(path)) writeFileSync(path, sql);
+  else if (same && readFileSync(path, 'utf8') !== sql)
+    throw Error(
+      `${path} differs from @texo/platform's: never edit an applied migration`,
+    );
+}
+
+/** `NNNN_<kind>.sql`, numbered after every migration in migrations/ (the platform's is 0001). */
+function nextMigration(kind: string) {
+  const numbers = readdirSync('migrations').map((f) => Number(f.slice(0, 4)));
+  return (
+    String(Math.max(1, ...numbers.filter(Number.isInteger)) + 1).padStart(
+      4,
+      '0',
+    ) + `_${kind}.sql`
+  );
+}
+
+/** The app's migrations: the first tables migration, then one additive migration per schema change. */
+async function migrateTables(data: DataConfig): Promise<string | null> {
+  const schema: Schema = { tables: data.tables, constants: data.constants };
+  const sqlFiles = readdirSync('migrations').filter((f) => f.endsWith('.sql'));
+  let written: string | null = null;
+  if (existsSync(migratedPath)) {
+    const before = JSON.parse(readFileSync(migratedPath, 'utf8')) as Schema;
+    const sql = migrationSql(before, schema);
+    if (sql) writeMigration((written = nextMigration('tables')), sql);
+  } else if (!sqlFiles.some((f) => f.endsWith('_tables.sql')))
+    writeMigration((written = nextMigration('tables')), tablesSql(schema));
+  else if (
+    sqlFiles.filter((f) => f.endsWith('_tables.sql')).join() !==
+      '0002_tables.sql' ||
+    readFileSync('migrations/0002_tables.sql', 'utf8') !== tablesSql(schema)
+  )
+    // An app from before additive migrations: adopt 0002_tables.sql when it builds exactly this config.
+    throw Error(
+      `${migratedPath} is missing, so texo gen cannot tell what migrations/ builds: set config/tables.yaml back to what migrations/0002_tables.sql creates, run texo gen once, then make the change`,
+    );
+  // Committed with the app, so formatted as the app's Prettier config would (its format gate checks it).
+  const file = resolve(migratedPath);
+  writeFileSync(
+    file,
+    await prettier.format(JSON.stringify(schema), {
+      ...(await prettier.resolveConfig(file)),
+      filepath: file,
+    }),
+  );
+  return written;
+}
+
 export async function generate(app: TexoAppConfig) {
   const data = parse(readFileSync('config/tables.yaml', 'utf8')) as DataConfig;
   validateData(data, app);
   mkdirSync('migrations', { recursive: true });
-  writeFileSync(
-    'migrations/0001_platform.sql',
+  writeMigration(
+    '0001_platform.sql',
     readFileSync(new URL('./platform.sql', import.meta.url), 'utf8'),
+    true,
   );
-  writeFileSync('migrations/0002_tables.sql', tablesSql(data));
+  const migration = await migrateTables(data);
   writeFileSync(
     'config/tables.gen.ts',
     '// Generated by texo gen from config/tables.yaml. Do not edit.\nexport const config = ' +
@@ -128,16 +262,20 @@ export async function generate(app: TexoAppConfig) {
   );
   writeFileSync('api.gen.ts', apiSource(data));
   writeFileSync('worker.gen.ts', workerSource);
+  // Demo rows, once: a seed migration a database already applied is never rewritten (texo load puts in other rows).
   let seeded = 0;
-  if (existsSync('seed.ts')) {
+  if (
+    existsSync('seed.ts') &&
+    !readdirSync('migrations').some((f) => f.endsWith('_seed.sql'))
+  ) {
     // The app's module, located by cwd at run time.
     const seed = (await import(resolve('seed.ts'))).default as () => string[];
     const rows = seed();
-    writeFileSync(
-      'migrations/0003_seed.sql',
+    writeMigration(
+      nextMigration('seed'),
       '-- Generated by texo gen from seed.ts\n' + rows.join('\n') + '\n',
     );
     seeded = rows.length;
   }
-  return { tables: Object.keys(data.tables), seeded };
+  return { tables: Object.keys(data.tables), migration, seeded };
 }

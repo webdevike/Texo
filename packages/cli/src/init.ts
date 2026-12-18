@@ -11,6 +11,45 @@ import { TEXO_DEFAULT_TOKENS } from '@texo/tokens';
 export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.5.0';
 
 const MANTINE = '9.9.1';
+const MANTINE_PACKAGES = [
+  'carousel',
+  'charts',
+  'code-highlight',
+  'core',
+  'dates',
+  'dropzone',
+  'form',
+  'hooks',
+  'modals',
+  'notifications',
+  'spotlight',
+];
+
+/** What @texo/ui's components and an app's pages import at run time (versions from this repo's catalog). */
+export const PAGE_DEPENDENCIES: Record<string, string> = {
+  ...Object.fromEntries(
+    MANTINE_PACKAGES.map((p) => [`@mantine/${p}`, MANTINE]),
+  ),
+  '@dnd-kit/core': '^6.3.1',
+  '@dnd-kit/sortable': '^10.0.0',
+  '@dnd-kit/utilities': '^3.2.2',
+  '@tabler/icons-react': '^3.59.0',
+  '@tanstack/react-virtual': '^3.14.11',
+  dayjs: '^1.11.23',
+  'embla-carousel': '^8.6.0',
+  'embla-carousel-react': '^8.6.0',
+  react: '^19.3.1',
+  'react-dom': '^19.3.1',
+  'react-markdown': '^10.1.0',
+  recharts: '^3.11.3',
+  'remark-gfm': '^4.0.1',
+};
+/** The TypeScript and React types new apps typecheck with. */
+export const TYPE_DEV_DEPENDENCIES: Record<string, string> = {
+  '@types/react': '^19.3.4',
+  '@types/react-dom': '^19.3.0',
+  typescript: '~7.1.2',
+};
 
 export interface InitOptions {
   /** npm spec for @texo/ui (default: the release tag). */
@@ -20,19 +59,6 @@ export interface InitOptions {
 }
 
 function packageJson(name: string, ui: string) {
-  const mantine = [
-    'carousel',
-    'charts',
-    'code-highlight',
-    'core',
-    'dates',
-    'dropzone',
-    'form',
-    'hooks',
-    'modals',
-    'notifications',
-    'spotlight',
-  ];
   return {
     name,
     private: true,
@@ -47,30 +73,12 @@ function packageJson(name: string, ui: string) {
       quality: 'texo-quality http://localhost:4173',
       check: 'npm run typecheck && npm run lint && texo theme && npm run build',
     },
-    dependencies: {
-      '@texo/ui': ui,
-      ...Object.fromEntries(mantine.map((p) => [`@mantine/${p}`, MANTINE])),
-      '@dnd-kit/core': '^6.3.1',
-      '@dnd-kit/sortable': '^10.0.0',
-      '@dnd-kit/utilities': '^3.2.2',
-      '@tabler/icons-react': '^3.59.0',
-      '@tanstack/react-virtual': '^3.14.11',
-      dayjs: '^1.11.23',
-      'embla-carousel': '^8.6.0',
-      'embla-carousel-react': '^8.6.0',
-      react: '^19.3.1',
-      'react-dom': '^19.3.1',
-      'react-markdown': '^10.1.0',
-      recharts: '^3.11.3',
-      'remark-gfm': '^4.0.1',
-    },
+    dependencies: { '@texo/ui': ui, ...PAGE_DEPENDENCIES },
     devDependencies: {
-      '@types/react': '^19.3.4',
-      '@types/react-dom': '^19.3.0',
+      ...TYPE_DEV_DEPENDENCIES,
       '@vitejs/plugin-react': '^6.3.1',
       oxlint: '^1.98.0',
       playwright: '^1.66.1',
-      typescript: '~7.1.2',
       vite: '^8.4.4',
     },
   };
@@ -233,20 +241,26 @@ This app is built from Texo. Before writing or changing a page:
   '.gitignore': 'node_modules\ndist\n.texo\n',
 };
 
-/** Writes the app into `dir` (must be empty or missing). Returns the files written. */
-export function initApp(dir: string, options: InitOptions = {}): string[] {
+/** `dir` resolved, with the package name: `options.name`, else the directory name. Throws unless `dir` is empty or missing. */
+export function initTarget(dir: string, name?: string) {
   const target = resolve(dir);
   if (existsSync(target) && readdirSync(target).length)
     throw new Error(`${target} is not empty`);
-  const name =
-    options.name ??
-    basename(target)
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, '-');
-  const files: Record<string, string> = {
-    ...FILES,
-    'package.json': `${JSON.stringify(packageJson(name, options.ui ?? DEFAULT_UI_SPEC), null, 2)}\n`,
+  return {
+    target,
+    name:
+      name ??
+      basename(target)
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-'),
   };
+}
+
+/** Writes `files` (path -> content) under `target`. Returns the paths, sorted. */
+export function writeFiles(
+  target: string,
+  files: Record<string, string>,
+): string[] {
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(target, path)), { recursive: true });
     writeFileSync(
@@ -255,4 +269,13 @@ export function initApp(dir: string, options: InitOptions = {}): string[] {
     );
   }
   return Object.keys(files).sort();
+}
+
+/** Writes the app into `dir` (must be empty or missing). Returns the files written. */
+export function initApp(dir: string, options: InitOptions = {}): string[] {
+  const { target, name } = initTarget(dir, options.name);
+  return writeFiles(target, {
+    ...FILES,
+    'package.json': `${JSON.stringify(packageJson(name, options.ui ?? DEFAULT_UI_SPEC), null, 2)}\n`,
+  });
 }

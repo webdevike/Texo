@@ -3,8 +3,8 @@
 The managed-app engine: one shared base app, one layer per user on top. A user asks for a change; Claude edits only that user's layer; the platform builds it, shows Current | New, and Publish ships it (Cloudflare Worker + D1 via Alchemy). How layers, the loop, scope and Promote work: `README.md`.
 
 ## Entry points
-- `src/cli.ts`: `gen`, `build`, `watch`, `deploy`, run with cwd = an app folder.
-- `src/index.ts` and the package exports: `./client` (data hooks for pages), `./worker`, `./api`, `./gen`, `./guard`, `./watch`, `./testing`.
+- `src/cli.ts`: `gen`, `build`, `dev`, `load`, `watch`, `deploy`, run with cwd = an app folder.
+- `src/index.ts` and the package exports: `./client` (data hooks for pages), `./worker`, `./api`, `./gen`, `./guard`, `./watch`, `./local` (the local stage), `./testing`, `./cli`.
 - `src/guard.ts`: the layer guard (allowed imports, AST scan, theme tokens, viewer-neutral check); `src/build.ts` runs it.
 - `src/shell/`: the platform chrome, the Ask AI panel (`assistant.tsx`) and `layer.tsx`, which mounts a user's pages.
 - `src/pages.ts` (`pages.json` per layer), `src/router.tsx` (links, params, navigation), `src/assistant.ts` (Ask AI server side).

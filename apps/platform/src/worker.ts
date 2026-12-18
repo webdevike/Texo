@@ -2,7 +2,14 @@
 // shell and the watcher share. The generated worker.gen.ts calls createWorker with the app's config.
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
-import { isAdmin, isUser, origin, type TexoAppConfig } from './app';
+import {
+  isAdmin,
+  isUser,
+  origin,
+  stageLabel,
+  type StageName,
+  type TexoAppConfig,
+} from './app';
 import { createTableApi } from './api';
 import { next } from './change.machine';
 import type { DataConfig } from './data';
@@ -12,7 +19,8 @@ export type Env = {
   DB: D1Database;
   ASSETS: { fetch(url: string): Promise<Response> };
   WATCHER: string;
-  STAGE: string;
+  /** `prod` and `preview` on workers.dev; `local` under `texo dev` (one stage: its previews are kept builds). */
+  STAGE: StageName;
 };
 type Job = {
   id: string;
@@ -42,8 +50,11 @@ const Body = z
 
 export function createWorker(app: TexoAppConfig, data: DataConfig) {
   const tableApi = createTableApi(app, data);
-  const prod = origin(app, 'prod'),
-    previewOrigin = origin(app, 'preview');
+  // The cloud stages' origins; a local-only app has none (its previews are served from its own origin).
+  const cloud = app.workersSubdomain
+    ? { prod: origin(app, 'prod'), preview: origin(app, 'preview') }
+    : null;
+  const previewSource = cloud ? ' ' + cloud.preview : '';
   return {
     async fetch(req: Request, env: Env) {
       const url = new URL(req.url),
@@ -69,17 +80,26 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
             ? 'public, max-age=31536000, immutable'
             : 'no-store',
         );
-        if (env.STAGE === 'preview')
-          res.headers.set('Access-Control-Allow-Origin', prod);
+        if (env.STAGE === 'preview' && cloud)
+          res.headers.set('Access-Control-Allow-Origin', cloud.prod);
         res.headers.set(
           'Content-Security-Policy',
-          `default-src 'none'; script-src 'self' ${previewOrigin}; style-src 'self' 'unsafe-inline' ${previewOrigin}; font-src 'self' data: ${previewOrigin}; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+          `default-src 'none'; script-src 'self'${previewSource}; style-src 'self' 'unsafe-inline'${previewSource}; font-src 'self' data:${previewSource}; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
         );
         return res;
       }
-      if (env.STAGE !== 'prod') return error('Read-only preview', 403);
+      // The shell's stage badge.
+      if (path === '/api/stage')
+        return Response.json({
+          stage: env.STAGE,
+          label: stageLabel[env.STAGE],
+        });
+      if (env.STAGE !== 'prod' && env.STAGE !== 'local')
+        return error('Read-only preview', 403);
       const db = env.DB;
       if (path.startsWith('/api/t/')) return tableApi(req, db, path.slice(7));
+      if (path === '/api/search' && req.method === 'GET')
+        return tableApi.search(req, db);
       const watcher =
         req.headers.get('Authorization') === 'Bearer ' + env.WATCHER;
       const who = req.headers.get('X-User');

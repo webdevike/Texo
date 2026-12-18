@@ -31,12 +31,20 @@ export type DataConfig = {
 
 const fieldTypes: FieldType[] = ['text', 'number', 'date', 'enum', 'ref'];
 
-/** Refuses a config the API could not serve; scopes and roles in the app config must name real tables and fields. */
+/**
+ * Refuses a config the API could not serve; scopes and roles in the app config must name real tables and fields, and
+ * a scope value is a non-empty string, a number or a list of them (`IN`; an empty list matches nothing).
+ */
 export function validateData(data: DataConfig, app: TexoAppConfig) {
   const errors: string[] = [];
   for (const [name, table] of Object.entries(data.tables)) {
     if (!/^[a-z_][a-z0-9_]*$/.test(name))
       errors.push(`table "${name}": use snake_case`);
+    // The platform's own tables (migrations/0001_platform.sql) and the migration log stay apart from the app's.
+    if (['changes', 'versions', 'd1_migrations'].includes(name))
+      errors.push(
+        `table "${name}": the platform's own table, pick another name`,
+      );
     for (const [col, f] of Object.entries(table.fields)) {
       if (!/^[a-z_][a-z0-9_]*$/.test(col) || col === 'id')
         errors.push(`${name}.${col}: bad field name`);
@@ -57,11 +65,25 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
         errors.push(`user ${id}: scope names unknown table "${table}"`);
         continue;
       }
-      for (const field of Object.keys(filters))
+      for (const [field, value] of Object.entries(filters)) {
         if (!Object.hasOwn(fields, field))
           errors.push(
             `user ${id}: scope names unknown field ${table}.${field}`,
           );
+        const values: readonly unknown[] = Array.isArray(value)
+          ? value
+          : [value];
+        if (
+          !values.every((v) =>
+            typeof v === 'number'
+              ? Number.isFinite(v)
+              : typeof v === 'string' && v.trim() !== '',
+          )
+        )
+          errors.push(
+            `user ${id}: scope ${table}.${field} must be a non-empty string, a number or a list of them`,
+          );
+      }
     }
   }
   for (const { table, path, title, description } of app.search ?? []) {

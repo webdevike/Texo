@@ -33,10 +33,11 @@
       ],
     },
     "examples/*": {
-      // A platform app: its config, seed and generated modules, and the layer pages (base/, users/<id>/).
+      // A platform app: its config, seed, load hook and generated modules, and the layer pages (base/, users/<id>/).
       "entry": [
         "texo.app.ts",
         "seed.ts",
+        "load.ts",
         "*.gen.ts",
         "base/*.tsx",
         "users/*/*.tsx",
