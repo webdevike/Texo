@@ -153,18 +153,19 @@ const NEUTRAL: Record<TexoColorScheme, TexoSemanticColors> = {
   },
 };
 
-/** Tinted surfaces can pull secondary text under 4.5:1; move it toward the body text until it reads. */
+/** Surfaces (tinted ones especially) can pull secondary text under 4.5:1; move it toward the body text until it reads. */
 function withReadableDimmed(colors: TexoSemanticColors): TexoSemanticColors {
   const backgrounds = [colors.body, colors.surface, colors.card, colors.popover, colors.muted];
   const worst = (color: string) => Math.min(...backgrounds.map((bg) => contrast(color, bg)));
   let dimmed = colors.dimmed;
   for (let t = 0.05; t <= 1 && worst(dimmed) < AA_TEXT; t += 0.05) dimmed = mix(colors.dimmed, colors.text, t);
-  return { ...colors, dimmed };
+  // Date pickers and selects render the placeholder as real text, so it must read like dimmed text.
+  return { ...colors, dimmed, placeholder: dimmed };
 }
 
 function semanticColors(scheme: TexoColorScheme, primary: Palette, tinted: boolean): TexoSemanticColors {
   const base = NEUTRAL[scheme];
-  if (!tinted) return base;
+  if (!tinted) return withReadableDimmed(base);
   if (scheme === 'light') {
     return withReadableDimmed({
       ...base,

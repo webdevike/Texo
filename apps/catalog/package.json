@@ -1,0 +1,25 @@
+{
+  "name": "@texo/catalog",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browsable catalog of every @texo/ui component in every preset, generated from the manifest docs.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:visual": "playwright test"
+  },
+  "dependencies": {
+    "@tabler/icons-react": "catalog:",
+    "@texo/manifest": "workspace:*",
+    "@texo/ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@texo/quality": "workspace:*"
+  }
+}

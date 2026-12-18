@@ -1,27 +1,39 @@
 /**
- * Publish @texo/ui as a git-installable package.
+ * Publish @texo/ui as a git-installable package: one artifact with everything an app needs.
  *
- * Builds packages/ui, then pushes the built package (dist + package.json +
- * README) to the orphan branch `ui-release` of this repo and tags it
- * `ui-v<version>`. Consumers depend on it with
+ *   dist/                 the component library (Vite lib build, @texo/tokens bundled in) + .d.ts
+ *   dist/eslint.js        @texo/eslint-plugin        -> import texo from '@texo/ui/eslint'
+ *   dist/quality*.js      @texo/quality + CLI        -> texo-quality <url>
+ *   dist/cli.js           texo init                  -> npx github:webdevike/Texo#ui-v<version> init my-app
+ *   manifest.json         @texo/manifest output      -> node_modules/@texo/ui/manifest.json
+ *   tokens.schema.json    the theme file JSON Schema
  *
- *   "@texo/ui": "github:webdevike/Texo#ui-v0.1.0"
+ * The tree is committed to the orphan branch `ui-release` and tagged `ui-v<version>`. Consumers:
+ *   "@texo/ui": "github:webdevike/Texo#ui-v0.3.0"
  *
- * Usage: node tools/release-ui.mts [--dry-run]
+ * Usage: node packages/ui/release.mts [--dry-run]   (bump packages/ui/package.json first)
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
-const root = resolve(import.meta.dirname, '..');
-const pkgDir = join(root, 'packages/ui');
+const pkgDir = import.meta.dirname;
+const root = resolve(pkgDir, '../..');
 const dryRun = process.argv.includes('--dry-run');
 const BRANCH = 'ui-release';
 
 function sh(cmd: string, args: string[], cwd = root) {
   return execFileSync(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
 }
+
+/** `catalog:` versions from pnpm-workspace.yaml, so the published package.json has real ranges. */
+const catalog = Object.fromEntries(
+  [...readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8').split(/\ncatalog:\n/)[1].split(/\n\S/)[0].matchAll(/^\s+'?([^':]+)'?:\s*(\S+)\s*$/gm)]
+    .map(([, name, version]) => [name, version]),
+);
+const resolveVersions = (deps: Record<string, string> = {}) =>
+  Object.fromEntries(Object.entries(deps).map(([name, v]) => [name, v === 'catalog:' ? catalog[name] : v]));
 
 const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
 const tag = `ui-v${pkg.version}`;
@@ -33,8 +45,46 @@ if (!dryRun && sh('git', ['ls-remote', '--tags', remote, tag])) {
 }
 
 console.log(`building @texo/ui ${pkg.version} from ${sourceSha}`);
-sh(join(root, 'node_modules/.bin/vite'), ['build'], pkgDir);
-sh(join(root, 'node_modules/.bin/tsc'), ['-p', 'tsconfig.build.json'], pkgDir);
+const bin = (name: string) => join(root, 'node_modules/.bin', name);
+rmSync(join(pkgDir, 'dist'), { recursive: true, force: true });
+sh(bin('vite'), ['build', '--configLoader', 'runner'], pkgDir);
+sh(bin('tsc'), ['-p', 'tsconfig.build.json'], pkgDir);
+
+// Bundle the tokens' declarations and point ui's .d.ts files at them instead of @texo/tokens.
+const tokensTypes = join(pkgDir, 'dist/tokens');
+sh(bin('tsc'), [
+  '--declaration', '--emitDeclarationOnly', '--noEmit', 'false', '--skipLibCheck', '--strict',
+  '--target', 'es2022', '--module', 'esnext', '--moduleResolution', 'bundler', '--jsx', 'react-jsx',
+  '--rootDir', join(root, 'packages/tokens/src'), '--outDir', tokensTypes,
+  join(root, 'packages/tokens/src/index.ts'), join(root, 'packages/tokens/src/mantine.ts'),
+]);
+const walk = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]));
+for (const file of walk(join(pkgDir, 'dist')).filter((f) => f.endsWith('.d.ts') && !f.startsWith(tokensTypes))) {
+  const rel = (target: string) => {
+    const path = relative(resolve(file, '..'), join(tokensTypes, target));
+    return path.startsWith('.') ? path : `./${path}`;
+  };
+  const text = readFileSync(file, 'utf8')
+    .replaceAll("'@texo/tokens/mantine'", `'${rel('mantine')}'`)
+    .replaceAll("'@texo/tokens'", `'${rel('index')}'`);
+  writeFileSync(file, text);
+}
+
+// Node-side tools, bundled so consumers need no workspace packages.
+const bunBuild = (entry: string, out: string, externals: string[]) =>
+  sh('bun', ['build', entry, '--target', 'node', '--format', 'esm', '--outfile', join(pkgDir, 'dist', out), ...externals.flatMap((e) => ['--external', e])]);
+bunBuild(join(root, 'packages/eslint-plugin/src/index.ts'), 'eslint.js', ['eslint', '@typescript-eslint/parser', 'typescript']);
+bunBuild(join(root, 'packages/quality/src/index.ts'), 'quality.js', ['playwright']);
+bunBuild(join(root, 'packages/quality/src/cli.mts'), 'quality-cli.js', ['playwright']);
+bunBuild(join(root, 'packages/cli/src/texo.mts'), 'cli.js', []);
+for (const file of ['quality-cli.js', 'cli.js']) {
+  const path = join(pkgDir, 'dist', file);
+  const text = readFileSync(path, 'utf8').replace(/^#!.*\n/, '');
+  writeFileSync(path, `#!/usr/bin/env node\n${text}`);
+}
+
+sh('bun', ['src/generate.ts', '--check'], join(root, 'packages/manifest'));
 
 const work = mkdtempSync(join(tmpdir(), 'texo-ui-release-'));
 sh('git', ['init', '-q', '-b', BRANCH], work);
@@ -48,7 +98,45 @@ try {
 
 cpSync(join(pkgDir, 'dist'), join(work, 'dist'), { recursive: true });
 cpSync(join(pkgDir, 'README.md'), join(work, 'README.md'));
-const { scripts: _scripts, ...published } = pkg;
+cpSync(join(root, 'CHANGELOG.md'), join(work, 'CHANGELOG.md'));
+cpSync(join(root, 'packages/manifest/manifest.json'), join(work, 'manifest.json'));
+cpSync(join(root, 'packages/tokens/schema.json'), join(work, 'tokens.schema.json'));
+
+const { scripts: _scripts, devDependencies: _dev, dependencies, peerDependencies, exports: _exports, ...meta } = pkg;
+const published = {
+  ...meta,
+  files: ['dist', 'manifest.json', 'tokens.schema.json', 'README.md', 'CHANGELOG.md'],
+  main: './dist/index.js',
+  types: './dist/index.d.ts',
+  bin: { texo: './dist/cli.js', 'texo-quality': './dist/quality-cli.js' },
+  exports: {
+    '.': { types: './dist/index.d.ts', default: './dist/index.js' },
+    './tanstack-start': { types: './dist/tanstack-start/index.d.ts', default: './dist/tanstack-start/index.js' },
+    './tanstack-start/vite': { types: './dist/tanstack-start/vite.d.ts', default: './dist/tanstack-start/vite.js' },
+    './next': { types: './dist/next/index.d.ts', default: './dist/next/index.js' },
+    './next/config': { types: './dist/next/config.d.ts', default: './dist/next/config.js' },
+    './eslint': './dist/eslint.js',
+    './quality': './dist/quality.js',
+    './styles.css': './dist/texo-ui.css',
+    './manifest.json': './manifest.json',
+    './tokens.schema.json': './tokens.schema.json',
+    './package.json': './package.json',
+  },
+  // Workspace packages are bundled; only the self-hosted fonts stay real dependencies.
+  dependencies: Object.fromEntries(Object.entries(dependencies as Record<string, string>).filter(([name]) => !name.startsWith('@texo/'))),
+  peerDependencies: {
+    ...resolveVersions(peerDependencies),
+    eslint: '>=9',
+    '@typescript-eslint/parser': '>=8',
+    playwright: '>=1.50',
+  },
+  peerDependenciesMeta: {
+    ...pkg.peerDependenciesMeta,
+    eslint: { optional: true },
+    '@typescript-eslint/parser': { optional: true },
+    playwright: { optional: true },
+  },
+};
 writeFileSync(join(work, 'package.json'), JSON.stringify(published, null, 2) + '\n');
 writeFileSync(join(work, '.gitignore'), 'node_modules\n');
 

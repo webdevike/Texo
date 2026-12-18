@@ -236,7 +236,7 @@ export function TexoFilterBar({
         {actions && <BaseGroup gap="xs" ml="auto" wrap="nowrap">{actions}</BaseGroup>}
       </BaseGroup>
       {filters.length > 0 && (
-        <BaseGroup gap={6}>
+        <BaseGroup gap="xs">
           {filters.map((filter, i) => (
             <BasePill
               key={`${filter.field}-${filter.op}-${i}`}
@@ -247,7 +247,7 @@ export function TexoFilterBar({
               {describe(filter, fields.find((f) => f.name === filter.field))}
             </BasePill>
           ))}
-          <BaseButton leftSection={<IconX size={12} />} onClick={() => onFiltersChange([])} size="compact-xs" variant="subtle">
+          <BaseButton leftSection={<IconX size={12} />} onClick={() => onFiltersChange([])} size="compact-sm" variant="subtle">
             Clear
           </BaseButton>
         </BaseGroup>

@@ -22,6 +22,7 @@ describe('resolved themes stay readable', () => {
     for (const bg of [s.body, s.surface, s.card, s.popover, s.muted]) {
       expect(contrast(s.text, bg)).toBeGreaterThanOrEqual(7);
       expect(contrast(s.dimmed, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(s.placeholder, bg)).toBeGreaterThanOrEqual(4.5);
     }
     for (const role of Object.values(config.roles[config.colorScheme])) {
       for (const bg of [s.body, s.surface, s.card, s.muted]) expect(contrast(role.text, bg)).toBeGreaterThanOrEqual(4.5);

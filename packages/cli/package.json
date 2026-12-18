@@ -1,0 +1,14 @@
+{
+  "name": "@texo/cli",
+  "version": "0.3.0",
+  "private": true,
+  "description": "texo init: scaffold a ready Texo app (theme tokens, guardrails, manifest, quality gate).",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "texo": "./src/texo.mts" },
+  "exports": { ".": "./src/init.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

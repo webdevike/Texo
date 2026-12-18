@@ -219,7 +219,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
                         aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}
                       >
                         {sortable ? (
-                          <BaseUnstyledButton onClick={() => toggleSort(column.key)} fz="sm" fw={600}>
+                          <BaseUnstyledButton onClick={() => toggleSort(column.key)} fz="sm" fw={600} mih="1.5rem">
                             <BaseGroup gap="2xs" wrap="nowrap" justify={alignOf(column, i) === 'right' ? 'flex-end' : 'flex-start'}>
                               {column.label}
                               <Icon size={14} opacity={direction ? 1 : 0.4} aria-hidden />
