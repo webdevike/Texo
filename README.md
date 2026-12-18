@@ -72,3 +72,54 @@ node packages/ui/release.mts             # commit it to the ui-release branch an
 ```
 
 The script regenerates the manifest, bundles the workspace packages into `@texo/ui` and refuses to reuse a tag.
+
+## Guardrails
+
+Agents and people cannot commit or merge what the rules forbid. Every gate is part of `pnpm guard` (`scripts/guard.mts`) and runs three ways:
+
+- **On commit** (`lefthook.yml`, installed by `pnpm install`): the pre-commit gates on the staged files, in parallel; the commit message; `pnpm check` before a push.
+- **In CI** (`.github/workflows/ci.yml`, job `guard`): `pnpm install --frozen-lockfile`, then every gate on the whole repo, on every push and pull request. `git commit --no-verify` skips the hooks, never CI.
+- **Locally**: `pnpm guard` runs every gate; `pnpm guard <gate>` runs one.
+
+| Gate | Fails on | Pre-commit |
+|---|---|---|
+| `lockfile` | `pnpm-lock.yaml` out of date with a `package.json` | when a manifest changes |
+| `catalog` | a package pinning its own version of a catalog dependency; one dependency at different ranges | when a manifest changes |
+| `icm` | `AGENTS.md` over 60 lines or missing a package; `CLAUDE.md` not `@AGENTS.md`; a package without `CONTEXT.md` or over ~600 tokens; a doc without an H1; a backticked path that does not resolve | when a `.md` or manifest changes |
+| `commits` | a commit on the branch that is not a Conventional Commit | commit-msg hook |
+| `format` | a file Prettier would change; `scripts/format-baseline.txt` lists older files and only shrinks | yes |
+| `lint` | Oxlint errors (`.oxlintrc.json`) | yes |
+| `typecheck` | TypeScript 7.1 errors | the touched packages and their dependents |
+| `boundaries` | `packages/*` importing `apps/*`; anything outside `examples/` importing it; `@mantine/*` outside `packages/ui`; relative imports into another package; unresolvable imports (`.dependency-cruiser.cjs`); workspace package cycles | yes |
+| `knip` | unused files, exports and dependencies (`knip.jsonc`) | CI only |
+| `generated` | `manifest.json`, `components/`, the tokens `schema.json` or `mantine-base.ts` out of date with their generators | when ui, tokens or manifest change |
+| `secrets` | a secret in the staged changes or the branch's commits (gitleaks; `brew install gitleaks`) | yes |
+| `test`, `build` | failing tests, a broken build | pre-push runs `pnpm check` |
+
+An allowlist entry (Mantine importers in `.dependency-cruiser.cjs`, ignores in `knip.jsonc`, `scripts/format-baseline.txt`) carries its reason; stale `knip.jsonc` ignores and formatted baseline files fail the gate, so these lists only shrink.
+
+### Branch protection for `main` (not applied yet; needs Isaac's approval)
+
+GitHub, Settings, Branches, add a classic branch protection rule for `main`:
+
+- Require a pull request before merging; required approvals: 0 (agents open the PRs; CI is the reviewer of record).
+- Require status checks to pass before merging: `guard`; require branches to be up to date before merging.
+- Do not allow bypassing the above settings.
+- Force pushes and deletions stay blocked (the defaults).
+
+The same rule from the CLI:
+
+```sh
+gh api -X PUT repos/webdevike/Texo/branches/main/protection --input - <<'JSON'
+{
+  "required_status_checks": { "strict": true, "contexts": ["guard"] },
+  "enforce_admins": true,
+  "required_pull_request_reviews": { "required_approving_review_count": 0 },
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+JSON
+```
+
+The release script pushes the `ui-release` branch and `ui-v*` tags, not `main`, so it is unaffected.

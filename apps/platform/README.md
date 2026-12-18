@@ -45,4 +45,4 @@ Admins get **Team default**, which makes a user's page the default in `base/`. T
 - The rate limit is per Worker isolate, so it is not global. Use the Workers Rate Limiting binding for a real limit.
 - One global change lock. A second user's Ask returns "Another change is in progress" until the first finishes.
 - Layer themes set the page's `:root` variables, so the shell chrome takes the user's theme too.
-- The MCP connector lived in the predecessor platform (icm-alchemy-demo, `git log -- apps/platform/mcp.ts`) and was not carried over.
+- The MCP connector lived in the predecessor platform (`icm-alchemy-demo:apps/platform/mcp.ts`, see its git log) and was not carried over.
