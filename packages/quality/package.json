@@ -5,11 +5,23 @@
   "description": "The Texo quality gate: measures a rendered page for overlaps, clipped text, contrast and spacing drift.",
   "license": "MIT",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "bin": { "texo-quality": "./src/cli.mts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "texo-quality": "./src/cli.mts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
-  "dependencies": { "playwright": "catalog:" }
+  "dependencies": {
+    "playwright": "catalog:"
+  },
+  "devDependencies": {
+    "@mantine/core": "catalog:",
+    "@mantine/hooks": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
 }

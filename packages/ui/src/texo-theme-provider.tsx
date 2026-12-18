@@ -20,6 +20,7 @@ import {
 import { toMantineCssVariables, toMantineTheme } from '@texo/tokens/mantine';
 
 import {
+  BaseBadge,
   BaseCard,
   BaseCheckbox,
   BaseColorInput,
@@ -103,6 +104,7 @@ export interface TexoThemeProviderProps {
 }
 
 const componentThemes: MantineThemeOverride['components'] = {
+  Badge: BaseBadge.extend({ classNames: { root: componentClasses.badge } }),
   Card: BaseCard.extend({ classNames: { root: componentClasses.card } }),
   Paper: BasePaper.extend({ classNames: { root: componentClasses.paper } }),
   Checkbox: BaseCheckbox.extend({ classNames: { input: componentClasses.checkboxInput } }),

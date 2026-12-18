@@ -32,3 +32,10 @@
   background: var(--texo-color-popover);
   border-color: var(--mantine-color-default-border);
 }
+
+/* Quiet pills: sentence case instead of Mantine's uppercase badges. */
+.badge {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+}
