@@ -34,6 +34,9 @@ import componentClasses from './theme-components.module.css';
 import { BaseProvider } from './provider';
 import {
   ColorSchemeScript,
+  DatesProvider,
+  ModalsProvider,
+  Notifications,
   type MantineColorScheme,
   type MantineColorSchemeManager,
   type MantineThemeOverride,
@@ -87,6 +90,10 @@ export interface TexoThemeContextValue {
 
 const TexoThemeContext = createContext<TexoThemeContextValue | null>(null);
 
+/**
+ * The root of a Texo app: the Mantine theme from the tokens plus dates, modals and notifications,
+ * so `baseModals.open*` and `baseNotifications.show` work anywhere below it.
+ */
 export interface TexoThemeProviderProps {
   children: ReactNode;
   /** Theme to start from (the app's theme file). Absent = `{ preset: 'calm' }`. */
@@ -192,7 +199,12 @@ export function TexoThemeProvider({ children, tokens, onChange }: TexoThemeProvi
         cssVariablesResolver={cssVariablesResolver}
         themeOverride={themeOverride}
       >
-        {children}
+        <DatesProvider settings={{ locale: 'en' }}>
+          <ModalsProvider>
+            <Notifications position="top-right" />
+            {children}
+          </ModalsProvider>
+        </DatesProvider>
       </BaseProvider>
     </TexoThemeContext.Provider>
   );

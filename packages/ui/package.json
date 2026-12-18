@@ -26,7 +26,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "build": "vite build && tsc -p tsconfig.build.json",
-    "release": "node release.mts"
+    "release": "node release.mts",
+    "gen": "bun scripts/gen-base.mts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",

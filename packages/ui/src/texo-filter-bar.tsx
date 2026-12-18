@@ -15,6 +15,7 @@ import {
   BaseText,
   BaseTextInput,
 } from './components';
+import { TexoDateRangePicker, type TexoDateRange } from './business/texo-date-range';
 
 /**
  * Search input + filter chips. The bar is kind-aware but contract-free: describe the fields
@@ -178,6 +179,8 @@ export interface TexoFilterBarProps {
   searchPlaceholder?: string;
   /** Right-aligned actions (e.g. a New button). */
   actions?: ReactNode;
+  /** Adds a date range picker (with quick picks) to the bar. */
+  dateRange?: { value: TexoDateRange; onChange: (value: TexoDateRange) => void; today?: Date };
 }
 
 export function TexoFilterBar({
@@ -190,6 +193,7 @@ export function TexoFilterBar({
   noun = 'row',
   searchPlaceholder = 'Search',
   actions,
+  dateRange,
 }: TexoFilterBarProps) {
   const [opened, setOpened] = useState(false);
   const plural = total === 1 ? noun : `${noun}s`;
@@ -223,6 +227,7 @@ export function TexoFilterBar({
             />
           </BasePopover.Dropdown>
         </BasePopover>
+        {dateRange && <TexoDateRangePicker value={dateRange.value} onChange={dateRange.onChange} today={dateRange.today} />}
         {total !== undefined && (
           <BaseText c="dimmed" data-testid="filter-total" size="xs" style={{ whiteSpace: 'nowrap' }}>
             {total.toLocaleString()} {plural}
