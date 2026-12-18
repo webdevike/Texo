@@ -24,6 +24,6 @@
   },
   "devDependencies": {
     "@texo/eslint-plugin": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:typescript6"
   }
 }
