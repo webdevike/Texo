@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ESNext","module":"Preserve","strict":true,"noEmit":true,"skipLibCheck":true,"types":["bun"],"lib":["ESNext","DOM","DOM.Iterable"],"jsx":"react-jsx","allowImportingTsExtensions":true,"resolveJsonModule":true,"paths":{"@fuel/api":["./shell/fuel-api.ts"]}},"exclude":["node_modules","dist","builds","proof","texo"]}
