@@ -15,11 +15,13 @@ export const TEXO_DOC_CATEGORIES = [
   'Navigation',
   'Media and misc',
   'Hooks and APIs',
+  'AI chat',
+  'AI agent steps',
 ] as const;
 export type TexoDocCategory = (typeof TEXO_DOC_CATEGORIES)[number];
 
 export interface TexoComponentDocs {
-  /** The export name in `@texo/ui` (`BaseButton`, `TexoKpiRow`, `useBaseDisclosure`). */
+  /** The export name in `@texo/ui`, `@texo/ai-elements` or `@texo/markdown` (`BaseButton`, `TexoKpiRow`, `useBaseDisclosure`). */
   name: string;
   category: TexoDocCategory;
   /** One sentence: what it is and when to reach for it. */

@@ -17,6 +17,8 @@
     "generate": "bun src/generate.ts"
   },
   "dependencies": {
+    "@texo/ai-elements": "workspace:*",
+    "@texo/markdown": "workspace:*",
     "@texo/tokens": "workspace:*",
     "@texo/ui": "workspace:*",
     "@tabler/icons-react": "catalog:",

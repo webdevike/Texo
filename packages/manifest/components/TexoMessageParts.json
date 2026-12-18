@@ -1,0 +1,102 @@
+{
+ "name": "TexoMessageParts",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "Renders an AI SDK message (useChat parts) with the AI elements: text, reasoning, tool calls, approvals, files and sources, in order.",
+ "props": {
+  "message": "TexoUIMessage (required) - A `UIMessage` from AI SDK `useChat` (or any message with the same parts).",
+  "clientTools": "string[] - Tools that run in the browser, so a call without output after the stream waits instead of failing.",
+  "onToolApproval": "(response: TexoApprovalResponse) => void - Answers a tool approval; pass AI SDK `addToolApprovalResponse`.",
+  "renderTool": "(part: TexoToolPart) => ReactNode - Renders a tool part yourself (a chart for `tool-getWeather`); return undefined for the default `TexoTool`.",
+  "streaming": "boolean - This message is still streaming: `status === 'streaming'` for the last message."
+ },
+ "do": [
+  "Pass each `useChat` message as `message` and `streaming` for the last one while `status === \"streaming\"`.",
+  "Pass `addToolApprovalResponse` as `onToolApproval`; use `renderTool` for tools with their own UI.",
+  "Put it inside `TexoMessage from=\"assistant\"` as children."
+ ],
+ "examples": [
+  {
+   "title": "'Agent reply'",
+   "code": [
+    "import { TexoMessage, TexoMessageParts, type TexoUIMessage } from '@texo/ai-elements';",
+    "",
+    "const assistantReply: TexoUIMessage = {",
+    "  id: 'reply-1',",
+    "  role: 'assistant',",
+    "  parts: [",
+    "    { type: 'reasoning', text: 'Compare November spend per supplier with the contract price.', state: 'done' },",
+    "    { type: 'tool-searchFillups', toolCallId: 'call-1', state: 'output-available', input: { month: '2026-11' }, output: { fillups: 214 } },",
+    "    { type: 'text', text: 'QuickFill billed **$0.48 over wholesale** on 5 fills. The rest matched the contract.', state: 'done' },",
+    "    { type: 'source-url', sourceId: 'contract', url: 'https://example.com/contracts/quickfill', title: 'QuickFill supply contract' },",
+    "  ],",
+    "};",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoMessage from=\"assistant\">",
+    "      <TexoMessageParts message={assistantReply} />",
+    "    </TexoMessage>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoUIMessage": {
+   "id": "string (required)",
+   "role": "'system' | 'user' | 'assistant' (required)",
+   "parts": "readonly TexoUIMessageAnyPart[] (required)"
+  },
+  "TexoUIMessageAnyPart": "| TexoTextPart | TexoReasoningPart | TexoToolPart | TexoSourceUrlPart | TexoSourceDocumentPart | TexoFilePart | TexoUIMessagePart",
+  "TexoTextPart": {
+   "type": "'text' (required)",
+   "text": "string (required)",
+   "state": "'streaming' | 'done'"
+  },
+  "TexoReasoningPart": {
+   "type": "'reasoning' (required)",
+   "text": "string (required)",
+   "state": "'streaming' | 'done'"
+  },
+  "TexoToolPart": {
+   "type": "string (required)",
+   "toolName": "string",
+   "toolCallId": "string (required)",
+   "title": "string",
+   "state": "TexoToolState (required)",
+   "input": "unknown",
+   "output": "unknown",
+   "errorText": "string",
+   "approval": "{ id: string; approved?: boolean; reason?: string }"
+  },
+  "TexoSourceUrlPart": {
+   "type": "'source-url' (required)",
+   "sourceId": "string (required)",
+   "url": "string (required)",
+   "title": "string"
+  },
+  "TexoSourceDocumentPart": {
+   "type": "'source-document' (required)",
+   "sourceId": "string (required)",
+   "mediaType": "string (required)",
+   "title": "string (required)",
+   "filename": "string"
+  },
+  "TexoFilePart": {
+   "type": "'file' (required)",
+   "mediaType": "string (required)",
+   "url": "string (required)",
+   "filename": "string"
+  },
+  "TexoUIMessagePart": {
+   "type": "string (required)"
+  },
+  "TexoToolState": "| 'input-streaming' | 'input-available' | 'approval-requested' | 'approval-responded' | 'output-available' | 'output-error' | 'output-denied'",
+  "TexoApprovalResponse": {
+   "id": "string (required) - The approval id (`part.approval.id`).",
+   "approved": "boolean (required) - Whether the person approved the call."
+  }
+ }
+}

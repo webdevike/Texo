@@ -1,0 +1,60 @@
+{
+ "name": "TexoModelSelector",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "Two compact menus that pick the agent's model and how hard it thinks (effort).",
+ "props": {
+  "models": "TexoModelOption[] (required) - The models to pick from, in menu order; models with a `provider` are grouped under it.",
+  "disabled": "boolean - Turns both menus off.",
+  "effort": "string - Id of the selected effort, with `onEffortChange`; without it the first level starts selected.",
+  "efforts": "TexoEffortOption[] - Effort levels; without them only the model menu shows.",
+  "model": "string - Id of the selected model, with `onModelChange`; without it the first model starts selected.",
+  "onEffortChange": "(id: string) => void - Called with the id of the effort the person picked.",
+  "onModelChange": "(id: string) => void - Called with the id of the model the person picked."
+ },
+ "do": [
+  "Put it in `TexoPromptInput` `tools`.",
+  "Send the ids with the message (`sendMessage({ text }, { body: { model, effort } })`).",
+  "Give models a `provider` to group them and a one-line `description`."
+ ],
+ "examples": [
+  {
+   "title": "'Model and effort'",
+   "code": [
+    "import { TexoModelSelector } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const models = [",
+    "  { id: 'gpt-5', name: 'GPT-5', description: 'Best for audits across many suppliers', provider: 'OpenAI' },",
+    "  { id: 'gpt-5-mini', name: 'GPT-5 mini', description: 'Fast answers about one truck', provider: 'OpenAI' },",
+    "  { id: 'claude-sonnet-4-5', name: 'Claude Sonnet 4.5', description: 'Careful with contracts and policies', provider: 'Anthropic' },",
+    "];",
+    "const efforts = [",
+    "  { id: 'low', name: 'Low', description: 'Quick lookups' },",
+    "  { id: 'medium', name: 'Medium', description: 'Most questions' },",
+    "  { id: 'high', name: 'High', description: 'Month-end audits' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [model, setModel] = useState('gpt-5');",
+    "  const [effort, setEffort] = useState('medium');",
+    "  return <TexoModelSelector models={models} model={model} onModelChange={setModel} efforts={efforts} effort={effort} onEffortChange={setEffort} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoEffortOption": {
+   "id": "string (required) - The id sent with the message (`low`, `medium`, `high`).",
+   "name": "string (required) - The name shown (\"Medium\").",
+   "description": "string - One line on the trade-off, shown under the name in the menu."
+  },
+  "TexoModelOption": {
+   "id": "string (required) - The id sent with the message (`gpt-5`, `claude-sonnet-4-5`).",
+   "name": "string (required) - The name shown (\"GPT-5\").",
+   "description": "string - One line on what it is good at, shown under the name in the menu.",
+   "provider": "string - The company behind it; models are grouped under it in the menu."
+  }
+ }
+}

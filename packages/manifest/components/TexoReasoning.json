@@ -1,0 +1,70 @@
+{
+ "name": "TexoReasoning",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "The model's thinking as a step that opens while it streams.",
+ "props": {
+  "defaultOpen": "boolean - Start expanded or collapsed regardless of streaming.",
+  "duration": "number - How long it thought, in seconds; when omitted it is measured from when `streaming` turned on to when it turned off.",
+  "icon": "ReactNode - A Tabler icon at size 16 shown once it finished thinking.",
+  "onOpenChange": "(open: boolean) => void - Called when the reader opens or closes the thinking.",
+  "open": "boolean - Controlled expanded state; when omitted the line opens while it streams and closes after, unless the reader toggled it.",
+  "part": "TexoReasoningPart - An AI SDK `reasoning` part, used for `text` and for `streaming` when those are not set.",
+  "streaming": "boolean - The model is still thinking: the line reads \"Thinking\", spins and opens; with `part`, a part that is not streaming overrides it.",
+  "text": "string - The thinking so far, as markdown; pass the whole text on every update while it streams."
+ },
+ "do": [
+  "Pass the AI SDK `part` and the chat `streaming` flag, or `text` and `streaming` yourself.",
+  "Pass `duration` when the server measured it; otherwise it is timed from when streaming started.",
+  "Put it in the same `TexoTrace` as the tool calls of the turn."
+ ],
+ "dont": [
+  "Do not force it open with `open`; it opens while streaming and leaves the choice to the reader after."
+ ],
+ "examples": [
+  {
+   "title": "Thinking",
+   "code": [
+    "import { TexoReasoning, TexoTrace } from '@texo/ai-elements';",
+    "",
+    "const thinkingSoFar = `The audit covers **Dec 8 to Dec 14**. QuickFill's I-80 station priced diesel at $4.39 while the OPIS wholesale rack was $3.91, so the`;",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoReasoning streaming text={thinkingSoFar} />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Finished",
+   "code": [
+    "import { TexoReasoning, TexoTrace } from '@texo/ai-elements';",
+    "",
+    "const finishedThinking = `Compared all 61 fill-ups to the OPIS wholesale rack for the same day.",
+    "",
+    "- 9 fills were over the $0.25 markup the contract allows.",
+    "- 5 of those are QuickFill on I-80, so the supplier is the pattern, not the drivers.",
+    "- T-03 filled twice on Dec 11; the second fill (38 gal) is over the tank's free capacity.`;",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoReasoning duration={12} text={finishedThinking} defaultOpen />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoReasoningPart": {
+   "type": "'reasoning' (required)",
+   "text": "string (required)",
+   "state": "'streaming' | 'done'"
+  }
+ }
+}

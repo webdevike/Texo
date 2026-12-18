@@ -1,0 +1,53 @@
+{
+ "name": "TexoStackTrace",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "A failed tool call as a red error line that opens into its stack frames, your own code first.",
+ "props": {
+  "defaultOpen": "boolean - Start with the frames open.",
+  "frames": "readonly TexoStackFrame[] - Frames to show instead of the ones parsed from `stack`.",
+  "getFrameHref": "(frame: TexoStackFrame) => string | undefined - Link for one of your frames, such as the file at that line in your repository browser; frames without one stay plain lines.",
+  "message": "string - Error message for the header, instead of the one parsed from `stack`.",
+  "name": "string - Error class for the header (\"TypeError\"), instead of the one parsed from `stack`.",
+  "onOpenChange": "(open: boolean) => void - Called when the frames open or close.",
+  "open": "boolean - Controlled open state, with `onOpenChange`.",
+  "stack": "string - The stack as printed (`error.stack`, or a failed tool's `errorText`), parsed with `parseTexoStack`."
+ },
+ "do": [
+  "Pass the raw `stack` (or a failed tool part's `errorText`); `parseTexoStack` reads V8, Firefox and Safari stacks.",
+  "Link your frames to the file with `getFrameHref`."
+ ],
+ "dont": [
+  "Do not send stacks to the browser in production; they show server file paths."
+ ],
+ "examples": [
+  {
+   "title": "'Report script'",
+   "code": [
+    "import { TexoStackTrace } from '@texo/ai-elements';",
+    "",
+    "const reportStack = `TypeError: Cannot read properties of undefined (reading 'margin')",
+    "    at contractMargin (/srv/fuel-audit/jobs/audit/suppliers.ts:42:31)",
+    "    at overpaidAmount (/srv/fuel-audit/jobs/audit/report.ts:88:14)",
+    "    at Array.map (<anonymous>)",
+    "    at buildWeeklyReport (/srv/fuel-audit/jobs/audit/report.ts:61:22)",
+    "    at async run (/srv/fuel-audit/node_modules/tsx/dist/cli.mjs:53:1408)",
+    "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoStackTrace stack={reportStack} defaultOpen />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoStackFrame": {
+   "fn": "string - Function name; absent for anonymous code.",
+   "file": "string (required) - File path or URL as the runtime printed it (`<anonymous>`, `native` for code without a file).",
+   "line": "number",
+   "column": "number",
+   "internal": "boolean - Code you do not own (`node_modules`, Node internals, native code, frames without a line)."
+  }
+ }
+}

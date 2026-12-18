@@ -1,0 +1,88 @@
+{
+ "name": "TexoTask",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "A task with the steps the agent takes for it as they happen.",
+ "props": {
+  "title": "ReactNode (required) - The task, in the tense of its status (\"Checking QuickFill invoices\", \"Checked QuickFill invoices\").",
+  "children": "ReactNode - Extra steps after `items` (`TexoTraceStep`, `TexoTool`).",
+  "defaultOpen": "boolean - Start expanded or collapsed regardless of status.",
+  "description": "ReactNode - Secondary text after the title, such as the step count.",
+  "icon": "ReactNode - A Tabler icon at size 16 for the header.",
+  "items": "TexoTaskItem[] - The steps so far, in order.",
+  "onOpenChange": "(open: boolean) => void - Called when the reader opens or closes the task.",
+  "open": "boolean - Controlled expanded state; when omitted the task opens while it runs and closes when done, unless the reader toggled it.",
+  "status": "TexoTraceStatus - The task's status; when omitted it follows the steps (running while one runs, failed when one failed)."
+ },
+ "do": [
+  "Title it in the tense of its status: \"Checking QuickFill invoices\" while it runs, \"Checked\" after.",
+  "Leave `status` unset so it follows its steps, and let it open while it runs.",
+  "Put a touched file in `file` so it shows as a badge."
+ ],
+ "dont": [
+  "Do not use it for a list decided up front; that is a `TexoPlan`."
+ ],
+ "examples": [
+  {
+   "title": "Running",
+   "code": [
+    "import { IconCalculator, IconFileText, IconSearch } from '@tabler/icons-react';",
+    "import { TexoTask, TexoTrace, type TexoTaskItem } from '@texo/ai-elements';",
+    "",
+    "const invoiceSteps: TexoTaskItem[] = [",
+    "  { id: 'search', title: 'Searched invoices for QuickFill', icon: <IconSearch size={16} />, description: '4 results' },",
+    "  { id: 'contract', title: 'Read', file: 'quickfill-contract-2026.pdf', icon: <IconFileText size={16} /> },",
+    "  { id: 'compare', title: 'Comparing invoice lines to fill-ups', icon: <IconCalculator size={16} />, status: 'running' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoTask title=\"Checking QuickFill invoices\" items={invoiceSteps} />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Finished",
+   "code": [
+    "import { IconCalculator, IconSearch } from '@tabler/icons-react';",
+    "import { TexoTask, TexoTrace } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoTask",
+    "        title=\"Checked PetroPoint invoices\"",
+    "        description=\"2 steps\"",
+    "        items={[",
+    "          { id: 'search', title: 'Searched invoices for PetroPoint', icon: <IconSearch size={16} />, description: '3 results' },",
+    "          { id: 'compare', title: 'Compared invoice lines to fill-ups', icon: <IconCalculator size={16} /> },",
+    "        ]}",
+    "      />",
+    "      <TexoTask",
+    "        title=\"Failed to check Fleetway invoices\"",
+    "        items={[{ id: 'search', title: 'Failed to open the Fleetway portal', icon: <IconSearch size={16} />, status: 'error' }]}",
+    "      />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoTaskItem": {
+   "id": "string (required) - Stable key.",
+   "title": "ReactNode (required) - What the step did, in the tense of its status (\"Searched fill-ups for QuickFill\").",
+   "icon": "ReactNode - A Tabler icon at size 16 for the kind of step (`IconSearch`, `IconFileText`).",
+   "status": "TexoTraceStatus - Default `done`.",
+   "file": "string - A file the step touched, shown as a badge after the title.",
+   "description": "ReactNode - Secondary text after the title: a count or a duration.",
+   "href": "string - Opens the file or result in a new tab.",
+   "detail": "ReactNode - Detail shown when the step expands."
+  },
+  "TexoTraceStatus": "'done' | 'running' | 'error' | 'pending'"
+ }
+}

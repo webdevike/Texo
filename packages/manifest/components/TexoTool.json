@@ -1,0 +1,114 @@
+{
+ "name": "TexoTool",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "One tool call as a step that expands into its input and output.",
+ "props": {
+  "children": "ReactNode - Custom detail shown when the line expands, replacing the input and output blocks.",
+  "clientSide": "boolean - The tool runs in the browser: a call without output after the stream stopped waits for `addToolOutput` instead of failing.",
+  "defaultOpen": "boolean - Start expanded once there is output.",
+  "description": "ReactNode - Secondary text after the title: a duration or a result count.",
+  "errorText": "string - Why the call failed, shown in place of the output.",
+  "formatTitle": "(info: TexoToolTitleInfo) => ReactNode - Builds the title from the verb, name, status and input, so the title follows the state (\"Ran the overspend report\").",
+  "icon": "ReactNode - A Tabler icon at size 16 for the kind of tool (`IconSearch`, `IconTerminal`).",
+  "input": "unknown - What the tool was called with, shown as JSON once the call finished.",
+  "name": "string - The tool name (`searchFillups`); read from `part` when omitted.",
+  "onOpenChange": "(open: boolean) => void - Called when the reader opens or closes the detail.",
+  "open": "boolean - Controlled expanded state, with `onOpenChange`.",
+  "output": "unknown - What the tool returned: a string shows as text, anything else as JSON.",
+  "part": "TexoToolPart - An AI SDK tool part (`tool-<name>` or `dynamic-tool`): its state sets the status and verb, and its input, output and error fill the detail.",
+  "status": "TexoTraceStatus - Where the call stands when there is no `part`; default `done`.",
+  "streaming": "boolean - The chat is still streaming (`status === 'streaming' || status === 'submitted'`); with `part`, a call without output after the stream stopped reads as failed.",
+  "title": "ReactNode - The whole title, replacing the default verb plus name (\"Ran searchFillups\")."
+ },
+ "do": [
+  "Pass the AI SDK tool `part` and the chat `streaming` flag; the state sets the status and the verb.",
+  "Use `formatTitle` to say what the call acted on (\"Ran the overspend report for Dec 8\").",
+  "Render a `TexoConfirmation` instead while the part is `approval-requested`."
+ ],
+ "dont": [
+  "Do not show the call as running after the chat stopped; pass `streaming={false}` so it reads as failed."
+ ],
+ "examples": [
+  {
+   "title": "States",
+   "code": [
+    "import { IconReportMoney, IconSearch, IconWorldSearch } from '@tabler/icons-react';",
+    "import { TexoTool, TexoTrace } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoTool",
+    "        name=\"searchFillups\"",
+    "        icon={<IconSearch size={16} />}",
+    "        formatTitle={({ verb }) => `${verb} the fill-up search for Dec 8 to Dec 14`}",
+    "        description=\"61 results\"",
+    "        input={{ from: '2026-12-08', to: '2026-12-14' }}",
+    "        output=\"61 fill-ups, 15 trucks, 4 suppliers\"",
+    "      />",
+    "      <TexoTool name=\"runOverspendReport\" icon={<IconReportMoney size={16} />} status=\"running\" formatTitle={({ verb }) => `${verb} the overspend report`} />",
+    "      <TexoTool",
+    "        name=\"fetchRackPrices\"",
+    "        icon={<IconWorldSearch size={16} />}",
+    "        status=\"error\"",
+    "        formatTitle={({ verb }) => `${verb} the OPIS price lookup`}",
+    "        errorText=\"The OPIS feed timed out after 30s.\"",
+    "      />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'From a part'",
+   "code": [
+    "import { IconReportMoney } from '@tabler/icons-react';",
+    "import { TexoTool, TexoTrace, type TexoToolPart } from '@texo/ai-elements';",
+    "",
+    "const reportPart: TexoToolPart = {",
+    "  type: 'tool-runOverspendReport',",
+    "  toolCallId: 'call_report',",
+    "  state: 'output-available',",
+    "  input: { from: '2026-12-08', to: '2026-12-14', markupLimit: 0.25 },",
+    "  output: { fills: 61, overLimit: 9, overpaid: 412.6, topSupplier: 'QuickFill' },",
+    "};",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoTool",
+    "        part={reportPart}",
+    "        icon={<IconReportMoney size={16} />}",
+    "        formatTitle={({ verb }) => `${verb} the overspend report for Dec 8 to Dec 14`}",
+    "        defaultOpen",
+    "      />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoToolPart": {
+   "type": "string (required)",
+   "toolName": "string",
+   "toolCallId": "string (required)",
+   "title": "string",
+   "state": "TexoToolState (required)",
+   "input": "unknown",
+   "output": "unknown",
+   "errorText": "string",
+   "approval": "{ id: string; approved?: boolean; reason?: string }"
+  },
+  "TexoToolState": "| 'input-streaming' | 'input-available' | 'approval-requested' | 'approval-responded' | 'output-available' | 'output-error' | 'output-denied'",
+  "TexoTraceStatus": "'done' | 'running' | 'error' | 'pending'",
+  "TexoToolTitleInfo": {
+   "verb": "string (required) - \"Running\", \"Ran\", \"Failed to run\", \"Denied\" or \"Waiting to run\".",
+   "name": "string (required) - The tool name (`searchFillups`).",
+   "status": "TexoTraceStatus (required) - The line status.",
+   "input": "unknown (required) - The call's input, to name what it acted on (\"Ran the report for Dec 8\")."
+  }
+ }
+}

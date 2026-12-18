@@ -1,0 +1,105 @@
+{
+ "name": "TexoChat",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A chat with the agent: the thread in a message scroller with the prompt input docked under it.",
+ "props": {
+  "input": "ReactNode (required) - The field docked under the thread, usually a `TexoPromptInput` (with `TexoSuggestion` above it).",
+  "children": "ReactNode - The turns: `TexoMessage`s and checkpoints, in order.",
+  "empty": "ReactNode - Shown in place of the thread while it has no turns: a greeting, suggestions.",
+  "h": "BaseBoxProps['h'] - Height of the whole chat; the thread scrolls inside it.",
+  "scrollerRef": "Ref<TexoMessageScrollerHandle> - Receives the thread's `scrollToEnd` and `scrollToStart`."
+ },
+ "do": [
+  "Give it a fixed `h` (or a parent with a height) so the thread scrolls and the input stays docked.",
+  "Pass the turns as children, an `input` (a `TexoPromptInput`, with `TexoSuggestion` above it) and an `empty` state for a new chat.",
+  "Map AI SDK `useChat` messages to `TexoMessage`s; pass its `status` and `stop` to the prompt input."
+ ],
+ "dont": [
+  "Do not wrap the thread in a card; the chat is the surface."
+ ],
+ "examples": [
+  {
+   "title": "'Fuel audit thread'",
+   "code": [
+    "import { TexoChat, TexoMessage, TexoPromptInput, type TexoMessageFrom } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const overspendQuestion = 'Why did fuel spend jump last week?';",
+    "const overspendReply = `Spend rose **$1,240 (18%)** week over week. Most of it is price, not volume:",
+    "",
+    "- **QuickFill** on I-80 charged $0.48 over wholesale on 5 fills ($301.20).",
+    "- T-03 filled twice on Dec 11; the second fill was 38 gallons.",
+    "- Gallons were flat at 4,310, so routes did not change.",
+    "",
+    "I can flag the QuickFill fills for a refund request.`;",
+    "const threadStart: { id: number; from: TexoMessageFrom; text: string }[] = [",
+    "  { id: 1, from: 'user', text: overspendQuestion },",
+    "  { id: 2, from: 'assistant', text: overspendReply },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [messages, setMessages] = useState(threadStart);",
+    "  return (",
+    "    <TexoChat",
+    "      h={420}",
+    "      input={",
+    "        <TexoPromptInput",
+    "          placeholder=\"Ask about fuel spend\"",
+    "          onSubmit={({ text }) => setMessages([...messages, { id: messages.length + 1, from: 'user', text }])}",
+    "        />",
+    "      }",
+    "    >",
+    "      {messages.map((message) => (",
+    "        <TexoMessage key={message.id} from={message.from} text={message.text} copy={message.from === 'assistant'} />",
+    "      ))}",
+    "    </TexoChat>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'New chat'",
+   "code": [
+    "import { BaseStack, BaseText, BaseTitle } from '@texo/ui';",
+    "import { TexoChat, TexoMessage, TexoPromptInput, TexoSuggestion } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const fuelSuggestions = ['Which trucks overspent?', 'Compare suppliers this month', 'Draft a refund request to QuickFill'];",
+    "",
+    "export default function Example() {",
+    "  const [messages, setMessages] = useState<string[]>([]);",
+    "  return (",
+    "    <TexoChat",
+    "      h={320}",
+    "      empty={",
+    "        <BaseStack gap=\"md\" align=\"center\">",
+    "          <BaseStack gap=\"2xs\" align=\"center\">",
+    "            <BaseTitle order={4}>Ask the fuel auditor</BaseTitle>",
+    "            <BaseText size=\"sm\" c=\"dimmed\">",
+    "              Questions about fill-ups, suppliers and fuel cards.",
+    "            </BaseText>",
+    "          </BaseStack>",
+    "          <TexoSuggestion wrap suggestions={fuelSuggestions} onSelect={(text) => setMessages([...messages, text])} />",
+    "        </BaseStack>",
+    "      }",
+    "      input={<TexoPromptInput placeholder=\"Ask about fuel spend\" onSubmit={({ text }) => setMessages([...messages, text])} />}",
+    "    >",
+    "      {messages.map((text, index) => (",
+    "        <TexoMessage key={index} from=\"user\" text={text} />",
+    "      ))}",
+    "    </TexoChat>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoMessageFrom": "'user' | 'assistant'",
+  "TexoMessageScrollerHandle": {
+   "scrollToEnd": "() => void (required) - Scrolls to the latest message and follows the reply again.",
+   "scrollToStart": "() => void (required) - Scrolls to the first message."
+  }
+ }
+}

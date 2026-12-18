@@ -1,0 +1,55 @@
+{
+ "name": "TexoFileTree",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "The files an agent changed as a folder tree with A/M/D badges and line counts, for review.",
+ "props": {
+  "files": "readonly TexoFileChange[] (required) - The changed files, as paths from the repository root with an optional status and diff stat.",
+  "aria-label": "string - Accessible name of the tree.",
+  "collapseFolders": "boolean - Join a folder whose only child is a folder into one row (`src/jobs/audit`).",
+  "defaultExpanded": "string[] - Folder paths open at first; every folder is open when omitted.",
+  "defaultSelected": "string | null - Initially selected file path.",
+  "onSelect": "(path: string) => void - Called with a file's path when it is clicked or chosen with Enter.",
+  "selected": "string | null - Controlled selected file path, with `onSelect`."
+ },
+ "do": [
+  "Pass flat paths from the repository root; folders are built and single-folder chains are joined.",
+  "Open the diff of the file in `onSelect`."
+ ],
+ "dont": [
+  "Do not use it for a single file; a `TexoTraceStep` line is enough."
+ ],
+ "examples": [
+  {
+   "title": "'Audit changes'",
+   "code": [
+    "import { TexoFileTree } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const changedFiles = [",
+    "  { path: 'jobs/audit/report.ts', status: 'modified' as const, additions: 24, deletions: 6 },",
+    "  { path: 'jobs/audit/limits.ts', status: 'added' as const, additions: 58 },",
+    "  { path: 'jobs/audit/limits.test.ts', status: 'added' as const, additions: 71 },",
+    "  { path: 'jobs/audit/legacy-margins.ts', status: 'deleted' as const, deletions: 40 },",
+    "  { path: 'config/suppliers.json', status: 'modified' as const, additions: 3, deletions: 1 },",
+    "  { path: 'README.md', status: 'modified' as const, additions: 5 },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [selected, setSelected] = useState<string | null>('jobs/audit/limits.ts');",
+    "  return <TexoFileTree files={changedFiles} selected={selected} onSelect={setSelected} aria-label=\"Files changed in the audit repo\" />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoFileChange": {
+   "path": "string (required)",
+   "status": "TexoFileChangeStatus",
+   "additions": "number",
+   "deletions": "number"
+  },
+  "TexoFileChangeStatus": "'added' | 'modified' | 'deleted' | 'renamed'"
+ }
+}

@@ -295,9 +295,15 @@ importers:
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.59.0(react@19.3.1)
+      '@texo/ai-elements':
+        specifier: workspace:*
+        version: link:../../packages/ai-elements
       '@texo/manifest':
         specifier: workspace:*
         version: link:../../packages/manifest
+      '@texo/markdown':
+        specifier: workspace:*
+        version: link:../../packages/markdown
       '@texo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -569,6 +575,9 @@ importers:
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.59.0(react@19.3.1)
+      '@testing-library/react':
+        specifier: ^16.3.0
+        version: 16.3.0(@testing-library/dom@10.4.0)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@texo/eslint-plugin':
         specifier: workspace:*
         version: link:../eslint-plugin
@@ -618,6 +627,12 @@ importers:
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.59.0(react@19.3.1)
+      '@texo/ai-elements':
+        specifier: workspace:*
+        version: link:../ai-elements
+      '@texo/markdown':
+        specifier: workspace:*
+        version: link:../markdown
       '@texo/tokens':
         specifier: workspace:*
         version: link:../tokens

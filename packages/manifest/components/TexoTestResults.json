@@ -1,0 +1,70 @@
+{
+ "name": "TexoTestResults",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "A test run by the agent with pass and fail counts, its suites and each failure open with its error.",
+ "props": {
+  "suites": "readonly TexoTestSuite[] (required) - The suites of the run, each with its tests.",
+  "defaultOpen": "boolean - Start with the suites open (open by default when a test failed).",
+  "duration": "number - How long the whole run took, in milliseconds.",
+  "running": "boolean - Set while the run is in progress: the line spins and shows the suites reported so far.",
+  "title": "string - Line title instead of \"Ran 24 tests, 1 failed\"."
+ },
+ "do": [
+  "Map your runner's report to suites of tests with a status, duration and error.",
+  "Set `running` while results come in."
+ ],
+ "dont": [
+  "Do not hide failures behind a collapsed line; they open by default."
+ ],
+ "examples": [
+  {
+   "title": "'Audit job tests'",
+   "code": [
+    "import { TexoTestResults } from '@texo/ai-elements';",
+    "",
+    "const auditSuites = [",
+    "  {",
+    "    name: 'jobs/audit/limits.test.ts',",
+    "    tests: [",
+    "      { name: 'flags a fill above tank capacity', status: 'passed' as const, duration: 4 },",
+    "      { name: 'allows two fills on the same day under capacity', status: 'passed' as const, duration: 3 },",
+    "      { name: 'ignores fills on rental vehicles', status: 'skipped' as const },",
+    "    ],",
+    "  },",
+    "  {",
+    "    name: 'jobs/audit/report.test.ts',",
+    "    tests: [",
+    "      { name: 'totals overpayment per supplier', status: 'passed' as const, duration: 12 },",
+    "      {",
+    "        name: 'uses the contract margin for PetroPoint',",
+    "        status: 'failed' as const,",
+    "        duration: 9,",
+    "        error: `AssertionError: expected 88.4 to equal 61.2",
+    "  at report.test.ts:47:28`,",
+    "      },",
+    "      { name: 'rounds amounts to cents', status: 'passed' as const, duration: 2 },",
+    "    ],",
+    "  },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return <TexoTestResults suites={auditSuites} duration={2310} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoTestSuite": {
+   "name": "string (required)",
+   "tests": "readonly TexoTestCase[] (required)"
+  },
+  "TexoTestCase": {
+   "name": "string (required)",
+   "status": "'passed' | 'failed' | 'skipped' (required)",
+   "duration": "number - How long it took, in milliseconds.",
+   "error": "string - The failure message (and stack) of a failed test."
+  }
+ }
+}

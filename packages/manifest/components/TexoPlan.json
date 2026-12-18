@@ -1,0 +1,71 @@
+{
+ "name": "TexoPlan",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "The agent's plan as a checklist with progress (2 of 5 done).",
+ "props": {
+  "steps": "TexoPlanStep[] (required) - The steps in order, each with its status.",
+  "title": "ReactNode (required) - What the plan is for (\"Audit December fuel spend\").",
+  "defaultOpen": "boolean - Start with the steps showing; default `true`.",
+  "description": "ReactNode - Context shown above the steps when the plan is open.",
+  "icon": "ReactNode - A Tabler icon at size 16 for the header.",
+  "onOpenChange": "(open: boolean) => void - Called when the reader opens or closes the plan.",
+  "open": "boolean - Controlled expanded state, with `onOpenChange`.",
+  "streaming": "boolean - The agent is still writing or working the plan: the header spins even between steps."
+ },
+ "do": [
+  "Send the whole plan on every update (an AI SDK data part with a fixed `id`) and pass its `steps`.",
+  "Set `streaming` while the agent still works the plan."
+ ],
+ "dont": [
+  "Do not use it when steps are not known up front; use `TexoTask` and add steps as they happen."
+ ],
+ "examples": [
+  {
+   "title": "'In progress'",
+   "code": [
+    "import { TexoPlan, type TexoPlanStep } from '@texo/ai-elements';",
+    "",
+    "const auditPlan: TexoPlanStep[] = [",
+    "  { id: 'pull', title: 'Pull fill-ups for Dec 8 to Dec 14', status: 'done', description: '61 fill-ups across 15 trucks and 4 suppliers.' },",
+    "  { id: 'prices', title: 'Match each fill to the OPIS wholesale rack', status: 'done' },",
+    "  { id: 'report', title: 'Run the overspend report', status: 'running' },",
+    "  { id: 'doubles', title: 'Flag double fills on the same day', status: 'pending' },",
+    "  { id: 'email', title: 'Draft the supplier emails', status: 'pending' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoPlan title=\"Audit fuel spend for Dec 8 to Dec 14\" description=\"Find fills over the contract markup and tell the suppliers.\" steps={auditPlan} />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Failed step'",
+   "code": [
+    "import { TexoPlan, type TexoPlanStep } from '@texo/ai-elements';",
+    "",
+    "const failedPlan: TexoPlanStep[] = [",
+    "  { id: 'pull', title: 'Pull fill-ups for Nov 2026', status: 'done' },",
+    "  { id: 'prices', title: 'Match each fill to the OPIS wholesale rack', status: 'error', description: 'The OPIS feed returned no prices for Nov 27 (Thanksgiving).' },",
+    "  { id: 'report', title: 'Run the overspend report', status: 'pending' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return <TexoPlan title=\"November fuel audit\" steps={failedPlan} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoPlanStep": {
+   "id": "string (required) - Stable key.",
+   "title": "ReactNode (required) - What the step does (\"Pull fill-ups for Dec 8 to Dec 14\").",
+   "status": "TexoTraceStatus (required) - `done`, `running` (the step in progress), `pending` (not started) or `error`.",
+   "description": "ReactNode - Detail shown when the step expands: why it is needed, what it found."
+  },
+  "TexoTraceStatus": "'done' | 'running' | 'error' | 'pending'"
+ }
+}

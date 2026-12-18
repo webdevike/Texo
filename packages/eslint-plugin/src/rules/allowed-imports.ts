@@ -4,6 +4,8 @@ import { createRule } from '../util.ts';
 /** What every Texo app page may import, besides relative files and the app's API client. */
 export const TEXO_ALLOWED_IMPORTS = [
   '@texo/ui',
+  '@texo/ai-elements',
+  '@texo/markdown',
   '@tabler/icons-react',
   '@mantine/core',
   '@mantine/hooks',

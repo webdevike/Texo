@@ -1,0 +1,68 @@
+{
+ "name": "TexoTerminal",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "A shell command the agent runs, with its exit status and output streaming in under a trace line.",
+ "props": {
+  "command": "string (required) - The command as typed, shown after a `$` prompt (\"pnpm test\").",
+  "defaultOpen": "boolean - Start with the output open (step variant).",
+  "duration": "number - How long the command ran, in milliseconds.",
+  "exitCode": "number - The exit code once the command finished; anything but 0 marks it failed.",
+  "maxHeight": "number - Height of the output before it scrolls, in px (256 by default).",
+  "onOpenChange": "(open: boolean) => void - Called when the line opens or closes (step variant).",
+  "open": "boolean - Controlled open state (step variant), with `onOpenChange`.",
+  "output": "string - Everything the command printed so far; ANSI escape codes are stripped.",
+  "streaming": "boolean - Set while the command runs: the line spins, opens once output arrives, and the output follows new lines.",
+  "title": "ReactNode - Line title instead of \"Running pnpm test\", \"Ran pnpm test\" or \"pnpm test exited with code 1\".",
+  "variant": "\"step\" | \"panel\" - `step` (the default) is a trace line that opens into the output; `panel` is the output block on its own."
+ },
+ "do": [
+  "Pass the output so far on every update with `streaming` until the command exits, then set `exitCode` and `duration`.",
+  "Use the default step variant inside a trace; use `variant=\"panel\"` where the output is the whole point."
+ ],
+ "dont": [
+  "Do not render command output with `TexoCodeBlock`; it does not follow streaming output or show the exit code."
+ ],
+ "examples": [
+  {
+   "title": "'Test run'",
+   "code": [
+    "import { TexoTerminal } from '@texo/ai-elements';",
+    "",
+    "const testOutput = `> fuel-audit@2.4.0 test",
+    "> vitest run",
+    "",
+    " ✓ jobs/audit/limits.test.ts (8 tests) 34ms",
+    " ✓ jobs/audit/report.test.ts (12 tests) 118ms",
+    " ✓ jobs/audit/suppliers.test.ts (6 tests) 52ms",
+    "",
+    " Test Files  3 passed (3)",
+    "      Tests  26 passed (26)",
+    "   Duration  1.84s`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoTerminal command=\"pnpm test\" output={testOutput} exitCode={0} duration={1840} defaultOpen />;",
+    "}"
+   ]
+  },
+  {
+   "title": "Streaming",
+   "code": [
+    "import { TexoTerminal } from '@texo/ai-elements';",
+    "",
+    "const buildSoFar = `> fuel-audit@2.4.0 report:weekly",
+    "> tsx jobs/audit/report.ts --week 2026-12-08",
+    "",
+    "Loading 61 fill-ups for Dec 8 to Dec 14",
+    "Matching suppliers to contracts",
+    "  QuickFill: 23 fills, 2026 agreement",
+    "  PetroPoint: 19 fills, 2026 agreement`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoTerminal command=\"pnpm report:weekly\" output={buildSoFar} streaming variant=\"panel\" maxHeight={160} />;",
+    "}"
+   ]
+  }
+ ]
+}
