@@ -1,5 +1,5 @@
 // The data model an app declares in config/tables.yaml, as `texo gen` writes it to config/tables.gen.ts.
-import { templateFields, type TexoAppConfig } from './app';
+import { preferences, templateFields, type TexoAppConfig } from './app';
 
 export type FieldType = 'text' | 'number' | 'date' | 'enum' | 'ref';
 export type FieldConfig = {
@@ -62,34 +62,39 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
   for (const [id, user] of Object.entries(app.users)) {
     if (!Object.hasOwn(data.roles, user.role))
       errors.push(`user ${id}: unknown role "${user.role}"`);
-    for (const [table, filters] of Object.entries(user.scope)) {
-      const fields = data.tables[table]?.fields;
-      if (!fields) {
-        errors.push(`user ${id}: scope names unknown table "${table}"`);
-        continue;
-      }
-      for (const [field, value] of Object.entries(filters)) {
-        if (!Object.hasOwn(fields, field))
-          errors.push(
-            `user ${id}: scope names unknown field ${table}.${field}`,
-          );
-        const values: readonly unknown[] = Array.isArray(value)
-          ? value
-          : [value];
-        if (
-          !values.every((v) =>
-            typeof v === 'number'
-              ? Number.isFinite(v)
-              : typeof v === 'string' && v.trim() !== '',
+    for (const [key, scope] of [
+      ['scope', user.scope],
+      ['home', user.home ?? {}],
+    ] as const)
+      for (const [table, filters] of Object.entries(scope)) {
+        const fields = data.tables[table]?.fields;
+        if (!fields) {
+          errors.push(`user ${id}: ${key} names unknown table "${table}"`);
+          continue;
+        }
+        for (const [field, value] of Object.entries(filters)) {
+          if (!Object.hasOwn(fields, field))
+            errors.push(
+              `user ${id}: ${key} names unknown field ${table}.${field}`,
+            );
+          const values: readonly unknown[] = Array.isArray(value)
+            ? value
+            : [value];
+          if (
+            !values.every((v) =>
+              typeof v === 'number'
+                ? Number.isFinite(v)
+                : typeof v === 'string' && v.trim() !== '',
+            )
           )
-        )
-          errors.push(
-            `user ${id}: scope ${table}.${field} must be a non-empty string, a number or a list of them`,
-          );
+            errors.push(
+              `user ${id}: ${key} ${table}.${field} must be a non-empty string, a number or a list of them`,
+            );
+        }
       }
-    }
   }
-  for (const { table, path, list, title, description } of app.search ?? []) {
+  for (const kind of app.search ?? []) {
+    const { table, path, list, title, description } = kind;
     const config = data.tables[table];
     if (!config) {
       errors.push(`search: unknown table "${table}"`);
@@ -109,6 +114,24 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
     for (const field of [title, description ?? ''].flatMap(templateFields))
       if (!known.includes(field))
         errors.push(`search ${table}: unknown field {${field}}`);
+    for (const hint of preferences(kind))
+      if (hint === 'home') continue;
+      else if (
+        typeof hint !== 'object' ||
+        hint === null ||
+        !known.includes(hint.field)
+      )
+        errors.push(
+          `search ${table}: prefer needs a known field (or 'home'), not ${JSON.stringify(hint)}`,
+        );
+      else if (
+        !(typeof hint.value === 'number'
+          ? Number.isFinite(hint.value)
+          : typeof hint.value === 'string')
+      )
+        errors.push(
+          `search ${table}: prefer ${hint.field} needs a string or number value`,
+        );
   }
   if (errors.length) throw Error('config/tables.yaml: ' + errors.join('; '));
 }

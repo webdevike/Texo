@@ -62,7 +62,7 @@ Every page has a real URL: back/forward, reload, bookmarks and shared links open
   - Dates (YYYY-MM-DD, inclusive): `{<date field>_from, <date field>_to}` bounds that date field
     (`{closed_from: '2026-09-01'}`); plain `{from, to}` bounds the table's first date field.
   - `q`: rows matching these words as the ⌘K palette's search does (each word in a field its templates show, or the
-    id; `#1008` too). Only tables the palette searches.
+    id; `#1008` too), ranked as the palette ranks them unless the query has a `sort`. Only tables the palette searches.
   - Any other field is equality on data values (`{order_id: 3}`).
   - `sort`: field names (computed fields and `id` too), comma separated, `-` first for descending:
     `{sort: '-past_due', limit: 20}` is the top 20 by past due. On a sum, sort by a group field, `count` or a total.

@@ -9,7 +9,7 @@
 //   DELETE /api/t/<table>/<id>       delete                       delete
 // Filters (lists and sums): `mine=1`; `<date field>_from=` / `<date field>_to=` (YYYY-MM-DD, inclusive) bound any
 // date field, plain `from`/`to` the table's first date field; `q=<words>` matches as the ⌘K search does (`matching`,
-// tables with a `search` entry only); `<field>=<value>` is equality.
+// tables with a `search` entry only) and, without `sort`, ranks as it does (`searchRank`); `<field>=<value>` is equality.
 // `sort` names fields, computed fields or `id` (on sums: the group fields, `count` or a total), comma separated,
 // `-` first for descending: `sort=-past_due,name`. A list's `limit` is its page size (capped at page_limit); a sum's
 // `limit` keeps the first groups. A sum row carries `key`, `count`, each group field by name and the totals; `key` is
@@ -24,6 +24,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import {
   isUser,
+  preferences,
   templateFields,
   type TexoAppConfig,
   type TexoRecordSearch,
@@ -106,10 +107,7 @@ function matching(
   kind: TexoRecordSearch,
   words: readonly string[],
 ) {
-  const { fields, computed = {} } = data.tables[kind.table]!;
-  const columns = [
-    ...new Set([kind.title, kind.description ?? ''].flatMap(templateFields)),
-  ].filter((c) => Object.hasOwn(fields, c) || Object.hasOwn(computed, c));
+  const columns = searchColumns(data, kind);
   const clauses: string[] = [],
     binds: Bind[] = [];
   for (const word of words) {
@@ -122,7 +120,63 @@ function matching(
     }
     clauses.push(any.length ? `(${any.join(' OR ')})` : '0');
   }
-  return { columns, clauses, binds };
+  return { clauses, binds };
+}
+/** The columns `kind`'s title and description templates name (fields and computed fields). */
+function searchColumns(data: DataConfig, kind: TexoRecordSearch) {
+  const { fields, computed = {} } = data.tables[kind.table]!;
+  return [
+    ...new Set([kind.title, kind.description ?? ''].flatMap(templateFields)),
+  ].filter((c) => Object.hasOwn(fields, c) || Object.hasOwn(computed, c));
+}
+/**
+ * How the rows of `kind` matching `q` rank, as ORDER BY terms ahead of newest first: the row whose id `q` names (one
+ * word), then the title's first field equal to `q`, then starting with it, then the kind's `prefer` hints in order
+ * (`'home'`: the rows in the viewer's `home`). Shared by the ⌘K search and list `q=` without `sort`.
+ */
+function searchRank(
+  data: DataConfig,
+  kind: TexoRecordSearch,
+  q: string,
+  home: TexoScope | undefined,
+) {
+  const words = searchWords(q);
+  const id = words.length === 1 ? idWord(words[0]!) : undefined;
+  const lead = words.length
+    ? templateFields(kind.title).find((c) =>
+        searchColumns(data, kind).includes(c),
+      )
+    : undefined;
+  const tiers = [
+    ...(id === undefined ? [] : [{ sql: 'id = ?', bind: id }]),
+    ...(lead
+      ? [
+          { sql: `${lead} LIKE ? ESCAPE '\\'`, bind: literal(q) },
+          { sql: `${lead} LIKE ? ESCAPE '\\'`, bind: `${literal(q)}%` },
+        ]
+      : []),
+  ];
+  const terms: string[] = [],
+    binds: Bind[] = [];
+  if (tiers.length) {
+    terms.push(
+      `CASE ${tiers.map((r, i) => `WHEN ${r.sql} THEN ${i}`).join(' ')} ELSE ${tiers.length} END`,
+    );
+    binds.push(...tiers.map((r) => r.bind));
+  }
+  for (const hint of preferences(kind)) {
+    if (hint === 'home') {
+      const own =
+        home && scopeClauses(data, kind.table, home, new Set([kind.table]));
+      if (!own?.clauses.length) continue;
+      terms.push(`CASE WHEN ${own.clauses.join(' AND ')} THEN 0 ELSE 1 END`);
+      binds.push(...own.binds);
+    } else {
+      terms.push(`CASE WHEN ${hint.field} = ? THEN 0 ELSE 1 END`);
+      binds.push(hint.value);
+    }
+  }
+  return { terms, binds };
 }
 
 /** The scope of `table` for one user: its own filters plus `ref IN (scoped rows)` for each scoped referenced table. */
@@ -245,9 +299,9 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
    * word of `q` is in one of the fields its title and description templates name (LIKE: case-insensitive for ASCII)
    * or is its id (`1008` or `#1008`). Always in the viewer's scope; the role needs read.
    * Answers `{<table>: {rows, total}}`: `total` rows match, `rows` are the first `limit` (1-20, default 5) of them:
-   * the row whose id `q` names first, then the title's first field equal to `q`, then starting with it, then the rest
-   * (each newest first), so an id or an exact name is never crowded out. The rest are on the kind's list page
-   * (`/api/t/<table>?q=`).
+   * the row whose id `q` names first, then the title's first field equal to `q`, then starting with it, then the rest,
+   * so an id or an exact name is never crowded out; within each tier the kind's `prefer` hints, then newest first
+   * (`searchRank`). The rest are on the kind's list page (`/api/t/<table>?q=`).
    */
   async function search(req: Request, db: D1Database): Promise<Response> {
     if (limited(req.headers.get('CF-Connecting-IP') ?? 'local'))
@@ -269,7 +323,6 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
     if (unknown !== undefined) return fail(`Unknown search kind "${unknown}"`);
     const found: Record<string, { rows: unknown[]; total: number }> = {};
     if (!words.length) return Response.json(found);
-    const id = words.length === 1 ? idWord(words[0]!) : undefined;
     for (const kind of searchable) {
       if (kinds && !kinds.includes(kind.table)) continue;
       const scoped = scopeClauses(
@@ -281,25 +334,13 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
       const matched = matching(data, kind, words);
       const filter = `FROM ${kind.table}_view WHERE ${[...scoped.clauses, ...matched.clauses].join(' AND ')}`;
       const binds = [...scoped.binds, ...matched.binds];
-      const lead = templateFields(kind.title).find((c) =>
-        matched.columns.includes(c),
-      );
-      const ranks = [
-        ...(id === undefined ? [] : [{ sql: 'id = ?', bind: id }]),
-        ...(lead
-          ? [
-              { sql: `${lead} LIKE ? ESCAPE '\\'`, bind: literal(q) },
-              { sql: `${lead} LIKE ? ESCAPE '\\'`, bind: `${literal(q)}%` },
-            ]
-          : []),
-      ];
-      const rank = ranks.length
-        ? `CASE ${ranks.map((r, i) => `WHEN ${r.sql} THEN ${i}`).join(' ')} ELSE ${ranks.length} END, `
-        : '';
+      const rank = searchRank(data, kind, q, user.home);
       const [rows, total] = await db.batch([
         db
-          .prepare(`SELECT * ${filter} ORDER BY ${rank}id DESC LIMIT ?`)
-          .bind(...binds, ...ranks.map((r) => r.bind), Number(limit)),
+          .prepare(
+            `SELECT * ${filter} ORDER BY ${[...rank.terms, 'id DESC'].join(', ')} LIMIT ?`,
+          )
+          .bind(...binds, ...rank.binds, Number(limit)),
         db.prepare(`SELECT COUNT(*) AS n ${filter}`).bind(...binds),
       ]);
       found[kind.table] = {
@@ -397,16 +438,17 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
           1,
           Number(url.searchParams.get('page') ?? 1) || 1,
         );
-        const w = where(
-          data,
-          table,
-          url.searchParams,
-          user.scope,
-          searchOf(table),
-        );
+        const kind = searchOf(table);
+        const w = where(data, table, url.searchParams, user.scope, kind);
         const dateCol = Object.keys(fields).find(
           (k) => fields[k]!.type === 'date',
         );
+        // `q` without `sort` ranks as the ⌘K search does, then the list's own order.
+        const q = Object.hasOwn(fields, 'q') ? null : url.searchParams.get('q');
+        const rank =
+          sort === null && kind && q !== null
+            ? searchRank(data, kind, q.trim(), user.home)
+            : { terms: [], binds: [] };
         const sorted =
           sort === null
             ? null
@@ -420,15 +462,15 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
           ? sorted
               .concat(sorted.some((t) => /^id( DESC)?$/.test(t)) ? [] : ['id'])
               .join(', ')
-          : dateCol
-            ? `${dateCol} DESC, id DESC`
-            : 'id';
+          : [...rank.terms, dateCol ? `${dateCol} DESC, id DESC` : 'id'].join(
+              ', ',
+            );
         const [rows, total] = await db.batch([
           db
             .prepare(
               `SELECT * FROM ${view}${w.sql} ORDER BY ${order} LIMIT ? OFFSET ?`,
             )
-            .bind(...w.binds, limit, (page - 1) * limit),
+            .bind(...w.binds, ...rank.binds, limit, (page - 1) * limit),
           db
             .prepare(`SELECT COUNT(*) AS n FROM ${view}${w.sql}`)
             .bind(...w.binds),
