@@ -34,10 +34,11 @@
 }
 
 /* Menus, select options and the ⌘K palette share one row (measured on Linear): 13px labels on 32px rows,
-   8px inside, 16px icons 6px from the label, a neutral fill on hover and keyboard focus, corners concentric
-   with the 4px dropdown padding, group labels in sentence case and secondary ink, full-bleed dividers. */
+   8px inside, 16px icons 6px from the label, the highlight's ink wash on hover and keyboard focus, corners
+   concentric with the 4px dropdown padding, 12px group labels in sentence case and secondary ink, full-bleed
+   dividers. A group shows by a divider or by its label, not both: a label after a row gets the space instead. */
 .menuItem {
-  --menu-item-hover: var(--mantine-color-default-hover);
+  --menu-item-hover: var(--texo-color-highlight);
 
   min-height: 2rem;
   padding: 0.25rem 0.5rem;
@@ -60,6 +61,10 @@
   font-weight: 500;
 }
 
+.menuItem + .menuLabel {
+  margin-top: 0.5rem;
+}
+
 .menuDivider {
   margin: 0.25rem -0.25rem;
   border-color: var(--mantine-color-default-border);
@@ -76,7 +81,7 @@
 .comboboxOption:hover:not([data-combobox-disabled]),
 .comboboxOption[data-combobox-selected] {
   color: inherit;
-  background: var(--mantine-color-default-hover);
+  background: var(--texo-color-highlight);
 }
 
 .comboboxGroupLabel {
@@ -114,7 +119,7 @@
   --action-description-opacity: 1;
 
   color: inherit;
-  background: var(--mantine-color-default-hover);
+  background: var(--texo-color-highlight);
 }
 
 .spotlightActionSection[data-position='left'] {
@@ -144,6 +149,15 @@
 .spotlightEmpty {
   padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
   font-size: var(--mantine-font-size-sm);
+}
+
+/* The key hint line under the results: 12px secondary ink behind a hairline, on the rows' left edge. */
+.spotlightFooter {
+  padding: 0.5rem 0.75rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
+  border-top: var(--texo-border-width) solid var(--mantine-color-default-border);
 }
 
 /* Quiet pills: sentence case instead of Mantine's uppercase badges. */

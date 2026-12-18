@@ -17,6 +17,8 @@ import {
 } from '@mantine/core';
 import { Spotlight } from '@mantine/spotlight';
 import {
+  IconArrowDown,
+  IconArrowUp,
   IconBell,
   IconBolt,
   IconBox,
@@ -31,6 +33,7 @@ import {
   IconClipboard,
   IconClock,
   IconCoin,
+  IconCornerDownLeft,
   IconCreditCard,
   IconDatabase,
   IconFile,
@@ -195,7 +198,7 @@ export function Sidebar({
     <>
       <div className={classes.brand}>
         <Avatar
-          size={20}
+          size={18}
           radius="sm"
           variant="filled"
           classNames={{ root: classes.mark, placeholder: classes.markInitials }}
@@ -203,7 +206,7 @@ export function Sidebar({
           {initials(title)}
         </Avatar>
         {!collapsed && (
-          <Text fw={600} size="sm" truncate title={title}>
+          <Text size="sm" truncate title={title} className={classes.appName}>
             {title}
           </Text>
         )}
@@ -266,7 +269,7 @@ export function AccountMenu({
           data-collapsed={collapsed || undefined}
           aria-label={`Account: ${me.name}, ${me.title}`}
         >
-          <Avatar size={20} radius="xl" color="initials" name={me.name}>
+          <Avatar size={18} radius="xl" color="initials" name={me.name}>
             {initials(me.name)}
           </Avatar>
           {!collapsed && (
@@ -286,7 +289,7 @@ export function AccountMenu({
       </Menu.Target>
       <Menu.Dropdown>
         <div className={classes.menuHeader}>
-          <Text size="sm" fw={500} truncate>
+          <Text size="sm" fw={600} truncate>
             {me.name}
           </Text>
           <Text size="xs" c="dimmed" truncate>
@@ -318,7 +321,6 @@ export function AccountMenu({
         {admin}
         {others.length > 0 && (
           <>
-            <Menu.Divider />
             <Menu.Label>Switch user</Menu.Label>
             {others.map((u) => (
               <Menu.Item
@@ -362,7 +364,6 @@ export function TeamDefaultItems({
 }) {
   return (
     <>
-      <Menu.Divider />
       <Menu.Label>Make the team default</Menu.Label>
       {items.length ? (
         items.map((item) => (
@@ -472,6 +473,7 @@ export function TopBar({
                 size="sm"
                 fw={500}
                 truncate
+                title={c.title}
                 aria-current={i === crumbs.length - 1 ? 'page' : undefined}
               >
                 {c.title}
@@ -632,6 +634,31 @@ export function Palette({
           </Spotlight.Empty>
         )}
       </Spotlight.ActionsList>
+      <Spotlight.Footer>
+        <Group gap="md" wrap="nowrap">
+          <Group gap="2xs" wrap="nowrap">
+            <span
+              role="img"
+              aria-label="Up and down"
+              className={classes.keyIcons}
+            >
+              <IconArrowUp size={12} stroke={1.75} />
+              <IconArrowDown size={12} stroke={1.75} />
+            </span>
+            to navigate
+          </Group>
+          <Group gap="2xs" wrap="nowrap">
+            <IconCornerDownLeft
+              size={12}
+              stroke={1.75}
+              role="img"
+              aria-label="Enter"
+            />
+            to open
+          </Group>
+          <span>esc to close</span>
+        </Group>
+      </Spotlight.Footer>
     </Spotlight.Root>
   );
 }

@@ -154,6 +154,7 @@ const componentThemes: MantineThemeOverride['components'] = {
       actionSection: componentClasses.spotlightActionSection,
       actionsGroup: componentClasses.spotlightActionsGroup,
       empty: componentClasses.spotlightEmpty,
+      footer: componentClasses.spotlightFooter,
     },
   }),
   Select: BaseSelect.extend({ classNames: { input: componentClasses.input } }),

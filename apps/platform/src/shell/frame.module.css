@@ -7,8 +7,8 @@
   background: var(--texo-color-surface, var(--mantine-color-default));
 }
 
-/* Sidebar (measured on Linear): 240px wide, rows inset 12px from its edges, the app mark, nav icons and the
-   account avatar on one left edge. */
+/* Sidebar (measured on Linear): 240px wide, rows inset 12px from its edges; the app mark, nav icons and the
+   account avatar share one left edge, and every label starts on one line. */
 .sidebar {
   display: flex;
   flex: none;
@@ -29,16 +29,21 @@
   gap: 0.25rem;
   align-items: center;
   height: 2.25rem;
-  padding-inline: 0.375rem;
+  padding-inline: 0.5rem;
 }
 
 .sidebar[data-collapsed] .brand {
-  padding-inline: calc((var(--texo-sidebar-row-height) - 1.25rem) / 2);
+  padding-inline: calc((var(--texo-sidebar-row-height) - 1.125rem) / 2);
 }
 
 /* The app's mark in ink, not a colored tile. */
 .mark {
   flex: none;
+}
+
+/* Linear's workspace row: the app name at the medium weight, under the page titles. */
+.appName {
+  font-weight: var(--mantine-font-weight-medium);
 }
 
 .markInitials {
@@ -57,15 +62,15 @@
   margin-top: auto;
 }
 
-/* One quiet row like a nav item: avatar, name, a selector glyph. The role lives in the menu. The 20px mark and
-   avatar sit 2px left of the 16px nav icons so every label starts on one line. */
+/* One quiet row like a nav item: avatar, name, a selector glyph. The role lives in the menu. The 18px mark and
+   avatar start on the 16px nav icons' left edge, 4px from their label, so every label starts on one line. */
 .accountButton {
   display: flex;
   gap: 0.25rem;
   align-items: center;
   width: 100%;
   height: var(--texo-sidebar-row-height);
-  padding-inline: 0.375rem;
+  padding-inline: 0.5rem;
   border-radius: calc(var(--mantine-radius-default) * 0.75);
   transition: background-color 100ms ease;
 }
@@ -77,7 +82,7 @@
 }
 
 .accountButton:hover {
-  background: var(--mantine-color-default-hover);
+  background: var(--texo-sidebar-hover-background);
 }
 
 .accountName {
@@ -196,8 +201,15 @@
   }
 }
 
-/* Shortcut hints: quiet, tabular, the glyphs spaced apart like keycaps, never wrapping. */
+/* The ⌘K footer's arrow pair, set tight like one keycap. */
+.keyIcons {
+  display: inline-flex;
+}
+
+/* Shortcut hints: quiet, tabular, the glyphs spaced apart like keycaps, never wrapping; the spacing after the
+   last glyph is taken back so hints end on the same right edge as text hints. */
 .keys {
+  margin-inline-end: -0.12em;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
   white-space: nowrap;

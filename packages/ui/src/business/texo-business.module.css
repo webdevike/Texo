@@ -77,6 +77,49 @@
   justify-content: flex-end;
 }
 
+.cellLine[data-align='center'] {
+  justify-content: center;
+}
+
+/* Sort glyphs: the active one in full ink; the others only while the header is hovered or focused. A centered
+   column's glyph hangs after its label and a right-aligned one's before it, so the label lines up with the cells. */
+.sortIcon {
+  flex: none;
+  transition: opacity 100ms ease;
+}
+
+.sortIcon[data-idle] {
+  opacity: 0;
+}
+
+.th:hover .sortIcon[data-idle],
+.th:focus-within .sortIcon[data-idle] {
+  opacity: 0.4;
+}
+
+.sortLabel:not([data-align='left']) {
+  position: relative;
+}
+
+/* The hanging glyph stays inside the button's target: room on both sides keeps a centered label centered. */
+.sortButton[data-align='center'] {
+  padding-inline: calc(0.75rem + var(--mantine-spacing-2xs));
+}
+
+.sortButton[data-align='right'] {
+  padding-inline-start: calc(0.75rem + var(--mantine-spacing-2xs));
+}
+
+.sortLabel[data-align='center'] .sortIcon {
+  position: absolute;
+  left: calc(100% + var(--mantine-spacing-2xs));
+}
+
+.sortLabel[data-align='right'] .sortIcon {
+  position: absolute;
+  right: calc(100% + var(--mantine-spacing-2xs));
+}
+
 .row {
   transition: background-color 150ms ease;
 }
@@ -91,7 +134,7 @@
 }
 
 .columnOption:hover:not(:has(input:disabled)) {
-  background: var(--mantine-color-default-hover);
+  background: var(--texo-color-highlight);
 }
 
 .columnOptionBody {

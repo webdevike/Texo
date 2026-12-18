@@ -66,7 +66,8 @@ function schemeVariables(
     '--texo-color-popover': semantic.popover,
     '--texo-color-input': semantic.input,
     '--texo-color-muted': semantic.muted,
-    // The neutral highlight (current sidebar item): a 5% ink wash, measured on Linear, readable on any surface.
+    // The neutral highlight (current sidebar item, hovered or selected menu and ⌘K rows): a 5% ink wash, measured on
+    // Linear, visible on any surface (a gray fill vanishes on the dark popover, which is the muted color).
     '--texo-color-highlight':
       scheme === 'light' ? 'rgba(0, 0, 0, 0.055)' : 'rgba(255, 255, 255, 0.05)',
     '--texo-chat-context-background': semantic.surface,
@@ -110,6 +111,9 @@ export function toMantineCssVariables(
         : sidebar.activeIndicator === 'neutral'
           ? 'var(--mantine-color-text)'
           : 'var(--mantine-primary-color-light-color)',
+    // Hover on sidebar rows: a lighter ink wash than the current item, readable on any surface the sidebar sits on.
+    '--texo-sidebar-hover-background':
+      'color-mix(in srgb, var(--texo-color-highlight) 65%, transparent)',
     // With a neutral highlight the current item stands out by ink, so the others step back halfway to secondary ink
     // (a mix of two readable inks stays readable).
     '--texo-sidebar-color':

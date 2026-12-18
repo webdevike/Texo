@@ -52,7 +52,7 @@ export interface TexoTableViewColumn<T> {
   formatOptions?: TexoFormatOptions;
   /** Custom cell content; sorting still uses the raw `key` value. */
   render?: (row: T) => ReactNode;
-  /** Default: first column left, numeric formats right, others left. */
+  /** Default: first column left, numeric formats right, others centered. */
   align?: 'left' | 'center' | 'right';
   /** Default true. */
   sortable?: boolean;
@@ -230,7 +230,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
     !!column.format && NUMERIC.includes(column.format);
   const alignOf = (column: TexoTableViewColumn<T>) =>
     column.align ??
-    (column !== columns[0] && isNumeric(column) ? 'right' : 'left');
+    (column === columns[0] ? 'left' : isNumeric(column) ? 'right' : 'center');
   const toggleSort = (key: Extract<keyof T, string>) => {
     setSort((s) =>
       s?.key !== key
@@ -421,6 +421,8 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
                             fw={500}
                             c="inherit"
                             mih="1.5rem"
+                            className={classes.sortButton}
+                            data-align={align}
                           >
                             <BaseGroup
                               gap="2xs"
@@ -428,11 +430,14 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
                               justify={
                                 align === 'right' ? 'flex-end' : 'flex-start'
                               }
+                              className={classes.sortLabel}
+                              data-align={align}
                             >
                               {column.label}
                               <Icon
                                 size={12}
-                                opacity={direction ? 1 : 0.4}
+                                className={classes.sortIcon}
+                                data-idle={direction ? undefined : true}
                                 aria-hidden
                               />
                             </BaseGroup>

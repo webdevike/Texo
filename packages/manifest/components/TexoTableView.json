@@ -234,7 +234,7 @@
    "format": "TexoFormat - How to show the value (default `text`; numbers right-align).",
    "formatOptions": "TexoFormatOptions",
    "render": "(row: T) => ReactNode - Custom cell content; sorting still uses the raw `key` value.",
-   "align": "'left' | 'center' | 'right' - Default: first column left, numeric formats right, others left.",
+   "align": "'left' | 'center' | 'right' - Default: first column left, numeric formats right, others centered.",
    "sortable": "boolean - Default true.",
    "width": "string - CSS width of the column (`'8rem'`, `'20%'`)."
   },

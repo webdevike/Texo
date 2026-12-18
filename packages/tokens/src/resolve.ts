@@ -104,7 +104,7 @@ export interface TexoThemeConfig {
     TexoHeading,
     { fontSize: string; lineHeight: string; fontWeight: string }
   >;
-  /** Mantine's `medium` weight (button, tab and field labels): one step under semibold titles, else Mantine's 600. */
+  /** Mantine's `medium` weight (button, tab and field labels, the app name): 510 under semibold titles (Linear's medium on Inter's variable cut), else Mantine's 600. */
   fontWeightMedium: string;
   spacing: Record<TexoSpacingKey, string>;
   radius: Record<TexoSize, string>;
@@ -119,7 +119,8 @@ const FONT_SIZES: Record<
   TexoTokenValues['typeScale'],
   Record<TexoSize, number>
 > = {
-  small: { xs: 0.6875, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 },
+  // Small (Crisp, Compact): 12px labels, 13px UI text, 14px body, Linear's steps.
+  small: { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 },
   default: { xs: 0.75, sm: 0.875, md: 1, lg: 1.125, xl: 1.25 },
   large: { xs: 0.8125, sm: 0.9375, md: 1.0625, lg: 1.25, xl: 1.5 },
 };
@@ -194,8 +195,9 @@ const map = <K extends string, V, R>(
 
 /**
  * Light surfaces: white body, cards and fields on the neutral's lightest steps. Dark: its deepest steps. In both
- * schemes the surface (the canvas behind the page: the app frame's sidebar, board lanes) sits a step below the body,
- * so navigation recedes and the content leads.
+ * schemes the surface (the canvas behind the page: the app frame's sidebar, board lanes) sits a visible step below
+ * the body (light: the neutral's second step, like Linear's grey sidebar beside its white content), so navigation
+ * recedes and the content leads.
  */
 function neutralSurfaces(
   { gray, dark }: { gray: readonly string[]; dark: readonly string[] },
@@ -204,7 +206,7 @@ function neutralSurfaces(
   return {
     light: {
       body: '#ffffff',
-      surface: gray[0],
+      surface: gray[1],
       card: '#ffffff',
       popover: '#ffffff',
       input: '#ffffff',
@@ -468,7 +470,7 @@ export function resolveTokens(tokens: TexoTokens): TexoThemeConfig {
             ? '650'
             : '700',
     })),
-    fontWeightMedium: values.headingWeight === 'semibold' ? '500' : '600',
+    fontWeightMedium: values.headingWeight === 'semibold' ? '510' : '600',
     spacing: map(SPACING[values.density], rem),
     radius: map(radius.scale, rem),
     defaultRadius: radius.default,

@@ -324,7 +324,7 @@ export const TEXO_TOKEN_DOCS: Record<keyof typeof TEXO_TOKEN_VALUES, string> = {
   neutral:
     'Tint of the grays (surfaces, borders, secondary text): gray, cool (blue-gray) or warm (sand-gray).',
   headingWeight:
-    'Weight of titles: semibold (quieter; button and field labels drop to 500 beneath them) or bold.',
+    'Weight of titles: semibold (quieter; button and field labels drop to 510 beneath them) or bold.',
   highlight:
     'How the current nav item shows: neutral (a quiet gray fill, other items in secondary ink), tint (the primary tint) or fill (solid primary).',
 };
