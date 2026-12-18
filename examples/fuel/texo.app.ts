@@ -25,6 +25,9 @@ export default {
       scopeLabel: 'trucks you dispatch',
     },
   },
+  // Demo data, so the assistant's model may read rows as they are. An app with customer data leaves this out
+  // ('redacted', the default) or uses 'aggregates'.
+  assistant: { dataToModel: 'full' },
   suggestions: [
     'Add a chart of savings per supplier to Overview',
     'Show only the last 30 days on Invoices',

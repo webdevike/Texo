@@ -11,11 +11,19 @@ export type FieldConfig = {
   values?: readonly string[];
   /** ref only: the referenced table (rows join by its id) */
   table?: string;
+  /**
+   * Personal data (a person's name, email, phone, address, account number...): Ask AI's model never sees its values
+   * unless the app's `assistant.dataToModel` is `full` (privacy.ts). Not on a `ref` (an id): mark the referenced
+   * table's fields instead.
+   */
+  pii?: boolean;
 };
 export type TableConfig = {
   fields: Readonly<Record<string, FieldConfig>>;
   /** SQL expressions over the table's columns; `{name}` inlines another computed field or a constant. */
   computed?: Readonly<Record<string, string>>;
+  /** Every field and computed field of the table is personal data (`FieldConfig.pii`), e.g. a customers table. */
+  pii?: boolean;
 };
 export type Permission = 'read' | 'write' | 'delete';
 export type DataConfig = {
@@ -57,7 +65,15 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
         errors.push(`${name}.${col}: enum needs values`);
       if (f.type === 'ref' && !(f.table && Object.hasOwn(data.tables, f.table)))
         errors.push(`${name}.${col}: ref needs a known table`);
+      if (f.pii !== undefined && typeof f.pii !== 'boolean')
+        errors.push(`${name}.${col}: pii is true or false`);
+      if (f.pii && f.type === 'ref')
+        errors.push(
+          `${name}.${col}: a ref holds an id, not personal data: mark the fields of ${f.table} pii instead`,
+        );
     }
+    if (table.pii !== undefined && typeof table.pii !== 'boolean')
+      errors.push(`table "${name}": pii is true or false`);
   }
   for (const [id, user] of Object.entries(app.users)) {
     if (!Object.hasOwn(data.roles, user.role))

@@ -45,9 +45,25 @@ export type TexoAppConfig = {
   search?: readonly TexoRecordSearch[];
   /** Ask AI's empty-state suggestions, in the app's own words ("Add a 90+ days column to Customers"). */
   suggestions?: readonly string[];
-  /** Each user's assistant: its name (default "Assistant") and voice, a line on how it talks ("warm and brief"). */
-  assistant?: { name?: string; voice?: string };
+  /**
+   * Each user's assistant: its name (default "Assistant") and voice, a line on how it talks ("warm and brief"), and
+   * `dataToModel`, what its model may see of the rows it reads (`DataToModel`, default `redacted`).
+   */
+  assistant?: { name?: string; voice?: string; dataToModel?: DataToModel };
 };
+
+/**
+ * What Ask AI's model sees of row data (privacy.ts). The user always sees the real rows: tables, numbers and charts are
+ * built from them by the Worker, and placeholders in the model's words are filled in for that user only.
+ * - `aggregates`: field names and types, row ids, counts, and sums and averages of numeric fields that are not `pii`;
+ *   never a row value (a group's value is a placeholder, an enum value or a referenced id). For customer data.
+ * - `redacted` (the default): rows as they are, with every `pii` value (config/tables.yaml) a placeholder like
+ *   `«customers_17.name»`. Stored `pii` text the user types is replaced the same way before the model reads it.
+ * - `full`: everything, as read. Demo data only.
+ */
+export type DataToModel = 'aggregates' | 'redacted' | 'full';
+export const dataToModel = (app: TexoAppConfig): DataToModel =>
+  app.assistant?.dataToModel ?? 'redacted';
 
 /**
  * One kind of record in the ⌘K palette: the viewer's rows of `table` (their scope, like `{mine: true}`), each opening

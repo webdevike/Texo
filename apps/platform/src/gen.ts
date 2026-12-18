@@ -22,6 +22,7 @@ import { resolve } from 'node:path';
 import * as prettier from 'prettier';
 import type { TexoAppConfig } from './app';
 import { validateData, type DataConfig, type FieldConfig } from './data';
+import { piiFields } from './privacy';
 
 const sqlType = {
   text: 'TEXT',
@@ -164,13 +165,22 @@ function apiSource(data: DataConfig) {
     "export type { AssistantAction, AssistantChange, AssistantData, AssistantMessage, AssistantProps, AssistantQuestion, AssistantReply, AssistantStep, ChangeState } from '@texo/platform/assistant'",
     "export { href, Link, useNavigate, useParams, usePageTitle, useSearchParam, type LinkProps, type PathParams } from '@texo/platform/client'",
     '',
-    ...tables.map(
-      ([name, t]) =>
-        `export type ${rowType(name)} = {id: number, ${[
-          ...Object.entries(t.fields).map(([col, f]) => `${col}: ${tsType(f)}`),
-          ...Object.keys(t.computed ?? {}).map((col) => `${col}: number`),
-        ].join(', ')}}`,
-    ),
+    ...tables.map(([name, t]) => {
+      // Personal fields (`pii`) say so where a page reads them.
+      const pii = piiFields(data, name);
+      const doc = (col: string) =>
+        pii.has(col)
+          ? "/** pii: hidden from Ask AI's model unless dataToModel is 'full' */ "
+          : '';
+      return `export type ${rowType(name)} = {id: number, ${[
+        ...Object.entries(t.fields).map(
+          ([col, f]) => `${doc(col)}${col}: ${tsType(f)}`,
+        ),
+        ...Object.keys(t.computed ?? {}).map(
+          (col) => `${doc(col)}${col}: number`,
+        ),
+      ].join(', ')}}`;
+    }),
     `export type Rows = {${tables.map(([name]) => `${name}: ${rowType(name)}`).join(', ')}}`,
     'export type Table = keyof Rows',
     ...Object.entries(data.constants ?? {}).map(

@@ -111,6 +111,8 @@ export default {
 
 const TABLES = `# The app's data model. Change it, then run \`npm run gen\` (texo gen): it adds a migration to migrations/ and
 # regenerates config/tables.gen.ts (the API reads it) and api.gen.ts (the typed client pages import as ${API}).
+# \`pii: true\` marks personal data (a person's name, email, phone, address; or \`pii: true\` on a whole table): Ask AI's
+# model never sees those values, only placeholders the user sees filled in (texo.app.ts \`assistant.dataToModel\`).
 page_limit: 500 # hard cap on rows per page
 rate_limit_per_minute: 600 # per client IP
 
@@ -122,7 +124,7 @@ tables:
   projects:
     fields:
       name: { type: text, required: true }
-      owner: { type: text, required: true }
+      owner: { type: text, required: true, pii: true }
       status: { type: enum, values: [active, paused, done], required: true }
       budget: { type: number, min: 0 }
   tasks:

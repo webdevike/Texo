@@ -167,6 +167,45 @@ test('a change that would lose or rewrite rows is refused and writes nothing', a
   expect(readFileSync('config/tables.migrated.json', 'utf8')).toBe(migrated);
 });
 
+test('pii marks carry into the config and row types, without a migration', async () => {
+  const before = migrations();
+  yaml(
+    v2
+      .replace('fee: 2', 'fee: 3')
+      .replace(
+        'balance: { type: number, required: true }',
+        'balance: { type: number, required: true, pii: true }',
+      )
+      .replace('  offices:\n', '  offices:\n    pii: true\n'),
+  );
+  expect((await generate(app)).migration).toBeNull();
+  expect(migrations()).toEqual(before);
+  // The file gen just wrote, in this test's temp dir.
+  const { config } = await import(join(dir, 'config/tables.gen.ts'));
+  expect(config.tables.accounts.fields.balance.pii).toBe(true);
+  expect(config.tables.offices.pii).toBe(true);
+  const api = readFileSync('api.gen.ts', 'utf8');
+  const doc =
+    "/** pii: hidden from Ask AI's model unless dataToModel is 'full' */";
+  expect(api).toContain(`${doc} balance: number`);
+  // A computed field over a personal one is personal too; a whole table's fields are.
+  expect(api).toContain(`${doc} due: number`);
+  expect(api).toContain(`${doc} city: string | null`);
+  expect(api).toContain(', name: string,');
+});
+
+test('a pii mark on a reference is refused', async () => {
+  yaml(
+    v2.replace(
+      '      city: { type: text }',
+      '      city: { type: text }\n      account_id: { type: ref, table: accounts, pii: true }',
+    ),
+  );
+  await expect(generate(app)).rejects.toThrow(
+    'offices.account_id: a ref holds an id, not personal data',
+  );
+});
+
 test('an app table cannot take a platform table name', async () => {
   yaml(tables(v1, `  changes:\n    fields:\n      note: { type: text }`));
   await expect(generate(app)).rejects.toThrow("the platform's own table");
