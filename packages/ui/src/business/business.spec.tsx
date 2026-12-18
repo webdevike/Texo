@@ -65,7 +65,7 @@ describe('TexoTableView', () => {
     expect(within(bodyRows()[0]).getByText('$230.00')).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Search'), {
-      target: { value: 'quick' },
+      target: { value: 'acme' },
     });
     expect(screen.getByText('8 invoices')).toBeTruthy();
     expect(
