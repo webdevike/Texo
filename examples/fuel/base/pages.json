@@ -1,0 +1,5 @@
+[
+  { "path": "/overview", "file": "Overview", "title": "Overview" },
+  { "path": "/invoices", "file": "Invoices", "title": "Invoices" },
+  { "path": "/trucks", "file": "Trucks", "title": "Trucks" }
+]

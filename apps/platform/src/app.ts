@@ -30,8 +30,6 @@ export type TexoAppConfig = {
   workersSubdomain: string
   /** Path prefix of the app's secret files (`<secrets><key>`); a leading `~` is the home directory. */
   secrets: string
-  /** The app's pages, in tab order. Each is `<Name>.tsx` in base/ and may be overridden in users/<id>/. */
-  pages: readonly string[]
   /** The import name layer pages use for the generated data client (`api.gen.ts`). */
   apiModule: string
   /** Demo identities (no real auth: the sign-in picker sends X-User). */

@@ -2,12 +2,13 @@
 // a per-isolate rate limit and viewer scopes. Same routes for every table:
 //   GET    /api/t/<table>?page=1&limit=100&from=&to=&mine=1&<field>=<value>   list (reads <table>_view, computed fields included)
 //   GET    /api/t/<table>/sum?by=<field>&from=&to=&mine=1&<field>=<value>     group-by totals of numeric + computed fields
-//   GET    /api/t/<table>/<id>                                                one row
+//   GET    /api/t/<table>/<id>                                                one row, in the viewer's scope (else 404)
 //   POST   /api/t/<table>            write                                    create
 //   PATCH  /api/t/<table>/<id>       write                                    update
 //   DELETE /api/t/<table>/<id>       delete                                   delete
 // `mine=1` limits the rows to the requesting user's scope (app config `users.<id>.scope`), on the table itself and
 // through its `ref` fields: with Sam's scope {trucks: {dispatcher: 'Sam'}}, invoices?mine=1 returns his trucks' invoices.
+// A read by id always applies the scope: ids come from URLs (detail pages), which anyone can type.
 import type { D1Database } from '@cloudflare/workers-types'
 import { z } from 'zod'
 import { isUser, type TexoAppConfig, type TexoScope } from './app'
@@ -107,7 +108,9 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
           return Response.json(rows.results)
         }
         if (id) {
-          const row = await db.prepare(`SELECT * FROM ${view} WHERE id=?`).bind(Number(id)).first()
+          if (!/^[1-9]\d*$/.test(id)) return fail('Not found', 404)
+          const w = where(data, table, new URLSearchParams({ mine: '1', id }), user.scope)
+          const row = await db.prepare(`SELECT * FROM ${view}${w.sql}`).bind(...w.binds).first()
           return row ? Response.json(row) : fail('Not found', 404)
         }
         const limit = Math.min(data.page_limit, Math.max(1, Number(url.searchParams.get('limit') ?? data.page_limit) || data.page_limit))

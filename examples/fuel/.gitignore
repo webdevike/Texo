@@ -6,3 +6,4 @@ proof/
 *.log
 dist/
 builds/
+.test-*/

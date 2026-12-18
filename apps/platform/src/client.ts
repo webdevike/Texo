@@ -3,6 +3,7 @@
 // Reads are cached per URL for the page's lifetime, so flipping Current | New re-renders instantly.
 import { useEffect, useState } from 'react'
 import type { TexoUser } from './app'
+export { href, Link, useNavigate, useParams, type LinkProps, type NavigateOptions, type PathParams } from './router'
 
 /**
  * Filters: `mine: true` = only the signed-in user's rows (their scope, e.g. a dispatcher's trucks and those trucks'
@@ -66,6 +67,20 @@ export function createClient<Rows extends Record<string, object>>(users: Record<
       return all
     })
   }
+  /**
+   * One row by id, in the viewer's scope: null when there is no such row or it is outside the viewer's scope (the API
+   * answers 404 for both). `id` may come straight from a route param.
+   */
+  function fetchRow<T extends Table>(table: T, id: string | number): Promise<Rows[T] | null> {
+    if (!/^[1-9]\d*$/.test(String(id))) return Promise.resolve(null)
+    const path = `/api/t/${table}/${id}`
+    return cached(path, async () => {
+      const res = await fetch(path, { headers: { 'X-User': session } })
+      if (res.status === 404) return null
+      if (!res.ok) throw Error((await res.json().catch(() => ({ error: res.statusText }))).error)
+      return res.json()
+    })
+  }
   /** Totals grouped by `by`: count plus SUM of every numeric and computed field. */
   function fetchSum(table: Table, by: string, query?: Query): Promise<Sum[]> {
     const path = `/api/t/${table}/sum?${queryString({ ...query, by })}`
@@ -73,6 +88,7 @@ export function createClient<Rows extends Record<string, object>>(users: Record<
   }
   return {
     fetchRows,
+    fetchRow,
     fetchSum,
     /** The signed-in user: `{id, name, title, role, scopeLabel}`. */
     useMe(): Me {
@@ -82,6 +98,10 @@ export function createClient<Rows extends Record<string, object>>(users: Record<
     /** `const {data: invoices = [], loading} = useRows('invoices', {mine: true, from: '2026-12-01'})` */
     useRows<T extends Table>(table: T, query?: Query) {
       return useLoad(() => fetchRows(table, query), table + '?' + queryString(query))
+    },
+    /** `const {data: truck, loading} = useRow('trucks', id)`: `data` is null when the row is missing or outside the viewer's scope. */
+    useRow<T extends Table>(table: T, id: string | number) {
+      return useLoad(() => fetchRow(table, id), table + '/' + id)
     },
     /** `const {data: bySupplier = []} = useSum('invoices', 'supplier', {mine: true})` */
     useSum(table: Table, by: string, query?: Query) {

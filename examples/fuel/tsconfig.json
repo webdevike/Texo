@@ -5,5 +5,5 @@
     "module": "preserve",
     "paths": { "@fuel/api": ["./api.gen.ts"] }
   },
-  "exclude": ["node_modules", "dist", "builds", "proof", "tests/fixtures"]
+  "exclude": ["node_modules", "dist", "builds", "proof", "tests/fixtures", ".test-*"]
 }

@@ -1,5 +1,6 @@
 // Platform shell: user picker, the Ask AI panel (assistant.tsx), Current | New/Old toggle, History and Promote. The
 // user's layer (/u/<id>.js) is loaded as a separate module so prod, preview and kept builds can be swapped in place.
+// The shell owns the URL (History API): the layer on screen routes it to its pages, so Current | New keeps the page.
 import '@mantine/core/styles.css'
 import '@mantine/charts/styles.css'
 import '@mantine/dates/styles.css'
@@ -22,13 +23,16 @@ import { isUser, origin } from '../app'
 import type { AssistantProps, ChangeState } from '../assistant'
 import { AssistantChat, AssistantFrame, narrowQuery, useConversation, usePanelWidth, type ChatLayer } from './assistant'
 import classes from './assistant.module.css'
+import type { Overrides } from '../build'
+import type { Page } from '../pages'
+import type { Router } from '../router'
 import type { Ctx } from './layer'
 
 /** `url`: where the watcher deployed the preview (the preview stage). */
 type Job = {id:string, state:ChangeState, prompt:string, error:string|null, user:string, url:string|null}
 type Version = {n:number, layer:string, build:string, at:string, prompt:string, who:string}
 /** A layer module; `styles` is its build's stylesheet. */
-type Layer = ChatLayer & {mount(el:HTMLElement, ctx:Ctx):()=>void, styles?:string}
+type Layer = ChatLayer & {mount(el:HTMLElement, ctx:Ctx):()=>void, styles?:string, pages?:Omit<Page,'file'>[]}
 type Compare = {label:'New'|'Old', url:string, version?:Version}
 
 type UserId = string
@@ -39,6 +43,21 @@ const finished = ['live','failed','discarded']
 const status:Record<string,string> = {
   queued:'Waiting for the watcher…', editing:'Claude is making the change and building it…', preview:'New version ready. Flip Current | New below.',
   approved:'Publishing…', publishing:'Publishing…', live:'Published.', failed:'Change failed', discarded:'Discarded.'
+}
+/** The page URL every layer routes on; pages navigate to same-origin paths only. */
+const routeListeners = new Set<()=>void>()
+const routeChanged = ()=>routeListeners.forEach(l=>l())
+addEventListener('popstate',routeChanged)
+const router:Router={
+  path:()=>location.pathname,
+  subscribe(listener){ routeListeners.add(listener); return ()=>{ routeListeners.delete(listener) } },
+  navigate(to,options){
+    if(!to.startsWith('/') || to.startsWith('//')) throw Error(`Navigate to a path like /orders/3, not ${JSON.stringify(to)}`)
+    if(to===location.pathname+location.search) return
+    history[options?.replace ? 'replaceState' : 'pushState'](null,'',to)
+    if(!options?.replace) scrollTo(0,0)
+    routeChanged()
+  }
 }
 const loaded = new Map<string,Promise<Layer>>()
 function load(url:string){
@@ -124,7 +143,7 @@ function Login({onPick}:{onPick(u:UserId):void}){
 function Shell({user,signOut}:{user:UserId,signOut():void}){
   const me=users[user]!
   const key='change:'+user
-  const [tab,setTab]=useState('Overview')
+  const [titles,setTitles]=useState<string[]>([])
   const [current,setCurrent]=useState(`/u/${user}.js`)
   const [compare,setCompare]=useState<Compare|null>(null)
   const [showOther,setShowOther]=useState(false)
@@ -140,9 +159,10 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
   const toggle=useRef<HTMLButtonElement>(null)
   const [historyOpen,setHistoryOpen]=useState(false)
   const [versions,setVersions]=useState<Version[]|null>(null)
-  const [layers,setLayers]=useState<Record<string,string[]>>({})
+  const [layers,setLayers]=useState<Overrides>({})
 
   useEffect(()=>{ fetch('/layers.json').then(r=>r.json()).then(l=>setLayers(l.overrides),()=>{}) },[current])
+  useEffect(()=>{ load(current).then(mod=>setTitles((mod.pages ?? []).filter(p=>p.nav).map(p=>p.title)),()=>{}) },[current])
   useEffect(()=>{
     if(!jobId || preview) return
     let stop=false, timer=0
@@ -197,7 +217,7 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
   const chat:AssistantProps={
     messages:conversation.messages,
     job:active && {id:active.id, state:active.state, error:active.error},
-    suggestions:[`Add a chart to ${app.pages[0]}`, `Add a search box to ${app.pages[1] ?? app.pages[0]}`, 'Make this assistant compact'],
+    suggestions:[`Add a chart to ${titles[0] ?? 'the first page'}`, `Add a detail page for each row of ${titles[1] ?? titles[0] ?? 'a list'}`, 'Make this assistant compact'],
     send(text){
       const prompt=text.trim()
       if(!prompt || jobId || busy) return
@@ -221,8 +241,8 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
             <Menu.Target><Button variant="default" size="xs" leftSection={<IconUsersGroup size={16}/>} disabled={!!jobId}>Team default</Button></Menu.Target>
             <Menu.Dropdown>
               <Menu.Label>Make a page everyone's default (each sees their own data)</Menu.Label>
-              {promotable.length ? promotable.map(({u,page})=><Menu.Item key={u+page} onClick={()=>act('promote',{from:u,page})}>
-                Make {users[u]?.name}'s {page} the team default</Menu.Item>) : <Menu.Item disabled>No personal pages yet</Menu.Item>}
+              {promotable.length ? promotable.map(({u,page})=><Menu.Item key={u+page.file} onClick={()=>act('promote',{from:u,page:page.file})}>
+                Make {users[u]?.name}'s {page.title} the team default</Menu.Item>) : <Menu.Item disabled>No personal pages yet</Menu.Item>}
             </Menu.Dropdown>
           </Menu>}
           {!preview && <Button variant="default" size="xs" leftSection={<IconHistory size={16}/>} onClick={()=>setHistoryOpen(true)}>History</Button>}
@@ -234,7 +254,7 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
       </Group>
     </Container>
     {message && <Container size="lg" pt="xs"><Text role="status" size="sm" c={job?.state==='failed'||note?'red':'dimmed'}>{message}</Text></Container>}
-    <LayerPage url={shown} hold={!!compare} ctx={{user,tab,onTab:setTab}}/>
+    <LayerPage url={shown} hold={!!compare} ctx={{user,router,tab:'',onTab(){}}}/>
     <Container pb={120}/>
    </div>
     {!preview && <AssistantFrame opened={assistantOpen} narrow={narrow} width={panelWidth} onWidth={setPanelWidth} onClose={closeAssistant}>

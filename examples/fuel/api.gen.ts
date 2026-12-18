@@ -3,6 +3,7 @@ import { createClient } from '@texo/platform/client'
 import app from './texo.app'
 export type { Me, Query, Sum } from '@texo/platform/client'
 export type { AssistantChange, AssistantMessage, AssistantProps, AssistantStep, ChangeState } from '@texo/platform/assistant'
+export { href, Link, useNavigate, useParams, type LinkProps, type PathParams } from '@texo/platform/client'
 
 export type Truck = {id: number, name: string, fleet: string, fuel_type: "diesel" | "gasoline", tank_gal: number, dispatcher: string | null}
 export type Invoice = {id: number, truck_id: number, date: string, gallons: number, price_paid: number, supplier: string, region: string, wholesale: number, savings: number}
@@ -11,4 +12,4 @@ export type Rows = {trucks: Truck, invoices: Invoice, wholesale: Wholesale}
 export type Table = keyof Rows
 export const fairMargin = 0.35
 
-export const { useMe, useRows, useSum, fetchRows, fetchSum, createRow, updateRow, deleteRow } = createClient<Rows>(app.users, 100)
+export const { useMe, useRows, useRow, useSum, fetchRows, fetchRow, fetchSum, createRow, updateRow, deleteRow } = createClient<Rows>(app.users, 100)

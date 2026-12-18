@@ -30,7 +30,7 @@ export default function Overview(){
       <BaseTable striped>
         <BaseTable.Thead><BaseTable.Tr><BaseTable.Th>Supplier</BaseTable.Th><BaseTable.Th ta="right">Invoices</BaseTable.Th><BaseTable.Th ta="right">Per gallon</BaseTable.Th><BaseTable.Th ta="right">Overpaid</BaseTable.Th></BaseTable.Tr></BaseTable.Thead>
         <BaseTable.Tbody>{worst.map((s,i)=><BaseTable.Tr key={s.key}>
-          <BaseTable.Td>{s.key} {i===0 && <BaseBadge color="red" size="sm" ml={4}>worst</BaseBadge>}</BaseTable.Td>
+          <BaseTable.Td>{s.key} {i===0 && <BaseBadge color="red" size="sm" ml="2xs">worst</BaseBadge>}</BaseTable.Td>
           <BaseTable.Td ta="right">{s.count}</BaseTable.Td>
           <BaseTable.Td ta="right">${(s.savings/s.gallons).toFixed(2)}</BaseTable.Td>
           <BaseTable.Td ta="right">{usd(s.savings)}</BaseTable.Td>

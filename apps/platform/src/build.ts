@@ -1,7 +1,9 @@
 // `texo build`, run with cwd = the app: Vite build of the platform shell plus one entry per user,
-// /u/<id>.js = base/ pages (and the Assistant chat page) overlaid with users/<id>/ pages and theme tokens. The shell
-// bundles base/Assistant.tsx as the fallback chat. Layer modules (base/, users/) may import only the allowlist and
-// pass the guard and an AST scan of the compiled code, or the build fails.
+// /u/<id>.js = the routes of the user's pages (base/pages.json merged with users/<id>/pages.json, each page from
+// users/<id>/ when present, else base/), the Assistant chat page and the merged theme tokens. The shell bundles
+// base/Assistant.tsx as the fallback chat. Layer modules (base/, users/) may only be the pages a pages.json names, the
+// chat page and theme.json; they import only the allowlist and pass the guard and an AST scan of the compiled code,
+// and a page on a route with parameters reads only in the viewer's scope, or the build fails.
 // Every build is kept in builds/<id>/ (local, content-addressed) and shipped under dist/v/<id>/ for History.
 import { build, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -13,6 +15,10 @@ import { fileURLToPath } from 'node:url'
 import type { TexoAppConfig } from './app'
 import { assistantPage } from './assistant'
 import { createGuard, type Guard } from './guard'
+import { hasParams } from './pages'
+
+/** `dist/layers.json` `overrides`: per user, the pages in their own layer. */
+export type Overrides = Record<string, { file: string, title: string }[]>
 
 const shellDir = fileURLToPath(new URL('./shell', import.meta.url))
 const runtime = ['react/jsx-runtime', 'react/jsx-dev-runtime'] // injected by the JSX transform
@@ -53,18 +59,22 @@ export function scan(code: string, file: string) {
 }
 const strip = (id: string) => id.split('?')[0]!
 
-/** One virtual entry per user: the user's page if present, else base/; themes merge base then user. */
-function entrySource(app: TexoAppConfig, guard: Guard, user: string) {
-  const pick = (file: string) => existsSync(`${guard.layerDir(user)}/${file}`) ? resolve(guard.layerDir(user), file) : resolve('base', file)
+/** The module a layer uses for `file`: the user's own if present, else base/. */
+const pick = (guard: Guard, layer: string, file: string) =>
+  existsSync(`${guard.layerDir(layer)}/${file}.tsx`) ? resolve(guard.layerDir(layer), file + '.tsx') : resolve('base', file + '.tsx')
+
+/** One virtual entry per user: the user's routes and chat page; themes merge base then user. */
+function entrySource(guard: Guard, user: string) {
+  const pages = guard.pages(user)
   const themes = ['base/theme.json', `${guard.layerDir(user)}/theme.json`].filter(existsSync).map(f => resolve(f))
-  const ids = app.pages.map((_, i) => 'page' + i)
   const themeList = `[${themes.map((_, i) => 'theme' + i).join(', ')}]`
   return [
     `import { mountAssistant, mountLayer } from ${JSON.stringify(resolve(shellDir, 'layer.tsx'))}`,
-    ...app.pages.map((p, i) => `import ${ids[i]} from ${JSON.stringify(pick(p + '.tsx'))}`),
-    `import Assistant from ${JSON.stringify(pick(assistantPage + '.tsx'))}`,
+    ...pages.map((p, i) => `import page${i} from ${JSON.stringify(pick(guard, user, p.file))}`),
+    `import Assistant from ${JSON.stringify(pick(guard, user, assistantPage))}`,
     ...themes.map((t, i) => `import theme${i} from ${JSON.stringify(t)}`),
-    `export const mount = (el, ctx) => mountLayer(el, ctx, {${app.pages.map((p, i) => `${JSON.stringify(p)}: ${ids[i]}`).join(', ')}}, ${themeList})`,
+    `export const pages = ${JSON.stringify(pages.map(({ path, title, nav }) => ({ path, title, nav })))}`,
+    `export const mount = (el, ctx) => mountLayer(el, ctx, [${pages.map((_, i) => `{ ...pages[${i}], Page: page${i} }`).join(', ')}], ${themeList})`,
     `export const assistant = (el, ctx) => mountAssistant(el, ctx, Assistant, ${themeList})`,
     `const stylesheet = ${JSON.stringify(stylesheetMark)}`,
     'export const styles = new URL(stylesheet, import.meta.url).href'
@@ -76,7 +86,15 @@ const stylesheetMark = '__TEXO_STYLESHEET__'
 function layerGuard(app: TexoAppConfig, guard: Guard): Plugin {
   const layerRoots = [resolve('base') + '/', resolve('users') + '/']
   const inLayer = (file: string) => layerRoots.some(r => file.startsWith(r))
-  const pageFile = new RegExp(`/(${[...app.pages, assistantPage].join('|')})\\.tsx$`)
+  // The modules a layer may have: each layer's pages and chat page; `scoped`: pages served on a route with parameters.
+  const modules = new Set<string>(), scoped = new Set<string>()
+  for (const layer of ['base', ...Object.keys(app.users)]) {
+    modules.add(pick(guard, layer, assistantPage))
+    for (const p of guard.pages(layer)) {
+      modules.add(pick(guard, layer, p.file))
+      if (hasParams(p.path)) scoped.add(pick(guard, layer, p.file))
+    }
+  }
   return {
     name: 'texo-layer-guard',
     resolveId: {
@@ -90,15 +108,17 @@ function layerGuard(app: TexoAppConfig, guard: Guard): Plugin {
         return null
       }
     },
-    load(id) { return id.startsWith('\0layer:') ? entrySource(app, guard, id.slice(7)) : null },
+    load(id) { return id.startsWith('\0layer:') ? entrySource(guard, id.slice(7)) : null },
     transformIndexHtml(html) { return html.replace('<title>Texo</title>', `<title>${app.title.replace(/[<&]/g, '')}</title>`) },
     transform: {
       order: 'post', handler(code, id) {
         const file = strip(id)
         if (!inLayer(file)) return null
         if (file.endsWith('.json')) { guard.checkTheme(file.slice(process.cwd().length + 1), readFileSync(file, 'utf8')); return null }
-        if (!pageFile.test(file)) fail(file, 'only page .tsx files and theme.json can be modules')
-        guard.checkSource(file, readFileSync(file, 'utf8'))
+        if (!modules.has(file)) fail(file, 'only the pages a pages.json names, Assistant.tsx and theme.json can be modules')
+        const source = readFileSync(file, 'utf8')
+        guard.checkSource(file, source)
+        if (scoped.has(file)) for (const problem of guard.checkScoped(source)) fail(file, problem)
         scan(code, file)
         return null
       }
@@ -136,7 +156,9 @@ export async function buildLayers(app: TexoAppConfig) {
     cpSync('dist/assets', keep + '/assets', { recursive: true })
   }
   for (const kept of readdirSync('builds')) cpSync('builds/' + kept, 'dist/v/' + kept, { recursive: true })
-  const overrides = Object.fromEntries(Object.keys(app.users).map(u => [u, app.pages.filter(p => existsSync(`${guard.layerDir(u)}/${p}.tsx`))]))
+  // Each user's own pages (the ones Promote can make the team default).
+  const overrides: Overrides = Object.fromEntries(Object.keys(app.users).map(u => [u,
+    guard.pages(u).filter(p => existsSync(`${guard.layerDir(u)}/${p.file}.tsx`)).map(({ file, title }) => ({ file, title }))]))
   writeFileSync('dist/layers.json', JSON.stringify({ build: id, overrides }))
   return id
 }
