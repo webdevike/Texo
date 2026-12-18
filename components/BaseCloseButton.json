@@ -27,7 +27,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseGroup justify=\"space-between\" wrap=\"nowrap\">",
-    "      <BaseText size=\"sm\">Filter: supplier is QuickFill</BaseText>",
+    "      <BaseText size=\"sm\">Filter: supplier is Acme Supply</BaseText>",
     "      <BaseCloseButton size=\"sm\" aria-label=\"Remove supplier filter\" />",
     "    </BaseGroup>",
     "  );",

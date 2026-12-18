@@ -1,0 +1,60 @@
+._root_wxrsx_1 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+._paragraph_wxrsx_7 {
+  margin: 0;
+}
+
+._list_wxrsx_11 {
+  line-height: inherit;
+}
+
+._item_wxrsx_15
+  > .mantine-List-itemWrapper
+  > .mantine-List-itemLabel
+  > *
+  + * {
+  margin-top: var(--mantine-spacing-2xs);
+}
+
+._taskLabel_wxrsx_23 {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+._quote_wxrsx_28 {
+  font-size: inherit;
+}
+
+._inlineCode_wxrsx_32 {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+._codeBlock_wxrsx_37 {
+  min-width: 0;
+  max-width: 100%;
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  background: var(--mantine-color-body);
+}
+
+._codeHeader_wxrsx_46 {
+  border-bottom: var(--texo-border-width) solid
+    var(--mantine-color-default-border);
+}
+
+._code_wxrsx_37,
+._highlight_wxrsx_52 {
+  margin: 0;
+  border-radius: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+/*$vite$:1*/

@@ -73,8 +73,18 @@ function measure(opts) {
   const r1 = (n) => Math.round(n * 10) / 10;
   const sx = window.scrollX;
   const sy = window.scrollY;
-  const pageBox = (e) => ({ x: r1(e.l + sx), y: r1(e.t + sy), width: r1(e.r - e.l), height: r1(e.b - e.t) });
-  const edges = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+  const pageBox = (e) => ({
+    x: r1(e.l + sx),
+    y: r1(e.t + sy),
+    width: r1(e.r - e.l),
+    height: r1(e.b - e.t)
+  });
+  const edges = (r) => ({
+    l: r.left,
+    t: r.top,
+    r: r.right,
+    b: r.bottom
+  });
   const INF = { l: -1e7, t: -1e7, r: 1e7, b: 1e7 };
   const stableClass = (c) => c.length <= 40 && /^[A-Za-z][\w-]*$/.test(c) && !/^m_[0-9a-f]+$|^(css|sc|emotion|jsx)-|\d{3,}/.test(c);
   const stableId = (id) => /^[A-Za-z][\w-]*$/.test(id) && !/^(mantine|radix|headlessui|react-aria|rc)[-_]|\d{3,}/.test(id);
@@ -112,7 +122,14 @@ function measure(opts) {
   };
   const report = (check, severity, el, detail, box) => {
     const text = snippet(el);
-    issues.push({ check, severity, selector: selector(el), ...text ? { text } : {}, detail, box: pageBox(box ?? edges(rect(el))) });
+    issues.push({
+      check,
+      severity,
+      selector: selector(el),
+      ...text ? { text } : {},
+      detail,
+      box: pageBox(box ?? edges(rect(el)))
+    });
   };
   const childClip = memo((p) => {
     if (p === de || p === body)
@@ -123,12 +140,22 @@ function measure(opts) {
       const r = rect(p);
       const x = s.overflowX !== "visible";
       const y = s.overflowY !== "visible";
-      c = { l: x ? Math.max(c.l, r.left) : c.l, r: x ? Math.min(c.r, r.right) : c.r, t: y ? Math.max(c.t, r.top) : c.t, b: y ? Math.min(c.b, r.bottom) : c.b };
+      c = {
+        l: x ? Math.max(c.l, r.left) : c.l,
+        r: x ? Math.min(c.r, r.right) : c.r,
+        t: y ? Math.max(c.t, r.top) : c.t,
+        b: y ? Math.min(c.b, r.bottom) : c.b
+      };
     }
     return c;
   });
   const clipFor = (el) => cs(el).position === "fixed" || !el.parentElement ? INF : childClip(el.parentElement);
-  const intersect = (a, b) => ({ l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) });
+  const intersect = (a, b) => ({
+    l: Math.max(a.l, b.l),
+    t: Math.max(a.t, b.t),
+    r: Math.min(a.r, b.r),
+    b: Math.min(a.b, b.b)
+  });
   const faded = memo((el) => +cs(el).opacity < 0.05 || !!el.parentElement && faded(el.parentElement));
   const srOnly = (s) => /rect\(0(px)?,? 0|rect\(1px,? 1px|inset\(50%/.test(`${s.clip} ${s.clipPath}`);
   const shown = memo((el) => {
@@ -199,12 +226,22 @@ function measure(opts) {
     let m = /^rgba?\(([^)]*)\)$/i.exec(str);
     if (m) {
       const p = m[1].split(/[\s,/]+/).filter(Boolean);
-      return { r: channel(p[0], 255), g: channel(p[1], 255), b: channel(p[2], 255), a: alpha(p[3]) };
+      return {
+        r: channel(p[0], 255),
+        g: channel(p[1], 255),
+        b: channel(p[2], 255),
+        a: alpha(p[3])
+      };
     }
     m = /^color\(srgb\s+([^)]*)\)$/i.exec(str);
     if (m) {
       const p = m[1].split(/[\s/]+/).filter(Boolean);
-      return { r: channel(p[0], 1) * 255, g: channel(p[1], 1) * 255, b: channel(p[2], 1) * 255, a: alpha(p[3]) };
+      return {
+        r: channel(p[0], 1) * 255,
+        g: channel(p[1], 1) * 255,
+        b: channel(p[2], 1) * 255,
+        a: alpha(p[3])
+      };
     }
     return viaCanvas(str);
   };
@@ -310,7 +347,12 @@ function measure(opts) {
       }
       const r = rect(el);
       const bw = (k) => /none|hidden/.test(s.getPropertyValue(`border-${k}-style`)) ? 0 : parseFloat(s.getPropertyValue(`border-${k}-width`)) || 0;
-      const inner = { l: r.left + bw("left"), r: r.right - bw("right"), t: r.top + bw("top"), b: r.bottom - bw("bottom") };
+      const inner = {
+        l: r.left + bw("left"),
+        r: r.right - bw("right"),
+        t: r.top + bw("top"),
+        b: r.bottom - bw("bottom")
+      };
       let x = 0;
       let y = 0;
       let fs = 0;
@@ -560,7 +602,14 @@ function measure(opts) {
 }
 
 // packages/quality/src/types.ts
-var CHECKS = ["overlap", "clipped-text", "contrast", "spacing", "tiny-target", "horizontal-overflow"];
+var CHECKS = [
+  "overlap",
+  "clipped-text",
+  "contrast",
+  "spacing",
+  "tiny-target",
+  "horizontal-overflow"
+];
 
 // packages/quality/src/check.ts
 var SEVERITY_ORDER = { error: 0, warning: 1 };
@@ -575,7 +624,11 @@ async function checkPage(page, options = {}) {
   });
   issues.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || CHECKS.indexOf(a.check) - CHECKS.indexOf(b.check) || a.box.y - b.box.y || a.box.x - b.box.x);
   const error = issues.filter((i) => i.severity === "error").length;
-  return { url: page.url(), issues, counts: { error, warning: issues.length - error } };
+  return {
+    url: page.url(),
+    issues,
+    counts: { error, warning: issues.length - error }
+  };
 }
 function normalizeUrl(input) {
   if (input.startsWith("data:")) {
@@ -593,7 +646,12 @@ function normalizeUrl(input) {
   return input;
 }
 async function checkUrl(url, options = {}) {
-  const { viewport = { width: 1280, height: 800 }, waitFor, browser: shared, ...checkOptions } = options;
+  const {
+    viewport = { width: 1280, height: 800 },
+    waitFor,
+    browser: shared,
+    ...checkOptions
+  } = options;
   const browser = shared ?? await chromium.launch();
   const context = await browser.newContext({ viewport });
   try {
@@ -619,9 +677,18 @@ function formatReport(report) {
   const head = `${report.url.length > 100 ? `${report.url.slice(0, 97)}...` : report.url}  ${plural(report.counts.error, "error")}, ${plural(report.counts.warning, "warning")}`;
   if (!report.issues.length)
     return head;
-  const rows = report.issues.map((i) => [i.severity, i.check, clip(i.selector, 48), i.text ? `"${clip(i.text, 24)}"` : "", i.detail]);
+  const rows = report.issues.map((i) => [
+    i.severity,
+    i.check,
+    clip(i.selector, 48),
+    i.text ? `"${clip(i.text, 24)}"` : "",
+    i.detail
+  ]);
   const widths = [0, 1, 2, 3].map((c) => Math.max(...rows.map((r) => r[c].length)));
-  return [head, ...rows.map((r) => `  ${r.map((cell, c) => c < 4 ? cell.padEnd(widths[c]) : cell).join("  ")}`)].join(`
+  return [
+    head,
+    ...rows.map((r) => `  ${r.map((cell, c) => c < 4 ? cell.padEnd(widths[c]) : cell).join("  ")}`)
+  ].join(`
 `);
 }
 // packages/quality/src/cli.mts

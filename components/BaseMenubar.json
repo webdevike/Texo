@@ -38,7 +38,7 @@
     "      <BaseMenubar.Menu>",
     "        <BaseMenubar.Target>View</BaseMenubar.Target>",
     "        <BaseMenubar.Dropdown>",
-    "          <BaseMenu.Item>Show overpaid only</BaseMenu.Item>",
+    "          <BaseMenu.Item>Show overcharged only</BaseMenu.Item>",
     "          <BaseMenu.Item>Group by supplier</BaseMenu.Item>",
     "        </BaseMenubar.Dropdown>",
     "      </BaseMenubar.Menu>",

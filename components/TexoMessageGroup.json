@@ -1,0 +1,34 @@
+{
+ "name": "TexoMessageGroup",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "Consecutive turns from one sender, set closer together than separate turns.",
+ "props": {
+  "children": "ReactNode (required) - Consecutive `TexoMessage`s from one sender."
+ },
+ "do": [
+  "Group messages the same person sent in a row; put a `footer` status on the last one."
+ ],
+ "examples": [
+  {
+   "title": "'Two in a row'",
+   "code": [
+    "import { TexoMessage, TexoMessageGroup } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoMessageGroup>",
+    "      <TexoMessage from=\"user\" text=\"Check ACC-03 for Dec 11.\" />",
+    "      <TexoMessage",
+    "        from=\"user\"",
+    "        text=\"And the purchase order it used with Acme Supply.\"",
+    "        footer=\"Delivered\"",
+    "      />",
+    "    </TexoMessageGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

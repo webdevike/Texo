@@ -18,7 +18,9 @@
     "  const wide = useBaseMediaQuery('(min-width: 48em)');",
     "  return (",
     "    <BaseText size=\"sm\">",
-    "      {wide ? 'Wide screen: filters show in a sidebar.' : 'Narrow screen: filters open in a drawer.'}",
+    "      {wide",
+    "        ? 'Wide screen: filters show in a sidebar.'",
+    "        : 'Narrow screen: filters open in a drawer.'}",
     "    </BaseText>",
     "  );",
     "}"

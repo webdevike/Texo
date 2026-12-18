@@ -6,7 +6,18 @@ export type TexoSize = (typeof TEXO_SIZES)[number];
 export type TexoSpacingKey = '2xs' | TexoSize;
 export type TexoHeading = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 export type TexoPaletteName = keyof typeof PALETTES;
-type Palette = readonly [string, string, string, string, string, string, string, string, string, string];
+type Palette = readonly [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string
+];
 export interface TexoSemanticColors {
     body: string;
     surface: string;

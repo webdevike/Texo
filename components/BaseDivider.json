@@ -31,7 +31,7 @@
     "        <BaseText size=\"sm\">{formatTexoValue(1240, 'currency')}</BaseText>",
     "      </BaseGroup>",
     "      <BaseGroup justify=\"space-between\">",
-    "        <BaseText size=\"sm\">Fuel surcharge</BaseText>",
+    "        <BaseText size=\"sm\">Shipping surcharge</BaseText>",
     "        <BaseText size=\"sm\">{formatTexoValue(86.4, 'currency')}</BaseText>",
     "      </BaseGroup>",
     "      <BaseDivider />",
@@ -50,7 +50,9 @@
     "import { BaseDivider } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseDivider label=\"Archived invoices\" labelPosition=\"left\" />;",
+    "  return (",
+    "    <BaseDivider label=\"Archived invoices\" labelPosition=\"left\" />",
+    "  );",
     "}"
    ]
   }

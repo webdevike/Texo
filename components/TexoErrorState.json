@@ -18,7 +18,13 @@
     "import { TexoErrorState } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <TexoErrorState title=\"Could not load invoices\" error={new Error('The data service did not answer.')} onRetry={() => undefined} />;",
+    "  return (",
+    "    <TexoErrorState",
+    "      title=\"Could not load invoices\"",
+    "      error={new Error('The data service did not answer.')}",
+    "      onRetry={() => undefined}",
+    "    />",
+    "  );",
     "}"
    ]
   }

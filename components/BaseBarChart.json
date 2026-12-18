@@ -39,7 +39,7 @@
   "yAxisLabel": "string"
  },
  "do": [
-  "Use `type=\"stacked\"` when the series add up (spend per depot makes up total spend).",
+  "Use `type=\"stacked\"` when the series add up (spend per warehouse makes up total spend).",
   "Use `orientation=\"vertical\"` for long category names like supplier names.",
   "Sort categories by value unless they are periods."
  ],
@@ -48,11 +48,11 @@
  ],
  "examples": [
   {
-   "title": "'Spend by depot'",
+   "title": "'Spend by warehouse'",
    "code": [
     "import { BaseBarChart, formatTexoValue, useTexoChartColors } from '@texo/ui';",
     "",
-    "const spendByDepot = [",
+    "const spendByWarehouse = [",
     "  { month: 'Sep', north: 6120, south: 4980, harbor: 3950 },",
     "  { month: 'Oct', north: 6840, south: 5210, harbor: 4330 },",
     "  { month: 'Nov', north: 6390, south: 5060, harbor: 4120 },",
@@ -64,16 +64,18 @@
     "  return (",
     "    <BaseBarChart",
     "      h={240}",
-    "      data={spendByDepot}",
+    "      data={spendByWarehouse}",
     "      dataKey=\"month\"",
     "      type=\"stacked\"",
     "      withLegend",
     "      series={[",
-    "        { name: 'north', label: 'North depot', color: colors[0] },",
-    "        { name: 'south', label: 'South depot', color: colors[1] },",
-    "        { name: 'harbor', label: 'Harbor depot', color: colors[2] },",
+    "        { name: 'north', label: 'North warehouse', color: colors[0] },",
+    "        { name: 'south', label: 'South warehouse', color: colors[1] },",
+    "        { name: 'harbor', label: 'Harbor warehouse', color: colors[2] },",
     "      ]}",
-    "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
+    "      valueFormatter={(v) =>",
+    "        formatTexoValue(v, 'currency', { digits: 0 })",
+    "      }",
     "    />",
     "  );",
     "}"

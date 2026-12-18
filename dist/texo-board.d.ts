@@ -22,5 +22,5 @@ export interface TexoBoardProps<T extends {
 }
 export declare function TexoBoard<T extends {
     id: string;
-}>({ columns, renderCard, onMove, onOpen }: TexoBoardProps<T>): import("react").JSX.Element;
+}>({ columns, renderCard, onMove, onOpen, }: TexoBoardProps<T>): import("react").JSX.Element;
 //# sourceMappingURL=texo-board.d.ts.map

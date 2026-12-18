@@ -42,6 +42,6 @@ export interface TexoThemeProviderProps {
     /** Fires on every committed change (not the seed) so a host can persist it. */
     onChange?: (tokens: TexoTokens) => void;
 }
-export declare function TexoThemeProvider({ children, tokens, onChange }: TexoThemeProviderProps): import("react").JSX.Element;
+export declare function TexoThemeProvider({ children, tokens, onChange, }: TexoThemeProviderProps): import("react").JSX.Element;
 export declare function useTexoTheme(): TexoThemeContextValue;
 //# sourceMappingURL=texo-theme-provider.d.ts.map

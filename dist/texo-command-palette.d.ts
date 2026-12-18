@@ -27,6 +27,6 @@ export declare function rankItems(items: TexoPaletteItem[], query: string): Matc
 export declare function TexoKeys({ keys }: {
     keys: string;
 }): import("react").JSX.Element;
-export declare function TexoCommandPalette({ items, onClose, onRun, opened, placeholder }: TexoCommandPaletteProps): import("react").JSX.Element;
+export declare function TexoCommandPalette({ items, onClose, onRun, opened, placeholder, }: TexoCommandPaletteProps): import("react").JSX.Element;
 export {};
 //# sourceMappingURL=texo-command-palette.d.ts.map

@@ -23,7 +23,7 @@
  ],
  "examples": [
   {
-   "title": "'Fill-up pricing'",
+   "title": "'Delivery timing'",
    "code": [
     "import { BaseWaffleChart } from '@texo/ui';",
     "",
@@ -31,8 +31,8 @@
     "  return (",
     "    <BaseWaffleChart",
     "      data={[",
-    "        { name: 'Fair price', value: 64, color: 'teal.6' },",
-    "        { name: 'Overpaid', value: 36, color: 'red.6' },",
+    "        { name: 'On time', value: 64, color: 'teal.6' },",
+    "        { name: 'Late', value: 36, color: 'red.6' },",
     "      ]}",
     "      size={200}",
     "      cellRadius={2}",

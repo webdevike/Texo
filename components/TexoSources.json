@@ -1,0 +1,95 @@
+{
+ "name": "TexoSources",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "The links an agent used for a reply, as a \"Used 3 sources\" line that opens into one link per source.",
+ "props": {
+  "sources": "readonly (TexoSource | TexoSourceUrlPart | TexoSourceDocumentPart)[] (required) - The sources of the reply, as `{ url, title }` items or AI SDK `source-url` and `source-document` parts, deduplicated by URL.",
+  "defaultOpen": "boolean - Start with the list open.",
+  "getFavicon": "(url: string) => string | undefined - Image URL for a link's avatar (your own favicon proxy, say); nothing is fetched from other sites unless you return one.",
+  "onOpenChange": "(open: boolean) => void - Called when the list opens or closes.",
+  "open": "boolean - Controlled open state, with `onOpenChange`.",
+  "withFavicons": "boolean - Show each link's domain initials in a small avatar instead of the globe icon."
+ },
+ "do": [
+  "Put it after the reply text, with the `source-url` and `source-document` parts of the message or `{ url, title }` items.",
+  "Pass titles when you have them; a link without one shows its domain."
+ ],
+ "dont": [
+  "Do not turn on `getFavicon` with a third-party favicon service unless the app may call it; `withFavicons` shows domain initials without fetching."
+ ],
+ "examples": [
+  {
+   "title": "'Reply sources'",
+   "code": [
+    "import { TexoSources } from '@texo/ai-elements';",
+    "",
+    "const auditSources = [",
+    "  {",
+    "    url: 'https://files.example.com/contracts/acme-supply-2026.pdf',",
+    "    title: 'Acme Supply agreement 2026',",
+    "  },",
+    "  {",
+    "    url: 'https://files.example.com/contracts/northwind-2026.pdf',",
+    "    title: 'Northwind Traders agreement 2026',",
+    "  },",
+    "  {",
+    "    url: 'https://intranet.example.com/policies/billing',",
+    "    title: 'Billing policy',",
+    "  },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return <TexoSources sources={auditSources} defaultOpen />;",
+    "}"
+   ]
+  },
+  {
+   "title": "'Message parts'",
+   "code": [
+    "import { TexoSources } from '@texo/ai-elements';",
+    "",
+    "const messageParts = [",
+    "  {",
+    "    type: 'source-url' as const,",
+    "    sourceId: 'policy',",
+    "    url: 'https://intranet.example.com/policies/billing',",
+    "    title: 'Billing policy',",
+    "  },",
+    "  {",
+    "    type: 'source-document' as const,",
+    "    sourceId: 'orders',",
+    "    mediaType: 'text/csv',",
+    "    title: 'Orders, Dec 8 to Dec 14',",
+    "    filename: 'orders-2026-12-08.csv',",
+    "  },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return <TexoSources sources={messageParts} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoSource": {
+   "url": "string (required)",
+   "title": "string",
+   "id": "string"
+  },
+  "TexoSourceUrlPart": {
+   "type": "'source-url' (required)",
+   "sourceId": "string (required)",
+   "url": "string (required)",
+   "title": "string"
+  },
+  "TexoSourceDocumentPart": {
+   "type": "'source-document' (required)",
+   "sourceId": "string (required)",
+   "mediaType": "string (required)",
+   "title": "string (required)",
+   "filename": "string"
+  }
+ }
+}

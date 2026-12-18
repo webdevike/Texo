@@ -2,6 +2,28 @@
 
 `@texo/ui` releases, tagged `ui-v<version>` on the `ui-release` branch.
 
+## 0.5.0 (2026-12-18)
+
+### AI Elements (`@texo/ai-elements`, bundled)
+- Chat and agent UI on Texo components and theme tokens, following every preset: the shadcn/ui AI Elements patterns as `TexoChat`, `TexoMessage`, `TexoMessageScroller` (follows a streaming reply, keeps your place when you scroll up), `TexoPromptInput`, `TexoSuggestion`, `TexoModelSelector`, `TexoContext`, `TexoCheckpoint`, `TexoReasoning`, `TexoTool`, `TexoConfirmation`, `TexoPlan`, `TexoQueue`, `TexoTask`, `TexoChainOfThought`, `TexoSubagent`, `TexoSources`, `TexoInlineCitation`, `TexoTerminal`, `TexoFileTree`, `TexoStackTrace`, `TexoTestResults`.
+- Every agent step is a `TexoTraceStep` inside a `TexoTrace`: icon, a title in the tense of its status, expandable detail.
+- `TexoMessageParts` renders an AI SDK `UIMessage` (text, reasoning, tool calls, approvals, files, sources) without depending on `ai`.
+
+### Markdown (`@texo/markdown`, bundled)
+- `TexoStreamingMarkdown`: GitHub-flavored markdown for model output, safe to stream (half-written markdown is completed, no raw markers flash), sanitized (no raw HTML, `javascript:` or `data:` URLs; link and image prefixes), rendered with `Base*` components; only the last block re-renders while streaming.
+- `TexoCodeBlock`: language label and copy button; `highlight` uses `BaseCodeHighlight` and the app's highlight adapter.
+
+### Release and `texo init`
+- The artifact carries both packages as `@texo/ui/ai-elements` and `@texo/ui/markdown`. Apps import them as `@texo/ai-elements` and `@texo/markdown`: new apps get the aliases in `vite.config.ts` and `tsconfig.json`. Existing apps: copy the `resolve.alias` and `paths` entries a fresh `texo init` writes.
+- The manifest documents both packages (categories "AI chat" and "AI agent steps") and the guardrails allow importing them. Its examples use neutral business sample data.
+
+### Platform (`@texo/platform`)
+- Ask AI: an integrated, resizable side panel (a drawer on narrow screens) for asking for changes. The chat is itself a page of the app's layers (`base/Assistant.tsx`), built from `@texo/ai-elements`, so a user can ask for a different chat; a broken user chat falls back to the base one.
+- Pages with real URLs: each layer's `pages.json` lists `{path, file, title, nav}` (`/orders/:id` style params); deep links and reloads open the page; pages get `Link`, `useParams`, `useNavigate`, `href` and `useRow` from the app's API module. A page on a route with params reads only rows in the viewer's scope.
+
+### Repository
+- Guardrails: one `pnpm guard` (lockfile, catalog, docs shape, Conventional Commits, Prettier, Oxlint, typecheck, package boundaries, unused code, generated files, secrets, tests, build), git hooks through lefthook, CI job `guard`, branch protection on `main`.
+
 ## 0.4.0 (2026-12-18)
 
 ### Toolchain

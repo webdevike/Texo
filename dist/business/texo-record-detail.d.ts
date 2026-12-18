@@ -30,5 +30,5 @@ export interface TexoRecordDetailProps {
     columns?: 1 | 2 | 3;
 }
 /** One record's details: header, labeled values in sections, then anything extra. For panels, drawers and modals. */
-export declare function TexoRecordDetail({ title, subtitle, status, actions, sections, children, columns }: TexoRecordDetailProps): import("react").JSX.Element;
+export declare function TexoRecordDetail({ title, subtitle, status, actions, sections, children, columns, }: TexoRecordDetailProps): import("react").JSX.Element;
 //# sourceMappingURL=texo-record-detail.d.ts.map

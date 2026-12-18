@@ -1,0 +1,99 @@
+{
+ "name": "TexoMessage",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "One chat turn: the person as a bubble on the right, the agent as markdown across the width.",
+ "props": {
+  "from": "TexoMessageFrom (required) - Who wrote the turn: `user` turns sit on the right in a quiet bubble, `assistant` turns span the width.",
+  "actions": "TexoMessageAction[] - Icon actions under the turn, each with a tooltip.",
+  "avatar": "ReactNode - An avatar (`BaseAvatar` size `sm`) beside the turn.",
+  "children": "ReactNode - Free content above the text: agent steps (`TexoTrace`), attachments, a chart.",
+  "copy": "boolean - Adds a Copy action first that copies `text` to the clipboard.",
+  "footer": "ReactNode - A line under the turn: a status (\"Delivered\", \"Failed to send\") or other quiet detail.",
+  "header": "ReactNode - A line above the turn: the sender's name, the time.",
+  "streaming": "boolean - The assistant's text is still arriving, so half-written markdown renders whole.",
+  "text": "string - The message text: markdown for the assistant (rendered with `TexoStreamingMarkdown`), plain text for the person."
+ },
+ "do": [
+  "Pass the text as `text`: markdown for the assistant (set `streaming` while it arrives), plain text for the person.",
+  "Put agent steps (`TexoTrace`) or attachments in `children`; they show above the text.",
+  "Add `copy` and `actions` (retry, good or bad response) under assistant turns; give toggles `active`."
+ ],
+ "dont": [
+  "Do not put assistant replies in a bubble or a card."
+ ],
+ "examples": [
+  {
+   "title": "Turn",
+   "code": [
+    "import { BaseStack } from '@texo/ui';",
+    "import { IconRefresh, IconThumbDown, IconThumbUp } from '@tabler/icons-react';",
+    "import { TexoMessage } from '@texo/ai-elements';",
+    "",
+    "const overspendQuestion = 'Why did invoice totals jump last week?';",
+    "const overspendReply = `Spend rose **$1,240 (18%)** week over week. Most of it is price, not volume:",
+    "",
+    "- **Acme Supply** on West charged $0.48 over list price on 5 orders ($301.20).",
+    "- ACC-03 was invoiced twice on Dec 11; the second invoice was 38 units.",
+    "- Units were flat at 4,310, so order volume did not change.",
+    "",
+    "I can flag the Acme Supply orders for a refund request.`;",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"lg\">",
+    "      <TexoMessage from=\"user\" text={overspendQuestion} />",
+    "      <TexoMessage",
+    "        from=\"assistant\"",
+    "        text={overspendReply}",
+    "        copy",
+    "        actions={[",
+    "          {",
+    "            label: 'Good response',",
+    "            icon: <IconThumbUp size={16} />,",
+    "            active: true,",
+    "          },",
+    "          { label: 'Bad response', icon: <IconThumbDown size={16} /> },",
+    "          { label: 'Retry', icon: <IconRefresh size={16} /> },",
+    "        ]}",
+    "      />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Avatar and header'",
+   "code": [
+    "import { BaseAvatar } from '@texo/ui';",
+    "import { IconSparkles } from '@tabler/icons-react';",
+    "import { TexoMessage } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoMessage",
+    "      from=\"assistant\"",
+    "      avatar={",
+    "        <BaseAvatar size=\"sm\" color=\"primary\" radius=\"xl\">",
+    "          <IconSparkles size={16} />",
+    "        </BaseAvatar>",
+    "      }",
+    "      header=\"Invoice auditor, 9:41 AM\"",
+    "      text=\"ACC-03 was invoiced for **38 units** two hours after a full order. Want me to put its account on hold?\"",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoMessageAction": {
+   "label": "string (required) - What it does, shown as its tooltip and read by screen readers (\"Retry\").",
+   "icon": "ReactNode (required) - A Tabler icon at size 16.",
+   "onClick": "() => void - Runs the action.",
+   "active": "boolean - Marks a toggle as on (a thumbs up the person gave), announced as pressed."
+  },
+  "TexoMessageFrom": "'user' | 'assistant'"
+ }
+}

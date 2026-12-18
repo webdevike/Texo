@@ -48,7 +48,9 @@
     "import { BaseQuarterPicker } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseQuarterPicker defaultDate=\"2026-01-01\" defaultValue=\"2026-07-01\" />;",
+    "  return (",
+    "    <BaseQuarterPicker defaultDate=\"2026-01-01\" defaultValue=\"2026-07-01\" />",
+    "  );",
     "}"
    ]
   }

@@ -1,0 +1,81 @@
+{
+ "name": "TexoInlineCitation",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A source marker inside a sentence that shows the source title, link and quote on hover or focus.",
+ "props": {
+  "sources": "readonly (TexoCitationSource | TexoSourceUrlPart)[] (required) - The sources the sentence rests on, as items or AI SDK `source-url` parts; with more than one, the card pages through them.",
+  "label": "ReactNode - Marker text instead of the first source's domain, such as a citation number (\"1\")."
+ },
+ "do": [
+  "Place it right after the claim it supports, inside the text.",
+  "Pass every source for the claim; the card pages through them.",
+  "Add the passage as `quote` so the reader can check the claim without leaving."
+ ],
+ "dont": [
+  "Do not use it for a list of sources after the reply; use `TexoSources`."
+ ],
+ "examples": [
+  {
+   "title": "'In a reply'",
+   "code": [
+    "import { BaseStack, BaseText } from '@texo/ui';",
+    "import { TexoInlineCitation } from '@texo/ai-elements';",
+    "",
+    "const acmeCitation = [",
+    "  {",
+    "    url: 'https://files.example.com/contracts/acme-supply-2026.pdf',",
+    "    title: 'Acme Supply supply agreement 2026',",
+    "    quote:",
+    "      'Products are billed at the list price plus a margin of no more than $0.12 per unit.',",
+    "  },",
+    "];",
+    "const limitCitations = [",
+    "  {",
+    "    url: 'https://intranet.example.com/policies/billing',",
+    "    title: 'Billing policy',",
+    "    quote:",
+    "      'A single order may not exceed the credit limit on file for the account.',",
+    "  },",
+    "  {",
+    "    url: 'https://crm.example.com/accounts/acc-03',",
+    "    title: 'Account ACC-03 record',",
+    "    quote: 'Credit limit: $30,000.',",
+    "  },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"xs\" maw={480}>",
+    "      <BaseText size=\"sm\">",
+    "        Acme Supply billed $0.48 over the rack average on 5 orders, well",
+    "        above the $0.12 margin in its contract.",
+    "        <TexoInlineCitation sources={acmeCitation} />",
+    "      </BaseText>",
+    "      <BaseText size=\"sm\">",
+    "        ACC-03 ordered 38 units on Dec 11, more than its credit limit",
+    "        allows.",
+    "        <TexoInlineCitation sources={limitCitations} label=\"2\" />",
+    "      </BaseText>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoCitationSource": {
+   "url": "string (required)",
+   "title": "string",
+   "quote": "string - The passage from the source that supports the sentence.",
+   "description": "string - A short note on what the source is, when there is no quote."
+  },
+  "TexoSourceUrlPart": {
+   "type": "'source-url' (required)",
+   "sourceId": "string (required)",
+   "url": "string (required)",
+   "title": "string"
+  }
+ }
+}

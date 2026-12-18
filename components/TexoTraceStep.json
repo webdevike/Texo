@@ -1,0 +1,84 @@
+{
+ "name": "TexoTraceStep",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "One step an agent took (icon, title, optional description and detail that expands), the shape every agent step shares.",
+ "props": {
+  "title": "ReactNode (required) - What the step did, in the tense of its status (\"Ran git status\", \"Running tests\").",
+  "children": "ReactNode - Detail shown when the line is expanded: output, nested steps, text.",
+  "defaultOpen": "boolean - Start expanded.",
+  "description": "ReactNode - Secondary text after the title: a duration, a count, a diff stat.",
+  "href": "string - Makes the line a link that opens in a new tab (a source, a commit, a file).",
+  "icon": "ReactNode - A Tabler icon at size 16 (`<IconTerminal size={16} />`).",
+  "onOpenChange": "(open: boolean) => void",
+  "open": "boolean - Controlled expanded state, with `onOpenChange`.",
+  "status": "TexoTraceStatus - Default `done`."
+ },
+ "do": [
+  "Set `status`: `running` while it works (the icon becomes a spinner), `error` when it failed, `pending` before it starts.",
+  "Put output or nested steps in `children` so the line expands; pass `open ?? running` to open it while it streams.",
+  "Put a duration or count in `description`."
+ ],
+ "examples": [
+  {
+   "title": "Statuses",
+   "code": [
+    "import { IconTerminal } from '@tabler/icons-react';",
+    "import { TexoTrace, TexoTraceStep } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoTraceStep",
+    "        icon={<IconTerminal size={16} />}",
+    "        title=\"Ran pnpm install\"",
+    "        description=\"12s\"",
+    "      />",
+    "      <TexoTraceStep",
+    "        icon={<IconTerminal size={16} />}",
+    "        title=\"Running pnpm build\"",
+    "        status=\"running\"",
+    "      />",
+    "      <TexoTraceStep",
+    "        icon={<IconTerminal size={16} />}",
+    "        title=\"Failed to run pnpm lint\"",
+    "        status=\"error\"",
+    "      />",
+    "      <TexoTraceStep",
+    "        icon={<IconTerminal size={16} />}",
+    "        title=\"Run pnpm test\"",
+    "        status=\"pending\"",
+    "      />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'With output'",
+   "code": [
+    "import { IconTerminal } from '@tabler/icons-react';",
+    "import { TexoTrace, TexoTraceStep } from '@texo/ai-elements';",
+    "import { TexoCodeBlock } from '@texo/markdown';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoTraceStep",
+    "        icon={<IconTerminal size={16} />}",
+    "        title=\"Ran node --version\"",
+    "        defaultOpen",
+    "      >",
+    "        <TexoCodeBlock language=\"text\" code=\"v24.18.0\" />",
+    "      </TexoTraceStep>",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoTraceStatus": "'done' | 'running' | 'error' | 'pending'"
+ }
+}

@@ -16,8 +16,12 @@
     "export default function Example() {",
     "  return (",
     "    <BaseText size=\"sm\">",
-    "      {formatTexoValue(1234.5, 'currency')} · {formatTexoValue(0.125, 'percent')} · {formatTexoValue('2026-12-01', 'date')}{' '}",
-    "      <BaseBadge variant=\"light\">{formatTexoValue(48210, 'integer')} gal</BaseBadge>",
+    "      {formatTexoValue(1234.5, 'currency')} ·{' '}",
+    "      {formatTexoValue(0.125, 'percent')} ·{' '}",
+    "      {formatTexoValue('2026-12-01', 'date')}{' '}",
+    "      <BaseBadge variant=\"light\">",
+    "        {formatTexoValue(48210, 'integer')} units",
+    "      </BaseBadge>",
     "    </BaseText>",
     "  );",
     "}"
@@ -25,7 +29,7 @@
   }
  ],
  "types": {
-  "TexoFormat": "'text' | 'number' | 'integer' | 'currency' | 'percent' | 'date' | 'datetime'",
+  "TexoFormat": "| 'text' | 'number' | 'integer' | 'currency' | 'percent' | 'date' | 'datetime'",
   "TexoFormatOptions": {
    "currency": "string - ISO 4217 code for `currency` (default USD).",
    "digits": "number - Fraction digits for `number`, `currency` and `percent`.",

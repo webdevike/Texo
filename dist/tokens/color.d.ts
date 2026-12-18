@@ -1,7 +1,6 @@
 /** Small, dependency-free color math for contrast-safe token resolution (sRGB hex only). */
 export type Rgb = [number, number, number];
 export declare function hexToRgb(hex: string): Rgb;
-export declare function rgbToHex([r, g, b]: Rgb): string;
 /** `amount` of `b` mixed into `a` (0 = a, 1 = b). */
 export declare function mix(a: string, b: string, amount: number): string;
 /** WCAG relative luminance. */

@@ -1,0 +1,82 @@
+{
+ "name": "TexoQueue",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "The agent's todo list in to do and completed sections.",
+ "props": {
+  "items": "TexoQueueItem[] (required) - The whole list; each item lands in \"to do\" or \"completed\" by its status.",
+  "completedDefaultOpen": "boolean - Start with the completed todos showing; the open todos always start expanded.",
+  "onRemove": "(id: string) => void - Shows a remove button on each open todo and calls this with its id.",
+  "onRunNow": "(id: string) => void - Shows a run-now button on each pending todo and calls this with its id.",
+  "streaming": "boolean - The chat is still streaming; when `false` the item in progress stops spinning."
+ },
+ "do": [
+  "Pass the latest full list; items move from \"to do\" to \"completed\" by status.",
+  "Pass `streaming={false}` when the chat stops so the item in progress stops spinning.",
+  "Add `onRunNow` and `onRemove` only when the agent honors them."
+ ],
+ "examples": [
+  {
+   "title": "'Todo list'",
+   "code": [
+    "import { TexoQueue, type TexoQueueItem } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const auditTodos: TexoQueueItem[] = [",
+    "  {",
+    "    id: 'acme-supply',",
+    "    title: 'Email Acme Supply about the West region markup',",
+    "    status: 'running',",
+    "  },",
+    "  {",
+    "    id: 'acc03',",
+    "    title: \"Flag ACC-03's duplicate invoice on Dec 11\",",
+    "    status: 'pending',",
+    "    description:",
+    "      'The second invoice was 38 units, over the credit limit headroom.',",
+    "  },",
+    "  {",
+    "    id: 'cards',",
+    "    title: 'Lock credit lines for unassigned accounts',",
+    "    status: 'pending',",
+    "  },",
+    "  { id: 'pull', title: 'Pull orders for Dec 8 to Dec 14', status: 'done' },",
+    "  { id: 'report', title: 'Run the overspend report', status: 'done' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [items, setItems] = useState(auditTodos);",
+    "  return (",
+    "    <TexoQueue",
+    "      items={items}",
+    "      onRemove={(id) =>",
+    "        setItems((all) => all.filter((item) => item.id !== id))",
+    "      }",
+    "      onRunNow={(id) =>",
+    "        setItems((all) =>",
+    "          all.map((item) =>",
+    "            item.id === id",
+    "              ? { ...item, status: 'running' }",
+    "              : item.status === 'running'",
+    "                ? { ...item, status: 'pending' }",
+    "                : item,",
+    "          ),",
+    "        )",
+    "      }",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoQueueItem": {
+   "id": "string (required) - Stable key, passed back to `onRemove` and `onRunNow`.",
+   "title": "ReactNode (required) - What to do (\"Flag T-03's double fill on Dec 11\").",
+   "status": "TexoQueueItemStatus (required) - `pending`, `running` (in progress) or `done`.",
+   "description": "ReactNode - Detail shown when the todo expands."
+  },
+  "TexoQueueItemStatus": "'pending' | 'running' | 'done'"
+ }
+}

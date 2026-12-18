@@ -59,7 +59,9 @@
     "import { BaseWeekPicker } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseWeekPicker defaultDate=\"2026-12-01\" defaultValue=\"2026-12-14\" />;",
+    "  return (",
+    "    <BaseWeekPicker defaultDate=\"2026-12-01\" defaultValue=\"2026-12-14\" />",
+    "  );",
     "}"
    ]
   }

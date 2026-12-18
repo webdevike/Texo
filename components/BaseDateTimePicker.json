@@ -84,7 +84,7 @@
     "  return (",
     "    <BaseDateTimePicker",
     "      label=\"Pickup time\"",
-    "      description=\"The driver arrives within 30 minutes of this time\"",
+    "      description=\"The courier arrives within 30 minutes of this time\"",
     "      placeholder=\"Dec 19, 2026 9:00 AM\"",
     "      valueFormat=\"MMM D, YYYY h:mm A\"",
     "      minDate=\"2026-12-18\"",

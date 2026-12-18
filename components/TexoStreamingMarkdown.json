@@ -1,0 +1,72 @@
+{
+ "name": "TexoStreamingMarkdown",
+ "import": "@texo/markdown",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "Markdown written by a model (replies, summaries, reports) in theme typography, safe to render while it streams: half-written markdown never shows broken and only the changing block re-renders.",
+ "props": {
+  "children": "string (required) - The markdown.",
+  "allowedImagePrefixes": "string[] - URL prefixes images may load from.",
+  "allowedLinkPrefixes": "string[] - URL prefixes links may point to, e.g.",
+  "c": "BaseBoxProps['c'] - Text color (theme name), e.g.",
+  "defaultOrigin": "string - Origin that relative URLs resolve against before they are checked, e.g.",
+  "highlight": "boolean - Highlight code blocks with `BaseCodeHighlight` (the app's code highlight adapter).",
+  "repair": "TexoMarkdownRepairOptions - Which incomplete constructs to complete while streaming (remend options).",
+  "size": "TexoSize - Body text size; headings scale from it.",
+  "streaming": "boolean - The text is still arriving: complete half-written markdown so it never renders broken."
+ },
+ "do": [
+  "Pass the whole text so far as `children` on every update and set `streaming` until the reply ends.",
+  "Use it for every assistant text part; raw HTML is dropped and unsafe links and images are removed.",
+  "Limit links with `allowedLinkPrefixes` (and `defaultOrigin`) when replies may only point inside the app."
+ ],
+ "dont": [
+  "Do not use it for page structure; compose components and keep markdown for prose.",
+  "Do not set `streaming` on finished messages: it completes markers the text left open on purpose."
+ ],
+ "examples": [
+  {
+   "title": "Reply",
+   "code": [
+    "import { TexoStreamingMarkdown } from '@texo/markdown';",
+    "",
+    "const auditReply = `### Invoice audit, week of Dec 8",
+    "",
+    "Overbilled **$412.60** on 9 of 61 orders, down from $588.10 the week before.",
+    "",
+    "- **Acme Supply** on West charged $0.48 over list price on 5 orders.",
+    "- ACC-03 was invoiced twice on Dec 11; the second invoice was 38 units.",
+    "",
+    "| Supplier | Orders | Overbilled |",
+    "| :--- | ---: | ---: |",
+    "| Acme Supply | 5 | $301.20 |",
+    "| Northwind Traders | 3 | $88.40 |",
+    "",
+    "See the [billing policy](https://example.com/policies/billing) for the limits.`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoStreamingMarkdown>{auditReply}</TexoStreamingMarkdown>;",
+    "}"
+   ]
+  },
+  {
+   "title": "'Mid-stream'",
+   "code": [
+    "import { TexoStreamingMarkdown } from '@texo/markdown';",
+    "",
+    "const streamedSoFar =",
+    "  'The **three accounts** with the highest spend are ACC-11, ACC-03 and';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoStreamingMarkdown streaming>{streamedSoFar}</TexoStreamingMarkdown>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoSize": "(typeof TEXO_SIZES)[number]",
+  "TexoMarkdownRepairOptions": "RemendOptions"
+ }
+}

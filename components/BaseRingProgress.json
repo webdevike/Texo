@@ -42,7 +42,7 @@
     "        }",
     "      />",
     "      <BaseStack gap=\"2xs\">",
-    "        <BaseText fw={600}>Fair-price fill-ups</BaseText>",
+    "        <BaseText fw={600}>Paid orders</BaseText>",
     "        <BaseText size=\"sm\" c=\"dimmed\">",
     "          264 of 412 in December",
     "        </BaseText>",

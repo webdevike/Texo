@@ -1,0 +1,47 @@
+{
+ "name": "TexoTrace",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "The steps an agent took in one turn as a column of one-line steps, for showing its work under a reply.",
+ "props": {
+  "children": "ReactNode (required) - `TexoTraceStep`s, or patterns built on them (`TexoTool`, `TexoReasoning`, ...)."
+ },
+ "do": [
+  "Put one `TexoTraceStep` (or a step pattern such as `TexoTool` or `TexoReasoning`) per step, in the order they happened.",
+  "Write titles in the tense of the status: \"Ran\", \"Running\", \"Failed to run\", \"Run\"."
+ ],
+ "dont": [
+  "Do not wrap steps in cards; a trace is plain lines under the reply."
+ ],
+ "examples": [
+  {
+   "title": "'Agent turn'",
+   "code": [
+    "import { IconFileText, IconSearch, IconTerminal } from '@tabler/icons-react';",
+    "import { TexoTrace, TexoTraceStep } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoTraceStep",
+    "        icon={<IconSearch size={16} />}",
+    "        title=\"Searched orders for Dec 8 to Dec 14\"",
+    "        description=\"61 results\"",
+    "      />",
+    "      <TexoTraceStep",
+    "        icon={<IconFileText size={16} />}",
+    "        title=\"Read the Acme Supply contract\"",
+    "      />",
+    "      <TexoTraceStep",
+    "        icon={<IconTerminal size={16} />}",
+    "        title=\"Running the overspend report\"",
+    "        status=\"running\"",
+    "      />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

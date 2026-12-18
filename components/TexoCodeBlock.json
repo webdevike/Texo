@@ -1,0 +1,35 @@
+{
+ "name": "TexoCodeBlock",
+ "import": "@texo/markdown",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A code block with its language and a copy button, for code in replies, tool input and output and command results.",
+ "props": {
+  "code": "string (required) - The code, shown verbatim.",
+  "actions": "ReactNode - Extra controls in the header, before the copy button.",
+  "highlight": "boolean - Highlight with `BaseCodeHighlight`, through the app's `BaseCodeHighlightAdapterProvider` adapter (plain text without one).",
+  "language": "string - Language name shown in the header (`ts`, `bash`); also picks the highlighter grammar."
+ },
+ "do": [
+  "Set `language` so the header names it.",
+  "Turn on `highlight` only where color helps; it loads the highlighter on first use."
+ ],
+ "examples": [
+  {
+   "title": "Query",
+   "code": [
+    "import { TexoCodeBlock } from '@texo/markdown';",
+    "",
+    "const overspendQuery = `select supplier, sum(amount - units * list_price) as overbilled",
+    "from orders",
+    "where ordered_on >= '2026-12-08'",
+    "group by supplier",
+    "order by overbilled desc;`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoCodeBlock language=\"sql\" code={overspendQuery} />;",
+    "}"
+   ]
+  }
+ ]
+}

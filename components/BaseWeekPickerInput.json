@@ -86,7 +86,7 @@
     "  return (",
     "    <BaseWeekPickerInput",
     "      label=\"Timesheet week\"",
-    "      description=\"Hours for every driver in this week\"",
+    "      description=\"Hours for every sales rep in this week\"",
     "      defaultValue=\"2026-12-14\"",
     "      leftSection={<IconCalendar size={16} />}",
     "    />",

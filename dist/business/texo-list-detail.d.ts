@@ -14,5 +14,5 @@ export interface TexoListDetailProps {
  * List with a slide-out detail panel that resizes the list instead of covering it, so the list
  * stays usable. Below the `md` breakpoint the detail opens as a drawer.
  */
-export declare function TexoListDetail({ list, detail, onClose, label, width }: TexoListDetailProps): import("react").JSX.Element;
+export declare function TexoListDetail({ list, detail, onClose, label, width, }: TexoListDetailProps): import("react").JSX.Element;
 //# sourceMappingURL=texo-list-detail.d.ts.map

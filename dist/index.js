@@ -2155,18 +2155,18 @@ function TexoNavSection({ children, label, defaultCollapsed = false }) {
 	});
 }
 var texo_field_list_module_default = {
-	root: "_root_d8il2_1",
-	list: "_list_d8il2_8",
-	row: "_row_d8il2_13",
-	rowMain: "_rowMain_d8il2_28",
-	handle: "_handle_d8il2_37",
-	kind: "_kind_d8il2_47",
-	label: "_label_d8il2_65",
-	description: "_description_d8il2_69",
-	trailing: "_trailing_d8il2_77",
-	editor: "_editor_d8il2_81",
-	children: "_children_d8il2_86",
-	add: "_add_d8il2_112"
+	root: "_root_174oz_1",
+	list: "_list_174oz_8",
+	row: "_row_174oz_13",
+	rowMain: "_rowMain_174oz_28",
+	handle: "_handle_174oz_37",
+	kind: "_kind_174oz_47",
+	label: "_label_174oz_86",
+	description: "_description_174oz_90",
+	trailing: "_trailing_174oz_98",
+	editor: "_editor_174oz_102",
+	children: "_children_174oz_108",
+	add: "_add_174oz_134"
 };
 // src/texo-field-list.tsx
 var KIND_META = {
@@ -2517,14 +2517,14 @@ function formatKeys(keys) {
 	});
 }
 var texo_command_palette_module_default = {
-	body: "_body_1cynq_1",
-	search: "_search_1cynq_5",
-	list: "_list_1cynq_9",
-	group: "_group_1cynq_15",
-	item: "_item_1cynq_22",
-	keys: "_keys_1cynq_48",
-	chordGap: "_chordGap_1cynq_55",
-	empty: "_empty_1cynq_59"
+	body: "_body_1uw3l_1",
+	search: "_search_1uw3l_5",
+	list: "_list_1uw3l_9",
+	group: "_group_1uw3l_15",
+	item: "_item_1uw3l_23",
+	keys: "_keys_1uw3l_49",
+	chordGap: "_chordGap_1uw3l_56",
+	empty: "_empty_1uw3l_60"
 };
 // src/texo-command-palette.tsx
 /**
@@ -3333,16 +3333,16 @@ function TexoBoard({ columns, renderCard, onMove, onOpen }) {
 	});
 }
 var texo_chat_composer_module_default = {
-	root: "_root_1bsme_1",
-	context: "_context_1bsme_20",
-	contextButton: "_contextButton_1bsme_29",
-	metadata: "_metadata_1bsme_30",
-	contextInner: "_contextInner_1bsme_41",
-	label: "_label_1bsme_45",
-	clear: "_clear_1bsme_54",
-	field: "_field_1bsme_73",
-	toolbar: "_toolbar_1bsme_89",
-	input: "_input_1bsme_94"
+	root: "_root_1h34o_1",
+	context: "_context_1h34o_22",
+	contextButton: "_contextButton_1h34o_31",
+	metadata: "_metadata_1h34o_32",
+	contextInner: "_contextInner_1h34o_43",
+	label: "_label_1h34o_47",
+	clear: "_clear_1h34o_56",
+	field: "_field_1h34o_75",
+	toolbar: "_toolbar_1h34o_91",
+	input: "_input_1h34o_96"
 };
 // src/texo-chat-composer.tsx
 /** A recessed context strip above a separately themed message field. */

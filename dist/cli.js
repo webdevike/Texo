@@ -20,10 +20,23 @@ var TEXO_COLORS = [
   "teal",
   "cyan"
 ];
-var TEXO_FONTS = ["system", "inter", "nunito", "space-grotesk", "fraunces", "jetbrains-mono"];
+var TEXO_FONTS = [
+  "system",
+  "inter",
+  "nunito",
+  "space-grotesk",
+  "fraunces",
+  "jetbrains-mono"
+];
 var TEXO_TYPE_SCALES = ["small", "default", "large"];
 var TEXO_DENSITIES = ["compact", "comfortable", "spacious"];
-var TEXO_RADII = ["none", "small", "medium", "large", "round"];
+var TEXO_RADII = [
+  "none",
+  "small",
+  "medium",
+  "large",
+  "round"
+];
 var TEXO_SHADOWS = ["none", "subtle", "soft", "lifted"];
 var TEXO_SURFACES = ["plain", "tinted"];
 var TEXO_BORDERS = ["hairline", "strong"];
@@ -60,7 +73,10 @@ var TEXO_TOKEN_DOCS = {
 var list = (values) => values.map((v) => `"${v}"`).join(", ");
 function parseTokens(input) {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
-    return { ok: false, errors: ['Theme must be an object like {"preset": "calm"}.'] };
+    return {
+      ok: false,
+      errors: ['Theme must be an object like {"preset": "calm"}.']
+    };
   }
   const errors = [];
   const record = input;
@@ -91,7 +107,16 @@ var TEXO_TOKENS_SCHEMA = {
   required: ["preset"],
   properties: Object.fromEntries(Object.entries(TEXO_TOKEN_VALUES).map(([key, values]) => [
     key,
-    key === "accentColors" ? { description: TEXO_TOKEN_DOCS.accentColors, type: "array", minItems: 4, maxItems: 4, items: { enum: values } } : { description: TEXO_TOKEN_DOCS[key], enum: values }
+    key === "accentColors" ? {
+      description: TEXO_TOKEN_DOCS.accentColors,
+      type: "array",
+      minItems: 4,
+      maxItems: 4,
+      items: { enum: values }
+    } : {
+      description: TEXO_TOKEN_DOCS[key],
+      enum: values
+    }
   ]))
 };
 
@@ -109,10 +134,17 @@ function createRule(rule) {
   return {
     meta: { ...rule.meta, docs: { ...rule.meta.docs, url } },
     defaultOptions: rule.defaultOptions,
-    create: (context) => rule.create(context, rule.defaultOptions.map((defaults, i) => ({ ...defaults, ...context.options[i] })))
+    create: (context) => rule.create(context, rule.defaultOptions.map((defaults, i) => ({
+      ...defaults,
+      ...context.options[i]
+    })))
   };
 }
-var STYLE_KEYS = { style: true, styles: true, sx: true };
+var STYLE_KEYS = {
+  style: true,
+  styles: true,
+  sx: true
+};
 function has(table, key) {
   return key !== undefined && table[key] === true;
 }
@@ -134,7 +166,12 @@ function isStyleAttr(attr) {
   return has(STYLE_KEYS, jsxAttrName(attr));
 }
 function literalContext(node) {
-  const result = { inStyle: false, cssKey: undefined, directValue: false, inPropAttr: false };
+  const result = {
+    inStyle: false,
+    cssKey: undefined,
+    directValue: false,
+    inPropAttr: false
+  };
   let child = node;
   let keySeen = false;
   for (let p = node.parent;p; child = p, p = p.parent) {
@@ -233,6 +270,8 @@ function numericValue(node) {
 // packages/eslint-plugin/src/rules/allowed-imports.ts
 var TEXO_ALLOWED_IMPORTS = [
   "@texo/ui",
+  "@texo/ai-elements",
+  "@texo/markdown",
   "@tabler/icons-react",
   "@mantine/core",
   "@mantine/hooks",
@@ -250,7 +289,9 @@ var allowedImports = createRule({
   name: "allowed-imports",
   meta: {
     type: "problem",
-    docs: { description: "Only import Texo UI, Mantine, Tabler icons, React and the app API client." },
+    docs: {
+      description: "Only import Texo UI, Mantine, Tabler icons, React and the app API client."
+    },
     schema: [
       {
         type: "object",
@@ -271,14 +312,25 @@ var allowedImports = createRule({
   defaultOptions: [{ api: [], allowRelative: true, extra: [] }],
   create(context, [options]) {
     const allowRelative = options.allowRelative ?? true;
-    const allowed = new Set([...TEXO_ALLOWED_IMPORTS, ...options.api ?? [], ...options.extra ?? []]);
-    const allowedText = [...allowed, ...allowRelative ? ["relative files (./, ../)"] : []].join(", ");
+    const allowed = new Set([
+      ...TEXO_ALLOWED_IMPORTS,
+      ...options.api ?? [],
+      ...options.extra ?? []
+    ]);
+    const allowedText = [
+      ...allowed,
+      ...allowRelative ? ["relative files (./, ../)"] : []
+    ].join(", ");
     const check = (source) => {
       const specifier = source.value;
       const relative = specifier === "." || specifier === ".." || specifier.startsWith("./") || specifier.startsWith("../");
       if (allowed.has(specifier) || allowRelative && relative)
         return;
-      context.report({ node: source, messageId: "notAllowed", data: { specifier, allowed: allowedText } });
+      context.report({
+        node: source,
+        messageId: "notAllowed",
+        data: { specifier, allowed: allowedText }
+      });
     };
     return {
       ImportDeclaration: (node) => check(node.source),
@@ -289,13 +341,25 @@ var allowedImports = createRule({
       ExportAllDeclaration: (node) => check(node.source),
       TSImportEqualsDeclaration: (node) => {
         if (node.moduleReference.type === "TSExternalModuleReference") {
-          context.report({ node, messageId: "require", data: { allowed: allowedText } });
+          context.report({
+            node,
+            messageId: "require",
+            data: { allowed: allowedText }
+          });
         }
       },
-      ImportExpression: (node) => context.report({ node, messageId: "dynamicImport", data: { allowed: allowedText } }),
+      ImportExpression: (node) => context.report({
+        node,
+        messageId: "dynamicImport",
+        data: { allowed: allowedText }
+      }),
       CallExpression: (node) => {
         if (node.callee.type === "Identifier" && node.callee.name === "require") {
-          context.report({ node, messageId: "require", data: { allowed: allowedText } });
+          context.report({
+            node,
+            messageId: "require",
+            data: { allowed: allowedText }
+          });
         }
       }
     };
@@ -321,7 +385,9 @@ var noForeignNetwork = createRule({
   name: "no-foreign-network",
   meta: {
     type: "problem",
-    docs: { description: "Data goes through the app API client: no fetch, XHR, sockets, beacons, popups or dynamic import()." },
+    docs: {
+      description: "Data goes through the app API client: no fetch, XHR, sockets, beacons, popups or dynamic import()."
+    },
     schema: [
       {
         type: "object",
@@ -344,7 +410,11 @@ var noForeignNetwork = createRule({
       NewExpression(node) {
         const name = globalName(node.callee);
         if (has(NETWORK_CLASSES, name))
-          context.report({ node, messageId: "networkClass", data: { name: String(name) } });
+          context.report({
+            node,
+            messageId: "networkClass",
+            data: { name: String(name) }
+          });
       },
       CallExpression(node) {
         const callee = node.callee;
@@ -369,7 +439,19 @@ var noForeignNetwork = createRule({
 // packages/eslint-plugin/src/rules/no-raw-colors.ts
 var NAMED_COLORS = table(("aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood " + "cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray " + "darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen " + "darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue " + "firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew " + "hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan " + "lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray " + "lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue " + "mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred " + "midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid " + "palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple " + "rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue " + "slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white " + "whitesmoke yellow yellowgreen").split(" "));
 var COLOR_KEY = /color|background|border|outline|fill|stroke|shadow|caret|accent|^bg$/i;
-var NON_COLOR_PROPS = table(["href", "to", "id", "key", "name", "value", "defaultValue", "placeholder", "label", "title", "alt"]);
+var NON_COLOR_PROPS = table([
+  "href",
+  "to",
+  "id",
+  "key",
+  "name",
+  "value",
+  "defaultValue",
+  "placeholder",
+  "label",
+  "title",
+  "alt"
+]);
 var HEX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b/i;
 var HEX_ONLY = /^#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})$/i;
 var COLOR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
@@ -378,7 +460,9 @@ var noRawColors = createRule({
   name: "no-raw-colors",
   meta: {
     type: "problem",
-    docs: { description: "Use theme colors instead of hex, rgb()/hsl()/oklch() and CSS named colors." },
+    docs: {
+      description: "Use theme colors instead of hex, rgb()/hsl()/oklch() and CSS named colors."
+    },
     schema: [],
     messages: {
       rawColor: `Raw color '{{value}}'. Use a theme color name (color="grape", c="dimmed", bg="teal.1") or var(--mantine-color-...) so the theme can restyle it.`
@@ -386,7 +470,11 @@ var noRawColors = createRule({
   },
   defaultOptions: [],
   create(context) {
-    const report = (node, value) => context.report({ node, messageId: "rawColor", data: { value: value.length > 40 ? `${value.slice(0, 40)}...` : value } });
+    const report = (node, value) => context.report({
+      node,
+      messageId: "rawColor",
+      data: { value: value.length > 40 ? `${value.slice(0, 40)}...` : value }
+    });
     const checkCss = (node, text, key) => {
       if (HEX.test(text) || COLOR_FN.test(text))
         return report(node, text);
@@ -427,14 +515,32 @@ var noRawColors = createRule({
 });
 
 // packages/eslint-plugin/src/rules/no-raw-html.ts
-var FORBIDDEN_TAGS = table(["script", "iframe", "object", "embed", "link", "meta", "base", "style"]);
+var FORBIDDEN_TAGS = table([
+  "script",
+  "iframe",
+  "object",
+  "embed",
+  "link",
+  "meta",
+  "base",
+  "style"
+]);
 var HTML_SINKS = table(["innerHTML", "outerHTML", "insertAdjacentHTML"]);
-var ELEMENT_FACTORIES = table(["createElement", "jsx", "jsxs", "jsxDEV", "_jsx", "_jsxs"]);
+var ELEMENT_FACTORIES = table([
+  "createElement",
+  "jsx",
+  "jsxs",
+  "jsxDEV",
+  "_jsx",
+  "_jsxs"
+]);
 var noRawHtml = createRule({
   name: "no-raw-html",
   meta: {
     type: "problem",
-    docs: { description: "Refuse raw HTML injection and script, iframe, embed, link, meta, base and style elements." },
+    docs: {
+      description: "Refuse raw HTML injection and script, iframe, embed, link, meta, base and style elements."
+    },
     schema: [],
     messages: {
       dangerousHtml: "dangerouslySetInnerHTML is not allowed. Render text and Texo components instead.",
@@ -460,7 +566,11 @@ var noRawHtml = createRule({
       },
       JSXOpeningElement(node) {
         if (node.name.type === "JSXIdentifier" && has(FORBIDDEN_TAGS, node.name.name)) {
-          context.report({ node, messageId: "forbiddenTag", data: { tag: node.name.name } });
+          context.report({
+            node,
+            messageId: "forbiddenTag",
+            data: { tag: node.name.name }
+          });
         }
       },
       CallExpression(node) {
@@ -470,13 +580,21 @@ var noRawHtml = createRule({
           return;
         const tag = node.arguments[0];
         if (tag?.type === "Literal" && typeof tag.value === "string" && has(FORBIDDEN_TAGS, tag.value.toLowerCase())) {
-          context.report({ node, messageId: "forbiddenTag", data: { tag: tag.value } });
+          context.report({
+            node,
+            messageId: "forbiddenTag",
+            data: { tag: tag.value }
+          });
         }
       },
       MemberExpression(node) {
         const name = propName(node);
         if (has(HTML_SINKS, name)) {
-          context.report({ node, messageId: "htmlSink", data: { name: String(name) } });
+          context.report({
+            node,
+            messageId: "htmlSink",
+            data: { name: String(name) }
+          });
         } else if ((name === "write" || name === "writeln") && node.object.type === "Identifier" && node.object.name === "document") {
           context.report({ node, messageId: "documentWrite", data: { name } });
         }
@@ -515,7 +633,20 @@ var SPACING_PROPS = table([
 var SPACING_TOKENS = table(["2xs", "xs", "sm", "md", "lg", "xl"]);
 var MARGIN_PROP = /^m[tblrsexy]?$/;
 var FONT_SIZE_PROPS = table(["fz", "fs"]);
-var FONT_SIZE_TOKENS = table(["xs", "sm", "md", "lg", "xl", "h1", "h2", "h3", "h4", "h5", "h6", "inherit"]);
+var FONT_SIZE_TOKENS = table([
+  "xs",
+  "sm",
+  "md",
+  "lg",
+  "xl",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "inherit"
+]);
 var RADIUS_TOKENS = table(["xs", "sm", "md", "lg", "xl"]);
 var UNITLESS_CSS = table([
   "zIndex",
@@ -547,7 +678,9 @@ var noRawPx = createRule({
   name: "no-raw-px",
   meta: {
     type: "problem",
-    docs: { description: "Use theme spacing, font size and radius tokens instead of pixel, rem and em values." },
+    docs: {
+      description: "Use theme spacing, font size and radius tokens instead of pixel, rem and em values."
+    },
     schema: [],
     messages: {
       spacingToken: "{{prop}}={{value}} is a raw size. Use a spacing token ('2xs', 'xs', 'sm', 'md', 'lg', 'xl') or 0.",
@@ -575,7 +708,14 @@ var noRawPx = createRule({
         if (messageId === "spacingToken" && bare === "auto" && MARGIN_PROP.test(prop))
           return;
       }
-      context.report({ node, messageId, data: { prop, value: typeof value === "number" ? `{${value}}` : `"${value}"` } });
+      context.report({
+        node,
+        messageId,
+        data: {
+          prop,
+          value: typeof value === "number" ? `{${value}}` : `"${value}"`
+        }
+      });
     };
     const checkLiteral = (node) => {
       const where = literalContext(node);
@@ -590,7 +730,11 @@ var noRawPx = createRule({
       const parent = node.parent;
       const value = parent?.type === "UnaryExpression" ? undefined : numericValue(node);
       if (value !== undefined && value !== 0 && where.directValue && !has(UNITLESS_CSS, where.cssKey)) {
-        context.report({ node, messageId: "rawNumber", data: { key: where.cssKey ?? "value", value: String(value) } });
+        context.report({
+          node,
+          messageId: "rawNumber",
+          data: { key: where.cssKey ?? "value", value: String(value) }
+        });
       }
     };
     return {
@@ -602,7 +746,11 @@ var noRawPx = createRule({
           return;
         const where = literalContext(node);
         if (where.inStyle && where.directValue && !has(UNITLESS_CSS, where.cssKey)) {
-          context.report({ node, messageId: "rawNumber", data: { key: where.cssKey ?? "value", value: String(value) } });
+          context.report({
+            node,
+            messageId: "rawNumber",
+            data: { key: where.cssKey ?? "value", value: String(value) }
+          });
         }
       },
       JSXAttribute(node) {
@@ -617,7 +765,11 @@ var noRawPx = createRule({
           else if (prop === "radius")
             checkToken(leaf, prop, value, RADIUS_TOKENS, "radiusToken", true);
           else if (typeof value === "string" && !isVar(value) && RAW_UNIT.test(value)) {
-            context.report({ node: leaf, messageId: "rawUnit", data: { value } });
+            context.report({
+              node: leaf,
+              messageId: "rawUnit",
+              data: { value }
+            });
           }
         }
       }
@@ -635,7 +787,7 @@ var rules = {
   "no-foreign-network": noForeignNetwork
 };
 var plugin = {
-  meta: { name: "@texo/eslint-plugin", version: "0.4.0" },
+  meta: { name: "@texo/eslint-plugin", version: "0.5.0" },
   rules,
   configs: {},
   recommended
@@ -650,13 +802,27 @@ function ruleSettings(options) {
   };
 }
 function recommended(options = { api: [] }) {
-  const { files = ["**/*.{ts,tsx}"], ignores, specifier = "@texo/eslint-plugin", ...lint } = options;
+  const {
+    files = ["**/*.{ts,tsx}"],
+    ignores,
+    specifier = "@texo/eslint-plugin",
+    ...lint
+  } = options;
   return {
     jsPlugins: [{ name: "texo", specifier }],
     overrides: [
-      { files, ...ignores ? { excludeFiles: ignores } : {}, rules: ruleSettings(lint) },
       {
-        files: ["**/theme.{ts,tsx}", "**/*.theme.{ts,tsx}", "**/theme/**/*.{ts,tsx}", "**/tokens/**/*.{ts,tsx}"],
+        files,
+        ...ignores ? { excludeFiles: ignores } : {},
+        rules: ruleSettings(lint)
+      },
+      {
+        files: [
+          "**/theme.{ts,tsx}",
+          "**/*.theme.{ts,tsx}",
+          "**/theme/**/*.{ts,tsx}",
+          "**/tokens/**/*.{ts,tsx}"
+        ],
         rules: { "texo/no-raw-colors": "off", "texo/no-raw-px": "off" }
       }
     ]
@@ -665,10 +831,22 @@ function recommended(options = { api: [] }) {
 plugin.configs.recommended = recommended();
 
 // packages/cli/src/init.ts
-var DEFAULT_UI_SPEC = "github:webdevike/Texo#ui-v0.4.0";
+var DEFAULT_UI_SPEC = "github:webdevike/Texo#ui-v0.5.0";
 var MANTINE = "9.9.1";
 function packageJson(name, ui) {
-  const mantine = ["carousel", "charts", "code-highlight", "core", "dates", "dropzone", "form", "hooks", "modals", "notifications", "spotlight"];
+  const mantine = [
+    "carousel",
+    "charts",
+    "code-highlight",
+    "core",
+    "dates",
+    "dropzone",
+    "form",
+    "hooks",
+    "modals",
+    "notifications",
+    "spotlight"
+  ];
   return {
     name,
     private: true,
@@ -716,9 +894,15 @@ function oxlintConfig() {
     $schema: "./node_modules/oxlint/configuration_schema.json",
     ignorePatterns: ["dist"],
     categories: { correctness: "off" },
-    ...recommended({ api: [], files: ["src/**/*.{ts,tsx}"], ignores: ["src/main.tsx"], specifier: "@texo/ui/eslint" })
+    ...recommended({
+      api: [],
+      files: ["src/**/*.{ts,tsx}"],
+      ignores: ["src/main.tsx"],
+      specifier: "@texo/ui/eslint"
+    })
   };
-  return `// Texo guardrails (Oxlint): only @texo/ui, Mantine, Tabler icons and your API client may be imported;
+  return `// Texo guardrails (Oxlint): only @texo/ui, @texo/ai-elements, @texo/markdown, Mantine, Tabler icons and your
+// API client may be imported;
 // no raw colors or pixel values (use theme tokens); no raw HTML, scripts or foreign network calls.
 // Add your API client module to \`api\` (for example ["@acme/api"]).
 // They cover everything under src/ except the app's bootstrap (src/main.tsx).
@@ -737,7 +921,15 @@ var FILES = {
       noEmit: true,
       skipLibCheck: true,
       resolveJsonModule: true,
-      types: ["vite/client"]
+      types: ["vite/client"],
+      paths: {
+        "@texo/ai-elements": [
+          "./node_modules/@texo/ui/dist/ai-elements/index.d.ts"
+        ],
+        "@texo/markdown": [
+          "./node_modules/@texo/ui/dist/markdown/index.d.ts"
+        ]
+      }
     },
     include: ["src"]
   }, null, 2),
@@ -746,6 +938,13 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  // @texo/ui ships the AI packages as subpaths; pages import them by their own names (tsconfig.json too).
+  resolve: {
+    alias: [
+      { find: /^@texo\\/ai-elements$/, replacement: '@texo/ui/ai-elements' },
+      { find: /^@texo\\/markdown$/, replacement: '@texo/ui/markdown' },
+    ],
+  },
 });
 `,
   ".oxlintrc.json": oxlintConfig(),
@@ -786,7 +985,7 @@ createRoot(document.getElementById('root')!).render(
 import { BaseButton, TexoKpiRow, TexoPageShell, TexoSection, TexoTableView } from '@texo/ui';
 
 const orders = [
-  { id: 1, date: '2026-12-15', customer: 'Northwind Fleet', status: 'Paid', total: 1840 },
+  { id: 1, date: '2026-12-15', customer: 'Northwind Traders', status: 'Paid', total: 1840 },
   { id: 2, date: '2026-12-14', customer: 'Metro Express', status: 'Open', total: 920.5 },
   { id: 3, date: '2026-12-12', customer: 'Harbor Logistics', status: 'Paid', total: 2310 },
 ];
@@ -829,8 +1028,9 @@ This app is built from Texo. Before writing or changing a page:
    every component with its purpose and key props. Then read
    \`node_modules/@texo/ui/components/<Name>.json\` for each component you use: full props, do/don't
    and a complete example. Use only what they list; do not guess props.
-2. Pages live in \`src/pages/\` and import only \`@texo/ui\`, \`@tabler/icons-react\` and the app's
-   API client. \`npm run lint\` enforces it (no raw colors or pixel values, no raw HTML, no fetch).
+2. Pages live in \`src/pages/\` and import only \`@texo/ui\`, \`@texo/ai-elements\` (chat and agent UI),
+   \`@texo/markdown\`, \`@tabler/icons-react\` and the app's API client. \`npm run lint\` enforces it
+   (no raw colors or pixel values, no raw HTML, no fetch).
 3. The look changes only through \`src/theme.json\` (tokens, schema in
    \`node_modules/@texo/ui/tokens.schema.json\`). "Make it fun" is \`{"preset": "fun"}\` plus copy.
 4. Check before you finish: \`npm run check\`, then \`npm run preview\` and \`npm run quality\`

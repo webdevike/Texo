@@ -1,0 +1,92 @@
+{
+ "name": "TexoConfirmation",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "Asks to approve or deny a tool call before it runs.",
+ "props": {
+  "approveLabel": "string - Label of the approve button; default \"Approve\".",
+  "denyLabel": "string - Label of the deny button; default \"Deny\".",
+  "description": "ReactNode - Details under the question: what the call will touch, or why the agent wants to run it.",
+  "icon": "ReactNode - A Tabler icon at size 18 for the kind of action (`IconMail`, `IconTerminal`).",
+  "onApprove": "() => void - Called when the person approves.",
+  "onDeny": "() => void - Called when the person denies.",
+  "onRespond": "(response: TexoApprovalResponse) => void - Called with `{ id, approved }` for a `part`; pass the AI SDK's `addToolApprovalResponse` straight in.",
+  "part": "TexoToolPart - An AI SDK tool part: `approval-requested` asks, and a responded, denied or finished part shows the answer.",
+  "reason": "ReactNode - Why the call was denied, shown with the answer; read from `part.approval.reason` when omitted.",
+  "state": "TexoConfirmationState - The answer when there is no `part` (controlled); uncontrolled it starts as `requested` and follows the buttons.",
+  "title": "ReactNode - The question, naming exactly what will run (\"Email the overspend report to 3 suppliers?\"); with `part`, defaults to \"Run <tool>?\"."
+ },
+ "do": [
+  "Name exactly what will happen in the question (\"Email the report to 3 suppliers?\").",
+  "Pass the tool `part` and `onRespond={addToolApprovalResponse}`; it answers with the approval id.",
+  "Put it under the trace, outside `TexoTrace`: it is a question, not a step."
+ ],
+ "dont": [
+  "Do not ask for read-only calls; approval is for actions that change or send something."
+ ],
+ "examples": [
+  {
+   "title": "Asking",
+   "code": [
+    "import { IconMail } from '@tabler/icons-react';",
+    "import { TexoConfirmation } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoConfirmation",
+    "      icon={<IconMail size={18} />}",
+    "      title=\"Email the overspend report to 3 suppliers?\"",
+    "      description=\"Acme Supply, Northwind Traders and Bluepeak Goods get the Dec 8 to Dec 14 report from audits@example.com.\"",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Answered",
+   "code": [
+    "import { BaseStack } from '@texo/ui';",
+    "import { IconMail } from '@tabler/icons-react';",
+    "import { TexoConfirmation } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"sm\">",
+    "      <TexoConfirmation",
+    "        icon={<IconMail size={18} />}",
+    "        title=\"Email the overspend report to Acme Supply?\"",
+    "        state=\"approved\"",
+    "      />",
+    "      <TexoConfirmation",
+    "        icon={<IconMail size={18} />}",
+    "        title=\"Email the overspend report to Northwind Traders?\"",
+    "        state=\"denied\"",
+    "        reason=\"Northwind Traders stayed under the markup cap.\"",
+    "      />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoConfirmationState": "'requested' | 'approved' | 'denied'",
+  "TexoToolPart": {
+   "type": "string (required)",
+   "toolName": "string",
+   "toolCallId": "string (required)",
+   "title": "string",
+   "state": "TexoToolState (required)",
+   "input": "unknown",
+   "output": "unknown",
+   "errorText": "string",
+   "approval": "{ id: string; approved?: boolean; reason?: string }"
+  },
+  "TexoToolState": "| 'input-streaming' | 'input-available' | 'approval-requested' | 'approval-responded' | 'output-available' | 'output-error' | 'output-denied'",
+  "TexoApprovalResponse": {
+   "id": "string (required) - The approval id (`part.approval.id`).",
+   "approved": "boolean (required) - Whether the person approved the call."
+  }
+ }
+}

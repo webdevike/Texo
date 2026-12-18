@@ -12,12 +12,12 @@ export interface TexoNavItemProps {
     onClick?: () => void;
     href?: string;
 }
-export declare function TexoNavItem({ active, icon, label, onClick, href }: TexoNavItemProps): import("react").JSX.Element;
+export declare function TexoNavItem({ active, icon, label, onClick, href, }: TexoNavItemProps): import("react").JSX.Element;
 export interface TexoNavSectionProps {
     children: ReactNode;
     label: string;
     /** Collapsed on first render when the section is collapsible. */
     defaultCollapsed?: boolean;
 }
-export declare function TexoNavSection({ children, label, defaultCollapsed }: TexoNavSectionProps): import("react").JSX.Element;
+export declare function TexoNavSection({ children, label, defaultCollapsed, }: TexoNavSectionProps): import("react").JSX.Element;
 //# sourceMappingURL=texo-nav.d.ts.map
