@@ -1,0 +1,58 @@
+{
+  "name": "@texo/ai-elements",
+  "version": "0.1.0",
+  "description": "Chat and agent UI for Texo apps: messages, a scroller that keeps your place while a reply streams, prompt input, reasoning, tool calls, plans and the other AI Elements patterns, on Texo components.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webdevike/Texo",
+    "directory": "packages/ai-elements"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "NOTICE.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "vite build && tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@texo/markdown": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tabler/icons-react": "catalog:",
+    "@texo/ui": ">=0.3.0",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@mantine/core": "catalog:",
+    "@mantine/hooks": "catalog:",
+    "@tabler/icons-react": "catalog:",
+    "@texo/eslint-plugin": "workspace:*",
+    "@texo/ui": "workspace:*",
+    "@typescript-eslint/parser": "^8.76.0",
+    "ai": "~7.1.7",
+    "eslint": "^9.39.5",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
+}
