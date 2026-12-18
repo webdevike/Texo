@@ -526,6 +526,9 @@ importers:
       '@tabler/icons-react':
         specifier: 'catalog:'
         version: 3.59.0(react@19.3.1)
+      '@texo/ai-elements':
+        specifier: workspace:*
+        version: link:../../packages/ai-elements
       '@texo/platform':
         specifier: workspace:*
         version: link:../../apps/platform
@@ -548,6 +551,9 @@ importers:
         specifier: 'catalog:'
         version: 19.3.1
     devDependencies:
+      '@texo/eslint-plugin':
+        specifier: workspace:*
+        version: link:../../packages/eslint-plugin
       '@types/bun':
         specifier: ^1.4.5
         version: 1.4.5
