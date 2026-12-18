@@ -1,8 +1,6 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
-import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 import { projectFiles } from './tools/project-files';
 import { chatThreads } from './tools/chat-plugin';
 import { previewApp } from './tools/preview-plugin';
@@ -10,7 +8,7 @@ import { projectComponents } from './tools/project-components';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: './node_modules/.vite/Texo',
+  cacheDir: './node_modules/.vite/workspace',
   server: {
     port: 4200,
     host: 'localhost',
@@ -21,19 +19,13 @@ export default defineConfig(() => ({
   },
   plugins: [
     react(),
-    nxViteTsPaths(),
-    nxCopyAssetsPlugin(['*.md']),
     projectFiles(),
     chatThreads(),
     previewApp(),
     projectComponents(),
   ],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //   plugins: () => [ nxViteTsPaths() ],
-  // },
   build: {
-    outDir: './dist/Texo',
+    outDir: './dist',
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {
@@ -41,15 +33,11 @@ export default defineConfig(() => ({
     },
   },
   test: {
-    name: 'Texo',
+    name: 'workspace',
     watch: false,
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
     reporters: ['default'],
-    coverage: {
-      reportsDirectory: './coverage/Texo',
-      provider: 'v8' as const,
-    },
   },
 }));

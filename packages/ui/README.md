@@ -1,7 +1,3 @@
-# ui
+# @texo/ui
 
-This library was generated with [Nx](https://nx.dev).
-
-## Running unit tests
-
-Run `nx test ui` to execute the unit tests via [Vitest](https://vitest.dev/).
+Texo's component package: Mantine 9 under stable `Base*` names, `Texo*` composites for business apps, the token theme (`TexoThemeProvider`), and the bridge the Texo workspace uses to frame an app. See the repository README.

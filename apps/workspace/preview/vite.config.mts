@@ -1,4 +1,3 @@
-import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -11,9 +10,6 @@ export default defineConfig({
   root: import.meta.dirname,
   base: '/preview/',
   cacheDir: '../node_modules/.vite/texo-preview',
-  resolve: {
-    alias: { '@texo/ui': resolve(import.meta.dirname, '../packages/ui/src/index.ts') },
-  },
   server: { port: 4210, host: 'localhost', strictPort: true },
   plugins: [react()],
 });

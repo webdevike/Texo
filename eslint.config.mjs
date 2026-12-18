@@ -1,34 +1,42 @@
-import baseConfig from './eslint.base.config.mjs';
-import nx from '@nx/eslint-plugin';
+import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default [
-  ...baseConfig,
+export default tseslint.config(
   {
     ignores: [
       '**/dist',
-      '**/out-tsc',
-      '**/vite.config.*.timestamp*',
-      '**/vitest.config.*.timestamp*',
+      '**/node_modules',
+      '**/coverage',
+      '**/.alchemy',
+      '**/.wrangler',
+      '**/builds',
+      '**/proof',
+      '**/*.gen.ts',
+      '**/*.timestamp*',
+      'apps/workspace/project',
     ],
   },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
   {
-    files: [
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts',
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-    ],
-    // Override or add rules here
-    rules: {},
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true }],
+    },
   },
-  ...nx.configs['flat/react'],
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
-    // Override or add rules here
-    rules: {},
+    // The design system and the workspace consume Mantine only through @texo/ui's Base* adapters.
+    files: ['packages/ui/src/**/*.{ts,tsx}', 'apps/workspace/**/*.{ts,tsx}'],
+    ignores: ['packages/ui/src/mantine.ts', 'packages/ui/src/mantine-*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['@mantine/*'], message: 'Import Base* components and hooks from @texo/ui instead.' }] },
+      ],
+    },
   },
-];
+);

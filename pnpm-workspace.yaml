@@ -1,6 +1,36 @@
+packages:
+  - packages/*
+  - apps/*
+  - examples/*
+
+# One version of each shared dependency for every package (`"x": "catalog:"`).
+catalog:
+  '@mantine/carousel': 9.9.1
+  '@mantine/charts': 9.9.1
+  '@mantine/code-highlight': 9.9.1
+  '@mantine/core': 9.9.1
+  '@mantine/dates': 9.9.1
+  '@mantine/dropzone': 9.9.1
+  '@mantine/form': 9.9.1
+  '@mantine/hooks': 9.9.1
+  '@mantine/modals': 9.9.1
+  '@mantine/notifications': 9.9.1
+  '@mantine/spotlight': 9.9.1
+  '@tabler/icons-react': ^3.59.0
+  dayjs: ^1.11.23
+  embla-carousel: ^8.6.0
+  embla-carousel-react: ^8.6.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  recharts: ^3.11.3
+  '@types/react': ^19.3.4
+  '@types/react-dom': ^19.3.0
+  typescript: ~6.0.3
+  vite: ^8.4.4
+  '@vitejs/plugin-react': ^6.3.1
+  playwright: ^1.66.1
+
 allowBuilds:
-  '@swc/core': set this to true or false
-  nx: set this to true or false
-autoInstallPeers: true
-onlyBuiltDependencies:
-  - nx
+  esbuild: true
+  workerd: true
+  sharp: false
