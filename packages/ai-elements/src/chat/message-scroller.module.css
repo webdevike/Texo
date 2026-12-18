@@ -1,0 +1,38 @@
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  border-radius: var(--mantine-radius-default);
+}
+
+.viewport:focus-visible {
+  outline: var(--texo-border-width) solid var(--mantine-primary-color-filled);
+  outline-offset: calc(var(--texo-border-width) * -1);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-lg);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+}
+
+/* Centered over the transcript, above its last line. */
+.toEnd {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--mantine-spacing-sm);
+  margin-inline: auto;
+  color: var(--mantine-color-text);
+}

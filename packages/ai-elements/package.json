@@ -47,6 +47,7 @@
     "@mantine/core": "catalog:",
     "@mantine/hooks": "catalog:",
     "@tabler/icons-react": "catalog:",
+    "@testing-library/react": "^16.3.0",
     "@texo/eslint-plugin": "workspace:*",
     "@texo/ui": "workspace:*",
     "@typescript-eslint/parser": "^8.76.0",

@@ -1,0 +1,36 @@
+/* A question for the person, not a step: one bordered row, no shadow. */
+.confirmation {
+  min-width: 0;
+  padding: var(--mantine-spacing-sm);
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.confirmationBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.confirmationText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A step line with buttons beside it (buttons cannot sit inside the line's toggle). */
+.row {
+  min-width: 0;
+}
+
+.rowStep {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowActions {
+  flex-shrink: 0;
+}
+
+.image {
+  max-width: 100%;
+  border-radius: var(--mantine-radius-sm);
+}

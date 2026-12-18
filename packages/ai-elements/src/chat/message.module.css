@@ -1,0 +1,70 @@
+.root {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+.root[data-from='user'] {
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.root[data-from='user'] .body {
+  align-items: flex-end;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+}
+
+/* The person's text: a quiet surface, no border, no shadow. */
+.bubble {
+  max-width: 85%;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--texo-color-muted);
+  color: var(--mantine-color-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  min-width: 0;
+  margin-top: calc(var(--mantine-spacing-xs) * -0.5);
+}
+
+.root[data-from='user'] .footer {
+  justify-content: flex-end;
+}
+
+.action {
+  color: var(--mantine-color-dimmed);
+}
+
+.action:hover,
+.action[aria-pressed='true'] {
+  color: var(--mantine-color-text);
+}
+
+.group {
+  min-width: 0;
+}
+
+/* Icon actions line up with the text edge, not their hit area's. */
+.root[data-from='assistant'] .footer:not([data-footer]) {
+  margin-inline-start: calc(var(--mantine-spacing-xs) * -0.6);
+}

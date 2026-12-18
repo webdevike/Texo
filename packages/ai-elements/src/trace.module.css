@@ -1,0 +1,82 @@
+.trace {
+  min-width: 0;
+}
+
+.line {
+  min-width: 0;
+  /* WCAG 2.5.8: a 24px target in every density. */
+  min-height: 1.5rem;
+  color: var(--mantine-color-dimmed);
+  transition: color 120ms ease;
+}
+
+.line[data-status='running'] {
+  color: var(--mantine-color-text);
+}
+
+.line[data-status='error'] {
+  color: var(--mantine-color-red-text);
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--mantine-spacing-md);
+}
+
+.title {
+  min-width: 0;
+  color: inherit;
+}
+
+.description {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.trigger {
+  display: flex;
+  max-width: 100%;
+  border-radius: var(--mantine-radius-sm);
+  text-decoration: none;
+}
+
+.trigger:hover .line:not([data-status='error']) {
+  color: var(--mantine-color-text);
+}
+
+.trigger:focus-visible {
+  outline: var(--texo-border-width) solid var(--mantine-primary-color-filled);
+  outline-offset: var(--mantine-spacing-2xs);
+}
+
+.static {
+  display: flex;
+  max-width: 100%;
+}
+
+/* Detail lines up under the title, past the icon. */
+.content {
+  min-width: 0;
+  padding-inline-start: calc(var(--mantine-spacing-md) + var(--mantine-spacing-xs));
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .line {
+    transition: none;
+  }
+}
