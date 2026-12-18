@@ -81,7 +81,7 @@ export default function Invoices(){
 
   return <BaseStack gap="md">
     <BaseGroup justify="space-between" align="flex-end">
-      <BaseStack gap={2}>
+      <BaseStack gap="2xs">
         <BaseTitle order={2}>My trucks' invoices</BaseTitle>
         <BaseText size="sm" c="dimmed">{state.applied ? 'Custom range' : 'Last 2 weeks'} ({from} to {to}) · {trucks.length} trucks dispatched by {dispatcher}</BaseText>
       </BaseStack>

@@ -1,0 +1,95 @@
+{
+ "name": "TexoMessage",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "One chat turn: the person as a bubble on the right, the agent as markdown across the width.",
+ "props": {
+  "from": "TexoMessageFrom (required) - Who wrote the turn: `user` turns sit on the right in a quiet bubble, `assistant` turns span the width.",
+  "actions": "TexoMessageAction[] - Icon actions under the turn, each with a tooltip.",
+  "avatar": "ReactNode - An avatar (`BaseAvatar` size `sm`) beside the turn.",
+  "children": "ReactNode - Free content above the text: agent steps (`TexoTrace`), attachments, a chart.",
+  "copy": "boolean - Adds a Copy action first that copies `text` to the clipboard.",
+  "footer": "ReactNode - A line under the turn: a status (\"Delivered\", \"Failed to send\") or other quiet detail.",
+  "header": "ReactNode - A line above the turn: the sender's name, the time.",
+  "streaming": "boolean - The assistant's text is still arriving, so half-written markdown renders whole.",
+  "text": "string - The message text: markdown for the assistant (rendered with `TexoStreamingMarkdown`), plain text for the person."
+ },
+ "do": [
+  "Pass the text as `text`: markdown for the assistant (set `streaming` while it arrives), plain text for the person.",
+  "Put agent steps (`TexoTrace`) or attachments in `children`; they show above the text.",
+  "Add `copy` and `actions` (retry, good or bad response) under assistant turns; give toggles `active`."
+ ],
+ "dont": [
+  "Do not put assistant replies in a bubble or a card."
+ ],
+ "examples": [
+  {
+   "title": "Turn",
+   "code": [
+    "import { BaseStack } from '@texo/ui';",
+    "import { IconRefresh, IconThumbDown, IconThumbUp } from '@tabler/icons-react';",
+    "import { TexoMessage } from '@texo/ai-elements';",
+    "",
+    "const overspendQuestion = 'Why did fuel spend jump last week?';",
+    "const overspendReply = `Spend rose **$1,240 (18%)** week over week. Most of it is price, not volume:",
+    "",
+    "- **QuickFill** on I-80 charged $0.48 over wholesale on 5 fills ($301.20).",
+    "- T-03 filled twice on Dec 11; the second fill was 38 gallons.",
+    "- Gallons were flat at 4,310, so routes did not change.",
+    "",
+    "I can flag the QuickFill fills for a refund request.`;",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseStack gap=\"lg\">",
+    "      <TexoMessage from=\"user\" text={overspendQuestion} />",
+    "      <TexoMessage",
+    "        from=\"assistant\"",
+    "        text={overspendReply}",
+    "        copy",
+    "        actions={[",
+    "          { label: 'Good response', icon: <IconThumbUp size={16} />, active: true },",
+    "          { label: 'Bad response', icon: <IconThumbDown size={16} /> },",
+    "          { label: 'Retry', icon: <IconRefresh size={16} /> },",
+    "        ]}",
+    "      />",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Avatar and header'",
+   "code": [
+    "import { BaseAvatar } from '@texo/ui';",
+    "import { IconSparkles } from '@tabler/icons-react';",
+    "import { TexoMessage } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoMessage",
+    "      from=\"assistant\"",
+    "      avatar={",
+    "        <BaseAvatar size=\"sm\" color=\"primary\" radius=\"xl\">",
+    "          <IconSparkles size={16} />",
+    "        </BaseAvatar>",
+    "      }",
+    "      header=\"Fuel auditor, 9:41 AM\"",
+    "      text=\"T-03 filled **38 gallons** two hours after a full tank. Want me to freeze its card?\"",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoMessageAction": {
+   "label": "string (required) - What it does, shown as its tooltip and read by screen readers (\"Retry\").",
+   "icon": "ReactNode (required) - A Tabler icon at size 16.",
+   "onClick": "() => void - Runs the action.",
+   "active": "boolean - Marks a toggle as on (a thumbs up the person gave), announced as pressed."
+  },
+  "TexoMessageFrom": "'user' | 'assistant'"
+ }
+}

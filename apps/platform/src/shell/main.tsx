@@ -1,5 +1,6 @@
-// Platform shell: user picker, ask box, Current | New/Old toggle, History and Promote. The user's layer
-// (/u/<id>.js) is loaded as a separate module so prod, preview and kept builds can be swapped in place.
+// Platform shell: user picker, the Ask AI panel (assistant.tsx), Current | New/Old toggle, History and Promote. The
+// user's layer (/u/<id>.js) is loaded as a separate module so prod, preview and kept builds can be swapped in place.
+// The shell owns the URL (History API): the layer on screen routes it to its pages, so Current | New keeps the page.
 import '@mantine/core/styles.css'
 import '@mantine/charts/styles.css'
 import '@mantine/dates/styles.css'
@@ -12,17 +13,26 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Affix, Alert, Badge, Button, Card, CloseButton, Container, Drawer, Group, Loader, Menu, Paper,
-  SegmentedControl, SimpleGrid, Stack, Text, TextInput, Timeline, Title
+  SegmentedControl, SimpleGrid, Stack, Text, Timeline, Title
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { TexoThemeProvider } from '@texo/ui'
-import { IconArrowBackUp, IconCheck, IconHistory, IconSend, IconSparkles, IconUserCircle, IconUsersGroup } from '@tabler/icons-react'
+import { IconArrowBackUp, IconCheck, IconHistory, IconSparkles, IconUserCircle, IconUsersGroup } from '@tabler/icons-react'
 import app from 'texo:app'
 import { isUser, origin } from '../app'
+import type { AssistantProps, ChangeState } from '../assistant'
+import { AssistantChat, AssistantFrame, narrowQuery, useConversation, usePanelWidth, type ChatLayer } from './assistant'
+import classes from './assistant.module.css'
+import type { Overrides } from '../build'
+import type { Page } from '../pages'
+import type { Router } from '../router'
 import type { Ctx } from './layer'
 
-type Job = {id:string, state:string, prompt:string, error:string|null, user:string}
+/** `url`: where the watcher deployed the preview (the preview stage). */
+type Job = {id:string, state:ChangeState, prompt:string, error:string|null, user:string, url:string|null}
 type Version = {n:number, layer:string, build:string, at:string, prompt:string, who:string}
-type Layer = {mount(el:HTMLElement, ctx:Ctx):()=>void}
+/** A layer module; `styles` is its build's stylesheet. */
+type Layer = ChatLayer & {mount(el:HTMLElement, ctx:Ctx):()=>void, styles?:string, pages?:Omit<Page,'file'>[]}
 type Compare = {label:'New'|'Old', url:string, version?:Version}
 
 type UserId = string
@@ -34,6 +44,21 @@ const status:Record<string,string> = {
   queued:'Waiting for the watcher…', editing:'Claude is making the change and building it…', preview:'New version ready. Flip Current | New below.',
   approved:'Publishing…', publishing:'Publishing…', live:'Published.', failed:'Change failed', discarded:'Discarded.'
 }
+/** The page URL every layer routes on; pages navigate to same-origin paths only. */
+const routeListeners = new Set<()=>void>()
+const routeChanged = ()=>routeListeners.forEach(l=>l())
+addEventListener('popstate',routeChanged)
+const router:Router={
+  path:()=>location.pathname,
+  subscribe(listener){ routeListeners.add(listener); return ()=>{ routeListeners.delete(listener) } },
+  navigate(to,options){
+    if(!to.startsWith('/') || to.startsWith('//')) throw Error(`Navigate to a path like /orders/3, not ${JSON.stringify(to)}`)
+    if(to===location.pathname+location.search) return
+    history[options?.replace ? 'replaceState' : 'pushState'](null,'',to)
+    if(!options?.replace) scrollTo(0,0)
+    routeChanged()
+  }
+}
 const loaded = new Map<string,Promise<Layer>>()
 function load(url:string){
   let mod=loaded.get(url)
@@ -43,6 +68,21 @@ function load(url:string){
     mod.catch(()=>loaded.delete(url))
   }
   return mod
+}
+/** Turns on the stylesheet of the build on screen when it is not the shell's own (a preview or kept build), and off
+ *  the ones added for other builds, so a version that uses components the current build does not is styled. */
+function showStyles(href:string|undefined){
+  const links=[...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')]
+  const own=!href || links.some(l=>l.dataset.layer===undefined && l.href===href)
+  let link=own ? undefined : links.find(l=>l.href===href)
+  if(!own && !link){
+    link=document.createElement('link')
+    link.rel='stylesheet'
+    link.href=href!
+    link.dataset.layer=''
+    document.head.append(link)
+  }
+  for(const l of document.querySelectorAll<HTMLLinkElement>('link[data-layer]')) l.disabled=l!==link
 }
 async function api<T>(user:UserId, path:string, body?:object):Promise<T>{
   const res=await fetch('/api/'+path,{method:body?'POST':'GET', body:body&&JSON.stringify(body), headers:{'Content-Type':'application/json','X-User':user}})
@@ -66,6 +106,7 @@ function LayerPage({url,hold,ctx}:{url:string,hold:boolean,ctx:Ctx}){
       if(stale) return
       const el=box.current!, y=scrollY
       el.style.minHeight=el.offsetHeight+'px'
+      showStyles(mod.styles)
       unmount.current?.()
       unmount.current=mod.mount(el,context.current)
       scrollTo(0,y)
@@ -102,7 +143,7 @@ function Login({onPick}:{onPick(u:UserId):void}){
 function Shell({user,signOut}:{user:UserId,signOut():void}){
   const me=users[user]!
   const key='change:'+user
-  const [tab,setTab]=useState('Overview')
+  const [titles,setTitles]=useState<string[]>([])
   const [current,setCurrent]=useState(`/u/${user}.js`)
   const [compare,setCompare]=useState<Compare|null>(null)
   const [showOther,setShowOther]=useState(false)
@@ -110,13 +151,18 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
   const [job,setJob]=useState<Job|null>(null)
   const [poke,setPoke]=useState(0)
   const [note,setNote]=useState('')
-  const [idea,setIdea]=useState('')
   const [busy,setBusy]=useState(false)
+  const [assistantOpen,setAssistantOpen]=useState(false)
+  const narrow=useMediaQuery(narrowQuery,false,{getInitialValueInEffect:false})
+  const [panelWidth,setPanelWidth]=usePanelWidth()
+  const conversation=useConversation(user)
+  const toggle=useRef<HTMLButtonElement>(null)
   const [historyOpen,setHistoryOpen]=useState(false)
   const [versions,setVersions]=useState<Version[]|null>(null)
-  const [layers,setLayers]=useState<Record<string,string[]>>({})
+  const [layers,setLayers]=useState<Overrides>({})
 
   useEffect(()=>{ fetch('/layers.json').then(r=>r.json()).then(l=>setLayers(l.overrides),()=>{}) },[current])
+  useEffect(()=>{ load(current).then(mod=>setTitles((mod.pages ?? []).filter(p=>p.nav).map(p=>p.title)),()=>{}) },[current])
   useEffect(()=>{
     if(!jobId || preview) return
     let stop=false, timer=0
@@ -125,8 +171,9 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
         const next=await api<Job>(user,jobId)
         if(stop) return
         setJob(next)
+        conversation.track(next)
         if(next.state==='preview'){
-          const url=`${previewOrigin}/u/${user}.js?v=${next.id}`
+          const url=`${next.url ?? previewOrigin}/u/${user}.js?v=${next.id}`
           await load(url)
           if(!stop) setCompare(c=>c?.url===url?c:{label:'New',url})
           return
@@ -147,7 +194,8 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
     if(historyOpen && !versions) api<Version[]>(user,'versions?layer='+user).then(setVersions,e=>setNote(e.message))
   },[historyOpen,versions])
 
-  async function act(path:string, body:object){
+  /** Starts a change (`new`, `restore`, `promote`) or moves one (`<id>` with an action); throws the API's refusal. */
+  async function start(path:string, body:object){
     setBusy(true)
     setNote('')
     try{
@@ -155,24 +203,46 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
       localStorage.setItem(key,id)
       setJobId(id)
       setPoke(p=>p+1)
-    }catch(e){ setNote((e as Error).message) }
-    finally{ setBusy(false) }
+      return id
+    }finally{ setBusy(false) }
   }
-  const publishing=!!job && jobId===job.id && ['approved','publishing'].includes(job.state)
-  const message=note || (job && (job.state==='failed' ? `${status.failed}: ${job.error ?? 'check the watcher log'}` : status[job.state]))
+  const act=(path:string, body:object)=>start(path,body).catch(e=>setNote((e as Error).message))
+  const active=job && jobId===job.id ? job : null
+  const publishing=!!active && ['approved','publishing'].includes(active.state)
+  const asked=new Set(conversation.messages.map(m=>m.change?.id))
+  // Changes asked in the chat report there; the line under the header is for Restore, Team default and refusals.
+  const message=note || (job && !asked.has(job.id) && (job.state==='failed' ? `${status.failed}: ${job.error ?? 'check the watcher log'}` : status[job.state]))
   const promotable=Object.keys(layers).flatMap(u=>(layers[u]??[]).map(page=>({u,page})))
+  const shown=showOther && compare ? compare.url : current
+  const chat:AssistantProps={
+    messages:conversation.messages,
+    job:active && {id:active.id, state:active.state, error:active.error},
+    suggestions:[`Add a chart to ${titles[0] ?? 'the first page'}`, `Add a detail page for each row of ${titles[1] ?? titles[0] ?? 'a list'}`, 'Make this assistant compact'],
+    send(text){
+      const prompt=text.trim()
+      if(!prompt || jobId || busy) return
+      const turn=conversation.ask(prompt)
+      start('new',{prompt}).then(id=>conversation.started(turn,id), e=>conversation.refused(turn,(e as Error).message))
+    },
+    publish(){ if(active?.state==='preview' && !busy) act(active.id,{action:'approve'}) },
+    discard(){ if(active?.state==='preview' && !busy) act(active.id,{action:'discard'}) }
+  }
+  const closeAssistant=()=>{ setAssistantOpen(false); toggle.current?.focus() }
 
-  return <>
+  return <div className={classes.row}>
+   <div className={classes.main}>
     <Container size="lg" pt="md">
       <Group justify="space-between">
         <Group gap="xs"><Text fw={800}>{app.title}</Text><Badge variant="light" color={preview?'violet':'teal'}>{preview?'Preview':'Production'}</Badge></Group>
         <Group gap="xs">
+          {!preview && <Button ref={toggle} variant={assistantOpen?'light':'default'} size="xs" leftSection={<IconSparkles size={16}/>}
+            aria-expanded={assistantOpen} onClick={()=>assistantOpen ? closeAssistant() : setAssistantOpen(true)}>Ask AI</Button>}
           {me.role==='admin' && !preview && <Menu position="bottom-end">
             <Menu.Target><Button variant="default" size="xs" leftSection={<IconUsersGroup size={16}/>} disabled={!!jobId}>Team default</Button></Menu.Target>
             <Menu.Dropdown>
               <Menu.Label>Make a page everyone's default (each sees their own data)</Menu.Label>
-              {promotable.length ? promotable.map(({u,page})=><Menu.Item key={u+page} onClick={()=>act('promote',{from:u,page})}>
-                Make {users[u]?.name}'s {page} the team default</Menu.Item>) : <Menu.Item disabled>No personal pages yet</Menu.Item>}
+              {promotable.length ? promotable.map(({u,page})=><Menu.Item key={u+page.file} onClick={()=>act('promote',{from:u,page:page.file})}>
+                Make {users[u]?.name}'s {page.title} the team default</Menu.Item>) : <Menu.Item disabled>No personal pages yet</Menu.Item>}
             </Menu.Dropdown>
           </Menu>}
           {!preview && <Button variant="default" size="xs" leftSection={<IconHistory size={16}/>} onClick={()=>setHistoryOpen(true)}>History</Button>}
@@ -183,22 +253,15 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
         </Group>
       </Group>
     </Container>
-    {!preview && <Container size="lg" pt="md">
-      <Paper withBorder radius="md" p="md">
-        <form onSubmit={e=>{e.preventDefault(); act('new',{prompt:idea})}}>
-          <Group align="end">
-            <TextInput flex={1} label={`Ask for a change to ${me.name}'s app`} placeholder="What would you like to see?" required maxLength={500}
-              autoComplete="off" value={idea} onChange={e=>setIdea(e.currentTarget.value)} leftSection={<IconSparkles size={16}/>}/>
-            <Button type="submit" leftSection={<IconSend size={16}/>} disabled={!!jobId} loading={busy && !compare}>Ask</Button>
-          </Group>
-        </form>
-        {message && <Text role="status" size="sm" mt="sm" c={job?.state==='failed'||note?'red':'dimmed'}>{message}</Text>}
-      </Paper>
-    </Container>}
-    <LayerPage url={showOther && compare ? compare.url : current} hold={!!compare} ctx={{user,tab,onTab:setTab}}/>
+    {message && <Container size="lg" pt="xs"><Text role="status" size="sm" c={job?.state==='failed'||note?'red':'dimmed'}>{message}</Text></Container>}
+    <LayerPage url={shown} hold={!!compare} ctx={{user,router,tab:'',onTab(){}}}/>
     <Container pb={120}/>
+   </div>
+    {!preview && <AssistantFrame opened={assistantOpen} narrow={narrow} width={panelWidth} onWidth={setPanelWidth} onClose={closeAssistant}>
+      <AssistantChat url={shown} user={user} load={load} chat={chat}/>
+    </AssistantFrame>}
 
-    {(compare || publishing) && <Affix position={{bottom:20,left:0,right:0}} w="fit-content" mx="auto" zIndex={300}>
+    {(compare || publishing) && <Affix position={{bottom:20,left:0,right:assistantOpen && !narrow ? panelWidth : 0}} w="fit-content" mx="auto" zIndex={300}>
       <Paper shadow="lg" radius="xl" p={6}>
         {publishing ? <Group gap="sm" px="sm" py={4}><Loader size="sm"/><Text size="sm">Publishing…</Text></Group>
           : compare && <Group gap="xs" wrap="nowrap">
@@ -229,7 +292,7 @@ function Shell({user,signOut}:{user:UserId,signOut():void}){
           </Timeline.Item>})}
       </Timeline>}
     </Drawer>
-  </>
+  </div>
 }
 
 function App(){

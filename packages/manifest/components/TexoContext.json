@@ -1,0 +1,49 @@
+{
+ "name": "TexoContext",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "How much of the context window a chat uses: a ring and percent that open a token and cost card.",
+ "props": {
+  "maxTokens": "number (required) - The model's context window in tokens (the AI SDK does not send it; set it from the model).",
+  "usedTokens": "number (required) - Tokens the conversation uses now.",
+  "cost": "number - What the conversation has cost so far, in US dollars.",
+  "usage": "TexoContextUsage - Breakdown shown in the card: pass `message.metadata.usage` from the AI SDK."
+ },
+ "do": [
+  "Pass `usage` from the AI SDK message metadata and the model's window as `maxTokens`.",
+  "Put it in `TexoPromptInput` `tools`; it turns orange at 75% and red at 90%."
+ ],
+ "examples": [
+  {
+   "title": "Usage",
+   "code": [
+    "import { TexoContext } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoContext usedTokens={12400} maxTokens={200000} usage={{ inputTokens: 9800, outputTokens: 1620, reasoningTokens: 980, cachedInputTokens: 6200 }} cost={0.0421} />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Nearly full'",
+   "code": [
+    "import { TexoContext } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return <TexoContext usedTokens={184000} maxTokens={200000} usage={{ inputTokens: 171000, outputTokens: 13000 }} cost={1.86} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoContextUsage": {
+   "inputTokens": "number",
+   "outputTokens": "number",
+   "reasoningTokens": "number",
+   "cachedInputTokens": "number"
+  }
+ }
+}

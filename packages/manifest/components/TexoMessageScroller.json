@@ -1,0 +1,75 @@
+{
+ "name": "TexoMessageScroller",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A transcript viewport that follows a streaming reply and keeps the reader's place when they scroll up.",
+ "props": {
+  "children": "ReactNode (required) - The turns: `TexoMessage`s, checkpoints, steps, in order.",
+  "h": "BaseBoxProps['h'] - Fixed height of the scroller (a number in px or a CSS size such as `100%`).",
+  "label": "string - Accessible name of the transcript, read by screen readers.",
+  "mah": "BaseBoxProps['mah'] - Maximum height: the scroller grows with its content up to it, then scrolls."
+ },
+ "do": [
+  "Set `h` (or `mah`); it opens at the latest turn and shows Scroll to end when the reader is away from it.",
+  "Use `TexoMessage` for turns: a new `from=\"user\"` turn scrolls to the end on its own.",
+  "Use the `ref` (`scrollToEnd`, `scrollToStart`) for your own jump controls."
+ ],
+ "dont": [
+  "Do not scroll to the end yourself on every token; the scroller follows only while the reader is at the end."
+ ],
+ "examples": [
+  {
+   "title": "'Streaming reply'",
+   "code": [
+    "import { BaseButton, BaseStack, useBaseInterval } from '@texo/ui';",
+    "import { IconRefresh } from '@tabler/icons-react';",
+    "import { TexoMessage, TexoMessageScroller } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const longThread = [",
+    "  'Which suppliers charged over wholesale in December?',",
+    "  'Three of eleven: **QuickFill** ($301.20 over), **PetroPoint** ($88.40) and **Northline** ($23.00). Everyone else stayed within the 5 cent policy limit.',",
+    "  'Show QuickFill by station.',",
+    "  '| Station | Fills | Over wholesale |\\n| :--- | ---: | ---: |\\n| I-80 exit 142 | 5 | $301.20 |\\n| Route 9 | 2 | $0.00 |',",
+    "  'Is that a contract breach?',",
+    "  'Yes. The QuickFill contract caps the markup at **$0.10 per gallon** (section 4.2). All five I-80 fills went over it, so the overcharge is refundable.',",
+    "];",
+    "const streamedReply =",
+    "  'T-03 filled 38 gallons at 9:12 PM, two hours after a full tank at the same station. The tank holds 40 gallons and the truck drove 61 miles in between, so at most 10 gallons fit. Treat it as a likely card misuse: freeze the card, ask the driver for the receipt and compare the pump camera if the station has one.';",
+    "",
+    "export default function Example() {",
+    "  const [shown, setShown] = useState(0);",
+    "  const words = streamedReply.split(' ');",
+    "  const interval = useBaseInterval(() => {",
+    "    if (shown >= words.length) interval.stop();",
+    "    else setShown(shown + 1);",
+    "  }, 60);",
+    "  return (",
+    "    <BaseStack gap=\"sm\">",
+    "      <TexoMessageScroller h={300}>",
+    "        {longThread.map((text, index) => (",
+    "          <TexoMessage key={index} from={index % 2 ? 'assistant' : 'user'} text={text} />",
+    "        ))}",
+    "        <TexoMessage from=\"user\" text=\"Anything odd with T-03?\" />",
+    "        {shown > 0 && <TexoMessage from=\"assistant\" text={words.slice(0, shown).join(' ')} streaming={shown < words.length} />}",
+    "      </TexoMessageScroller>",
+    "      <BaseButton",
+    "        variant=\"default\"",
+    "        leftSection={<IconRefresh size={16} />}",
+    "        onClick={() => {",
+    "          setShown(0);",
+    "          interval.start();",
+    "        }}",
+    "        disabled={interval.active}",
+    "        w=\"fit-content\"",
+    "      >",
+    "        Stream the reply",
+    "      </BaseButton>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

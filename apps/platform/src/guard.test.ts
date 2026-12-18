@@ -1,25 +1,73 @@
 import { test, expect } from 'bun:test'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import type { TexoAppConfig } from './app'
 import { scan } from './build'
 import { createGuard } from './guard'
 
 const app: TexoAppConfig = {
-  name: 'demo', title: 'Demo', description: 'Demo app.', workersSubdomain: 'example', secrets: '/dev/null/', pages: ['Overview', 'Invoices'],
+  name: 'demo', title: 'Demo', description: 'Demo app.', workersSubdomain: 'example', secrets: '/dev/null/',
   apiModule: '@demo/api',
   users: {
     dana: { name: 'Dana', title: 'owner', role: 'admin', scope: {}, scopeLabel: 'everything' },
     sam: { name: 'Sam', title: 'dispatcher', role: 'editor', scope: { trucks: { dispatcher: 'Sam' } }, scopeLabel: 'trucks you dispatch' },
   },
 }
-const guard = createGuard(app)
+// A layer tree on disk: base has Overview and Invoices; Sam's layer adds a Report page of his own.
+const root = mkdtempSync(join(tmpdir(), 'texo-guard-'))
+const files: Record<string, string> = {
+  'base/pages.json': JSON.stringify([{ path: '/overview', file: 'Overview', title: 'Overview' }, { path: '/invoices', file: 'Invoices', title: 'Invoices' }]),
+  'base/Overview.tsx': '', 'base/Invoices.tsx': '', 'base/Assistant.tsx': '',
+  'users/sam/pages.json': JSON.stringify([{ path: '/report', file: 'Report', title: 'Report' }]),
+  'users/sam/Report.tsx': '', 'users/sam/Invoices.tsx': '',
+}
+for (const [path, source] of Object.entries(files)) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), source) }
+const guard = createGuard(app, root)
 const page = (body: string) => `import { useMe, useRows, useSum } from '@demo/api'\nexport default function Invoices(){\n${body}\nreturn null\n}`
 
 test('a user may only touch their own layer', () => {
-  expect(() => guard.checkPaths(['users/sam/Invoices.tsx', 'users/sam/theme.json'], 'sam')).not.toThrow()
+  expect(() => guard.checkPaths(['users/sam/Invoices.tsx', 'users/sam/theme.json', 'users/sam/pages.json'], 'sam')).not.toThrow()
   for (const path of ['alchemy.run.ts', 'worker.gen.ts', 'config/tables.yaml', 'base/Overview.tsx', 'users/dana/Overview.tsx', 'users/sam/../../worker.ts', 'users/sam/helper.ts', 'users/sam/Trucks.tsx'])
-    expect(() => guard.checkPaths(['users/sam/Overview.tsx', path], 'sam')).toThrow('Layer guard')
-  expect(() => guard.checkPaths(['base/Invoices.tsx'], 'base')).not.toThrow()
+    expect(() => guard.checkPaths(['users/sam/Overview.tsx', path], 'sam', { 'users/sam/Overview.tsx': 'x', [path]: 'x' })).toThrow('Layer guard')
+  expect(() => guard.checkPaths(['base/Invoices.tsx', 'base/pages.json'], 'base')).not.toThrow()
   expect(() => guard.layerFiles('mallory')).toThrow('Unknown layer')
+})
+
+test('the guard allows exactly the pages pages.json names; a new page needs its entry', () => {
+  expect(guard.layerFiles('sam')).toEqual(['users/sam/Overview.tsx', 'users/sam/Invoices.tsx', 'users/sam/Report.tsx', 'users/sam/Assistant.tsx',
+    'users/sam/pages.json', 'users/sam/theme.json', 'users/sam/CONTEXT.md'])
+  expect(() => guard.checkPaths(['users/dana/Report.tsx'], 'dana', { 'users/dana/Report.tsx': 'x' })).toThrow('refused diff outside users/dana/: users/dana/Report.tsx')
+  // Dana adds a detail page: the file alone is refused, with its pages.json entry it is a page.
+  const detail = 'users/dana/InvoiceDetail.tsx'
+  expect(() => guard.checkPaths([detail], 'dana', { [detail]: 'x' })).toThrow('refused diff')
+  const pending = { [detail]: 'x', 'users/dana/pages.json': JSON.stringify([{ path: '/invoices/:id', file: 'InvoiceDetail', title: 'Invoice' }]) }
+  expect(() => guard.checkPaths(Object.keys(pending), 'dana', pending)).not.toThrow()
+  expect(guard.pages('dana', pending).at(-1)).toEqual({ path: '/invoices/:id', file: 'InvoiceDetail', title: 'Invoice', nav: false })
+  // An entry without its file, or a file deleted with its entry.
+  expect(() => guard.pages('dana', { 'users/dana/pages.json': pending['users/dana/pages.json']! })).toThrow('page "InvoiceDetail" has no InvoiceDetail.tsx in users/dana/ or base/')
+  const removed = { 'users/sam/pages.json': '[]', 'users/sam/Report.tsx': null }
+  expect(() => guard.checkPaths(Object.keys(removed), 'sam', removed)).not.toThrow()
+  expect(() => guard.checkPaths(['users/sam/Helper.tsx'], 'sam', { 'users/sam/Helper.tsx': null })).not.toThrow() // deleting is fine
+  expect(() => guard.checkPaths(['users/sam/helper.ts'], 'sam', { 'users/sam/helper.ts': null })).toThrow('refused diff')
+  expect(new RegExp(guard.pathPattern('sam')).test('users/sam/TruckDetail.tsx')).toBe(true)
+  for (const bad of ['users/sam/../dana/X.tsx', 'users/dana/X.tsx', 'users/sam/x.tsx', 'users/sam/X.ts', 'users/sam/sub/X.tsx'])
+    expect(new RegExp(guard.pathPattern('sam')).test(bad)).toBe(false)
+  expect(() => guard.checkSource('users/sam/pages.json', '[{"path":"/api","file":"A","title":"A"}]')).toThrow('reserved by the platform')
+})
+
+test('a page on a route with parameters may only read in the viewer scope', () => {
+  const scoped = page([
+    "const {data: row} = useRow('trucks', id)",
+    "const {data: invoices = []} = useRows('invoices', {mine: true, truck_id: Number(id)})",
+    "const q = {mine: true, from: '2026-12-01'}",
+    "const {data: sums = []} = useSum('invoices', 'supplier', q)",
+    "const label = (row?.total ?? 0).toLocaleString('en-US', {style: 'currency', currency: 'USD'}) + String(id).toString()",
+  ].join('\n'))
+  expect(guard.checkScoped(scoped)).toEqual([])
+  for (const body of ["const {data} = useRows('trucks')", "const {data} = useRows('trucks', {id})", "const {data} = useSum('invoices', 'truck_id', {mine: false})",
+    "const q = {}\nconst {data} = useRows('trucks', q)", "const {data} = useRows('trucks', {...{mine: true}})"])
+    expect(guard.checkScoped(page(body))[0]).toContain('needs {mine: true}')
 })
 
 test('imports are allowlisted and active content is refused', () => {

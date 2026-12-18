@@ -1,0 +1,167 @@
+/* Inline citation: a pill that sits in running text without growing the line box. */
+.citation {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-inline: var(--mantine-spacing-2xs);
+  padding-inline: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-xl);
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.5;
+  vertical-align: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.citation:hover,
+.citation[aria-expanded='true'] {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-color-text);
+}
+
+.citation:focus-visible {
+  outline: var(--texo-border-width) solid var(--mantine-primary-color-filled);
+  outline-offset: var(--texo-border-width);
+}
+
+/* Terminal and stack trace blocks: one bordered surface, a header row and monospace content. */
+.panel {
+  min-width: 0;
+  max-width: 100%;
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  background: var(--mantine-color-body);
+}
+
+.panelHeader {
+  min-width: 0;
+  border-bottom: var(--texo-border-width) solid var(--mantine-color-default-border);
+}
+
+.noShrink {
+  flex-shrink: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.output {
+  margin: 0;
+  overflow: auto;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output:focus-visible {
+  outline: var(--texo-border-width) solid var(--mantine-primary-color-filled);
+  outline-offset: calc(var(--texo-border-width) * -2);
+}
+
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+.frames {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* File tree rows. */
+.treeRow {
+  min-width: 0;
+  min-height: calc(var(--mantine-spacing-md) * 1.75);
+  padding-inline: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.treeRow:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.treeRow[data-selected] {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-color-text);
+}
+
+.treeChevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.treeChevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.treeIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.treeRow[data-selected] .treeIcon {
+  color: inherit;
+}
+
+.treeName {
+  flex: 1;
+  min-width: 0;
+}
+
+.treeName[data-deleted] {
+  text-decoration: line-through;
+}
+
+.treeSpacer {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--mantine-spacing-md);
+}
+
+.added {
+  color: var(--mantine-color-teal-text);
+}
+
+.danger {
+  color: var(--mantine-color-red-text);
+}
+
+.tree :global([role='treeitem']):focus-visible {
+  outline: none;
+}
+
+.tree :global([role='treeitem']):focus-visible > .treeRow {
+  outline: var(--texo-border-width) solid var(--mantine-primary-color-filled);
+  outline-offset: calc(var(--texo-border-width) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .treeChevron {
+    transition: none;
+  }
+}
+
+.errorText {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.frameLine {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  font-style: italic;
+}

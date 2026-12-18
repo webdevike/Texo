@@ -1,0 +1,69 @@
+{
+ "name": "TexoStreamingMarkdown",
+ "import": "@texo/markdown",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "Markdown written by a model (replies, summaries, reports) in theme typography, safe to render while it streams: half-written markdown never shows broken and only the changing block re-renders.",
+ "props": {
+  "children": "string (required) - The markdown.",
+  "allowedImagePrefixes": "string[] - URL prefixes images may load from.",
+  "allowedLinkPrefixes": "string[] - URL prefixes links may point to, e.g.",
+  "c": "BaseBoxProps['c'] - Text color (theme name), e.g.",
+  "defaultOrigin": "string - Origin that relative URLs resolve against before they are checked, e.g.",
+  "highlight": "boolean - Highlight code blocks with `@mantine/code-highlight`, loaded on first use.",
+  "repair": "TexoMarkdownRepairOptions - Which incomplete constructs to complete while streaming (remend options).",
+  "size": "TexoSize - Body text size; headings scale from it.",
+  "streaming": "boolean - The text is still arriving: complete half-written markdown so it never renders broken."
+ },
+ "do": [
+  "Pass the whole text so far as `children` on every update and set `streaming` until the reply ends.",
+  "Use it for every assistant text part; raw HTML is dropped and unsafe links and images are removed.",
+  "Limit links with `allowedLinkPrefixes` (and `defaultOrigin`) when replies may only point inside the app."
+ ],
+ "dont": [
+  "Do not use it for page structure; compose components and keep markdown for prose.",
+  "Do not set `streaming` on finished messages: it completes markers the text left open on purpose."
+ ],
+ "examples": [
+  {
+   "title": "Reply",
+   "code": [
+    "import { TexoStreamingMarkdown } from '@texo/markdown';",
+    "",
+    "const auditReply = `### Fuel audit, week of Dec 8",
+    "",
+    "Overpaid **$412.60** on 9 of 61 fill-ups, down from $588.10 the week before.",
+    "",
+    "- **QuickFill** on I-80 charged $0.48 over wholesale on 5 fills.",
+    "- T-03 filled twice on Dec 11; the second fill was 38 gallons.",
+    "",
+    "| Supplier | Fills | Overpaid |",
+    "| :--- | ---: | ---: |",
+    "| QuickFill | 5 | $301.20 |",
+    "| PetroPoint | 3 | $88.40 |",
+    "",
+    "See the [fuel policy](https://example.com/policies/fuel) for the limits.`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoStreamingMarkdown>{auditReply}</TexoStreamingMarkdown>;",
+    "}"
+   ]
+  },
+  {
+   "title": "'Mid-stream'",
+   "code": [
+    "import { TexoStreamingMarkdown } from '@texo/markdown';",
+    "",
+    "const streamedSoFar = 'The **three trucks** with the highest spend are T-11, T-03 and';",
+    "",
+    "export default function Example() {",
+    "  return <TexoStreamingMarkdown streaming>{streamedSoFar}</TexoStreamingMarkdown>;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoSize": "(typeof TEXO_SIZES)[number]",
+  "TexoMarkdownRepairOptions": "RemendOptions"
+ }
+}

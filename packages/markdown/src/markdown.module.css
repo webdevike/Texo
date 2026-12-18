@@ -1,0 +1,54 @@
+.root {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.list {
+  line-height: inherit;
+}
+
+.item > :global(.mantine-List-itemWrapper) > :global(.mantine-List-itemLabel) > * + * {
+  margin-top: var(--mantine-spacing-2xs);
+}
+
+.taskLabel {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.quote {
+  font-size: inherit;
+}
+
+.inlineCode {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.codeBlock {
+  min-width: 0;
+  max-width: 100%;
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  background: var(--mantine-color-body);
+}
+
+.codeHeader {
+  border-bottom: var(--texo-border-width) solid var(--mantine-color-default-border);
+}
+
+.code,
+.highlight {
+  margin: 0;
+  border-radius: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+}

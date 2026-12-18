@@ -1,0 +1,94 @@
+{
+ "name": "TexoChainOfThought",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "A summary step that expands into the steps behind an answer.",
+ "props": {
+  "children": "ReactNode - Extra steps after `steps` (`TexoTraceStep`, `TexoTool`, `TexoReasoning`).",
+  "defaultOpen": "boolean - Start expanded or collapsed regardless of streaming.",
+  "icon": "ReactNode - A Tabler icon at size 16 for the summary once it is done.",
+  "onOpenChange": "(open: boolean) => void - Called when the reader opens or closes the summary.",
+  "open": "boolean - Controlled expanded state; when omitted the summary opens while it runs and closes after, unless the reader toggled it.",
+  "steps": "TexoChainOfThoughtStep[] - The steps the agent took, in order.",
+  "streaming": "boolean - The agent is still working (steps stream and the reply has not started); defaults to any step running.",
+  "title": "ReactNode - The summary line; defaults to \"Researching\" while it runs and \"Researched in N steps\" after."
+ },
+ "do": [
+  "Set `streaming` until the reply text starts; the summary opens while it runs.",
+  "Put web search hits in a step's `results`; they show as hostname badges.",
+  "Pass `title` when the default \"Researched\" does not fit the work."
+ ],
+ "examples": [
+  {
+   "title": "Finished",
+   "code": [
+    "import { IconDatabaseSearch, IconFileText, IconWorldSearch } from '@tabler/icons-react';",
+    "import { TexoChainOfThought, TexoTrace, type TexoChainOfThoughtStep } from '@texo/ai-elements';",
+    "",
+    "const priceSteps: TexoChainOfThoughtStep[] = [",
+    "  { id: 'fills', title: 'Searched fill-ups for Dec 8 to Dec 14', icon: <IconDatabaseSearch size={16} />, description: '61 results' },",
+    "  {",
+    "    id: 'web',",
+    "    title: 'Searched the web for diesel rack prices',",
+    "    icon: <IconWorldSearch size={16} />,",
+    "    defaultOpen: true,",
+    "    results: [",
+    "      { url: 'https://www.eia.gov/petroleum/gasdiesel/', title: 'Gasoline and Diesel Fuel Update' },",
+    "      { url: 'https://www.opisnet.com/product/pricing/spot/', title: 'OPIS spot prices' },",
+    "      { url: 'https://www.dtnpf.com/agriculture/web/ag/markets', title: 'DTN fuel markets' },",
+    "    ],",
+    "  },",
+    "  { id: 'contract', title: 'Read the QuickFill markup clause', icon: <IconFileText size={16} />, detail: 'Markup over the OPIS rack is capped at $0.25 per gallon.' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoChainOfThought steps={priceSteps} defaultOpen />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Researching",
+   "code": [
+    "import { IconDatabaseSearch } from '@tabler/icons-react';",
+    "import { TexoChainOfThought, TexoTrace } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoTrace>",
+    "      <TexoChainOfThought",
+    "        steps={[",
+    "          { id: 'fills', title: 'Searched fill-ups for Dec 8 to Dec 14', icon: <IconDatabaseSearch size={16} />, description: '61 results' },",
+    "          { id: 'web', title: 'Searching the web for diesel rack prices', status: 'running' },",
+    "        ]}",
+    "      />",
+    "    </TexoTrace>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoChainOfThoughtStep": {
+   "id": "string (required) - Stable key.",
+   "title": "ReactNode (required) - What the step did, in the tense of its status (\"Searched supplier price notices\").",
+   "status": "TexoTraceStatus - Default `done`.",
+   "icon": "ReactNode - A Tabler icon at size 16; defaults to a status circle.",
+   "description": "ReactNode - Secondary text after the title: a count or a duration.",
+   "results": "TexoChainOfThoughtResult[] - Search results, shown as hostname badges when the step expands.",
+   "image": "{ src: string; alt: string; caption?: ReactNode } - An image the step looked at or made, shown when the step expands.",
+   "href": "string - Opens the source in a new tab.",
+   "detail": "ReactNode - Free detail shown when the step expands, after results and image.",
+   "defaultOpen": "boolean - Start with the detail showing."
+  },
+  "TexoChainOfThoughtResult": {
+   "url": "string (required) - The result's address; the badge shows its hostname.",
+   "title": "string - The page title, shown on hover."
+  },
+  "TexoTraceStatus": "'done' | 'running' | 'error' | 'pending'"
+ }
+}

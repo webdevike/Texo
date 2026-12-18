@@ -1,0 +1,14 @@
+.row {
+  min-width: 0;
+}
+
+/* One line that scrolls sideways when the prompts do not fit. */
+.row:not([data-wrap]) {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.row:not([data-wrap]) .item {
+  flex-shrink: 0;
+}

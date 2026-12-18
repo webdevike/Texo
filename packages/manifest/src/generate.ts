@@ -17,9 +17,20 @@ const root = resolve(here, '..');
 const uiDir = resolve(root, '../ui');
 const docsDir = resolve(root, 'docs');
 const uiIndex = join(uiDir, 'src/index.ts');
-const docFiles = readdirSync(docsDir).filter((f) => f.endsWith('.docs.tsx')).sort().map((f) => join(docsDir, f));
+/** Packages whose exports the manifest documents: `@texo/ui` and the AI packages agents import beside it. */
+const packageIndexes = {
+  '@texo/ui': uiIndex,
+  '@texo/ai-elements': resolve(root, '../ai-elements/src/index.ts'),
+  '@texo/markdown': resolve(root, '../markdown/src/index.ts'),
+};
+// The AI packages' docs go last: the checker orders a literal union by first use, so reading them
+// first would reorder the unions in @texo/ui's entries ("5 | 2 | 3") for no change of their own.
+const docFiles = readdirSync(docsDir)
+  .filter((f) => f.endsWith('.docs.tsx'))
+  .sort((a, b) => Number(a.startsWith('ai-')) - Number(b.startsWith('ai-')) || a.localeCompare(b))
+  .map((f) => join(docsDir, f));
 
-const program = ts.createProgram([uiIndex, ...docFiles], {
+const program = ts.createProgram([...Object.values(packageIndexes), ...docFiles], {
   target: ts.ScriptTarget.ES2022,
   module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -33,11 +44,20 @@ const program = ts.createProgram([uiIndex, ...docFiles], {
 });
 const checker = program.getTypeChecker();
 
-// ---- exports of @texo/ui -------------------------------------------------------------------
+// ---- exports of @texo/ui and the AI packages -------------------------------------------------
 const uiSource = program.getSourceFile(uiIndex)!;
+/** Export name -> the package an agent imports it from. */
+const packageOf = new Map<string, string>();
 const uiExports = new Map(
-  checker.getExportsOfModule(checker.getSymbolAtLocation(uiSource)!).map((s) => [s.getName(), s] as const),
+  Object.entries(packageIndexes).flatMap(([pkg, index]) =>
+    checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(index)!)!).map((s) => {
+      if (!packageOf.has(s.getName())) packageOf.set(s.getName(), pkg);
+      return [s.getName(), s] as const;
+    }),
+  ),
 );
+/** Source of a package Texo writes (its own props carry descriptions), not Mantine's. */
+const TEXO_SOURCE = /\/packages\/(ui|ai-elements|markdown)\/src\//;
 const resolveAlias = (s: ts.Symbol) => (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
 
 const SKIP_PROPS: Record<string, true> = {
@@ -66,7 +86,7 @@ function ownProp(declaration: ts.Declaration | undefined) {
   const file = declaration.getSourceFile().fileName;
   if (file.includes('/@types/react/')) return false;
   if (file.includes('/@mantine/')) return !file.includes('/lib/core/');
-  return file.includes('/packages/ui/src/');
+  return TEXO_SOURCE.test(file);
 }
 
 /** Prop name -> one line: `type-or-values[ = default][ (required)][ - description]`. */
@@ -101,7 +121,7 @@ function propsOf(name: string): ManifestProps | undefined {
     const declaration = prop.declarations?.[0];
     const name = prop.getName();
     if (SKIP_PROPS[name] || name.startsWith('__') || !ownProp(declaration)) continue;
-    const texoOwned = !!declaration?.getSourceFile().fileName.includes('/packages/ui/src/');
+    const texoOwned = !!declaration && TEXO_SOURCE.test(declaration.getSourceFile().fileName);
     // Texo's own composites keep every prop they declare; Mantine's lose the plumbing.
     if (NOISE_PROP.test(name) && !texoOwned) continue;
     const propType = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, declaration ?? at));
@@ -202,6 +222,8 @@ function exampleCode(file: ts.SourceFile, fn: ts.Expression): string {
 
 interface ManifestEntry {
   name: string;
+  /** The package to import it from, when it is not `@texo/ui`. */
+  import?: string;
   kind: 'component' | 'hook' | 'function';
   category: string;
   summary: string;
@@ -223,11 +245,12 @@ for (const fileName of docFiles) {
       for (const element of node.arguments[0].elements) {
         if (!ts.isObjectLiteralExpression(element)) continue;
         const name = stringOf(prop(element, 'name'))!;
-        if (!uiExports.has(name)) problems.push(`${fileName}: ${name} is not exported by @texo/ui`);
+        if (!uiExports.has(name)) problems.push(`${fileName}: ${name} is not exported by ${Object.keys(packageIndexes).join(', ')}`);
         const examples = prop(element, 'examples');
         const kind = /^use[A-Z]/.test(name) ? 'hook' : /^[A-Z]/.test(name) ? 'component' : 'function';
         entries.push({
           name,
+          ...(packageOf.get(name) !== '@texo/ui' ? { import: packageOf.get(name) } : {}),
           kind,
           category: stringOf(prop(element, 'category'))!,
           summary: stringOf(prop(element, 'summary'))!,
@@ -325,7 +348,7 @@ const index = {
   name: '@texo/ui',
   version: pkg.version,
   about:
-    'Texo is the component system an AI composes business app pages from. Read `rules`, pick components from `components` (by category: "Name: purpose [key props]"), then read `components/<Name>.json` next to this file for each one you use, all in one batch (parallel reads, not one per step): full props (`type = default (required) - description`), do/don\'t, a complete example file and the Texo types it needs. Hook signatures: `components/hooks.json`. Everything imports from `@texo/ui`; `Base*` is Mantine under a `Base` prefix (BaseButton = Mantine Button) with Mantine\'s props.',
+    'Texo is the component system an AI composes business app pages from. Read `rules`, pick components from `components` (by category: "Name: purpose [key props]"), then read `components/<Name>.json` next to this file for each one you use, all in one batch (parallel reads, not one per step): full props (`type = default (required) - description`), do/don\'t, a complete example file and the Texo types it needs. Hook signatures: `components/hooks.json`. Everything imports from `@texo/ui`, except the "AI" categories: `@texo/ai-elements` (chat and agent UI) and `@texo/markdown` (TexoStreamingMarkdown, TexoCodeBlock); `Base*` is Mantine under a `Base` prefix (BaseButton = Mantine Button) with Mantine\'s props.',
   rules: TEXO_AGENT_RULES,
   imports: TEXO_ALLOWED_IMPORTS,
   tokens: {

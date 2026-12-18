@@ -1,6 +1,7 @@
-import { IconCheck, IconLayoutGrid, IconSearch, IconX } from '@tabler/icons-react';
+import { IconCheck, IconLayoutGrid, IconPlayerPlay, IconSearch, IconX } from '@tabler/icons-react';
 import { TEXO_DOC_CATEGORIES, TEXO_DOCS, type TexoComponentDocs } from '@texo/manifest/docs';
 import {
+  BaseAnchor,
   BaseBadge,
   BaseBox,
   BaseCode,
@@ -31,6 +32,8 @@ import classes from './app.module.css';
 /** One `components/<Name>.json` of the manifest. */
 interface ManifestEntry {
   name: string;
+  /** The package to import it from, when it is not `@texo/ui`. */
+  import?: string;
   /** Prop name -> `type = default (required) - description`. */
   props?: Record<string, string>;
   signature?: string;
@@ -193,7 +196,7 @@ function ComponentPage({ docs }: { docs: TexoComponentDocs }) {
         </BaseGroup>
         <BaseText c="dimmed">{docs.summary}</BaseText>
       </BaseStack>
-      <BaseCode block>{`import { ${docs.name} } from '@texo/ui';`}</BaseCode>
+      <BaseCode block>{`import { ${docs.name} } from '${entry?.import ?? '@texo/ui'}';`}</BaseCode>
       <Rules docs={docs} />
       <Examples docs={docs} />
       {entry?.examples.length ? (
@@ -226,7 +229,20 @@ function AllComponents({ category }: { category?: string }) {
         if (!docs.length) return null;
         return (
           <BaseStack key={name} gap="lg" data-category={name}>
-            <BaseTitle order={2}>{name}</BaseTitle>
+            {/* The AI pages link the live streaming demo (stream.html); other pages stay as they were. */}
+            {name.startsWith('AI') ? (
+              <BaseGroup justify="space-between" gap="sm">
+                <BaseTitle order={2}>{name}</BaseTitle>
+                <BaseAnchor href={`stream.html${location.search}`} size="sm">
+                  <BaseGroup gap="2xs" component="span">
+                    <IconPlayerPlay size={16} />
+                    Streaming demo
+                  </BaseGroup>
+                </BaseAnchor>
+              </BaseGroup>
+            ) : (
+              <BaseTitle order={2}>{name}</BaseTitle>
+            )}
             {docs.map((d) => (
               <BaseStack key={d.name} gap="sm" data-component={d.name}>
                 <BaseStack gap="2xs">

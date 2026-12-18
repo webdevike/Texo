@@ -1,0 +1,43 @@
+{
+ "name": "TexoSuggestion",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A row of one-click prompts for the agent, above the prompt input or in an empty chat.",
+ "props": {
+  "onSelect": "(suggestion: string) => void (required) - Called with the prompt the person clicked; send it as the message.",
+  "suggestions": "string[] (required) - The prompts, each sent as written when clicked.",
+  "disabled": "boolean - Turns every suggestion off (while a reply runs).",
+  "wrap": "boolean - Wrap onto more lines instead of scrolling sideways."
+ },
+ "do": [
+  "Write each prompt as the person would type it; it is sent as written.",
+  "Keep it to three or four; set `wrap` in an empty state, leave it scrolling above the input."
+ ],
+ "examples": [
+  {
+   "title": "Prompts",
+   "code": [
+    "import { BaseStack, BaseText } from '@texo/ui';",
+    "import { TexoSuggestion } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const fuelSuggestions = ['Which trucks overspent?', 'Compare suppliers this month', 'Draft a refund request to QuickFill'];",
+    "",
+    "export default function Example() {",
+    "  const [sent, setSent] = useState('');",
+    "  return (",
+    "    <BaseStack gap=\"xs\">",
+    "      <TexoSuggestion suggestions={fuelSuggestions} onSelect={setSent} />",
+    "      {sent && (",
+    "        <BaseText size=\"sm\" c=\"dimmed\">",
+    "          Sent: {sent}",
+    "        </BaseText>",
+    "      )}",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

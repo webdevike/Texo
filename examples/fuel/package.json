@@ -25,6 +25,7 @@
     "@mantine/notifications": "catalog:",
     "@mantine/spotlight": "catalog:",
     "@tabler/icons-react": "catalog:",
+    "@texo/ai-elements": "workspace:*",
     "@texo/platform": "workspace:*",
     "@texo/tokens": "workspace:*",
     "@texo/ui": "workspace:*",
@@ -34,6 +35,8 @@
     "react": "catalog:"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5"
+    "@texo/eslint-plugin": "workspace:*",
+    "@types/bun": "^1.4.5",
+    "playwright": "catalog:"
   }
 }

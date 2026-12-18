@@ -7,11 +7,13 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
+    "./assistant": "./src/assistant.ts",
     "./worker": "./src/worker.ts",
     "./api": "./src/api.ts",
     "./gen": "./src/gen.ts",
     "./guard": "./src/guard.ts",
     "./watch": "./src/watch.ts",
+    "./build": "./src/build.ts",
     "./testing": "./src/testing.ts"
   },
   "scripts": {

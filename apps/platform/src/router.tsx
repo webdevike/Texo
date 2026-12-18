@@ -1,0 +1,58 @@
+// Page routing. The shell owns the URL (History API) and hands each mounted layer a `Router`; a page gets its route
+// params, links and navigation through the hooks below, which the app's API module re-exports. Browser-safe.
+import { createContext, useContext, type MouseEvent, type ReactNode } from 'react'
+import { Anchor, type AnchorProps } from '@mantine/core'
+import { fillPath } from './pages'
+
+export type NavigateOptions = { replace?: boolean }
+/** What the shell gives a layer: the current path, change notifications and navigation to a same-origin path. */
+export type Router = { path(): string, subscribe(listener: () => void): () => void, navigate(to: string, options?: NavigateOptions): void }
+
+type ParamName<P extends string> =
+  P extends `${string}:${infer N}/${infer Rest}` ? N | ParamName<`/${Rest}`> : P extends `${string}:${infer N}` ? N : never
+/** The params of a path pattern: `PathParams<'/trucks/:id'>` is `{id: string}`. */
+export type PathParams<P extends string> = { [K in ParamName<P>]: string }
+/** Values for the `:params` of `P`: required when it has any. */
+type ParamValues<P extends string> = [ParamName<P>] extends [never] ? [] : [params: Record<ParamName<P>, string | number>]
+
+/** The route a page is rendered for; provided by the platform around each page. */
+export const RouteContext = createContext<{ router: Router, params: Record<string, string> } | null>(null)
+
+function useRoute() {
+  const route = useContext(RouteContext)
+  if (!route) throw Error('Links and route params work only in pages')
+  return route
+}
+
+/** Click handler for a link to `path`: navigates in place on a plain left click; modified clicks open as the browser does. */
+export const linkClick = (router: Router, path: string, options?: NavigateOptions) => (event: MouseEvent<HTMLElement>) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  router.navigate(path, options)
+}
+
+/** The page's route params: `const { id } = useParams<'/trucks/:id'>()`. Values are strings, as typed in the URL. */
+export function useParams<P extends string = string>(): string extends P ? Record<string, string | undefined> : PathParams<P> {
+  return useRoute().params as never
+}
+
+/** `const navigate = useNavigate()`, then `navigate('/trucks')` or `navigate(href('/trucks/:id', {id}))`. */
+export function useNavigate(): Router['navigate'] {
+  return useRoute().router.navigate
+}
+
+/** The URL of a page: `href('/trucks/:id', {id: 3})` is `/trucks/3`. */
+export function href<P extends string>(to: P, ...params: ParamValues<P>): string {
+  return fillPath(to, params[0])
+}
+
+export type LinkProps<P extends string> = { to: P, replace?: boolean, children?: ReactNode }
+  & ([ParamName<P>] extends [never] ? { params?: undefined } : { params: Record<ParamName<P>, string | number> })
+  & Omit<AnchorProps, 'href'>
+
+/** A link to a page: `<Link to="/trucks/:id" params={{id: truck.id}}>{truck.name}</Link>`; a real `<a href>`. */
+export function Link<P extends string>({ to, params, replace, ...anchor }: LinkProps<P>) {
+  const { router } = useRoute()
+  const path = fillPath(to, params)
+  return <Anchor {...anchor} href={path} onClick={linkClick(router, path, { replace })} />
+}

@@ -1,6 +1,6 @@
 // `texo gen`, run with cwd = the app: generates the app's data layer from config/tables.yaml.
 //   config/tables.gen.ts          the parsed config the Worker API reads
-//   api.gen.ts                    row types, constants and the data client bound to them (pages import it as app.apiModule)
+//   api.gen.ts                    row types, constants, the data client bound to them and the page routing API (pages import it as app.apiModule)
 //   worker.gen.ts                 the Worker entry Alchemy deploys
 //   migrations/0001_platform.sql  the platform's tables (changes, versions)
 //   migrations/0002_tables.sql    the app's tables + <table>_view with computed fields
@@ -51,6 +51,8 @@ function apiSource(data: DataConfig) {
     "import { createClient } from '@texo/platform/client'",
     "import app from './texo.app'",
     "export type { Me, Query, Sum } from '@texo/platform/client'",
+    "export type { AssistantChange, AssistantMessage, AssistantProps, AssistantStep, ChangeState } from '@texo/platform/assistant'",
+    "export { href, Link, useNavigate, useParams, type LinkProps, type PathParams } from '@texo/platform/client'",
     '',
     ...tables.map(([name, t]) => `export type ${rowType(name)} = {id: number, ${[
       ...Object.entries(t.fields).map(([col, f]) => `${col}: ${tsType(f)}`),
@@ -60,7 +62,7 @@ function apiSource(data: DataConfig) {
     'export type Table = keyof Rows',
     ...Object.entries(data.constants ?? {}).map(([k, v]) => `export const ${camel(k)} = ${v}`),
     '',
-    `export const { useMe, useRows, useSum, fetchRows, fetchSum, createRow, updateRow, deleteRow } = createClient<Rows>(app.users, ${data.page_limit})`,
+    `export const { useMe, useRows, useRow, useSum, fetchRows, fetchRow, fetchSum, createRow, updateRow, deleteRow } = createClient<Rows>(app.users, ${data.page_limit})`,
     ''
   ].join('\n')
 }

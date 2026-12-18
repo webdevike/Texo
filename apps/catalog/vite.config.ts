@@ -8,6 +8,6 @@ export default defineConfig({
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 6000,
-    rollupOptions: { input: { catalog: 'index.html', 'agent-page': 'agent-page.html' } },
+    rollupOptions: { input: { catalog: 'index.html', 'agent-page': 'agent-page.html', stream: 'stream.html' } },
   },
 });

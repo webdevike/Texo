@@ -37,7 +37,8 @@ describe('manifest', () => {
   });
 
   it('keeps the index an agent always reads near 10k tokens', () => {
-    expect(readFileSync(new URL('manifest.json', dir)).byteLength).toBeLessThan(26_000);
+    // 30 KB is ~7.5k tokens: room for @texo/ui plus the AI packages (@texo/ai-elements, @texo/markdown).
+    expect(readFileSync(new URL('manifest.json', dir)).byteLength).toBeLessThan(30_000);
   });
 
   it('every example passes the Texo guardrails, so agents copy compliant code', async () => {

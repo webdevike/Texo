@@ -6,6 +6,7 @@ import { isAdmin, isUser, origin, type TexoAppConfig } from './app'
 import { createTableApi } from './api'
 import { next } from './change.machine'
 import type { DataConfig } from './data'
+import { pageName } from './pages'
 
 export type Env = { DB: D1Database, ASSETS: { fetch(url: string): Promise<Response> }, WATCHER: string, STAGE: string }
 type Job = { id: string, state: string, prompt: string, url: string | null, user: string }
@@ -23,12 +24,15 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
     async fetch(req: Request, env: Env) {
       const url = new URL(req.url), path = url.pathname
       if (!path.startsWith('/api/')) {
-        const file = await env.ASSETS.fetch(req.url)
+        let file = await env.ASSETS.fetch(req.url)
+        // A page URL (/trucks/3) is the shell, which routes in the browser: deep links and reloads open the page.
+        if (file.status === 404 && req.method === 'GET' && !/^\/(u|v|assets)\//.test(path) && !/\.\w+$/.test(path))
+          file = await env.ASSETS.fetch(new URL('/', req.url).href)
         const res = new Response(file.body, { status: file.status, headers: file.headers })
         // /assets and /v/<build> are content-addressed; everything else must be fresh after a deploy.
         res.headers.set('Cache-Control', /^\/(assets|v)\//.test(path) ? 'public, max-age=31536000, immutable' : 'no-store')
         if (env.STAGE === 'preview') res.headers.set('Access-Control-Allow-Origin', prod)
-        res.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'self' ${previewOrigin}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`)
+        res.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'self' ${previewOrigin}; style-src 'self' 'unsafe-inline' ${previewOrigin}; font-src 'self' data: ${previewOrigin}; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`)
         return res
       }
       if (env.STAGE !== 'prod') return error('Read-only preview', 403)
@@ -63,9 +67,10 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
           .bind(id, name, Number(body.n), ...layers).run()
         return result.meta.changes ? Response.json({ id }) : error('Another change is in progress, that version is live, or it is not yours.', 409)
       }
-      if (key === 'promote') { // admin: make one user's page the team default in base/
+      if (key === 'promote') { // admin: make one user's page (its file and pages.json entry) the team default in base/
         if (!isAdmin(app, who)) return error('Only an admin can change the team default', 403)
-        if (!isUser(app, body.from) || !app.pages.includes(body.page ?? '')) return error('Bad page')
+        // The watcher checks that the page is in the user's layer; the Worker has no layer files.
+        if (!isUser(app, body.from) || !pageName.test(body.page ?? '')) return error('Bad page')
         // Queued: the watcher accepts a page that already works for every viewer, else has it rewritten for a preview.
         const id = crypto.randomUUID()
         const result = await db.prepare("INSERT OR IGNORE INTO changes(id,prompt,state,who,user,kind,page) VALUES(?,?,'queued',?,'base','promote',?)")

@@ -7,7 +7,6 @@ export default {
   description: 'Fuel invoices checked against the day\'s wholesale price, per truck and supplier.',
   workersSubdomain: 'ikey2244',
   secrets: '~/Eva/secrets/texo-fuel-',
-  pages: ['Overview', 'Invoices', 'Trucks'],
   apiModule: '@fuel/api',
   users: {
     dana: { name: 'Dana', title: 'fleet owner', role: 'admin', scope: {}, scopeLabel: 'all trucks in your fleets' },
