@@ -1,8 +1,10 @@
 // The app contract: everything app-specific the platform needs comes from the app's `texo.app.ts`.
 // Worker-, browser- and Node-safe (no imports).
 
-/** Row filters by table and field, e.g. `{orders: {rep: 'Sam'}}`. */
-export type TexoScope = Record<string, Record<string, string | number>>;
+/** One scope filter: a value, or several (`IN`): `{office_id: [5, 6]}`; an empty list matches nothing. */
+export type TexoScopeValue = string | number | readonly (string | number)[];
+/** Row filters by table and field, e.g. `{orders: {rep: 'Sam'}}` or `{orders: {region: ['North', 'East']}}`. */
+export type TexoScope = Record<string, Record<string, TexoScopeValue>>;
 
 export type TexoUser = {
   name: string;
@@ -17,6 +19,8 @@ export type TexoUser = {
   scope: TexoScope;
   /** Human words for the scope ("orders you handle"), so pages never spell out a name. */
   scopeLabel: string;
+  /** Ask AI's empty-state suggestions for this user (in place of the app's `suggestions`). */
+  suggestions?: readonly string[];
 };
 
 export type TexoAppConfig = {
@@ -26,16 +30,21 @@ export type TexoAppConfig = {
   title: string;
   /** One line on the sign-in screen. */
   description: string;
-  /** workers.dev account subdomain: origin(stage) = https://<name>-<stage>.<workersSubdomain>.workers.dev */
-  workersSubdomain: string;
-  /** Path prefix of the app's secret files (`<secrets><key>`); a leading `~` is the home directory. */
-  secrets: string;
+  /**
+   * workers.dev account subdomain: origin(stage) = https://<name>-<stage>.<workersSubdomain>.workers.dev. Only the
+   * cloud stages (`texo deploy`, `texo watch`) need it; a local-only app (`texo dev`) leaves it out.
+   */
+  workersSubdomain?: string;
+  /** Path prefix of the app's secret files (`<secrets><key>`); a leading `~` is the home directory. Cloud stages only. */
+  secrets?: string;
   /** The import name layer pages use for the generated data client (`api.gen.ts`). */
   apiModule: string;
   /** Demo identities (no real auth: the sign-in picker sends X-User). */
   users: Record<string, TexoUser>;
   /** Records the ⌘K palette finds, each kind opening its detail page. */
   search?: readonly TexoRecordSearch[];
+  /** Ask AI's empty-state suggestions, in the app's own words ("Add a 90+ days column to Customers"). */
+  suggestions?: readonly string[];
 };
 
 /**
@@ -66,10 +75,24 @@ export const fillTemplate = (
 export const templateFields = (template: string) =>
   [...template.matchAll(/\{([a-z_][a-z0-9_]*)\}/g)].map((m) => m[1]!);
 
+/** Cloud stages (Alchemy on workers.dev). `local` is `texo dev` on this machine: one stage that is its own preview. */
 export type Stage = 'prod' | 'preview';
+export type StageName = Stage | 'local';
 
-export const origin = (app: TexoAppConfig, stage: Stage) =>
-  `https://${app.name}-${stage}.${app.workersSubdomain}.workers.dev`;
+/** What the shell's stage badge says. */
+export const stageLabel: Record<StageName, string> = {
+  local: 'Local',
+  preview: 'Preview',
+  prod: 'Production',
+};
+
+export const origin = (app: TexoAppConfig, stage: Stage) => {
+  if (!app.workersSubdomain)
+    throw Error(
+      `texo.app.ts has no workersSubdomain: the ${stage} stage is on workers.dev (a local app runs with texo dev)`,
+    );
+  return `https://${app.name}-${stage}.${app.workersSubdomain}.workers.dev`;
+};
 
 export const isUser = (app: TexoAppConfig, id: unknown): id is string =>
   typeof id === 'string' && Object.hasOwn(app.users, id);

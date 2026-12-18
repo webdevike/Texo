@@ -1,8 +1,9 @@
-// `texo watch`, run with cwd = the app on the Mini: polls production every 5 s. A request runs Claude (`claude -p`, no
-// tools, Isaac's plan), which returns whole files for the requester's layer only (its pages, pages.json, chat page,
-// theme and notes); the Git diff must stay inside users/<id>/ (Promote: base/), then the preview stage deploys. Publish
-// deploys the same bytes to prod and commits with Request/Requested-by/Build trailers. A Promote whose page filters on
-// its author is rewritten viewer-neutral first.
+// The change loop, run with cwd = the app: `texo watch` polls production on workers.dev every 5 s, `texo dev` runs it
+// against the local stage (a `WatchTarget` says where builds ship). A request runs the agent (default Claude,
+// `claude -p`, no tools), which returns whole files for the requester's layer only (its pages, pages.json, chat page,
+// theme and notes), Prettier-formatted; the Git diff must stay inside users/<id>/ (Promote: base/), then the preview
+// ships. Publish ships the same bytes to production and commits `feat(<layer>): publish <id>` with
+// Request/Requested-by/Build trailers. A Promote whose page filters on its author is rewritten viewer-neutral first.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -13,8 +14,9 @@ import {
   rmSync,
   mkdirSync,
 } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import * as prettier from 'prettier';
 import { isUser, origin, type Stage, type TexoAppConfig } from './app';
 import { assistantPage } from './assistant';
 import { buildId, buildLayers } from './build';
@@ -291,13 +293,136 @@ export function promoteCandidate(
   );
 }
 
-export async function startWatcher(app: TexoAppConfig) {
+/**
+ * Where the watcher's changes go: the stage whose changes API it polls (the one the shell runs on) and how a build of
+ * the checkout ships there. `cloudTarget` is workers.dev through Alchemy; `localTarget` (local.ts) is `texo dev`.
+ */
+export type WatchTarget = {
+  /** The stage the shell and the changes API run on. */
+  origin: string;
+  /** Bearer token for that API (the Worker's `WATCHER`). */
+  token: string;
+  /** The published build, registered as each layer's first version. */
+  baseline(): Promise<string>;
+  /** Ships the checkout (the candidate layer applied) to `stage`; throws the layer guard's message on a refused build. */
+  deploy(stage: Stage): void | Promise<void>;
+  /** Once `stage` serves what `deploy` shipped: its build id, and the URL the shell loads layers from (`<url>/u/<id>.js`). */
+  verify(stage: Stage): Promise<{ build: string; url: string }>;
+};
+
+/** Production and preview on workers.dev, deployed with Alchemy (`texo watch`). */
+export function cloudTarget(app: TexoAppConfig): WatchTarget {
+  return {
+    origin: origin(app, 'prod'),
+    token: secret(app, 'watcher'),
+    baseline: () => buildLayers(app),
+    deploy: deployStage,
+    // A completed deployment can precede propagation to workers.dev.
+    async verify(stage) {
+      const users = Object.keys(app.users);
+      const built = users.map((u) => read(`dist/u/${u}.js`)).join('\0');
+      for (let attempt = 0; attempt < 40; attempt++) {
+        await Bun.sleep(1500);
+        const live = await Promise.all(
+          users.map((u) =>
+            fetch(origin(app, stage) + `/u/${u}.js`, {
+              cache: 'no-store',
+            }).then((r) => (r.ok ? r.text() : '')),
+          ),
+        );
+        if (live.join('\0') === built)
+          return { build: buildId(app), url: origin(app, stage) };
+      }
+      throw Error('Deployment not visible on ' + stage);
+    },
+  };
+}
+
+export type WatchOptions = {
+  /** Default: the cloud stages (`cloudTarget`). */
+  target?: WatchTarget;
+  /** Default: `claude`. */
+  agent?: Agent;
+  /**
+   * Called with the exact input of every agent call a change makes, before the call (proof of what the model was
+   * sent). Default: written next to the change's draft, `git rev-parse --git-path texo-<id>.input.txt` (a second call
+   * of the same change goes to `texo-<id>.input.2.txt`, and so on).
+   */
+  onAgentInput?(changeId: string, input: string): void;
+};
+
+/**
+ * The layer files a change writes, Prettier-formatted with the app's own config (the repository's format gate checks
+ * them), skipping what its .prettierignore names. Formatting never changes what a page does.
+ */
+export async function formatFiles(files: Files): Promise<Files> {
+  const ignore = findUp('.prettierignore');
+  const out: Files = {};
+  for (const [path, source] of Object.entries(files)) {
+    out[path] = source;
+    if (source === null) continue;
+    const file = resolve(path);
+    const info = await prettier.getFileInfo(file, {
+      ignorePath: ignore ?? undefined,
+    });
+    if (info.ignored || !info.inferredParser) continue;
+    const config = await prettier.resolveConfig(file);
+    out[path] = await prettier.format(source, { ...config, filepath: file });
+  }
+  return out;
+}
+function findUp(name: string) {
+  for (let dir = process.cwd(); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, name))) return join(dir, name);
+    if (dirname(dir) === dir) return null;
+  }
+}
+
+/** Commits the layer directory with a Conventional Commit; when the commit is refused (a hook), nothing stays staged. */
+export function commitLayer(dir: string, subject: string, body: string) {
+  git('add', '-A', '--', dir + '/');
+  try {
+    git('commit', '-q', '-m', subject, '-m', body);
+  } catch (e) {
+    git('reset', '-q', '--', dir + '/');
+    throw e;
+  }
+}
+
+/** `feat(<layer>): publish <id>` (or `restore`, `promote`). */
+export const commitSubject = (layer: string, kind: string, id: string) =>
+  `feat(${layer}): ${kind === 'change' ? 'publish' : kind} ${id}`;
+
+/** The change loop for one app (cwd = the app): `start` registers the baseline, each `poll` handles one change. */
+export function createWatcher(app: TexoAppConfig, options: WatchOptions = {}) {
   const guard = createGuard(app);
-  const auth = secret(app, 'watcher');
+  const target = options.target ?? cloudTarget(app);
+  const agent = options.agent ?? claude;
+  const calls = new Map<string, number>();
+  const onAgentInput =
+    options.onAgentInput ??
+    ((id: string, input: string) => {
+      const n = (calls.get(id) ?? 0) + 1;
+      calls.set(id, n);
+      writeFileSync(
+        git(
+          'rev-parse',
+          '--git-path',
+          `texo-${id}.input${n > 1 ? '.' + n : ''}.txt`,
+        ).trim(),
+        input,
+      );
+    });
+  const agentFor =
+    (id: string): Agent =>
+    (input, paths) => {
+      onAgentInput(id, input);
+      return agent(input, paths);
+    };
   async function api<T>(key: string, body?: object): Promise<T> {
-    const response = await fetch(origin(app, 'prod') + '/api/' + key, {
+    const response = await fetch(target.origin + '/api/' + key, {
       headers: {
-        Authorization: 'Bearer ' + auth,
+        Authorization: 'Bearer ' + target.token,
         'Content-Type': 'application/json',
       },
       method: body ? 'POST' : 'GET',
@@ -326,29 +451,12 @@ export async function startWatcher(app: TexoAppConfig) {
     if (git('status', '--porcelain', '--untracked-files=all', '--', '.'))
       throw Error('Start with a clean checkout of the app');
   }
-  function deploy(stage: Stage, layer: string) {
+  async function deploy(stage: Stage, layer: string) {
     const paths =
       git('diff', 'HEAD', '--name-only', '--no-renames', '--relative', '-z') +
       git('ls-files', '--others', '--exclude-standard', '-z');
     guard.checkPaths(paths.split('\0').filter(Boolean), layer);
-    deployStage(stage);
-  }
-  // A completed deployment can precede propagation to workers.dev.
-  async function verify(stage: Stage) {
-    const users = Object.keys(app.users);
-    const built = users.map((u) => read(`dist/u/${u}.js`)).join('\0');
-    for (let attempt = 0; attempt < 40; attempt++) {
-      await Bun.sleep(1500);
-      const live = await Promise.all(
-        users.map((u) =>
-          fetch(origin(app, stage) + `/u/${u}.js`, { cache: 'no-store' }).then(
-            (r) => (r.ok ? r.text() : ''),
-          ),
-        ),
-      );
-      if (live.join('\0') === built) return buildId(app);
-    }
-    throw Error('Deployment not visible on ' + stage);
+    await target.deploy(stage);
   }
   /** The page a Promote names: one of the user's pages, in their own layer. */
   function promoteSource(job: Pending) {
@@ -375,16 +483,24 @@ export async function startWatcher(app: TexoAppConfig) {
       return false;
     } // claimed, then failed with the reason
   }
-  function candidateFor(job: Pending, before: Files): Files {
+  async function candidateFor(job: Pending, before: Files): Promise<Files> {
     if (job.state === 'queued') {
       if (job.kind !== 'promote')
-        return changeFiles(app, guard, job.prompt, job.user);
+        return formatFiles(
+          changeFiles(app, guard, job.prompt, job.user, agentFor(job.id)),
+        );
       const { from, page, source } = promoteSource(job);
-      const result = promoteCandidate(guard, from, page, source);
-      log(
-        `promote: ${result.problems.length} viewer-neutral problem(s)${result.rewritten ? ', rewritten by Claude' : ''}`,
+      const result = promoteCandidate(
+        guard,
+        from,
+        page,
+        source,
+        agentFor(job.id),
       );
-      return result.files;
+      log(
+        `promote: ${result.problems.length} viewer-neutral problem(s)${result.rewritten ? ', rewritten by the agent' : ''}`,
+      );
+      return formatFiles(result.files);
     }
     if (job.kind === 'restore') {
       if (!/^[0-9a-f]{40}$/.test(job.restore ?? ''))
@@ -425,10 +541,10 @@ export async function startWatcher(app: TexoAppConfig) {
       const problems = guard.checkViewerNeutral(source, from);
       if (problems.length) throw Error('Promote: ' + problems.join('; '));
       const target = `base/${page}.tsx`;
-      return {
+      return formatFiles({
         [target]: guard.checkSource(target, source),
         ...promoteManifest(guard, from, page, target),
-      };
+      });
     }
     throw Error('No reviewed draft for this change');
   }
@@ -447,31 +563,27 @@ export async function startWatcher(app: TexoAppConfig) {
     const before = snapshot(guard.layerFiles(layer));
     await api(id, { action: reviewing ? 'claim' : 'publish' });
     log(
-      `${layer}: ${reviewing ? 'Claude editing' : job.kind === 'change' ? 'publishing' : job.kind}: ${job.prompt}`,
+      `${layer}: ${reviewing ? 'agent editing' : job.kind === 'change' ? 'publishing' : job.kind}: ${job.prompt}`,
     );
     try {
-      const files = candidateFor(job, before);
+      const files = await candidateFor(job, before);
       if (same({ ...before, ...files }, before)) throw Error('No change');
       clean();
       if (reviewing)
         writeFileSync(draftPath(id), JSON.stringify({ before, files }));
       const original = { ...snapshot(Object.keys(files)), ...before }; // a new page file is removed again
       apply(files);
-      let build: string;
+      let shipped: { build: string; url: string };
       try {
         const stage = reviewing ? 'preview' : 'prod';
-        deploy(stage, layer);
-        build = await verify(stage);
-        if (!reviewing) {
-          git('add', '-A', '--', guard.layerDir(layer) + '/');
-          git(
-            'commit',
-            '-m',
-            `${layer}: ${job.kind === 'change' ? 'publish' : job.kind} ${id}`,
-            '-m',
-            `Request: ${job.prompt}\nRequested-by: ${job.who ?? 'Unknown'}\nBuild: ${build}`,
+        await deploy(stage, layer);
+        shipped = await target.verify(stage);
+        if (!reviewing)
+          commitLayer(
+            guard.layerDir(layer),
+            commitSubject(layer, job.kind, id),
+            `Request: ${job.prompt}\nRequested-by: ${job.who ?? 'Unknown'}\nBuild: ${shipped.build}`,
           );
-        }
       } finally {
         if (
           reviewing ||
@@ -482,8 +594,12 @@ export async function startWatcher(app: TexoAppConfig) {
       await api(
         id,
         reviewing
-          ? { action: 'ready', url: origin(app, 'preview') }
-          : { action: 'done', commit: git('rev-parse', 'HEAD').trim(), build },
+          ? { action: 'ready', url: shipped.url }
+          : {
+              action: 'done',
+              commit: git('rev-parse', 'HEAD').trim(),
+              build: shipped.build,
+            },
       );
       if (!reviewing) rmSync(draftPath(id), { force: true });
       log(reviewing ? 'Preview ready' : 'Live');
@@ -495,22 +611,33 @@ export async function startWatcher(app: TexoAppConfig) {
       throw e;
     }
   }
+  /** History needs a first version per layer: registers the published HEAD once (the stage serves this checkout). */
+  async function start() {
+    clean();
+    const baseline = await target.baseline();
+    for (const layer of ['base', ...Object.keys(app.users)])
+      await api('versions', {
+        layer,
+        commit: git('rev-parse', 'HEAD').trim(),
+        build: baseline,
+        prompt: 'Initial version',
+        who: 'Texo (setup)',
+      });
+  }
+  return { start, poll };
+}
 
-  // History needs a first version per layer: register the published HEAD once (prod was deployed from this checkout).
-  clean();
-  const baseline = await buildLayers(app);
-  for (const layer of ['base', ...Object.keys(app.users)])
-    await api('versions', {
-      layer,
-      commit: git('rev-parse', 'HEAD').trim(),
-      build: baseline,
-      prompt: 'Initial version',
-      who: 'Eva (setup)',
-    });
-  log('Polling production every 5s');
+/** `texo watch` (and the watcher `texo dev` runs): polls the target's stage every 5 s. */
+export async function startWatcher(
+  app: TexoAppConfig,
+  options: WatchOptions = {},
+) {
+  const watcher = createWatcher(app, options);
+  await watcher.start();
+  log('Polling every 5s');
   for (;;) {
     try {
-      await poll();
+      await watcher.poll();
     } catch (e) {
       console.error(e instanceof Error ? e.message : 'Watcher error');
     }

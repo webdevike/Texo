@@ -25,6 +25,11 @@ export default {
       scopeLabel: 'trucks you dispatch',
     },
   },
+  suggestions: [
+    'Add a chart of savings per supplier to Overview',
+    'Show only the last 30 days on Invoices',
+    'Add a gallons column to Trucks',
+  ],
   search: [
     {
       table: 'trucks',

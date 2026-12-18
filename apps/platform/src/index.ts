@@ -7,3 +7,4 @@ export type {
   Permission,
   TableConfig,
 } from './data';
+export type { TexoLoad } from './local';

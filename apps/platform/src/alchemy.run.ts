@@ -11,7 +11,9 @@ import { secret, wranglerBin } from './deploy';
 // The app's config, located by cwd at run time.
 const app = (await import(resolve('texo.app.ts'))).default as TexoAppConfig;
 process.env.CLOUDFLARE_API_TOKEN = JSON.parse(
-  execFileSync(wranglerBin, ['auth', 'token', '--json'], { encoding: 'utf8' }),
+  execFileSync(wranglerBin(), ['auth', 'token', '--json'], {
+    encoding: 'utf8',
+  }),
 ).token;
 process.env.ALCHEMY_CI_STATE_STORE_CHECK = 'false'; // persistent Mini checkout
 const stack = await alchemy(app.name, { password: secret(app, 'password') });

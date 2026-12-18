@@ -405,6 +405,9 @@ importers:
       embla-carousel-react:
         specifier: 'catalog:'
         version: 8.6.0(react@19.3.1)
+      prettier:
+        specifier: ~3.6.2
+        version: 3.6.2
       react:
         specifier: 'catalog:'
         version: 19.3.1

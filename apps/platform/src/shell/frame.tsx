@@ -396,7 +396,8 @@ type TopBarProps = {
   narrow: boolean;
   collapsed: boolean;
   onSidebar(): void;
-  preview: boolean;
+  /** The stage badge ("Local", "Preview"); null in production. */
+  stage: string | null;
   onHistory?: () => void;
   assistant?: {
     open: boolean;
@@ -412,7 +413,7 @@ export function TopBar({
   narrow,
   collapsed,
   onSidebar,
-  preview,
+  stage,
   onHistory,
   assistant,
 }: TopBarProps) {
@@ -482,9 +483,9 @@ export function TopBar({
           )}
         </Breadcrumbs>
       </nav>
-      {preview && (
+      {stage && (
         <Badge variant="light" color="violet" size="sm">
-          Preview
+          {stage}
         </Badge>
       )}
       <Group gap="xs" wrap="nowrap" ml="auto">

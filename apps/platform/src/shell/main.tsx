@@ -59,7 +59,7 @@ import {
   IconUser,
 } from '@tabler/icons-react';
 import app from 'texo:app';
-import { fillTemplate, isUser, origin } from '../app';
+import { fillTemplate, isUser, origin, stageLabel } from '../app';
 import type { AssistantProps, ChangeState } from '../assistant';
 import type { Overrides } from '../build';
 import { activeNav, fillPath, matchRoute } from '../pages';
@@ -115,8 +115,23 @@ type Row = Record<string, unknown> & { id: number };
 
 type UserId = string;
 const users = app.users;
-const previewOrigin = origin(app, 'preview');
-const preview = location.origin === previewOrigin;
+// A local-only app (`texo dev`) has no preview stage: its previews are kept builds on its own origin.
+const previewOrigin = app.workersSubdomain ? origin(app, 'preview') : '';
+const preview = !!previewOrigin && location.origin === previewOrigin;
+/** The stage badge's words ("Local", "Preview"), from the Worker's stage; production shows none. */
+const stageBadge: Promise<string | null> = fetch('/api/stage')
+  .then((r) => (r.ok ? r.json() : null))
+  .then(
+    (s: { stage: string; label: string } | null) =>
+      s && s.stage !== 'prod' ? s.label : preview ? stageLabel.preview : null,
+    () => (preview ? stageLabel.preview : null),
+  );
+/** Ask AI's empty state when the app names no suggestions of its own. */
+const defaultSuggestions = (nav: ShellPage[]) => [
+  `Add a chart to ${nav[0]?.title ?? 'the first page'}`,
+  `Add a column to ${nav[1]?.title ?? nav[0]?.title ?? 'a list'}`,
+  'Make this assistant compact',
+];
 const finished = ['live', 'failed', 'discarded'];
 const status: Record<string, string> = {
   queued: 'Waiting for the watcher…',
@@ -438,9 +453,11 @@ function Shell({
     | null
   >(null);
   const toast = useRef<string | null>(null);
+  const [stage, setStage] = useState(preview ? stageLabel.preview : null);
 
   useEffect(() => {
     titleListener = setPageTitle;
+    stageBadge.then(setStage);
   }, []);
   useEffect(() => {
     fetch('/layers.json')
@@ -485,7 +502,7 @@ function Shell({
         setJob(next);
         conversation.track(next);
         if (next.state === 'preview') {
-          const url = `${next.url ?? previewOrigin}/u/${user}.js?v=${next.id}`;
+          const url = `${next.url || previewOrigin}/u/${user}.js?v=${next.id}`;
           await load(url);
           if (!stop)
             setCompare((c) => (c?.url === url ? c : { label: 'New', url }));
@@ -573,9 +590,9 @@ function Shell({
     messages: conversation.messages,
     job: active && { id: active.id, state: active.state, error: active.error },
     suggestions: [
-      `Add a chart to ${nav[0]?.title ?? 'the first page'}`,
-      `Add a column to ${nav[1]?.title ?? nav[0]?.title ?? 'a list'}`,
-      'Make this assistant compact',
+      ...(users[user]!.suggestions ??
+        app.suggestions ??
+        defaultSuggestions(nav)),
     ],
     send(text) {
       const prompt = text.trim();
@@ -806,7 +823,7 @@ function Shell({
           narrow={drawer}
           collapsed={collapsed}
           onSidebar={toggleSidebar}
-          preview={preview}
+          stage={stage}
           onHistory={preview ? undefined : () => setHistoryOpen(true)}
           assistant={
             preview

@@ -1,39 +1,103 @@
-// texo platform commands, run with cwd = an app directory (one holding texo.app.ts):
-//   gen                        config/tables.yaml -> migrations/, config/tables.gen.ts, api.gen.ts, worker.gen.ts
-//   build                      shell + one layer module per user into dist/ (the layer guard is active)
-//   watch                      the change loop against production (Mini only)
+#!/usr/bin/env bun
+// texo platform commands, run with cwd = an app directory (one holding texo.app.ts); `texo <command>` (@texo/cli)
+// runs this file with bun:
+//   gen                          config/tables.yaml -> migrations/, config/tables.gen.ts, api.gen.ts, worker.gen.ts
+//   build                        shell + one layer module per user into dist/ (the layer guard is active)
+//   dev [--port 8787]            the local stage: the app on 127.0.0.1 with .texo/local.sqlite, and Ask AI's change
+//                                loop on this machine (needs the app in a Git checkout)
+//   load [--stage local] [--data data]   the app's load.ts puts real rows into the stage's database (gitignored dir)
+//   watch                        the change loop against production on workers.dev
 //   deploy --stage preview|prod
+import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { TexoAppConfig } from './app';
 import { buildLayers } from './build';
+import type { DataConfig } from './data';
 import { deployStage } from './deploy';
 import { generate } from './gen';
+import { localTarget, runLoad, serveLocal } from './local';
 import { startWatcher } from './watch';
 
 const [command, ...args] = process.argv.slice(2);
+const option = (name: string) => {
+  const i = args.indexOf('--' + name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
 if (!existsSync('texo.app.ts'))
   throw Error(
     'Run texo from an app directory (no texo.app.ts in ' + process.cwd() + ')',
   );
 // The app's config, located by cwd at run time.
 const app = (await import(resolve('texo.app.ts'))).default as TexoAppConfig;
+const usage =
+  'Usage: texo gen | build | dev [--port N] | load [--stage local] [--data <dir>] | watch | deploy --stage preview|prod';
 
 if (command === 'gen') {
   const { tables, seeded } = await generate(app);
   console.log('tables', tables.join(', '), '| seed rows', seeded);
 } else if (command === 'build') {
   console.log('build', await buildLayers(app));
+} else if (command === 'dev') {
+  if (!existsSync('config/tables.gen.ts')) await generate(app);
+  const port = Number(option('port') ?? 8787);
+  console.log('build', await buildLayers(app, { versions: false }));
+  // The app's generated data config, located by cwd at run time.
+  const { config } = (await import(resolve('config/tables.gen.ts'))) as {
+    config: DataConfig;
+  };
+  const server = serveLocal(app, config, { port });
+  console.log(`${app.title}: ${server.origin} (local stage)`);
+  const tracked = Bun.spawnSync(['git', 'rev-parse', '--is-inside-work-tree'], {
+    stderr: 'ignore',
+  }).success;
+  if (!tracked)
+    console.log(
+      'Ask AI is off: its change loop commits each publish, so the app needs a Git checkout (git init && git add -A && git commit).',
+    );
+  else {
+    // The change loop runs the agent and Git synchronously: in its own process, so the server keeps answering.
+    const watcher = spawn(
+      process.execPath,
+      [fileURLToPath(import.meta.url), 'watch', '--local', server.origin],
+      {
+        stdio: 'inherit',
+        env: { ...process.env, TEXO_WATCHER_TOKEN: server.token },
+      },
+    );
+    const stop = () => {
+      watcher.kill();
+      process.exit(0);
+    };
+    process.on('SIGINT', stop);
+    process.on('SIGTERM', stop);
+    watcher.on('exit', (code) => {
+      console.error(`Ask AI's change loop stopped (exit ${code})`);
+    });
+  }
+} else if (command === 'load') {
+  const stage = option('stage') ?? 'local';
+  if (stage !== 'local')
+    throw Error(
+      'texo load runs against the local stage (--stage local); load a cloud stage from a local database with wrangler d1',
+    );
+  console.log(await runLoad(process.cwd(), option('data') ?? 'data'));
 } else if (command === 'watch') {
-  await startWatcher(app);
+  const local = option('local');
+  const token = process.env.TEXO_WATCHER_TOKEN;
+  if (local && !token)
+    throw Error('texo watch --local needs TEXO_WATCHER_TOKEN');
+  await startWatcher(
+    app,
+    local && token ? { target: localTarget(app, local, token) } : {},
+  );
 } else if (command === 'deploy') {
-  const stage = args[args.indexOf('--stage') + 1];
+  const stage = option('stage');
   if (stage !== 'preview' && stage !== 'prod')
     throw Error('Usage: texo deploy --stage preview|prod');
   deployStage(stage);
 } else {
-  console.error(
-    'Usage: texo gen | build | watch | deploy --stage preview|prod',
-  );
+  console.error(usage);
   process.exit(1);
 }

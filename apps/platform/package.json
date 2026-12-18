@@ -14,7 +14,9 @@
     "./guard": "./src/guard.ts",
     "./watch": "./src/watch.ts",
     "./build": "./src/build.ts",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./cli": "./src/cli.ts",
+    "./local": "./src/local.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -46,6 +48,7 @@
     "dayjs": "catalog:",
     "embla-carousel": "catalog:",
     "embla-carousel-react": "catalog:",
+    "prettier": "~3.6.2",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-markdown": "^10.1.0",
