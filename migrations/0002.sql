@@ -1,0 +1,3 @@
+CREATE TABLE drafts (
+ id TEXT PRIMARY KEY, base TEXT NOT NULL, main TEXT NOT NULL
+);

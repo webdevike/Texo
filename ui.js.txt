@@ -40,6 +40,11 @@ async function send(action){
   } catch(e) {statusBox.textContent=e.message; $('form button').disabled=false}
 }
 if(!preview){
+  const review=location.hash.match(/^#review=([a-f0-9-]{36})$/)
+  if(review){
+    localStorage.change=review[1]
+    history.replaceState(null,'','/')
+  }
   $('#controls').hidden=false
   $('form').onsubmit=e=>{e.preventDefault();send('new')}
   $('#approve').onclick=()=>send('approve')

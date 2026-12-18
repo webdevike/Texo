@@ -15,7 +15,7 @@ async function api(key:string,action?:string){
     body:action?JSON.stringify({action,url:origin('preview')}):undefined
   })
   if(!response.ok) throw Error(await response.text())
-  return response.json() as Promise<{id:string,prompt:string,state:string}|null>
+  return response.json() as Promise<{id:string,prompt:string,state:string,base:string|null,main:string|null}|null>
 }
 function agent(prompt:string,html:string){
   // No shell, MCP, workspace writes or deployment credentials. Only accept data.
@@ -59,9 +59,11 @@ async function poll(){
   const reviewing=job.state==='queued'
   const before=read(page)
   await api(id,reviewing?'claim':'publish')
-  log(reviewing?'Editing':'Publishing')
+  log(!reviewing?'Publishing':job.main!==null?'Applying MCP draft':'Editing with Codex')
   try{
-    const candidate=reviewing?{before,html:agent(job.prompt,before)}:JSON.parse(read(draft))
+    const candidate=!reviewing ? JSON.parse(read(draft))
+      : job.main!==null ? {before:job.base,html:applyEdit(before,{path:page,main:job.main})}
+      : {before,html:agent(job.prompt,before)}
     if(candidate.before!==before) throw Error('Base changed after preview')
     clean()
     writeFileSync(draft,JSON.stringify(candidate))

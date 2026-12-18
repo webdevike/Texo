@@ -10,11 +10,11 @@ if (!['prod','preview'].includes(app.stage)) throw Error('Specify --stage previe
 const name = 'icm-acme-'+app.stage
 const db = await D1Database('changes',{name:name+'-changes', migrationsDir:'./migrations'})
 const worker = await Worker('app',{
-  name, entrypoint:'./worker.ts', url:true,
+  name, compatibilityFlags:['nodejs_compat'], compatibilityDate:'2026-10-01', entrypoint:'./worker.ts', url:true,
   assets:{run_worker_first:true},
   bindings:{
     ASSETS:await Assets({path:'./customers/acme'}), DB:db,
-    STAGE:app.stage, WATCHER:alchemy.secret(secret('watcher'))
+    STAGE:app.stage, MCP_KEY:alchemy.secret(secret('mcp')), WATCHER:alchemy.secret(secret('watcher'))
   }
 })
 console.log(worker.url)
