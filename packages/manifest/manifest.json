@@ -1,0 +1,1771 @@
+{
+ "$schema": "https://github.com/webdevike/Texo/packages/manifest/README.md",
+ "name": "@texo/ui",
+ "version": "0.3.0",
+ "about": "Texo is the component system an AI composes business app pages from. Read `rules` first, then pick components by category; examples are complete files.",
+ "rules": [
+  "Import every component, hook and helper from `@texo/ui` (Mantine under stable `Base*` names, hooks as `useBase*`, Texo composites as `Texo*`), icons from `@tabler/icons-react`, data only from the app's API client. Nothing else: no other packages, no `fetch`, no `window`/`document`, no `dangerouslySetInnerHTML`, no `<script>`/`<iframe>`.",
+  "Start the page with `TexoPageShell` (title + one-line description + at most two actions + optional toolbar). Then sections in order of importance: headline numbers in one `TexoKpiRow`, then each chart or list in its own `TexoSection`, records in `TexoTableView`.",
+  "Hierarchy first: the number or list the user asked about comes first and biggest. Every element must earn its place; when in doubt, cut it.",
+  "Spacing encodes grouping: use `BaseStack gap` between siblings (tokens `2xs`, `xs`, `sm`, `md`, `lg`, `xl`), never margins on each child. A title and its description are one unit (`gap=\"2xs\"`), with a larger gap before the next block.",
+  "No card soup: do not stack floating cards. Use `TexoSection` (one bordered surface per block), `TexoKpiRow` (one surface for all stats) and flat rows with hairline dividers. A surface has a border or a shadow, never both. No colored left stripes.",
+  "Colors are theme names only: `c=\"dimmed\"`, `color=\"red\"`, `color=\"teal.7\"`, `color=\"primary\"`, `var(--mantine-color-...)`. Never hex, rgb or CSS color names. Chart series use `useTexoChartColors()` or `primary.6`. Status: red = bad, teal or green = good, in quiet `variant=\"light\"` badges.",
+  "Sizes are tokens: spacing props and `fz` take `2xs`..`xl` (or 0); `radius` takes `xs`..`xl`. Plain numbers are fine only for dimensions (`h`, `w`, `maw`, icon `size`, chart `h`).",
+  "Wrap data-driven blocks in `TexoAsync` (or pass `loading`/`error` to `TexoTableView`/`TexoKpiRow`) so loading, error and empty states look right. Never print raw \"Loading...\" or error objects.",
+  "Format numbers with `format` props or `formatTexoValue` (currency, integer, percent, date); right-align numeric columns; dates as `YYYY-MM-DD` strings in data and `Dec 1, 2026` on screen.",
+  "Icons: Tabler only, size 16 in buttons and inputs, 18 next to labels; never text glyphs for arrows or checks. No em dashes in copy.",
+  "Look and feel (fonts, colors, density, corners, dark mode) changes only through the theme tokens (`tokens` below), never through inline styles. \"Make it fun\" = a token change (`{\"preset\": \"fun\"}` or `primaryColor`, `radius`, `font`), plus copy and layout choices, not custom CSS.",
+  "Use `useBase*` hooks for state (`useBaseSetState`, `useBaseDisclosure`, `useBaseInputState`); call hooks unconditionally at the top of the component."
+ ],
+ "imports": {
+  "allowed": [
+   "@texo/ui",
+   "@tabler/icons-react",
+   "@mantine/core",
+   "@mantine/hooks",
+   "@mantine/charts",
+   "@mantine/dates",
+   "@mantine/notifications",
+   "@mantine/modals",
+   "@mantine/spotlight",
+   "@mantine/dropzone",
+   "@mantine/carousel",
+   "@mantine/form",
+   "react"
+  ],
+  "preferred": "@texo/ui",
+  "api": "The app's generated API client (for example `@fuel/api`) is the only data source."
+ },
+ "tokens": {
+  "about": "The only way to change how the app looks. A theme file is {\"preset\": ..., plus any tokens to override}. Layers merge by spreading. Raw colors, fonts or pixel values are refused.",
+  "tokens": {
+   "preset": {
+    "description": "Starting point; every other token defaults to the preset's value.",
+    "values": [
+     "calm",
+     "bold",
+     "fun",
+     "compact",
+     "dark"
+    ]
+   },
+   "colorScheme": {
+    "description": "Light or dark UI.",
+    "values": [
+     "light",
+     "dark"
+    ]
+   },
+   "primaryColor": {
+    "description": "Brand color: buttons, links, active states, the first chart series.",
+    "values": [
+     "blue",
+     "indigo",
+     "violet",
+     "grape",
+     "pink",
+     "red",
+     "orange",
+     "yellow",
+     "lime",
+     "green",
+     "teal",
+     "cyan"
+    ]
+   },
+   "accentColors": {
+    "description": "Exactly four colors for chart series after the primary.",
+    "values": [
+     "blue",
+     "indigo",
+     "violet",
+     "grape",
+     "pink",
+     "red",
+     "orange",
+     "yellow",
+     "lime",
+     "green",
+     "teal",
+     "cyan"
+    ]
+   },
+   "font": {
+    "description": "Body text font.",
+    "values": [
+     "system",
+     "inter",
+     "nunito",
+     "space-grotesk",
+     "fraunces",
+     "jetbrains-mono"
+    ]
+   },
+   "headingFont": {
+    "description": "Title font.",
+    "values": [
+     "system",
+     "inter",
+     "nunito",
+     "space-grotesk",
+     "fraunces",
+     "jetbrains-mono"
+    ]
+   },
+   "typeScale": {
+    "description": "Font sizes for text and titles.",
+    "values": [
+     "small",
+     "default",
+     "large"
+    ]
+   },
+   "density": {
+    "description": "Spacing scale plus table and sidebar row heights.",
+    "values": [
+     "compact",
+     "comfortable",
+     "spacious"
+    ]
+   },
+   "radius": {
+    "description": "Corner rounding of cards, inputs and buttons.",
+    "values": [
+     "none",
+     "small",
+     "medium",
+     "large",
+     "round"
+    ]
+   },
+   "shadow": {
+    "description": "Elevation of overlays and shadow props; cards stay flat.",
+    "values": [
+     "none",
+     "subtle",
+     "soft",
+     "lifted"
+    ]
+   },
+   "surface": {
+    "description": "Plain neutral surfaces, or surfaces tinted with the primary color.",
+    "values": [
+     "plain",
+     "tinted"
+    ]
+   },
+   "border": {
+    "description": "Border weight of cards, inputs and tables.",
+    "values": [
+     "hairline",
+     "strong"
+    ]
+   }
+  },
+  "presets": {
+   "calm": {
+    "label": "Calm",
+    "description": "Quiet, neutral business UI: Inter, soft corners, hairline borders.",
+    "tokens": {
+     "colorScheme": "light",
+     "primaryColor": "indigo",
+     "accentColors": [
+      "teal",
+      "orange",
+      "grape",
+      "cyan"
+     ],
+     "font": "inter",
+     "headingFont": "inter",
+     "typeScale": "default",
+     "density": "comfortable",
+     "radius": "medium",
+     "shadow": "subtle",
+     "surface": "plain",
+     "border": "hairline"
+    }
+   },
+   "bold": {
+    "label": "Bold",
+    "description": "Confident and graphic: Space Grotesk titles, tight corners, strong borders, larger type.",
+    "tokens": {
+     "colorScheme": "light",
+     "primaryColor": "violet",
+     "accentColors": [
+      "orange",
+      "teal",
+      "pink",
+      "yellow"
+     ],
+     "font": "inter",
+     "headingFont": "space-grotesk",
+     "typeScale": "large",
+     "density": "comfortable",
+     "radius": "small",
+     "shadow": "none",
+     "surface": "plain",
+     "border": "strong"
+    }
+   },
+   "fun": {
+    "label": "Fun",
+    "description": "Playful and warm: rounded Nunito, round corners, tinted surfaces, roomy spacing.",
+    "tokens": {
+     "colorScheme": "light",
+     "primaryColor": "grape",
+     "accentColors": [
+      "orange",
+      "cyan",
+      "lime",
+      "pink"
+     ],
+     "font": "nunito",
+     "headingFont": "nunito",
+     "typeScale": "large",
+     "density": "spacious",
+     "radius": "round",
+     "shadow": "soft",
+     "surface": "tinted",
+     "border": "hairline"
+    }
+   },
+   "compact": {
+    "label": "Compact",
+    "description": "Dense data work: smaller type, tight spacing, short rows, square-ish corners.",
+    "tokens": {
+     "colorScheme": "light",
+     "primaryColor": "blue",
+     "accentColors": [
+      "teal",
+      "orange",
+      "violet",
+      "pink"
+     ],
+     "font": "inter",
+     "headingFont": "inter",
+     "typeScale": "small",
+     "density": "compact",
+     "radius": "small",
+     "shadow": "subtle",
+     "surface": "plain",
+     "border": "hairline"
+    }
+   },
+   "dark": {
+    "label": "Dark",
+    "description": "Low-light dark UI with a teal accent.",
+    "tokens": {
+     "colorScheme": "dark",
+     "primaryColor": "teal",
+     "accentColors": [
+      "blue",
+      "orange",
+      "grape",
+      "yellow"
+     ],
+     "font": "inter",
+     "headingFont": "inter",
+     "typeScale": "default",
+     "density": "comfortable",
+     "radius": "medium",
+     "shadow": "soft",
+     "surface": "plain",
+     "border": "hairline"
+    }
+   }
+  },
+  "fonts": {
+   "system": "System",
+   "inter": "Inter",
+   "nunito": "Nunito",
+   "space-grotesk": "Space Grotesk",
+   "fraunces": "Fraunces",
+   "jetbrains-mono": "JetBrains Mono"
+  },
+  "example": {
+   "preset": "fun",
+   "primaryColor": "orange",
+   "colorScheme": "light"
+  }
+ },
+ "categories": [
+  "Page and layout",
+  "Business",
+  "Dates and time",
+  "Feedback and states",
+  "Hooks and APIs"
+ ],
+ "components": [
+  {
+   "name": "TexoPageShell",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Page and layout",
+   "summary": "The top of every page: title and one-line description as a unit, primary actions on the right, an optional toolbar, then the page sections.",
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true,
+     "description": "What the page is about, as the user would say it (\"Fuel audit\")."
+    },
+    {
+     "name": "actions",
+     "type": "ReactNode",
+     "description": "Primary actions, right of the title (a button or two)."
+    },
+    {
+     "name": "description",
+     "type": "ReactNode",
+     "description": "One short sentence under the title: scope, period or data source."
+    },
+    {
+     "name": "toolbar",
+     "type": "ReactNode",
+     "description": "A row under the header for page-wide controls: date range, filters, tabs."
+    }
+   ],
+   "do": [
+    "Start every page with it, exactly once.",
+    "Keep the description to one sentence about scope or period (\"Last 90 days, 12 trucks\").",
+    "Put page-wide controls (date range, view switch) in `toolbar`."
+   ],
+   "dont": [
+    "Do not add a second big title inside the page.",
+    "Do not put more than two buttons in `actions`."
+   ],
+   "examples": [
+    {
+     "title": "Dashboard",
+     "code": "import { BaseButton, TexoDateRangePicker, TexoKpiRow, TexoPageShell } from '@texo/ui';\nimport { IconDownload } from '@tabler/icons-react';\n\nexport default function Example() {\n  return (\n    <TexoPageShell\n      title=\"Fuel audit\"\n      description=\"Every fill-up compared with that day's wholesale price. Last 90 days.\"\n      actions={<BaseButton leftSection={<IconDownload size={16} />} variant=\"default\">Export</BaseButton>}\n      toolbar={<TexoDateRangePicker value={['2026-09-19', '2026-12-17']} onChange={() => undefined} today={new Date('2026-12-17')} />}\n    >\n      <TexoKpiRow\n        items={[\n          { label: 'Total overpaid', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down' },\n          { label: 'Gallons', value: 48210, format: 'integer' },\n        ]}\n      />\n    </TexoPageShell>\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoSection",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Page and layout",
+   "summary": "A titled block of a page (one chart, one table, one list) on a single bordered surface.",
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "actions",
+     "type": "ReactNode",
+     "description": "Small controls right of the title (a segmented control, a link)."
+    },
+    {
+     "name": "description",
+     "type": "ReactNode"
+    },
+    {
+     "name": "flush",
+     "type": "boolean",
+     "description": "Remove the surface padding, e.g."
+    },
+    {
+     "name": "title",
+     "type": "ReactNode"
+    },
+    {
+     "name": "variant",
+     "type": "'bordered' | 'plain'",
+     "values": [
+      "bordered",
+      "plain"
+     ],
+     "description": "`bordered` (default) puts the content on one bordered surface; `plain` leaves it on the page (for a table or KPI row that already draws its own surface)."
+    }
+   ],
+   "do": [
+    "Give every chart or list its own section with a title that says what it shows.",
+    "Use `description` for the unit or method (\"USD overpaid vs wholesale + $0.35/gal\").",
+    "Use `variant=\"plain\"` around a TexoTableView or TexoKpiRow, which draw their own surface."
+   ],
+   "dont": [
+    "Do not nest sections or put cards inside a section.",
+    "Do not wrap every number in its own section: use TexoKpiRow."
+   ],
+   "examples": [
+    {
+     "title": "Chart",
+     "code": "import { BaseBarChart, TexoSection, formatTexoValue } from '@texo/ui';\n\nexport default function Example() {\n  return (\n    <TexoSection title=\"Overpaid by supplier\" description=\"USD above wholesale plus a fair margin\">\n      <BaseBarChart\n        h={220}\n        data={[\n          { supplier: 'QuickFill', overpaid: 6120 },\n          { supplier: 'RoadStar Fuel', overpaid: 4210 },\n          { supplier: 'Harbor Energy', overpaid: 2080 },\n        ]}\n        dataKey=\"supplier\"\n        series={[{ name: 'overpaid', label: 'Overpaid', color: 'primary.6' }]}\n        valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}\n      />\n    </TexoSection>\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoKpiRow",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Business",
+   "summary": "The headline numbers of a page (two to six) on one bordered surface separated by hairlines.",
+   "props": [
+    {
+     "name": "items",
+     "type": "TexoStatProps[]",
+     "required": true,
+     "description": "Two to six stats, most important first."
+    },
+    {
+     "name": "loading",
+     "type": "boolean"
+    }
+   ],
+   "do": [
+    "Put the number the user asked about first.",
+    "Use `format` (`currency`, `integer`, `percent`) instead of formatting strings yourself.",
+    "Set `goodDirection=\"down\"` for costs, so a drop shows as good news."
+   ],
+   "dont": [
+    "Do not build KPI rows from separate cards.",
+    "Do not show more than six numbers; move the rest into a table."
+   ],
+   "examples": [
+    {
+     "title": "Fleet",
+     "code": "import { TexoKpiRow } from '@texo/ui';\nimport { IconGasStation, IconTruck } from '@tabler/icons-react';\n\nexport default function Example() {\n  return (\n    <TexoKpiRow\n      items={[\n        { label: 'Total overpaid', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down', description: 'vs previous 90 days' },\n        { label: 'Gallons', value: 48210, format: 'integer', icon: <IconGasStation size={18} /> },\n        { label: 'Trucks', value: 12, format: 'integer', icon: <IconTruck size={18} /> },\n        { label: 'Fair-price share', value: 0.64, format: 'percent', delta: 0.03 },\n      ]}\n    />\n  );\n}"
+    },
+    {
+     "title": "Loading",
+     "code": "import { TexoKpiRow } from '@texo/ui';\n\nexport default function Example() {\n  return <TexoKpiRow loading items={[{ label: 'Total overpaid', value: null }, { label: 'Gallons', value: null }]} />;\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoStat",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Business",
+   "summary": "One key number with label, change and context, for use inside a TexoKpiRow, a section or a detail panel.",
+   "props": [
+    {
+     "name": "label",
+     "type": "ReactNode",
+     "required": true,
+     "description": "What is measured (\"Total overpaid\")."
+    },
+    {
+     "name": "value",
+     "type": "number | string | null | undefined",
+     "required": true,
+     "description": "The number (formatted with `format`) or ready-made content."
+    },
+    {
+     "name": "delta",
+     "type": "number | null",
+     "description": "Change versus the comparison period as a ratio (0.12 = +12%)."
+    },
+    {
+     "name": "description",
+     "type": "ReactNode",
+     "description": "One short line of context (\"vs last 30 days\", \"12 trucks\")."
+    },
+    {
+     "name": "format",
+     "type": "TexoFormat",
+     "values": [
+      "number",
+      "text",
+      "integer",
+      "currency",
+      "percent",
+      "date",
+      "datetime"
+     ]
+    },
+    {
+     "name": "formatOptions",
+     "type": "TexoFormatOptions"
+    },
+    {
+     "name": "goodDirection",
+     "type": "'up' | 'down'",
+     "values": [
+      "up",
+      "down"
+     ],
+     "description": "Which direction is good news; colors the delta."
+    },
+    {
+     "name": "icon",
+     "type": "ReactNode",
+     "description": "A Tabler icon element, sized 18."
+    },
+    {
+     "name": "loading",
+     "type": "boolean"
+    }
+   ],
+   "do": [
+    "Pass raw numbers with a `format`; the stat formats and compacts big values.",
+    "Give `delta` as a ratio (0.12 = 12%)."
+   ],
+   "dont": [
+    "Do not color the value yourself; the delta carries good or bad news."
+   ],
+   "examples": [
+    {
+     "title": "Default",
+     "code": "import { TexoStat } from '@texo/ui';\n\nexport default function Example() {\n  return <TexoStat label=\"Saved this month\" value={2140.5} format=\"currency\" delta={0.12} description=\"12 trucks\" />;\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoTableView",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Business",
+   "summary": "A complete table for a page: search, filter chips, a date range, sortable headers, formatted cells, pagination and loading, error and empty states.",
+   "props": [
+    {
+     "name": "columns",
+     "type": "readonly TexoTableViewColumn<T>[]",
+     "required": true
+    },
+    {
+     "name": "rows",
+     "type": "readonly T[]",
+     "required": true
+    },
+    {
+     "name": "actions",
+     "type": "ReactNode",
+     "description": "Right side of the toolbar (an Export or New button)."
+    },
+    {
+     "name": "activeId",
+     "type": "TexoTableRowId | null",
+     "description": "Highlights the open row (e.g."
+    },
+    {
+     "name": "caption",
+     "type": "string",
+     "description": "Accessible table name."
+    },
+    {
+     "name": "dateKey",
+     "type": "Extract<keyof T, string>",
+     "description": "A `YYYY-MM-DD` field: adds a date range picker that filters on it."
+    },
+    {
+     "name": "defaultDateRange",
+     "type": "TexoDateRange",
+     "description": "Initial date range for `dateKey`."
+    },
+    {
+     "name": "defaultSort",
+     "type": "{ key: Extract<keyof T, string>; direction: 'asc' | 'desc' }",
+     "description": "Initial sort."
+    },
+    {
+     "name": "emptyDescription",
+     "type": "ReactNode"
+    },
+    {
+     "name": "emptyTitle",
+     "type": "ReactNode"
+    },
+    {
+     "name": "error",
+     "type": "unknown"
+    },
+    {
+     "name": "filters",
+     "type": "readonly TexoFilterField[]",
+     "description": "Filter chips over these fields (see TexoFilterBar)."
+    },
+    {
+     "name": "loading",
+     "type": "boolean"
+    },
+    {
+     "name": "noun",
+     "type": "string",
+     "description": "Singular noun for the count (\"invoice\")."
+    },
+    {
+     "name": "onRetry",
+     "type": "() => void"
+    },
+    {
+     "name": "onRowClick",
+     "type": "(row: T) => void"
+    },
+    {
+     "name": "pageSize",
+     "type": "number",
+     "description": "Rows per page (default 10)."
+    },
+    {
+     "name": "search",
+     "type": "boolean | readonly Extract<keyof T, string>[]",
+     "description": "Search box over these keys (`true` = every column)."
+    },
+    {
+     "name": "today",
+     "type": "Date",
+     "description": "Date range presets count back from this day (use the latest date in the data)."
+    }
+   ],
+   "do": [
+    "Use it for any list of records the user scans, sorts or filters.",
+    "Give rows an `id` and columns a `format`; numbers right-align on their own.",
+    "Pass `loading` and `error` straight from your data hook.",
+    "Use `render` for a status badge or a link; sorting still uses the raw value."
+   ],
+   "dont": [
+    "Do not build tables from BaseTable by hand on a page; reach for TexoTableView first.",
+    "Do not wrap it in a card; it draws its own surface."
+   ],
+   "examples": [
+    {
+     "title": "Invoices",
+     "code": "import { BaseText, TexoTableView, formatTexoValue } from '@texo/ui';\n\nconst invoices = [\n  { id: 1, date: '2026-12-14', truck: 'T-03', supplier: 'QuickFill', gallons: 212.4, overpaid: 118.2 },\n  { id: 2, date: '2026-12-13', truck: 'T-01', supplier: 'PetroPoint', gallons: 180.0, overpaid: -6.4 },\n  { id: 3, date: '2026-12-12', truck: 'T-07', supplier: 'RoadStar Fuel', gallons: 96.5, overpaid: 41.9 },\n  { id: 4, date: '2026-12-11', truck: 'T-03', supplier: 'Harbor Energy', gallons: 201.1, overpaid: 12.0 },\n  { id: 5, date: '2026-12-10', truck: 'T-05', supplier: 'QuickFill', gallons: 150.3, overpaid: 87.5 },\n];\n\nexport default function Example() {\n  return (\n    <TexoTableView\n      rows={invoices}\n      noun=\"invoice\"\n      search={['supplier', 'truck']}\n      dateKey=\"date\"\n      today={new Date('2026-12-17')}\n      defaultSort={{ key: 'date', direction: 'desc' }}\n      columns={[\n        { key: 'date', label: 'Date', format: 'date' },\n        { key: 'truck', label: 'Truck' },\n        { key: 'supplier', label: 'Supplier' },\n        { key: 'gallons', label: 'Gallons', format: 'number', formatOptions: { digits: 1 } },\n        {\n          key: 'overpaid',\n          label: 'Overpaid',\n          format: 'currency',\n          render: (row) => (\n            <BaseText size=\"sm\" c={row.overpaid > 0 ? 'red' : 'teal'} fw={500}>\n              {formatTexoValue(row.overpaid, 'currency')}\n            </BaseText>\n          ),\n        },\n      ]}\n    />\n  );\n}"
+    },
+    {
+     "title": "Empty",
+     "code": "import { TexoTableView } from '@texo/ui';\n\nexport default function Example() {\n  return (\n    <TexoTableView\n      rows={[] as { id: number; supplier: string }[]}\n      columns={[{ key: 'supplier', label: 'Supplier' }]}\n      emptyTitle=\"No invoices yet\"\n      emptyDescription=\"Invoices appear here after the first fill-up is imported.\"\n    />\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoRecordDetail",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Business",
+   "summary": "One record in a panel, drawer or modal: title, status, actions, then labeled values in sections.",
+   "props": [
+    {
+     "name": "sections",
+     "type": "readonly TexoRecordSection[]",
+     "required": true
+    },
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "actions",
+     "type": "ReactNode",
+     "description": "Buttons for what the user does with this record."
+    },
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "description": "Extra content after the fields (a chart, a history list)."
+    },
+    {
+     "name": "columns",
+     "type": "1 | 2 | 3",
+     "values": [
+      2,
+      1,
+      3
+     ],
+     "description": "Field columns on wide screens (default 2)."
+    },
+    {
+     "name": "status",
+     "type": "{ label: ReactNode; color?: string }",
+     "description": "A quiet status pill ({ label: 'Overpaid', color: 'red' })."
+    },
+    {
+     "name": "subtitle",
+     "type": "ReactNode",
+     "description": "One line under the title (id, date, owner)."
+    }
+   ],
+   "do": [
+    "Group fields into sections with short titles.",
+    "Use `format` on values; use `wide` for long text."
+   ],
+   "dont": [
+    "Do not repeat the table row verbatim; show what the table hides."
+   ],
+   "examples": [
+    {
+     "title": "Invoice",
+     "code": "import { TexoRecordDetail } from '@texo/ui';\n\nexport default function Example() {\n  return (\n    <TexoRecordDetail\n      title=\"Invoice #1042\"\n      subtitle=\"T-03 · Dec 14, 2026\"\n      status={{ label: 'Overpaid', color: 'red' }}\n      sections={[\n        {\n          fields: [\n            { label: 'Supplier', value: 'QuickFill' },\n            { label: 'Gallons', value: 212.4, format: 'number' },\n            { label: 'Paid per gallon', value: 3.412, format: 'currency', formatOptions: { digits: 3 } },\n            { label: 'Wholesale that day', value: 2.511, format: 'currency', formatOptions: { digits: 3 } },\n          ],\n        },\n        { title: 'Outcome', fields: [{ label: 'Overpaid vs fair price', value: 118.2, format: 'currency' }] },\n      ]}\n    />\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoListDetail",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Page and layout",
+   "summary": "A list with a slide-out detail panel that resizes the list instead of covering it (a drawer on small screens).",
+   "props": [
+    {
+     "name": "detail",
+     "type": "ReactNode | null",
+     "required": true,
+     "description": "The open record (usually a TexoRecordDetail); `null` closes the panel."
+    },
+    {
+     "name": "list",
+     "type": "ReactNode",
+     "required": true,
+     "description": "The list or table."
+    },
+    {
+     "name": "onClose",
+     "type": "() => void",
+     "required": true
+    },
+    {
+     "name": "label",
+     "type": "string",
+     "description": "Accessible name of the panel (\"Invoice details\")."
+    },
+    {
+     "name": "width",
+     "type": "string",
+     "description": "Panel width on wide screens (default `26rem`)."
+    }
+   ],
+   "do": [
+    "Open it from `onRowClick` of a TexoTableView and pass the same id as `activeId`.",
+    "Put a TexoRecordDetail in `detail`."
+   ],
+   "dont": [
+    "Do not use a modal for record details the user compares against the list."
+   ],
+   "examples": [
+    {
+     "title": "Invoices",
+     "code": "import { TexoListDetail, TexoRecordDetail, TexoTableView, formatTexoValue, useBaseSetState } from '@texo/ui';\n\nconst invoices = [\n  { id: 1, date: '2026-12-14', truck: 'T-03', supplier: 'QuickFill', gallons: 212.4, overpaid: 118.2 },\n  { id: 2, date: '2026-12-13', truck: 'T-01', supplier: 'PetroPoint', gallons: 180.0, overpaid: -6.4 },\n  { id: 3, date: '2026-12-12', truck: 'T-07', supplier: 'RoadStar Fuel', gallons: 96.5, overpaid: 41.9 },\n  { id: 4, date: '2026-12-11', truck: 'T-03', supplier: 'Harbor Energy', gallons: 201.1, overpaid: 12.0 },\n  { id: 5, date: '2026-12-10', truck: 'T-05', supplier: 'QuickFill', gallons: 150.3, overpaid: 87.5 },\n];\n\nexport default function Example() {\n  const [state, setState] = useBaseSetState<{ open: number | null }>({ open: 3 });\n  const open = invoices.find((i) => i.id === state.open);\n  return (\n    <TexoListDetail\n      label=\"Invoice details\"\n      onClose={() => setState({ open: null })}\n      list={\n        <TexoTableView\n          rows={invoices}\n          activeId={state.open}\n          onRowClick={(row) => setState({ open: row.id })}\n          columns={[\n            { key: 'date', label: 'Date', format: 'date' },\n            { key: 'supplier', label: 'Supplier' },\n            { key: 'overpaid', label: 'Overpaid', format: 'currency' },\n          ]}\n        />\n      }\n      detail={\n        open ? (\n          <TexoRecordDetail\n            title={`Invoice #${open.id}`}\n            subtitle={`${open.truck} · ${formatTexoValue(open.date, 'date')}`}\n            sections={[{ fields: [{ label: 'Supplier', value: open.supplier }, { label: 'Overpaid', value: open.overpaid, format: 'currency' }] }]}\n          />\n        ) : null\n      }\n    />\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoDateRangePicker",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Dates and time",
+   "summary": "Date range input with quick picks (last 7, 30, 90 days, month and year to date) for toolbars and filters.",
+   "props": [
+    {
+     "name": "onChange",
+     "type": "(value: TexoDateRange) => void",
+     "required": true
+    },
+    {
+     "name": "value",
+     "type": "TexoDateRange",
+     "required": true
+    },
+    {
+     "name": "clearable",
+     "type": "boolean",
+     "description": "Allow clearing back to \"all time\"."
+    },
+    {
+     "name": "label",
+     "type": "string"
+    },
+    {
+     "name": "maxDate",
+     "type": "string"
+    },
+    {
+     "name": "minDate",
+     "type": "string",
+     "description": "Earliest and latest selectable days (`YYYY-MM-DD`)."
+    },
+    {
+     "name": "today",
+     "type": "Date",
+     "description": "Presets are relative to this day; pass the latest date in the data for historical data."
+    }
+   ],
+   "do": [
+    "Pass `today` as the latest date in the data so quick picks cover real records.",
+    "Keep the value as `YYYY-MM-DD` strings and send them to the API as is."
+   ],
+   "dont": [
+    "Do not build a range from two separate date inputs."
+   ],
+   "examples": [
+    {
+     "title": "Toolbar",
+     "code": "import { TexoDateRangePicker, type TexoDateRange, useBaseSetState } from '@texo/ui';\n\nexport default function Example() {\n  const [state, setState] = useBaseSetState<{ range: TexoDateRange }>({ range: ['2026-11-18', '2026-12-17'] });\n  return <TexoDateRangePicker value={state.range} onChange={(range) => setState({ range })} today={new Date('2026-12-17')} />;\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoFilterBar",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Business",
+   "summary": "Search box, filter chips over typed fields, an optional date range and a result count, for lists you filter yourself or through the API.",
+   "props": [
+    {
+     "name": "fields",
+     "type": "readonly TexoFilterField[]",
+     "required": true
+    },
+    {
+     "name": "filters",
+     "type": "readonly TexoFilter[]",
+     "required": true
+    },
+    {
+     "name": "onFiltersChange",
+     "type": "(filters: TexoFilter[]) => void",
+     "required": true
+    },
+    {
+     "name": "onSearchChange",
+     "type": "(search: string) => void",
+     "required": true
+    },
+    {
+     "name": "search",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "actions",
+     "type": "ReactNode",
+     "description": "Right-aligned actions (e.g."
+    },
+    {
+     "name": "dateRange",
+     "type": "{ value: TexoDateRange; onChange: (value: TexoDateRange) => void; today?: Date }",
+     "description": "Adds a date range picker (with quick picks) to the bar."
+    },
+    {
+     "name": "noun",
+     "type": "string",
+     "description": "Noun for the total, singular (\"issue\")."
+    },
+    {
+     "name": "searchPlaceholder",
+     "type": "string"
+    },
+    {
+     "name": "total",
+     "type": "number",
+     "description": "Matching row count, shown as \"1,234 issues\"."
+    }
+   ],
+   "do": [
+    "Describe fields with a `kind` (`enum` with `options`, `number`, `date`, `string`).",
+    "Use `applyTexoFilters(rows, filters)` to filter loaded rows."
+   ],
+   "dont": [
+    "Do not use it above a TexoTableView that already has `filters`; that table renders its own bar."
+   ],
+   "examples": [
+    {
+     "title": "Suppliers",
+     "code": "import { BaseButton, TexoFilterBar, type TexoDateRange, type TexoFilter, useBaseSetState } from '@texo/ui';\nimport { IconPlus } from '@tabler/icons-react';\n\nexport default function Example() {\n  const [state, setState] = useBaseSetState<{ search: string; filters: TexoFilter[]; range: TexoDateRange }>({\n    search: '',\n    filters: [{ field: 'supplier', op: 'in', value: ['QuickFill'] }],\n    range: [null, null],\n  });\n  return (\n    <TexoFilterBar\n      fields={[\n        { name: 'supplier', kind: 'enum', label: 'Supplier', options: ['QuickFill', 'PetroPoint', 'RoadStar Fuel'] },\n        { name: 'gallons', kind: 'number', label: 'Gallons' },\n      ]}\n      filters={state.filters}\n      onFiltersChange={(filters) => setState({ filters })}\n      search={state.search}\n      onSearchChange={(search) => setState({ search })}\n      dateRange={{ value: state.range, onChange: (range) => setState({ range }), today: new Date('2026-12-17') }}\n      total={42}\n      noun=\"invoice\"\n      actions={<BaseButton leftSection={<IconPlus size={16} />}>New invoice</BaseButton>}\n    />\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoAsync",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Feedback and states",
+   "summary": "Shows the right state for data from a hook: error with retry, loading skeleton, empty state, or the content.",
+   "props": [
+    {
+     "name": "children",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "empty",
+     "type": "boolean",
+     "description": "True when loaded without error but there is nothing to show."
+    },
+    {
+     "name": "emptyAction",
+     "type": "ReactNode"
+    },
+    {
+     "name": "emptyDescription",
+     "type": "ReactNode"
+    },
+    {
+     "name": "emptyTitle",
+     "type": "ReactNode"
+    },
+    {
+     "name": "error",
+     "type": "unknown"
+    },
+    {
+     "name": "loading",
+     "type": "boolean"
+    },
+    {
+     "name": "onRetry",
+     "type": "() => void"
+    },
+    {
+     "name": "rows",
+     "type": "number",
+     "description": "Skeleton rows while loading."
+    }
+   ],
+   "do": [
+    "Wrap every data-driven block: `<TexoAsync loading={loading} error={error} empty={rows.length === 0}>`.",
+    "Write an `emptyTitle` that names the missing thing."
+   ],
+   "dont": [
+    "Do not render \"Loading...\" text or raw error strings yourself."
+   ],
+   "examples": [
+    {
+     "title": "Empty",
+     "code": "import { BaseText, TexoAsync } from '@texo/ui';\n\nexport default function Example() {\n  return (\n    <TexoAsync empty emptyTitle=\"No trucks assigned\" emptyDescription=\"Trucks you dispatch show up here.\">\n      <BaseText>Never shown</BaseText>\n    </TexoAsync>\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoEmptyState",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Feedback and states",
+   "summary": "Nothing to show: says why and offers the one next step.",
+   "props": [
+    {
+     "name": "title",
+     "type": "ReactNode",
+     "required": true
+    },
+    {
+     "name": "action",
+     "type": "ReactNode",
+     "description": "One button that fixes it (clear filters, create the first record)."
+    },
+    {
+     "name": "description",
+     "type": "ReactNode",
+     "description": "Why it is empty and what to do (\"No invoices in this range."
+    },
+    {
+     "name": "icon",
+     "type": "ReactNode",
+     "description": "A Tabler icon element; defaults to an inbox."
+    }
+   ],
+   "do": [
+    "Explain the reason in the description and offer one action that fixes it."
+   ],
+   "dont": [
+    "Do not use it for errors; use TexoErrorState."
+   ],
+   "examples": [
+    {
+     "title": "Filters",
+     "code": "import { BaseButton, TexoEmptyState } from '@texo/ui';\n\nexport default function Example() {\n  return (\n    <TexoEmptyState\n      title=\"No invoices in this range\"\n      description=\"Widen the dates or clear the supplier filter.\"\n      action={<BaseButton variant=\"default\">Clear filters</BaseButton>}\n    />\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoLoadingState",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Feedback and states",
+   "summary": "Skeleton lines while data loads, so the layout does not jump.",
+   "props": [
+    {
+     "name": "label",
+     "type": "string",
+     "description": "Accessible label for screen readers."
+    },
+    {
+     "name": "rows",
+     "type": "number",
+     "description": "Skeleton rows to show (default 4)."
+    }
+   ],
+   "do": [
+    "Match `rows` to the size of what is loading."
+   ],
+   "examples": [
+    {
+     "title": "Default",
+     "code": "import { TexoLoadingState } from '@texo/ui';\n\nexport default function Example() {\n  return <TexoLoadingState rows={3} />;\n}"
+    }
+   ]
+  },
+  {
+   "name": "TexoErrorState",
+   "kind": "component",
+   "import": "@texo/ui",
+   "category": "Feedback and states",
+   "summary": "A failed load: what failed, the reason, and a retry.",
+   "props": [
+    {
+     "name": "error",
+     "type": "unknown",
+     "required": true,
+     "description": "The error (an Error, a message string, or anything with a message)."
+    },
+    {
+     "name": "onRetry",
+     "type": "() => void",
+     "description": "Shows a Retry button."
+    },
+    {
+     "name": "title",
+     "type": "ReactNode"
+    }
+   ],
+   "do": [
+    "Pass the error from the hook as is; give `onRetry` when the load can be repeated."
+   ],
+   "examples": [
+    {
+     "title": "Default",
+     "code": "import { TexoErrorState } from '@texo/ui';\n\nexport default function Example() {\n  return <TexoErrorState title=\"Could not load invoices\" error={new Error('The data service did not answer.')} onRetry={() => undefined} />;\n}"
+    }
+   ]
+  },
+  {
+   "name": "useTexoChartColors",
+   "kind": "hook",
+   "import": "@texo/ui",
+   "category": "Hooks and APIs",
+   "summary": "Chart series colors from the theme tokens (primary first, then accents) as Mantine color names for @texo/ui charts.",
+   "signature": "() => readonly string[]",
+   "do": [
+    "Use it for multi-series charts so colors follow the user's theme.",
+    "Single-series charts can use `color: 'primary.6'`."
+   ],
+   "dont": [
+    "Do not hardcode hex colors in chart series."
+   ],
+   "examples": [
+    {
+     "title": "Series",
+     "code": "import { BaseBarChart, useTexoChartColors } from '@texo/ui';\n\nexport default function Example() {\n  const colors = useTexoChartColors();\n  return (\n    <BaseBarChart\n      h={200}\n      data={[\n        { month: 'Oct', paid: 4100, wholesale: 3420 },\n        { month: 'Nov', paid: 4380, wholesale: 3610 },\n        { month: 'Dec', paid: 3920, wholesale: 3300 },\n      ]}\n      dataKey=\"month\"\n      withLegend\n      series={[\n        { name: 'paid', label: 'Paid', color: colors[0] },\n        { name: 'wholesale', label: 'Wholesale', color: colors[1] },\n      ]}\n    />\n  );\n}"
+    }
+   ]
+  },
+  {
+   "name": "formatTexoValue",
+   "kind": "function",
+   "import": "@texo/ui",
+   "category": "Hooks and APIs",
+   "summary": "Formats numbers, money, ratios and calendar dates the same way stats and tables do.",
+   "signature": "(value: unknown, format?: TexoFormat, options?: TexoFormatOptions) => string",
+   "do": [
+    "`formatTexoValue(1234.5, 'currency')` gives `$1,234.50`; `percent` takes a ratio; `YYYY-MM-DD` dates never shift a day."
+   ],
+   "examples": [
+    {
+     "title": "Values",
+     "code": "import { BaseBadge, BaseText, formatTexoValue } from '@texo/ui';\n\nexport default function Example() {\n  return (\n    <BaseText size=\"sm\">\n      {formatTexoValue(1234.5, 'currency')} · {formatTexoValue(0.125, 'percent')} · {formatTexoValue('2026-12-01', 'date')}{' '}\n      <BaseBadge variant=\"light\">{formatTexoValue(48210, 'integer')} gal</BaseBadge>\n    </BaseText>\n  );\n}"
+    }
+   ]
+  }
+ ],
+ "types": {
+  "TexoFormat": "'text' | 'number' | 'integer' | 'currency' | 'percent' | 'date' | 'datetime'",
+  "TexoFormatOptions": [
+   {
+    "name": "currency",
+    "type": "string",
+    "description": "ISO 4217 code for `currency` (default USD)."
+   },
+   {
+    "name": "digits",
+    "type": "number",
+    "description": "Fraction digits for `number`, `currency` and `percent`."
+   },
+   {
+    "name": "compact",
+    "type": "boolean",
+    "description": "Compact notation (12.3K, 4.5M) for big numbers in stats."
+   }
+  ],
+  "TexoDateRange": "[string | null, string | null]",
+  "TexoFilter": [
+   {
+    "name": "field",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "op",
+    "type": "TexoFilterOp",
+    "required": true
+   },
+   {
+    "name": "value",
+    "type": "unknown"
+   }
+  ],
+  "TexoFilterOp": "'eq' | 'ne' | 'in' | 'nin' | 'lt' | 'lte' | 'gt' | 'gte' | 'contains' | 'isNull'",
+  "TexoFilterField": [
+   {
+    "name": "name",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "kind",
+    "type": "TexoFilterKind",
+    "required": true
+   },
+   {
+    "name": "label",
+    "type": "ReactNode"
+   },
+   {
+    "name": "options",
+    "type": "string[]",
+    "description": "Enum choices."
+   }
+  ],
+  "TexoFilterKind": "'string' | 'number' | 'boolean' | 'enum' | 'date' | 'relation'",
+  "TexoRecordSection": [
+   {
+    "name": "title",
+    "type": "ReactNode"
+   },
+   {
+    "name": "fields",
+    "type": "readonly TexoRecordField[]",
+    "required": true
+   }
+  ],
+  "TexoRecordField": [
+   {
+    "name": "label",
+    "type": "ReactNode",
+    "required": true
+   },
+   {
+    "name": "value",
+    "type": "unknown",
+    "required": true
+   },
+   {
+    "name": "format",
+    "type": "TexoFormat"
+   },
+   {
+    "name": "formatOptions",
+    "type": "TexoFormatOptions"
+   },
+   {
+    "name": "wide",
+    "type": "boolean",
+    "description": "Take the full row (long text, a chart)."
+   }
+  ],
+  "TexoTableRowId": "string | number",
+  "TexoTableViewColumn": [
+   {
+    "name": "key",
+    "type": "Extract<keyof T, string>",
+    "required": true,
+    "description": "Field of the row to show, sort and search on."
+   },
+   {
+    "name": "label",
+    "type": "ReactNode",
+    "required": true
+   },
+   {
+    "name": "format",
+    "type": "TexoFormat",
+    "description": "How to show the value (default `text`; numbers right-align)."
+   },
+   {
+    "name": "formatOptions",
+    "type": "TexoFormatOptions"
+   },
+   {
+    "name": "render",
+    "type": "(row: T) => ReactNode",
+    "description": "Custom cell content; sorting still uses the raw `key` value."
+   },
+   {
+    "name": "align",
+    "type": "'left' | 'center' | 'right'",
+    "description": "Default: first column left, numeric formats right, others left."
+   },
+   {
+    "name": "sortable",
+    "type": "boolean",
+    "description": "Default true."
+   },
+   {
+    "name": "width",
+    "type": "string",
+    "description": "CSS width of the column (`'8rem'`, `'20%'`)."
+   }
+  ],
+  "TexoStatProps": [
+   {
+    "name": "label",
+    "type": "ReactNode",
+    "required": true,
+    "description": "What is measured (\"Total overpaid\")."
+   },
+   {
+    "name": "value",
+    "type": "number | string | null | undefined",
+    "required": true,
+    "description": "The number (formatted with `format`) or ready-made content."
+   },
+   {
+    "name": "format",
+    "type": "TexoFormat"
+   },
+   {
+    "name": "formatOptions",
+    "type": "TexoFormatOptions"
+   },
+   {
+    "name": "delta",
+    "type": "number | null",
+    "description": "Change versus the comparison period as a ratio (0.12 = +12%)."
+   },
+   {
+    "name": "goodDirection",
+    "type": "'up' | 'down'",
+    "description": "Which direction is good news; colors the delta."
+   },
+   {
+    "name": "description",
+    "type": "ReactNode",
+    "description": "One short line of context (\"vs last 30 days\", \"12 trucks\")."
+   },
+   {
+    "name": "icon",
+    "type": "ReactNode",
+    "description": "A Tabler icon element, sized 18."
+   },
+   {
+    "name": "loading",
+    "type": "boolean"
+   }
+  ]
+ },
+ "hooks": [
+  {
+   "name": "useBaseActiveElement",
+   "import": "@texo/ui",
+   "signature": "<T extends Element = Element>(options?: UseActiveElementOptions) => T | null"
+  },
+  {
+   "name": "useBaseBrowserLanguage",
+   "import": "@texo/ui",
+   "signature": "() => string | undefined"
+  },
+  {
+   "name": "useBaseCallbackRef",
+   "import": "@texo/ui",
+   "signature": "<T extends (...args: any[]) => any>(callback: T | undefined) => T"
+  },
+  {
+   "name": "useBaseClickOutside",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(callback: (event: EventType) => void, events?: string[] | null, nodes?: (HTMLElement | null)[], enabled?: boolean, capture?: boolean) => import(\"react\").RefObject<T | null>"
+  },
+  {
+   "name": "useBaseClipboard",
+   "import": "@texo/ui",
+   "signature": "(options?: UseClipboardInput) => UseClipboardReturnValue"
+  },
+  {
+   "name": "useBaseCollapse",
+   "import": "@texo/ui",
+   "signature": "({ transitionDuration, transitionTimingFunction, onTransitionEnd, onTransitionStart, expanded, keepMounted, }: UseCollapseInput) => UseCollapseReturnValue"
+  },
+  {
+   "name": "useBaseColorScheme",
+   "import": "@texo/ui",
+   "signature": "(initialValue?: UseColorSchemeValue, options?: UseMediaQueryOptions) => UseColorSchemeValue"
+  },
+  {
+   "name": "useBaseCombobox",
+   "import": "@texo/ui",
+   "signature": "({ defaultOpened, opened, onOpenedChange, onDropdownClose, onDropdownOpen, loop, scrollBehavior, }?: UseComboboxOptions) => ComboboxStore"
+  },
+  {
+   "name": "useBaseComboboxTargetProps",
+   "import": "@texo/ui",
+   "signature": "({ onKeyDown, onClick, withKeyboardNavigation, withAriaAttributes, withExpandedAttribute, targetType, autoComplete, }: UseComboboxTargetPropsInput) => { onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void; onClick: (event: React.MouseEvent<HTMLInputElement>) => void; }"
+  },
+  {
+   "name": "useBaseComputedColorScheme",
+   "import": "@texo/ui",
+   "signature": "(defaultValue?: \"light\" | \"dark\", options?: UseMediaQueryOptions) => import(\"@mantine/hooks\").UseColorSchemeValue"
+  },
+  {
+   "name": "useBaseCountdown",
+   "import": "@texo/ui",
+   "signature": "(options?: UseCountdownOptions) => UseCountdownReturnValue"
+  },
+  {
+   "name": "useBaseCounter",
+   "import": "@texo/ui",
+   "signature": "(initialValue?: number, options?: UseCounterOptions) => UseCounterReturnValue"
+  },
+  {
+   "name": "useBaseDebouncedCallback",
+   "import": "@texo/ui",
+   "signature": "<T extends (...args: any[]) => any>(callback: T, options: number | UseDebouncedCallbackOptions) => ((...args: Parameters<T>) => void) & { flush: () => void; cancel: () => void; isPending: () => boolean; _isFirstCall: boolean; _hasPendingCallback: boolean; }"
+  },
+  {
+   "name": "useBaseDebouncedState",
+   "import": "@texo/ui",
+   "signature": "<T = any>(defaultValue: T, wait: number, options?: UseDebouncedStateOptions) => UseDebouncedStateReturnValue<T>"
+  },
+  {
+   "name": "useBaseDebouncedValue",
+   "import": "@texo/ui",
+   "signature": "<T = any>(value: T, wait: number, options?: UseDebouncedValueOptions) => UseDebouncedValueReturnValue<T>"
+  },
+  {
+   "name": "useBaseDidUpdate",
+   "import": "@texo/ui",
+   "signature": "(fn: React.EffectCallback, dependencies?: React.DependencyList) => void"
+  },
+  {
+   "name": "useBaseDirection",
+   "import": "@texo/ui",
+   "signature": "() => DirectionContextValue"
+  },
+  {
+   "name": "useBaseDisclosure",
+   "import": "@texo/ui",
+   "signature": "(initialState?: boolean, options?: UseDisclosureOptions) => UseDisclosureReturnValue"
+  },
+  {
+   "name": "useBaseDocumentTitle",
+   "import": "@texo/ui",
+   "signature": "(title: string) => void"
+  },
+  {
+   "name": "useBaseDocumentVisibility",
+   "import": "@texo/ui",
+   "signature": "() => DocumentVisibilityState"
+  },
+  {
+   "name": "useBaseDrag",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(handler: (state: UseDragState) => void, options?: UseDragOptions) => UseDragReturnValue<T>"
+  },
+  {
+   "name": "useBaseElementSize",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(options?: ResizeObserverOptions) => { ref: React.RefCallback<T | null>; width: number; height: number; }"
+  },
+  {
+   "name": "useBaseEventListener",
+   "import": "@texo/ui",
+   "signature": "<K extends keyof HTMLElementEventMap, T extends HTMLElement = any>(type: K, listener: (this: T, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions) => React.RefCallback<T | null>"
+  },
+  {
+   "name": "useBaseEyeDropper",
+   "import": "@texo/ui",
+   "signature": "() => UseEyeDropperReturnValue"
+  },
+  {
+   "name": "useBaseFavicon",
+   "import": "@texo/ui",
+   "signature": "(url: string) => void"
+  },
+  {
+   "name": "useBaseFetch",
+   "import": "@texo/ui",
+   "signature": "<T>(url: string, { autoInvoke, ...options }?: UseFetchOptions) => UseFetchReturnValue<T>"
+  },
+  {
+   "name": "useBaseFileDialog",
+   "import": "@texo/ui",
+   "signature": "(input?: UseFileDialogOptions) => UseFileDialogReturnValue"
+  },
+  {
+   "name": "useBaseFloatingWindow",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement>(options?: UseFloatingWindowOptions) => UseFloatingWindowReturnValue<T>"
+  },
+  {
+   "name": "useBaseFocusReturn",
+   "import": "@texo/ui",
+   "signature": "({ opened, shouldReturnFocus, }: UseFocusReturnInput) => UseFocusReturnReturnValue"
+  },
+  {
+   "name": "useBaseFocusTrap",
+   "import": "@texo/ui",
+   "signature": "(active?: boolean) => React.RefCallback<HTMLElement | null>"
+  },
+  {
+   "name": "useBaseFocusWithin",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>({ onBlur, onFocus, }?: UseFocusWithinOptions) => UseFocusWithinReturnValue<T>"
+  },
+  {
+   "name": "useBaseForceUpdate",
+   "import": "@texo/ui",
+   "signature": "() => () => void"
+  },
+  {
+   "name": "useBaseForm",
+   "import": "@texo/ui",
+   "signature": "{ <Values extends Record<string, any>, TransformedValues = Values, R extends FormErrors | Promise<FormErrors> = FormErrors>(input: UseFormInput<Values, TransformedValues> & { validate: (values: Values) => R; }): UseFormReturnType<Values, TransformedValues, (values: Values) => R>; <Values extends Rec"
+  },
+  {
+   "name": "useBaseFullscreenDocument",
+   "import": "@texo/ui",
+   "signature": "() => UseFullscreenDocumentReturnValue"
+  },
+  {
+   "name": "useBaseFullscreenElement",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>() => UseFullscreenElementReturnValue<T>"
+  },
+  {
+   "name": "useBaseHash",
+   "import": "@texo/ui",
+   "signature": "({ getInitialValueInEffect }?: UseHashInput) => UseHashReturnValue"
+  },
+  {
+   "name": "useBaseHeadroom",
+   "import": "@texo/ui",
+   "signature": "({ fixedAt, scrollDistance, onPin, onFix, onRelease, }?: UseHeadroomInput) => UseHeadroomReturnValue"
+  },
+  {
+   "name": "useBaseHorizontalCollapse",
+   "import": "@texo/ui",
+   "signature": "({ transitionDuration, transitionTimingFunction, onTransitionEnd, onTransitionStart, expanded, keepMounted, }: UseHorizontalCollapseInput) => UseHorizontalCollapseReturnValue"
+  },
+  {
+   "name": "useBaseHotkeys",
+   "import": "@texo/ui",
+   "signature": "(hotkeys: HotkeyItem[], tagsToIgnore?: string[], triggerOnContentEditable?: boolean) => void"
+  },
+  {
+   "name": "useBaseHover",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>() => UseHoverReturnValue<T>"
+  },
+  {
+   "name": "useBaseId",
+   "import": "@texo/ui",
+   "signature": "(staticId?: string) => string"
+  },
+  {
+   "name": "useBaseIdle",
+   "import": "@texo/ui",
+   "signature": "(timeout: number, options?: UseIdleOptions) => boolean"
+  },
+  {
+   "name": "useBaseInViewport",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>() => UseInViewportReturnValue<T>"
+  },
+  {
+   "name": "useBaseInputState",
+   "import": "@texo/ui",
+   "signature": "<T>(initialState: T) => UseInputStateReturnValue<T>"
+  },
+  {
+   "name": "useBaseIntersection",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(options?: IntersectionObserverInit) => UseIntersectionReturnValue<T>"
+  },
+  {
+   "name": "useBaseInterval",
+   "import": "@texo/ui",
+   "signature": "(fn: () => void, interval: number, { autoInvoke }?: UseIntervalOptions) => UseIntervalReturnValue"
+  },
+  {
+   "name": "useBaseIsFirstRender",
+   "import": "@texo/ui",
+   "signature": "() => boolean"
+  },
+  {
+   "name": "useBaseIsomorphicEffect",
+   "import": "@texo/ui",
+   "signature": "(effect: React.EffectCallback, deps?: React.DependencyList) => void"
+  },
+  {
+   "name": "useBaseListState",
+   "import": "@texo/ui",
+   "signature": "<T>(initialValue?: T[] | (() => T[])) => UseListStateReturnValue<T>"
+  },
+  {
+   "name": "useBaseLocalStorage",
+   "import": "@texo/ui",
+   "signature": "{ <T = string>(props: UseStorageOptions<T> & { defaultValue: T; }): UseStorageReturnValue<T>; <T = string>(props: UseStorageOptions<T>): UseStorageReturnValue<T | undefined>; }"
+  },
+  {
+   "name": "useBaseLogger",
+   "import": "@texo/ui",
+   "signature": "(componentName: string, props: any[]) => null"
+  },
+  {
+   "name": "useBaseLongPress",
+   "import": "@texo/ui",
+   "signature": "(onLongPress: (event: React.MouseEvent | React.TouchEvent) => void, options?: UseLongPressOptions) => UseLongPressReturnValue"
+  },
+  {
+   "name": "useBaseMantineColorScheme",
+   "import": "@texo/ui",
+   "signature": "({ keepTransitions }?: { keepTransitions?: boolean; }) => { colorScheme: MantineColorScheme; setColorScheme: (value: MantineColorScheme) => void; clearColorScheme: () => void; toggleColorScheme: () => void; }"
+  },
+  {
+   "name": "useBaseMantineTheme",
+   "import": "@texo/ui",
+   "signature": "() => MantineTheme"
+  },
+  {
+   "name": "useBaseMap",
+   "import": "@texo/ui",
+   "signature": "<T, V>(initialState?: [T, V][]) => Map<T, V>"
+  },
+  {
+   "name": "useBaseMask",
+   "import": "@texo/ui",
+   "signature": "(options: UseMaskOptions) => UseMaskReturnValue"
+  },
+  {
+   "name": "useBaseMatches",
+   "import": "@texo/ui",
+   "signature": "<T>(payload: Partial<Record<MantineBreakpoint, T>>, options?: UseMediaQueryOptions) => T"
+  },
+  {
+   "name": "useBaseMediaQuery",
+   "import": "@texo/ui",
+   "signature": "(query: string, initialValue?: boolean, { getInitialValueInEffect }?: UseMediaQueryOptions) => boolean"
+  },
+  {
+   "name": "useBaseMergedRef",
+   "import": "@texo/ui",
+   "signature": "<T>(...refs: PossibleRef<T>[]) => React.RefCallback<T>"
+  },
+  {
+   "name": "useBaseMounted",
+   "import": "@texo/ui",
+   "signature": "() => boolean"
+  },
+  {
+   "name": "useBaseMouse",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(options?: { resetOnExit?: boolean; }) => UseMouseReturnValue<T>"
+  },
+  {
+   "name": "useBaseMousePosition",
+   "import": "@texo/ui",
+   "signature": "() => UseMousePositionReturnValue"
+  },
+  {
+   "name": "useBaseMove",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(onChange: (value: UseMovePosition) => void, handlers?: UseMoveHandlers, dir?: \"ltr\" | \"rtl\") => UseMoveReturnValue<T>"
+  },
+  {
+   "name": "useBaseMutationObserver",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(callback: MutationCallback, options: MutationObserverInit) => React.RefCallback<T | null>"
+  },
+  {
+   "name": "useBaseMutationObserverTarget",
+   "import": "@texo/ui",
+   "signature": "(callback: MutationCallback, options: MutationObserverInit, target?: HTMLElement | (() => HTMLElement) | null) => void"
+  },
+  {
+   "name": "useBaseNetwork",
+   "import": "@texo/ui",
+   "signature": "() => UserNetworkReturnValue"
+  },
+  {
+   "name": "useBaseOrientation",
+   "import": "@texo/ui",
+   "signature": "({ defaultAngle, defaultType, getInitialValueInEffect, }?: UseOrientationOptions) => UseOrientationReturnType"
+  },
+  {
+   "name": "useBaseOs",
+   "import": "@texo/ui",
+   "signature": "(options?: UseOsOptions) => UseOSReturnValue"
+  },
+  {
+   "name": "useBasePageLeave",
+   "import": "@texo/ui",
+   "signature": "(onPageLeave: () => void) => void"
+  },
+  {
+   "name": "useBasePagination",
+   "import": "@texo/ui",
+   "signature": "({ total, siblings, boundaries, page, initialPage, onChange, startValue, }: UsePaginationOptions) => UsePaginationReturnValue"
+  },
+  {
+   "name": "useBasePreferredLanguages",
+   "import": "@texo/ui",
+   "signature": "() => readonly string[]"
+  },
+  {
+   "name": "useBasePrevious",
+   "import": "@texo/ui",
+   "signature": "<T>(value: T) => T | undefined"
+  },
+  {
+   "name": "useBaseQueue",
+   "import": "@texo/ui",
+   "signature": "<T>({ initialValues, limit, }: UseQueueOptions<T>) => UseQueueReturnValue<T>"
+  },
+  {
+   "name": "useBaseRadialMove",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(onChange: (value: number) => void, { step, onChangeEnd, onScrubStart, onScrubEnd }?: UseRadialMoveOptions) => UseRadialMoveReturnValue<T>"
+  },
+  {
+   "name": "useBaseReducedMotion",
+   "import": "@texo/ui",
+   "signature": "(initialValue?: boolean, options?: UseMediaQueryOptions) => boolean"
+  },
+  {
+   "name": "useBaseResizeObserver",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(options?: ResizeObserverOptions) => UseResizeObserverReturnValue<T>"
+  },
+  {
+   "name": "useBaseRovingIndex",
+   "import": "@texo/ui",
+   "signature": "(input: UseRovingIndexInput) => UseRovingIndexReturnValue"
+  },
+  {
+   "name": "useBaseScrollDirection",
+   "import": "@texo/ui",
+   "signature": "() => ScrollDirection"
+  },
+  {
+   "name": "useBaseScrollIntoView",
+   "import": "@texo/ui",
+   "signature": "<Target extends HTMLElement = any, Parent extends HTMLElement | null = null>({ duration, axis, onScrollFinish, onScrollCancel, easing, offset, cancelable, isList, }?: UseScrollIntoViewOptions) => UseScrollIntoViewReturnValue<Target, Parent>"
+  },
+  {
+   "name": "useBaseScrollSpy",
+   "import": "@texo/ui",
+   "signature": "({ selector, getDepth, getValue, offset, scrollHost, }?: UseScrollSpyOptions) => UseScrollSpyReturnValue"
+  },
+  {
+   "name": "useBaseScroller",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = HTMLDivElement>(options?: UseScrollerOptions) => UseScrollerReturnValue<T>"
+  },
+  {
+   "name": "useBaseSelection",
+   "import": "@texo/ui",
+   "signature": "<T>(input: UseSelectionInput<T>) => UseSelectionReturnValue<T>"
+  },
+  {
+   "name": "useBaseSessionStorage",
+   "import": "@texo/ui",
+   "signature": "{ <T = string>(props: UseStorageOptions<T> & { defaultValue: T; }): UseStorageReturnValue<T>; <T = string>(props: UseStorageOptions<T>): UseStorageReturnValue<T | undefined>; }"
+  },
+  {
+   "name": "useBaseSet",
+   "import": "@texo/ui",
+   "signature": "<T>(values?: T[]) => Set<T>"
+  },
+  {
+   "name": "useBaseSetState",
+   "import": "@texo/ui",
+   "signature": "<T extends Record<string, any>>(initialState: T) => UseSetStateReturnValue<T>"
+  },
+  {
+   "name": "useBaseShallowEffect",
+   "import": "@texo/ui",
+   "signature": "(cb: () => void, dependencies?: React.DependencyList) => void"
+  },
+  {
+   "name": "useBaseSplitter",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(options: UseSplitterOptions) => UseSplitterReturnValue<T>"
+  },
+  {
+   "name": "useBaseStateHistory",
+   "import": "@texo/ui",
+   "signature": "<T>(initialValue: T) => UseStateHistoryReturnValue<T>"
+  },
+  {
+   "name": "useBaseTextSelection",
+   "import": "@texo/ui",
+   "signature": "() => Selection | null"
+  },
+  {
+   "name": "useBaseThrottledCallback",
+   "import": "@texo/ui",
+   "signature": "<T extends (...args: any[]) => any>(callback: T, wait: number) => (...args: Parameters<T>) => void"
+  },
+  {
+   "name": "useBaseThrottledState",
+   "import": "@texo/ui",
+   "signature": "<T = any>(defaultValue: T, wait: number) => readonly [T, (value: import(\"react\").SetStateAction<T>) => void]"
+  },
+  {
+   "name": "useBaseThrottledValue",
+   "import": "@texo/ui",
+   "signature": "<T>(value: T, wait: number) => T"
+  },
+  {
+   "name": "useBaseTilt",
+   "import": "@texo/ui",
+   "signature": "<T extends HTMLElement = any>(options?: UseTiltOptions) => UseTiltReturnValue<T>"
+  },
+  {
+   "name": "useBaseTimeout",
+   "import": "@texo/ui",
+   "signature": "(callback: (...args: any[]) => void, delay: number, options?: UseTimeoutOptions) => UseTimeoutReturnValue"
+  },
+  {
+   "name": "useBaseToggle",
+   "import": "@texo/ui",
+   "signature": "<T = boolean>(options?: readonly T[]) => UseToggleReturnValue<T>"
+  },
+  {
+   "name": "useBaseTree",
+   "import": "@texo/ui",
+   "signature": "({ initialSelectedState, expandedState, initialCheckedState, checkedState, initialExpandedState, selectedState, multiple, onNodeCollapse, onNodeExpand, onCheckedStateChange, onSelectedStateChange, onExpandedStateChange, onLoadChildren, checkStrictly, }?: UseTreeInput) => UseTreeReturnType"
+  },
+  {
+   "name": "useBaseUncontrolled",
+   "import": "@texo/ui",
+   "signature": "<T>({ value, defaultValue, finalValue, onChange, }: UseUncontrolledOptions<T>) => UseUncontrolledReturnValue<T>"
+  },
+  {
+   "name": "useBaseValidatedState",
+   "import": "@texo/ui",
+   "signature": "<T>(initialValue: T, validate: (value: T) => boolean, initialValidationState?: boolean) => UseValidatedStateReturnValue<T>"
+  },
+  {
+   "name": "useBaseViewportSize",
+   "import": "@texo/ui",
+   "signature": "() => { width: number; height: number; }"
+  },
+  {
+   "name": "useBaseWindowEvent",
+   "import": "@texo/ui",
+   "signature": "<K extends string>(type: K, listener: K extends keyof WindowEventMap ? (this: Window, ev: WindowEventMap[K]) => void : (this: Window, ev: CustomEvent) => void, options?: boolean | AddEventListenerOptions) => void"
+  },
+  {
+   "name": "useBaseWindowScroll",
+   "import": "@texo/ui",
+   "signature": "() => UseWindowScrollReturnValue"
+  }
+ ]
+}

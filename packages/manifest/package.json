@@ -1,0 +1,28 @@
+{
+  "name": "@texo/manifest",
+  "version": "0.3.0",
+  "private": true,
+  "description": "The agent-facing component manifest: docs and examples for every @texo/ui component, and the generator that writes manifest.json from them and the TypeScript types.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./docs": "./docs/index.ts",
+    "./manifest.json": "./manifest.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "generate": "bun src/generate.ts"
+  },
+  "dependencies": {
+    "@texo/tokens": "workspace:*",
+    "@texo/ui": "workspace:*",
+    "@tabler/icons-react": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@texo/eslint-plugin": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

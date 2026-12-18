@@ -518,9 +518,6 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.1
-      yaml:
-        specifier: ^2.9.1
-        version: 2.9.1
     devDependencies:
       '@types/bun':
         specifier: ^1.4.5
@@ -541,6 +538,28 @@ importers:
       '@typescript-eslint/rule-tester':
         specifier: ^8.76.0
         version: 8.76.0(eslint@9.39.5(jiti@2.4.2)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+
+  packages/manifest:
+    dependencies:
+      '@tabler/icons-react':
+        specifier: 'catalog:'
+        version: 3.59.0(react@19.3.1)
+      '@texo/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      '@texo/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+    devDependencies:
+      '@texo/eslint-plugin':
+        specifier: workspace:*
+        version: link:../eslint-plugin
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
 
   packages/quality:
     dependencies:
