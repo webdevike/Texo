@@ -67,24 +67,40 @@ function base(): string | null {
 // --- format -------------------------------------------------------------------------------------
 // Prettier (.prettierrc). Files listed in scripts/format-baseline.txt predate the gate and are not
 // formatted yet; the list only shrinks: a listed file that is formatted (or gone) fails until its line
-// is removed. Markdown and generated files are in .prettierignore.
+// is removed, and a line added since the base (staged: since HEAD) fails too. Markdown and generated
+// files are in .prettierignore.
 const BASELINE = 'scripts/format-baseline.txt';
-const baseline = (): Set<string> =>
+const parseBaseline = (text: string): Set<string> =>
   new Set(
-    lines(readFileSync(join(root, BASELINE), 'utf8'))
+    lines(text)
       .filter((l) => !l.startsWith('#'))
       .map((l) => l.trim()),
   );
 
 function format(scope: Scope): boolean {
-  const listed = baseline();
+  const listed = parseBaseline(readFileSync(join(root, BASELINE), 'utf8'));
+  const ref = scope ? 'HEAD' : base();
+  const before = ((): Set<string> | undefined => {
+    if (!ref) return undefined;
+    try {
+      return parseBaseline(git(['show', `${ref}:${BASELINE}`]));
+    } catch {
+      return undefined; // the base predates the baseline file
+    }
+  })();
+  const added = before ? [...listed].filter((f) => !before.has(f)) : [];
+  if (added.length) {
+    fail(
+      `format: ${BASELINE} only shrinks; format these files instead of listing them:\n${added.map((f) => `  ${f}`).join('\n')}`,
+    );
+  }
   const files =
     scope ??
     lines(
       git(['ls-files', '--cached', '--others', '--exclude-standard']),
     ).filter((f) => existsSync(join(root, f)));
-  let ok = true;
-  const check = files.filter((f) => !listed.has(f));
+  let ok = added.length === 0;
+  const check = files.filter((f) => !listed.has(f) || added.includes(f));
   if (
     check.length &&
     !run(bin('prettier'), [
