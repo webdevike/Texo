@@ -188,7 +188,8 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
    * kind is one of the app config's `search` entries (`kinds` = their tables, default all). A row matches when every
    * word of `q` is in one of the fields its title and description templates name (LIKE: case-insensitive for ASCII;
    * a whole number also matches the id when a template shows it). Always in the viewer's scope; the role needs read.
-   * Answers `{<table>: rows}`, at most `limit` (1-20, default 5) rows per kind, title-prefix matches first.
+   * Answers `{<table>: rows}`, at most `limit` (1-20, default 5) rows per kind: the title's first field equal to `q`
+   * first, then starting with it, then the rest (each newest first), so an exact name is never crowded out.
    */
   async function search(req: Request, db: D1Database): Promise<Response> {
     if (limited(req.headers.get('CF-Connecting-IP') ?? 'local'))
@@ -241,10 +242,10 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
         clauses.push(any.length ? `(${any.join(' OR ')})` : '0');
       }
       const lead = templateFields(kind.title).find((c) => columns.includes(c));
-      if (lead) binds.push(`${literal(q)}%`);
+      if (lead) binds.push(literal(q), `${literal(q)}%`);
       const rows = await db
         .prepare(
-          `SELECT * FROM ${kind.table}_view WHERE ${clauses.join(' AND ')} ORDER BY ${lead ? `CASE WHEN ${lead} LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END, ` : ''}id DESC LIMIT ?`,
+          `SELECT * FROM ${kind.table}_view WHERE ${clauses.join(' AND ')} ORDER BY ${lead ? `CASE WHEN ${lead} LIKE ? ESCAPE '\\' THEN 0 WHEN ${lead} LIKE ? ESCAPE '\\' THEN 1 ELSE 2 END, ` : ''}id DESC LIMIT ?`,
         )
         .bind(...binds, Number(limit))
         .all();

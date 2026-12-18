@@ -451,6 +451,56 @@ test('search finds records in the database by their template fields, in the view
   expect(await found('owner', 'q=+')).toEqual({});
 });
 
+test('search ranks an exact title match first, then title prefixes, then the rest, each newest first', async () => {
+  // An old account whose name is inside many newer ones (the 5 per kind would otherwise be all newer prefixes).
+  const dir = mkdtempSync(join(tmpdir(), 'texo-search-'));
+  mkdirSync(join(dir, 'migrations'));
+  writeFileSync(join(dir, 'migrations/0002_tables.sql'), tablesSql(ledger));
+  const accounts = [
+    'Harbor',
+    'Harbor East',
+    'Old Harbor',
+    ...Array.from({ length: 6 }, (_, i) => `Harbor Dock ${i}`),
+    'New Harbor',
+  ];
+  writeFileSync(
+    join(dir, 'migrations/0003_seed.sql'),
+    [
+      "INSERT INTO offices(name) VALUES ('North');",
+      ...accounts.map(
+        (name) =>
+          `INSERT INTO accounts(name, office_id, status, opened, balance) VALUES ('${name}', 1, 'open', '2026-01-10', 0);`,
+      ),
+    ].join('\n'),
+  );
+  const harbor = memoryD1(dir);
+  async function ranked(query: string) {
+    const res = await tableApi.search(
+      new Request('https://app.test/api/search?kinds=accounts&' + query, {
+        headers: { 'X-User': 'owner' },
+      }),
+      harbor,
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { accounts: { name: string }[] };
+    return body.accounts.map((a) => a.name);
+  }
+  expect(await ranked('q=harbor')).toEqual([
+    'Harbor',
+    'Harbor Dock 5',
+    'Harbor Dock 4',
+    'Harbor Dock 3',
+    'Harbor Dock 2',
+  ]);
+  expect(await ranked('q=HARBOR&limit=20')).toEqual([
+    'Harbor',
+    ...[5, 4, 3, 2, 1, 0].map((i) => `Harbor Dock ${i}`),
+    'Harbor East',
+    'New Harbor',
+    'Old Harbor',
+  ]);
+});
+
 test('search refuses unknown kinds, bad limits and unknown users', async () => {
   expect((await search('owner', 'q=a&kinds=payments')).status).toBe(400);
   expect((await search('owner', 'q=a&limit=21')).status).toBe(400);
