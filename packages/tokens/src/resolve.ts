@@ -1,4 +1,4 @@
-import { AA_TEXT, contrast, firstReadable, mix } from './color';
+import { AA_TEXT, contrast, firstReadable, hexToRgb, mix } from './color';
 import {
   TEXO_FONT_STACKS,
   TEXO_PRESET_DEFINITIONS,
@@ -40,6 +40,11 @@ export interface TexoColorRoles {
   filled: string;
   filledHover: string;
   onFilled: string;
+  /** `variant="light"` tint (translucent, sits on any surface) and its hover. */
+  light: string;
+  lightHover: string;
+  /** Text on the light tint: 4.5:1 on the tint over body, surface, card and muted. */
+  onLight: string;
 }
 
 export interface TexoTableConfig {
@@ -187,19 +192,31 @@ function semanticColors(scheme: TexoColorScheme, primary: Palette, tinted: boole
   });
 }
 
-/** Text and filled colors per palette that stay readable on every background of the scheme. */
+/** The first candidate reaching 4.5:1 on every background, else the last one pushed toward `fallback` until it does. */
+function readableOnAll(candidates: string[], backgrounds: string[], fallback: string): string {
+  const worst = (color: string) => Math.min(...backgrounds.map((bg) => contrast(color, bg)));
+  const hit = candidates.find((c) => worst(c) >= AA_TEXT);
+  if (hit) return hit;
+  const last = candidates[candidates.length - 1];
+  let text = last;
+  for (let t = 0.05; t <= 1 && worst(text) < AA_TEXT; t += 0.05) text = mix(last, fallback, t);
+  return text;
+}
+
+/** Text, filled and light-tint colors per palette that stay readable on every background of the scheme. */
 function colorRoles(scheme: TexoColorScheme, semantic: TexoSemanticColors): Record<TexoPaletteName, TexoColorRoles> {
   const backgrounds = [semantic.body, semantic.surface, semantic.card, semantic.muted];
-  const worst = (color: string) => Math.min(...backgrounds.map((bg) => contrast(color, bg)));
   return map(PALETTES as Record<TexoPaletteName, Palette>, (palette) => {
     const textShades = scheme === 'light' ? [6, 7, 8, 9] : [4, 3, 2, 1, 0];
     const fallback = scheme === 'light' ? '#000000' : '#ffffff';
-    let text = textShades.map((s) => palette[s]).find((c) => worst(c) >= AA_TEXT);
-    if (!text) {
-      const last = palette[textShades[textShades.length - 1]];
-      text = last;
-      for (let t = 0.05; t <= 1 && worst(text) < AA_TEXT; t += 0.05) text = mix(last, fallback, t);
-    }
+    const text = readableOnAll(textShades.map((s) => palette[s]), backgrounds, fallback);
+    // Light tint: Mantine's translucent shade (6 at 10% light, 8 at 15% dark); its text is checked
+    // on the tint composited over every background, since the tint sits on whatever is below.
+    const tintShade = scheme === 'light' ? 6 : 8;
+    const [alpha, hoverAlpha] = scheme === 'light' ? [0.1, 0.14] : [0.15, 0.2];
+    const tinted = backgrounds.flatMap((bg) => [mix(bg, palette[tintShade], alpha), mix(bg, palette[tintShade], hoverAlpha)]);
+    const onLight = readableOnAll(textShades.map((s) => palette[s]), tinted, fallback);
+    const tintRgb = hexToRgb(palette[tintShade]).join(', ');
     // Filled: the first shade from 6 (light) / 7 (dark) that carries white text at 4.5:1; light
     // palettes (yellow, lime) keep that first shade and carry dark text instead.
     const start = scheme === 'light' ? 6 : 7;
@@ -211,6 +228,9 @@ function colorRoles(scheme: TexoColorScheme, semantic: TexoSemanticColors): Reco
       filled: palette[filledShade],
       filledHover: palette[Math.min(9, filledShade + 1)],
       onFilled,
+      light: `rgba(${tintRgb}, ${alpha})`,
+      lightHover: `rgba(${tintRgb}, ${hoverAlpha})`,
+      onLight,
     };
   });
 }

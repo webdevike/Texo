@@ -44,6 +44,9 @@ function schemeVariables(config: TexoThemeConfig, scheme: TexoColorScheme): Reco
     '--mantine-primary-color-filled': primary.filled,
     '--mantine-primary-color-filled-hover': primary.filledHover,
     '--mantine-primary-color-contrast': primary.onFilled,
+    '--mantine-primary-color-light': primary.light,
+    '--mantine-primary-color-light-hover': primary.lightHover,
+    '--mantine-primary-color-light-color': primary.onLight,
     '--texo-color-surface': semantic.surface,
     '--texo-color-card': semantic.card,
     '--texo-color-popover': semantic.popover,
@@ -58,6 +61,9 @@ function schemeVariables(config: TexoThemeConfig, scheme: TexoColorScheme): Reco
     vars[`--mantine-color-${name}-filled`] = role.filled;
     vars[`--mantine-color-${name}-filled-hover`] = role.filledHover;
     vars[`--texo-color-${name}-on-filled`] = role.onFilled;
+    vars[`--mantine-color-${name}-light`] = role.light;
+    vars[`--mantine-color-${name}-light-hover`] = role.lightHover;
+    vars[`--mantine-color-${name}-light-color`] = role.onLight;
   }
   return vars;
 }
@@ -89,7 +95,7 @@ export function toMantineCssVariables(config: TexoThemeConfig): CSSVariablesReso
   return () => ({ variables, light, dark });
 }
 
-/** Filled, outline and subtle variants read the contrast-safe roles instead of a fixed shade. */
+/** Filled, light, outline and subtle variants read the contrast-safe roles instead of a fixed shade. */
 export function toVariantColorResolver(config: TexoThemeConfig): VariantColorsResolver {
   return (input) => {
     const base = defaultVariantColorsResolver(input);
@@ -108,6 +114,15 @@ export function toVariantColorResolver(config: TexoThemeConfig): VariantColorsRe
         hover: `var(--mantine-color-${name}-filled-hover)`,
         color: `var(--texo-color-${name}-on-filled)`,
         hoverColor: `var(--texo-color-${name}-on-filled)`,
+      };
+    }
+    if (input.variant === 'light' && shade === undefined) {
+      return {
+        ...base,
+        background: `var(--mantine-color-${name}-light)`,
+        hover: `var(--mantine-color-${name}-light-hover)`,
+        color: `var(--mantine-color-${name}-light-color)`,
+        hoverColor: `var(--mantine-color-${name}-light-color)`,
       };
     }
     if (input.variant === 'outline') {

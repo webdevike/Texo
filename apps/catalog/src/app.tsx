@@ -27,17 +27,11 @@ import { Component, useEffect, useState, type ReactNode } from 'react';
 
 import classes from './app.module.css';
 
-interface ManifestProp {
-  name: string;
-  type: string;
-  values?: (string | number)[];
-  required?: true;
-  default?: string;
-  description?: string;
-}
 interface ManifestEntry {
   name: string;
-  props?: ManifestProp[];
+  /** Prop name -> `type = default (required) - description`. */
+  props?: Record<string, string>;
+  inputProps?: true;
   signature?: string;
   examples: { title: string; code: string }[];
 }
@@ -138,7 +132,8 @@ function Rules({ docs }: { docs: TexoComponentDocs }) {
 
 function Props({ entry }: { entry: ManifestEntry }) {
   if (entry.signature) return <BaseCode block>{entry.signature}</BaseCode>;
-  if (!entry.props?.length) return null;
+  const props = Object.entries({ ...(entry.inputProps ? manifest.inputProps.props : {}), ...entry.props });
+  if (!props.length) return null;
   return (
     <BaseTable.ScrollContainer minWidth="40rem">
       <BaseTable verticalSpacing="xs" fz="sm">
@@ -150,23 +145,22 @@ function Props({ entry }: { entry: ManifestEntry }) {
           </BaseTable.Tr>
         </BaseTable.Thead>
         <BaseTable.Tbody>
-          {entry.props.map((prop) => (
-            <BaseTable.Tr key={prop.name}>
-              <BaseTable.Td>
-                <BaseCode>{prop.name}</BaseCode>
-                {prop.required && <BaseText span size="xs" c="red"> required</BaseText>}
-              </BaseTable.Td>
-              <BaseTable.Td maw="22rem">
-                <BaseText size="xs" ff="monospace" style={{ overflowWrap: 'anywhere' }}>
-                  {prop.values ? prop.values.map((v) => JSON.stringify(v)).join(' | ') : prop.type}
-                </BaseText>
-              </BaseTable.Td>
-              <BaseTable.Td>
-                <BaseText size="sm">{prop.description}</BaseText>
-                {prop.default && <BaseText size="xs" c="dimmed">Default {prop.default}</BaseText>}
-              </BaseTable.Td>
-            </BaseTable.Tr>
-          ))}
+          {props.map(([name, line]) => {
+            const [type, description] = line.split(/ - (.*)/s);
+            return (
+              <BaseTable.Tr key={name}>
+                <BaseTable.Td>
+                  <BaseCode>{name}</BaseCode>
+                </BaseTable.Td>
+                <BaseTable.Td maw="22rem">
+                  <BaseText size="xs" ff="monospace" style={{ overflowWrap: 'anywhere' }}>{type}</BaseText>
+                </BaseTable.Td>
+                <BaseTable.Td>
+                  <BaseText size="sm">{description}</BaseText>
+                </BaseTable.Td>
+              </BaseTable.Tr>
+            );
+          })}
         </BaseTable.Tbody>
       </BaseTable>
     </BaseTable.ScrollContainer>

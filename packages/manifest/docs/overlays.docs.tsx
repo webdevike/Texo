@@ -35,13 +35,16 @@ import {
   BaseTour,
   TexoCommandPalette,
   baseNotifications,
-  baseSpotlight,
+  createBaseSpotlight,
   useBaseDisclosure,
   useBaseId,
   type TexoPaletteItem,
 } from '@texo/ui';
 
 import { defineDocs } from './define';
+
+// An own store, so this spotlight opens independently of any other one on the page.
+const [actionSearch, actionSearchControls] = createBaseSpotlight();
 
 const pageActions = [
   {
@@ -347,7 +350,7 @@ export default defineDocs([
   {
     name: 'BaseSpotlight',
     category: 'Overlays',
-    summary: 'A searchable action launcher (Cmd+K) listing the page\'s actions, rendered once per page and opened with `baseSpotlight.open()` or the shortcut.',
+    summary: 'A searchable action launcher (Cmd+K) listing the page\'s actions, rendered once per page and opened with `baseSpotlight.open()` or the shortcut; `createBaseSpotlight()` gives one its own store.',
     do: [
       'Give every action an `id`, a verb-first `label`, a one-line `description` and an 18px icon.',
       'Open it from a visible search button too, not only from the shortcut.',
@@ -357,10 +360,11 @@ export default defineDocs([
     examples: {
       PageActions: () => (
         <>
-          <BaseButton variant="default" leftSection={<IconSearch size={16} />} onClick={baseSpotlight.open}>
+          <BaseButton variant="default" leftSection={<IconSearch size={16} />} onClick={actionSearchControls.open}>
             Search actions
           </BaseButton>
           <BaseSpotlight
+            store={actionSearch}
             actions={pageActions}
             nothingFound="No matching actions"
             highlightQuery

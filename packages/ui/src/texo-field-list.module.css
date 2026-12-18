@@ -54,13 +54,13 @@
   flex: none;
 }
 
-.kind[data-color='green'] { color: var(--mantine-color-green-7); background: var(--mantine-color-green-light); }
-.kind[data-color='red'] { color: var(--mantine-color-red-7); background: var(--mantine-color-red-light); }
-.kind[data-color='yellow'] { color: var(--mantine-color-yellow-8); background: var(--mantine-color-yellow-light); }
-.kind[data-color='grape'] { color: var(--mantine-color-grape-7); background: var(--mantine-color-grape-light); }
-.kind[data-color='orange'] { color: var(--mantine-color-orange-7); background: var(--mantine-color-orange-light); }
-.kind[data-color='indigo'] { color: var(--mantine-color-indigo-7); background: var(--mantine-color-indigo-light); }
-.kind[data-color='gray'] { color: var(--mantine-color-gray-7); background: var(--mantine-color-gray-light); }
+.kind[data-color='green'] { color: var(--mantine-color-green-light-color); background: var(--mantine-color-green-light); }
+.kind[data-color='red'] { color: var(--mantine-color-red-light-color); background: var(--mantine-color-red-light); }
+.kind[data-color='yellow'] { color: var(--mantine-color-yellow-light-color); background: var(--mantine-color-yellow-light); }
+.kind[data-color='grape'] { color: var(--mantine-color-grape-light-color); background: var(--mantine-color-grape-light); }
+.kind[data-color='orange'] { color: var(--mantine-color-orange-light-color); background: var(--mantine-color-orange-light); }
+.kind[data-color='indigo'] { color: var(--mantine-color-indigo-light-color); background: var(--mantine-color-indigo-light); }
+.kind[data-color='gray'] { color: var(--mantine-color-gray-light-color); background: var(--mantine-color-gray-light); }
 
 .label {
   flex: none;

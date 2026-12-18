@@ -72,7 +72,6 @@ export function TexoNavSection({ children, label, defaultCollapsed = false }: Te
           label: {
             fontSize: 'calc(var(--mantine-font-size-xs) * 0.875)',
             fontWeight: 600,
-            textTransform: 'uppercase',
             color: 'var(--mantine-color-dimmed)',
           },
         }}
@@ -94,7 +93,6 @@ export function TexoNavSection({ children, label, defaultCollapsed = false }: Te
           fontSize: 'calc(var(--mantine-font-size-xs) * 0.875)',
           marginTop: 'var(--mantine-spacing-sm)',
         }}
-        tt="uppercase"
       >
         {label}
       </BaseText>

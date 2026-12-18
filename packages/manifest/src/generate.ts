@@ -45,7 +45,18 @@ const uiExports = new Map(
 );
 const resolveAlias = (s: ts.Symbol) => (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
 
-const SKIP_PROPS: Record<string, true> = { classNames: true, styles: true, vars: true, unstyled: true, attributes: true, mod: true, ref: true, key: true, renderRoot: true };
+const SKIP_PROPS: Record<string, true> = {
+  classNames: true, styles: true, vars: true, unstyled: true, attributes: true, mod: true, ref: true, key: true, renderRoot: true,
+  autoContrast: true, inputContainer: true, inputWrapperOrder: true, inputSize: true, withErrorStyles: true, withSuccessStyles: true,
+  success: true, zIndex: true, keepMounted: true, ariaLabels: true, nextIcon: true, previousIcon: true, nextLabel: true, previousLabel: true,
+};
+/**
+ * Mantine plumbing an agent never needs: pass-through props objects for inner parts (`labelProps`),
+ * section sizing, per-cell getters (`getDayProps`) and calendar label formats.
+ */
+const NOISE_PROP = /^(data-|get[A-Z])|Props$|PointerEvents$|SectionWidth$|LabelFormat$|ListFormat$/;
+/** Input wrapper props every Mantine input shares: listed once in `inputProps`, not on each input. */
+const INPUT_PROPS = ['label', 'description', 'error', 'required', 'withAsterisk', 'leftSection', 'rightSection', 'disabled', 'size', 'radius'];
 const firstSentence = (text: string) => {
   const flat = text.replace(/\s+/g, ' ').trim();
   const end = flat.search(/(?<=[.!?])\s/);
@@ -63,16 +74,14 @@ function ownProp(declaration: ts.Declaration | undefined) {
   return file.includes('/packages/ui/src/');
 }
 
-interface ManifestProp {
-  name: string;
-  type: string;
-  values?: (string | number | boolean)[];
-  required?: true;
-  default?: string;
-  description?: string;
-}
+/** Prop name -> one line: `type-or-values[ = default][ (required)][ - description]`. */
+type ManifestProps = Record<string, string>;
 
-function propsOf(name: string): ManifestProp[] | undefined {
+/**
+ * Props of a component as agents read them. Mantine's own props carry type, values and default
+ * (agents know Mantine); props Texo declares also carry their description.
+ */
+function propsOf(name: string): ManifestProps | undefined {
   const propsSymbol = uiExports.get(`${name}Props`);
   let type: ts.Type | undefined;
   let at: ts.Node = uiSource;
@@ -92,29 +101,38 @@ function propsOf(name: string): ManifestProp[] | undefined {
     type = checker.getTypeOfSymbolAtLocation(first, declaration);
     at = declaration;
   }
-  const props: ManifestProp[] = [];
+  const props: [name: string, line: string, required: boolean][] = [];
   for (const prop of checker.getPropertiesOfType(type)) {
     const declaration = prop.declarations?.[0];
-    if (SKIP_PROPS[prop.getName()] || prop.getName().startsWith('__') || !ownProp(declaration)) continue;
+    const name = prop.getName();
+    if (SKIP_PROPS[name] || name.startsWith('__') || !ownProp(declaration)) continue;
+    const texoOwned = !!declaration?.getSourceFile().fileName.includes('/packages/ui/src/');
+    // Texo's own composites keep every prop they declare; Mantine's lose the plumbing.
+    if (NOISE_PROP.test(name) && !texoOwned) continue;
     const propType = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, declaration ?? at));
     // The written type (`ReactNode`, `TexoFormat`) reads better than the expanded one.
     const written = declaration && (ts.isPropertySignature(declaration) || ts.isPropertyDeclaration(declaration)) ? declaration.type?.getText() : undefined;
-    const entry: ManifestProp = { name: prop.getName(), type: (written ?? typeText(propType, at)).replace(/\s+/g, ' ').slice(0, 200) };
+    let line = (written ?? typeText(propType, at)).replace(/\s+/g, ' ').slice(0, 160);
     const members = propType.isUnion() ? propType.types : [propType];
-    if (members.length > 1 && members.every((m) => m.isLiteral() || m.flags & ts.TypeFlags.BooleanLiteral)) {
-      entry.values = members.map((m) =>
-        m.isLiteral() ? (m.value as string | number) : checker.typeToString(m) === 'true',
-      );
-      if (entry.values.every((v) => typeof v === 'boolean')) delete entry.values;
+    if (members.length > 1 && members.every((m) => m.isLiteral()) && !written?.startsWith('Texo')) {
+      line = members.map((m) => JSON.stringify((m as ts.LiteralType).value)).join(' | ');
     }
-    if (!(prop.flags & ts.SymbolFlags.Optional)) entry.required = true;
-    const description = firstSentence(ts.displayPartsToString(prop.getDocumentationComment(checker)));
-    if (description) entry.description = description;
     const fallback = prop.getJsDocTags(checker).find((t) => t.name === 'default');
-    if (fallback?.text) entry.default = ts.displayPartsToString(fallback.text).trim();
-    props.push(entry);
+    if (fallback?.text) line += ` = ${ts.displayPartsToString(fallback.text).trim()}`;
+    const required = !(prop.flags & ts.SymbolFlags.Optional);
+    if (required) line += ' (required)';
+    const description = texoOwned && firstSentence(ts.displayPartsToString(prop.getDocumentationComment(checker)));
+    if (description) line += ` - ${description}`;
+    props.push([name, line, required]);
   }
-  return props.sort((a, b) => Number(!!b.required) - Number(!!a.required) || a.name.localeCompare(b.name));
+  props.sort((a, b) => Number(b[2]) - Number(a[2]) || a[0].localeCompare(b[0]));
+  return Object.fromEntries(props.map(([name, line]) => [name, line]));
+}
+
+/** A Mantine input (it has the wrapper's label and error) lists only its own props plus `inputProps: true`. */
+function withSharedInputProps(props: ManifestProps): Pick<ManifestEntry, 'props' | 'inputProps'> {
+  if (!('label' in props && 'error' in props && 'withAsterisk' in props)) return { props };
+  return { props: Object.fromEntries(Object.entries(props).filter(([name]) => !INPUT_PROPS.includes(name))), inputProps: true };
 }
 
 function signatureOf(name: string) {
@@ -152,7 +170,9 @@ function exampleCode(file: ts.SourceFile, fn: ts.Expression): string {
   const visit = (node: ts.Node) => {
     if (ts.isIdentifier(node)) {
       const symbol = checker.getSymbolAtLocation(node);
-      const declaration = symbol?.declarations?.[0];
+      let declaration = symbol?.declarations?.[0];
+      // `const [store, actions] = ...`: copy the whole declaration.
+      while (declaration && ts.isBindingElement(declaration)) declaration = declaration.parent.parent;
       if (declaration && declaration.getSourceFile() === file) {
         if (ts.isImportSpecifier(declaration)) {
           const from = (declaration.parent.parent.parent.moduleSpecifier as ts.StringLiteral).text;
@@ -188,11 +208,11 @@ function exampleCode(file: ts.SourceFile, fn: ts.Expression): string {
 interface ManifestEntry {
   name: string;
   kind: 'component' | 'hook' | 'function';
-  import: '@texo/ui';
   category: string;
   summary: string;
-  mantine?: string;
-  props?: ManifestProp[];
+  props?: ManifestProps;
+  /** Also takes the shared `inputProps` (label, description, error, ...). */
+  inputProps?: true;
   signature?: string;
   do?: string[];
   dont?: string[];
@@ -211,15 +231,12 @@ for (const fileName of docFiles) {
         if (!uiExports.has(name)) problems.push(`${fileName}: ${name} is not exported by @texo/ui`);
         const examples = prop(element, 'examples');
         const kind = /^use[A-Z]/.test(name) ? 'hook' : /^[A-Z]/.test(name) ? 'component' : 'function';
-        const mantineName = name.startsWith('Base') ? name.slice(4) : undefined;
         entries.push({
           name,
           kind,
-          import: '@texo/ui',
           category: stringOf(prop(element, 'category'))!,
           summary: stringOf(prop(element, 'summary'))!,
-          ...(mantineName ? { mantine: mantineName } : {}),
-          ...(kind === 'component' ? { props: propsOf(name) ?? [] } : { signature: signatureOf(name) }),
+          ...(kind === 'component' ? withSharedInputProps(propsOf(name) ?? {}) : { signature: signatureOf(name) }),
           ...(stringsOf(prop(element, 'do'))?.length ? { do: stringsOf(prop(element, 'do')) } : {}),
           ...(stringsOf(prop(element, 'dont'))?.length ? { dont: stringsOf(prop(element, 'dont')) } : {}),
           examples:
@@ -245,12 +262,12 @@ const undocumented = [...uiExports.keys()].filter(
 const hooks = [...uiExports.keys()]
   .filter((name) => /^useBase[A-Z]/.test(name) && !documented.has(name))
   .sort()
-  .map((name) => ({ name, import: '@texo/ui', signature: signatureOf(name) }));
+  .map((name) => ({ name, signature: signatureOf(name) }));
 
 /** Exported Texo types that documented props mention (`TexoTableViewColumn`, `TexoFormat`), so agents see their shape. */
 function referencedTypes() {
-  const out: Record<string, ManifestProp[] | string> = {};
-  const pending = entries.flatMap((e) => [...(e.props ?? []).map((p) => p.type), e.signature ?? '']);
+  const out: Record<string, ManifestProps | string> = {};
+  const pending = entries.flatMap((e) => [...Object.values(e.props ?? {}), e.signature ?? '']);
   while (pending.length) {
     for (const [name] of pending.pop()!.matchAll(/\bTexo[A-Z]\w*/g)) {
       if (name in out || documented.has(name) || !uiExports.has(name)) continue;
@@ -266,15 +283,11 @@ function referencedTypes() {
         const d = p.declarations?.[0];
         const written = d && ts.isPropertySignature(d) ? d.type?.getText() : undefined;
         const description = firstSentence(ts.displayPartsToString(p.getDocumentationComment(checker)));
-        return {
-          name: p.getName(),
-          type: (written ?? typeText(checker.getTypeOfSymbolAtLocation(p, declaration), declaration)).replace(/\s+/g, ' '),
-          ...(p.flags & ts.SymbolFlags.Optional ? {} : { required: true as const }),
-          ...(description ? { description } : {}),
-        };
+        const type = (written ?? typeText(checker.getTypeOfSymbolAtLocation(p, declaration), declaration)).replace(/\s+/g, ' ');
+        return [p.getName(), `${type}${p.flags & ts.SymbolFlags.Optional ? '' : ' (required)'}${description ? ` - ${description}` : ''}`];
       });
-      out[name] = props;
-      pending.push(...props.map((p) => p.type));
+      out[name] = Object.fromEntries(props);
+      pending.push(...props.map(([, line]) => line));
     }
   }
   return out;
@@ -286,7 +299,7 @@ const manifest = {
   name: '@texo/ui',
   version: pkg.version,
   about:
-    'Texo is the component system an AI composes business app pages from. Read `rules` first, then pick components by category; examples are complete files.',
+    'Texo is the component system an AI composes business app pages from. Read `rules` first, then pick components by category; examples are complete files. Everything here imports from `@texo/ui`. `Base*` components are Mantine\'s under a `Base` prefix (BaseButton = Mantine Button) with Mantine\'s props; `props` lists each one as `type = default (required) - description`, leaving out styling plumbing. Components with `"inputProps": true` also take `inputProps`.',
   rules: TEXO_AGENT_RULES,
   imports: TEXO_ALLOWED_IMPORTS,
   tokens: {
@@ -302,12 +315,22 @@ const manifest = {
     example: { preset: 'fun', primaryColor: 'orange', colorScheme: 'light' },
   },
   categories: [...new Set(entries.map((e) => e.category))],
+  inputProps: {
+    about: 'Every component with "inputProps": true also takes these input wrapper props.',
+    props: Object.fromEntries(Object.entries(propsOf('BaseTextInput') ?? {}).filter(([name]) => INPUT_PROPS.includes(name))),
+  },
   components: entries,
   types: referencedTypes(),
   hooks,
 };
 
-writeFileSync(join(root, 'manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
+// Compact for agents (whitespace costs tokens), one component or hook per line for readable diffs.
+const lines = Object.entries(manifest).map(([key, value]) =>
+  Array.isArray(value) && typeof value[0] === 'object'
+    ? `${JSON.stringify(key)}: [\n${value.map((v) => JSON.stringify(v)).join(',\n')}\n]`
+    : `${JSON.stringify(key)}: ${JSON.stringify(value)}`,
+);
+writeFileSync(join(root, 'manifest.json'), `{\n${lines.join(',\n')}\n}\n`);
 const bytes = Buffer.byteLength(JSON.stringify(manifest));
 console.log(
   `manifest.json: ${entries.length} documented exports, ${hooks.length} more hooks, ${Math.round(bytes / 1024)} KB (~${Math.round(bytes / 4 / 1000)}k tokens)`,

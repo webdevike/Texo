@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { contrast } from './color';
+import { contrast, mix } from './color';
 import { TEXO_COLORS, TEXO_PRESETS, TEXO_TOKEN_VALUES, type TexoTokens } from './contract';
 import { resolveTokens } from './resolve';
 import { parseTokens } from './validate';
@@ -27,6 +27,9 @@ describe('resolved themes stay readable', () => {
     for (const role of Object.values(config.roles[config.colorScheme])) {
       for (const bg of [s.body, s.surface, s.card, s.muted]) expect(contrast(role.text, bg)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(role.onFilled, role.filled)).toBeGreaterThanOrEqual(4.5);
+      const [r, g, b, alpha] = role.lightHover.match(/[\d.]+/g)!.map(Number);
+      const tint = '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
+      for (const bg of [s.body, s.surface, s.card, s.muted]) expect(contrast(role.onLight, mix(bg, tint, alpha))).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

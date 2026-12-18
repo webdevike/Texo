@@ -29,6 +29,11 @@ export default tseslint.config(
     },
   },
   {
+    // Each docs example is rendered as a component (`<Example />`) keyed by its title, so hooks are valid there.
+    files: ['packages/manifest/docs/**/*.tsx'],
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
+  },
+  {
     // The design system and the workspace consume Mantine only through @texo/ui's Base* adapters.
     files: ['packages/ui/src/**/*.{ts,tsx}', 'apps/workspace/**/*.{ts,tsx}'],
     ignores: ['packages/ui/src/mantine.ts', 'packages/ui/src/mantine-*.ts'],

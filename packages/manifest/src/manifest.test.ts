@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 interface Entry {
   name: string;
   summary: string;
-  props?: unknown[];
+  props?: Record<string, string>;
   examples: { title: string; code: string }[];
 }
 let manifest: { components: Entry[] };
@@ -23,6 +23,11 @@ describe('manifest.json', () => {
       expect(entry.summary, entry.name).toBeTruthy();
       expect(entry.examples.length, entry.name).toBeGreaterThan(0);
     }
+  });
+
+  it('stays small enough for an agent to read (about 100k tokens)', () => {
+    const bytes = readFileSync(new URL('../manifest.json', import.meta.url)).byteLength;
+    expect(bytes).toBeLessThan(450_000);
   });
 
   it('every example passes the Texo guardrails, so agents copy compliant code', async () => {

@@ -301,6 +301,8 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       const clipsX = /hidden|clip/.test(s.overflowX);
       const clipsY = /hidden|clip/.test(s.overflowY);
       if (!clipsX && !clipsY) continue;
+      // A carousel (WAI-ARIA pattern) clips its off-screen slides on purpose; they scroll into view.
+      if (el.closest('[aria-roledescription="carousel"]')) continue;
       const ellipsis = clipsX && s.textOverflow === 'ellipsis' && sw > cw + 1;
       const clamp = clipsY && !!s.webkitLineClamp && s.webkitLineClamp !== 'none' && sh > ch + 1;
       if (ellipsis || clamp) {
