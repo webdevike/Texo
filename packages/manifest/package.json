@@ -1,6 +1,6 @@
 {
   "name": "@texo/manifest",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "The agent-facing component manifest: docs and examples for every @texo/ui component, and the generator that writes manifest.json from them and the TypeScript types.",
   "license": "MIT",

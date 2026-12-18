@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { recommended } from '@texo/eslint-plugin';
 
-export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.4.0';
+export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.5.0';
 
 const MANTINE = '9.9.1';
 
