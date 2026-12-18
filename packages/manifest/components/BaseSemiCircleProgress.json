@@ -2,7 +2,7 @@
  "name": "BaseSemiCircleProgress",
  "kind": "component",
  "category": "Feedback and states",
- "summary": "A half-circle gauge for one value against a limit, such as a quota used or a fleet utilization target.",
+ "summary": "A half-circle gauge for one value against a limit, such as a quota used or a warehouse utilization target.",
  "props": {
   "value": "number (required)",
   "emptySegmentColor": "MantineColor = 'gray.2' in light mode, 'dark.4' in dark mode",
@@ -30,7 +30,7 @@
     "    <BaseStack gap=\"2xs\" align=\"center\">",
     "      <BaseSemiCircleProgress value={72} size={180} thickness={12} filledSegmentColor=\"primary\" label=\"72%\" />",
     "      <BaseText size=\"sm\" c=\"dimmed\">",
-    "        Fleet utilization, target 80%",
+    "        Warehouse utilization, target 80%",
     "      </BaseText>",
     "    </BaseStack>",
     "  );",

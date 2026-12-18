@@ -27,7 +27,7 @@
  ],
  "examples": [
   {
-   "title": "'Fair-price share'",
+   "title": "'On-time share'",
    "code": [
     "import { BaseGaugeChart, BaseStack, BaseText } from '@texo/ui';",
     "",
@@ -42,7 +42,7 @@
     "        roundCaps",
     "        valueFormatter={(v) => `${v}%`}",
     "      />",
-    "      <BaseText size=\"sm\" c=\"dimmed\">Fill-ups at a fair price, goal 75%</BaseText>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">Orders delivered on time, goal 75%</BaseText>",
     "    </BaseStack>",
     "  );",
     "}"

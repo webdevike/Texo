@@ -2,7 +2,7 @@
  "name": "BaseRating",
  "kind": "component",
  "category": "Inputs",
- "summary": "A row of stars to give or show a score from 1 to 5, for supplier, driver or service reviews.",
+ "summary": "A row of stars to give or show a score from 1 to 5, for supplier, sales rep or service reviews.",
  "props": {
   "allowClear": "boolean",
   "color": "MantineColor",

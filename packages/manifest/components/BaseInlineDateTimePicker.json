@@ -68,7 +68,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseStack gap=\"xs\">",
-    "      <BaseText fw={500} fz=\"sm\">Schedule maintenance for T-03</BaseText>",
+    "      <BaseText fw={500} fz=\"sm\">Schedule a review call with Acme Supply</BaseText>",
     "      <BaseInlineDateTimePicker defaultDate=\"2026-12-01\" defaultValue=\"2026-12-21 09:00:00\" minDate=\"2026-12-18\" />",
     "    </BaseStack>",
     "  );",

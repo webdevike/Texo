@@ -2,7 +2,7 @@
  "name": "BaseAreaChart",
  "kind": "component",
  "category": "Charts",
- "summary": "A filled line chart for one to three amounts over time, such as what was paid versus what a fair price would have been.",
+ "summary": "A filled line chart for one to three amounts over time, such as what was invoiced versus what was collected.",
  "props": {
   "data": "ChartData (required)",
   "dataKey": "string (required)",
@@ -47,21 +47,21 @@
   "Use `withLegend` once there is more than one series."
  ],
  "dont": [
-  "Do not stack series (`type=\"stacked\"`) that are not parts of one total; paid and fair price overlap, they do not add up."
+  "Do not stack series (`type=\"stacked\"`) that are not parts of one total; invoiced and collected overlap, they do not add up."
  ],
  "examples": [
   {
-   "title": "'Paid vs fair price'",
+   "title": "'Invoiced vs collected'",
    "code": [
     "import { BaseAreaChart, formatTexoValue, useTexoChartColors } from '@texo/ui';",
     "",
-    "const paidVsFair = [",
-    "  { month: 'Jul', paid: 15820, fair: 14110 },",
-    "  { month: 'Aug', paid: 16430, fair: 14620 },",
-    "  { month: 'Sep', paid: 15210, fair: 14050 },",
-    "  { month: 'Oct', paid: 17040, fair: 15380 },",
-    "  { month: 'Nov', paid: 16180, fair: 15020 },",
-    "  { month: 'Dec', paid: 15560, fair: 14870 },",
+    "const invoicedVsCollected = [",
+    "  { month: 'Jul', invoiced: 15820, collected: 14110 },",
+    "  { month: 'Aug', invoiced: 16430, collected: 14620 },",
+    "  { month: 'Sep', invoiced: 15210, collected: 14050 },",
+    "  { month: 'Oct', invoiced: 17040, collected: 15380 },",
+    "  { month: 'Nov', invoiced: 16180, collected: 15020 },",
+    "  { month: 'Dec', invoiced: 15560, collected: 14870 },",
     "];",
     "",
     "export default function Example() {",
@@ -69,13 +69,13 @@
     "  return (",
     "    <BaseAreaChart",
     "      h={240}",
-    "      data={paidVsFair}",
+    "      data={invoicedVsCollected}",
     "      dataKey=\"month\"",
     "      curveType=\"monotone\"",
     "      withLegend",
     "      series={[",
-    "        { name: 'paid', label: 'Paid', color: colors[0] },",
-    "        { name: 'fair', label: 'Fair price', color: colors[1] },",
+    "        { name: 'invoiced', label: 'Invoiced', color: colors[0] },",
+    "        { name: 'collected', label: 'Collected', color: colors[1] },",
     "      ]}",
     "      valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}",
     "    />",

@@ -31,7 +31,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseAlert variant=\"light\" color=\"yellow\" title=\"Price feed is 2 days behind\" icon={<IconAlertTriangle size={18} />}>",
-    "      Fill-ups since Dec 15 are compared with the last known wholesale price.",
+    "      Orders since Dec 15 are compared with the last known wholesale price.",
     "    </BaseAlert>",
     "  );",
     "}"

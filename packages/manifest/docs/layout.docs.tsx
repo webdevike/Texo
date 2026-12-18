@@ -1,11 +1,11 @@
 import {
   IconArrowUp,
+  IconBuildingWarehouse,
   IconChevronDown,
   IconFileInvoice,
-  IconGasStation,
   IconLayoutDashboard,
   IconNotes,
-  IconTruck,
+  IconPackage,
   IconUsers,
 } from '@tabler/icons-react';
 import {
@@ -44,25 +44,25 @@ import {
 
 import { defineDocs } from './define';
 
-const trucks = [
-  { id: 'T-01', driver: 'Maria Lopez', route: 'Fresno to Bakersfield', status: 'On route' },
-  { id: 'T-03', driver: 'Dev Patel', route: 'Stockton yard', status: 'Loading' },
-  { id: 'T-05', driver: 'Sam Okafor', route: 'Modesto to Merced', status: 'On route' },
-  { id: 'T-07', driver: 'Lena Brandt', route: 'Visalia depot', status: 'Idle' },
+const orders = [
+  { id: 'SO-101', rep: 'Maria Lopez', lane: 'Austin to Houston', status: 'Shipped' },
+  { id: 'SO-103', rep: 'Dev Patel', lane: 'Phoenix warehouse', status: 'Packing' },
+  { id: 'SO-105', rep: 'Sam Okafor', lane: 'Boise to Tulsa', status: 'Shipped' },
+  { id: 'SO-107', rep: 'Lena Brandt', lane: 'Denver warehouse', status: 'Pending' },
 ];
 
-const fuelLog = [
-  { date: 'Dec 14', truck: 'T-03', station: 'QuickFill, Fresno', gallons: 212.4 },
-  { date: 'Dec 13', truck: 'T-01', station: 'PetroPoint, Madera', gallons: 180.0 },
-  { date: 'Dec 12', truck: 'T-07', station: 'RoadStar Fuel, Visalia', gallons: 96.5 },
-  { date: 'Dec 11', truck: 'T-03', station: 'Harbor Energy, Stockton', gallons: 201.1 },
-  { date: 'Dec 10', truck: 'T-05', station: 'QuickFill, Merced', gallons: 150.3 },
-  { date: 'Dec 9', truck: 'T-01', station: 'PetroPoint, Fresno', gallons: 174.8 },
-  { date: 'Dec 8', truck: 'T-07', station: 'RoadStar Fuel, Tulare', gallons: 88.2 },
-  { date: 'Dec 7', truck: 'T-05', station: 'QuickFill, Modesto', gallons: 160.0 },
+const orderLog = [
+  { date: 'Dec 14', order: 'SO-103', vendor: 'Acme Supply, Austin', units: 212.4 },
+  { date: 'Dec 13', order: 'SO-101', vendor: 'Northwind Traders, Dallas', units: 180.0 },
+  { date: 'Dec 12', order: 'SO-107', vendor: 'Summit Wholesale, Denver', units: 96.5 },
+  { date: 'Dec 11', order: 'SO-103', vendor: 'Bayview Trading, Phoenix', units: 201.1 },
+  { date: 'Dec 10', order: 'SO-105', vendor: 'Acme Supply, Tulsa', units: 150.3 },
+  { date: 'Dec 9', order: 'SO-101', vendor: 'Northwind Traders, Austin', units: 174.8 },
+  { date: 'Dec 8', order: 'SO-107', vendor: 'Summit Wholesale, Omaha', units: 88.2 },
+  { date: 'Dec 7', order: 'SO-105', vendor: 'Acme Supply, Boise', units: 160.0 },
 ];
 
-const suppliers = ['All suppliers', 'QuickFill', 'PetroPoint', 'RoadStar Fuel', 'Harbor Energy', 'Valley Diesel', 'Sierra Fuels', 'Central Energy'];
+const suppliers = ['All suppliers', 'Acme Supply', 'Northwind Traders', 'Summit Wholesale', 'Bayview Trading', 'Cedar Valley Supply', 'Pinecrest Goods', 'Midland Parts'];
 
 export default defineDocs([
   {
@@ -78,12 +78,12 @@ export default defineDocs([
       'Title and description unit': () => (
         <BaseStack gap="md">
           <BaseStack gap="2xs">
-            <BaseTitle order={4}>Truck T-03</BaseTitle>
-            <BaseText size="sm" c="dimmed">Freightliner Cascadia, assigned to Dev Patel</BaseText>
+            <BaseTitle order={4}>Order SO-103</BaseTitle>
+            <BaseText size="sm" c="dimmed">Acme Supply, assigned to Dev Patel</BaseText>
           </BaseStack>
-          <BaseText size="sm">Next service due Jan 8, 2027 at 182,000 miles.</BaseText>
+          <BaseText size="sm">Renewal due Jan 8, 2027 for 182,000 units.</BaseText>
           <BaseGroup gap="xs">
-            <BaseButton size="xs">Schedule service</BaseButton>
+            <BaseButton size="xs">Schedule review</BaseButton>
             <BaseButton size="xs" variant="default">View history</BaseButton>
           </BaseGroup>
         </BaseStack>
@@ -104,10 +104,10 @@ export default defineDocs([
       'Row with actions': () => (
         <BaseGroup justify="space-between" wrap="nowrap">
           <BaseGroup gap="sm" wrap="nowrap">
-            <IconTruck size={18} />
-            <BaseText fw={600}>T-05, Modesto to Merced</BaseText>
+            <IconPackage size={18} />
+            <BaseText fw={600}>SO-105, Boise to Tulsa</BaseText>
           </BaseGroup>
-          <BaseBadge variant="light" color="teal">On route</BaseBadge>
+          <BaseBadge variant="light" color="teal">Shipped</BaseBadge>
         </BaseGroup>
       ),
     },
@@ -126,7 +126,7 @@ export default defineDocs([
         <BaseFlex direction={{ base: 'column', sm: 'row' }} gap="md" align={{ base: 'stretch', sm: 'center' }}>
           <BaseStack gap="2xs" flex={1}>
             <BaseText fw={600}>Invoice INV-2041</BaseText>
-            <BaseText size="sm" c="dimmed">Harbor Energy, due Dec 30, 2026</BaseText>
+            <BaseText size="sm" c="dimmed">Bayview Trading, due Dec 30, 2026</BaseText>
           </BaseStack>
           <BaseButton variant="default">Mark as paid</BaseButton>
         </BaseFlex>
@@ -146,8 +146,8 @@ export default defineDocs([
     examples: {
       'Two sections side by side': () => (
         <BaseSimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-          <TexoSection title="Trucks on route" description="Live from dispatch">
-            <BaseText size="sm">T-01 and T-05 are driving; T-03 is loading in Stockton.</BaseText>
+          <TexoSection title="Orders in transit" description="Live from fulfillment">
+            <BaseText size="sm">SO-101 and SO-105 are shipping; SO-103 is packing in Phoenix.</BaseText>
           </TexoSection>
           <TexoSection title="Open invoices" description="Due in the next 14 days">
             <BaseText size="sm">4 invoices, {formatTexoValue(12840, 'currency')} total.</BaseText>
@@ -170,13 +170,13 @@ export default defineDocs([
       'Main and side': () => (
         <BaseGrid gap="md">
           <BaseGrid.Col span={{ base: 12, md: 8 }}>
-            <TexoSection title="Fuel spend" description="December 2026, all trucks">
-              <BaseText size="sm">{formatTexoValue(18240, 'currency')} across 48,210 gallons.</BaseText>
+            <TexoSection title="Order volume" description="December 2026, all regions">
+              <BaseText size="sm">{formatTexoValue(18240, 'currency')} across 48,210 units.</BaseText>
             </TexoSection>
           </BaseGrid.Col>
           <BaseGrid.Col span={{ base: 12, md: 4 }}>
             <TexoSection title="Top supplier">
-              <BaseText size="sm">QuickFill, 41% of gallons</BaseText>
+              <BaseText size="sm">Acme Supply, 41% of units</BaseText>
             </TexoSection>
           </BaseGrid.Col>
         </BaseGrid>
@@ -195,7 +195,7 @@ export default defineDocs([
         <BaseContainer size="xs" px={0}>
           <BaseStack gap="2xs">
             <BaseTitle order={4}>Billing contact</BaseTitle>
-            <BaseText size="sm" c="dimmed">Invoices and payment receipts go to ap@northvalleyfreight.com.</BaseText>
+            <BaseText size="sm" c="dimmed">Invoices and payment receipts go to ap@northvalleysupply.com.</BaseText>
           </BaseStack>
         </BaseContainer>
       ),
@@ -211,11 +211,11 @@ export default defineDocs([
       'Icon tile': () => (
         <BaseGroup gap="sm">
           <BaseCenter w={40} h={40} bg="var(--mantine-color-primary-light)" style={{ borderRadius: 'var(--mantine-radius-md)' }}>
-            <IconGasStation size={18} />
+            <IconBuildingWarehouse size={18} />
           </BaseCenter>
           <BaseStack gap="2xs">
-            <BaseText fw={600} size="sm">QuickFill, Fresno</BaseText>
-            <BaseText size="xs" c="dimmed">Last fill-up Dec 14, 2026</BaseText>
+            <BaseText fw={600} size="sm">Acme Supply, Austin</BaseText>
+            <BaseText size="xs" c="dimmed">Last order Dec 14, 2026</BaseText>
           </BaseStack>
         </BaseGroup>
       ),
@@ -233,7 +233,7 @@ export default defineDocs([
     examples: {
       'Positioned wrapper': () => (
         <BaseBox pos="relative" p="md" bg="var(--mantine-color-default-hover)" style={{ borderRadius: 'var(--mantine-radius-md)' }}>
-          <BaseText size="sm">Route map for T-05 loads here once the driver checks in.</BaseText>
+          <BaseText size="sm">Shipment map for SO-105 loads here once the carrier checks in.</BaseText>
         </BaseBox>
       ),
     },
@@ -247,9 +247,9 @@ export default defineDocs([
     examples: {
       Default: () => (
         <BaseBox>
-          <BaseText size="sm">Fuel card ending 4417 was declined at QuickFill, Fresno.</BaseText>
+          <BaseText size="sm">Payment card ending 4417 was declined by Acme Supply, Austin.</BaseText>
           <BaseSpace h="sm" />
-          <BaseText size="sm" c="dimmed">The driver paid with a backup card. No action needed.</BaseText>
+          <BaseText size="sm" c="dimmed">The customer paid with a backup card. No action needed.</BaseText>
         </BaseBox>
       ),
     },
@@ -268,7 +268,7 @@ export default defineDocs([
             <BaseText size="sm">{formatTexoValue(1240, 'currency')}</BaseText>
           </BaseGroup>
           <BaseGroup justify="space-between">
-            <BaseText size="sm">Fuel surcharge</BaseText>
+            <BaseText size="sm">Shipping surcharge</BaseText>
             <BaseText size="sm">{formatTexoValue(86.4, 'currency')}</BaseText>
           </BaseGroup>
           <BaseDivider />
@@ -324,15 +324,15 @@ export default defineDocs([
           <BaseStack gap="sm">
             <BaseGroup justify="space-between" wrap="nowrap">
               <BaseStack gap="2xs">
-                <BaseText fw={600}>T-03, Freightliner Cascadia</BaseText>
-                <BaseText size="sm" c="dimmed">Driver Dev Patel, Stockton yard</BaseText>
+                <BaseText fw={600}>SO-103, Acme Supply</BaseText>
+                <BaseText size="sm" c="dimmed">Rep Dev Patel, Phoenix warehouse</BaseText>
               </BaseStack>
               <BaseBadge variant="light" color="yellow">Loading</BaseBadge>
             </BaseGroup>
           </BaseStack>
           <BaseCard.Section withBorder inheritPadding py="xs" mt="md">
             <BaseGroup justify="space-between">
-              <BaseText size="sm" c="dimmed">Fuel this month</BaseText>
+              <BaseText size="sm" c="dimmed">Shipping this month</BaseText>
               <BaseText size="sm" fw={600}>{formatTexoValue(1840, 'currency')}</BaseText>
             </BaseGroup>
           </BaseCard.Section>
@@ -349,7 +349,7 @@ export default defineDocs([
       'Map placeholder': () => (
         <BaseAspectRatio ratio={16 / 9} maw={360}>
           <BaseCenter bg="var(--mantine-color-default-hover)" style={{ borderRadius: 'var(--mantine-radius-md)' }}>
-            <BaseText size="sm" c="dimmed">Route map, Fresno to Bakersfield</BaseText>
+            <BaseText size="sm" c="dimmed">Shipment map, Austin to Houston</BaseText>
           </BaseCenter>
         </BaseAspectRatio>
       ),
@@ -362,16 +362,16 @@ export default defineDocs([
     do: ['Give it a fixed `h` (or use `BaseScrollArea.Autosize` with `mah`) so the rest of the page stays put.', 'Use `type="auto"` so the scrollbar only shows when content overflows.'],
     dont: ['Do not wrap the whole page in it; the page scrolls on its own.'],
     examples: {
-      'Fuel log': () => (
+      'Order log': () => (
         <BaseScrollArea h={180} type="auto" offsetScrollbars>
           <BaseStack gap="xs">
-            {fuelLog.map((row) => (
-              <BaseGroup key={`${row.date}-${row.truck}`} justify="space-between" wrap="nowrap">
+            {orderLog.map((row) => (
+              <BaseGroup key={`${row.date}-${row.order}`} justify="space-between" wrap="nowrap">
                 <BaseStack gap="2xs">
-                  <BaseText size="sm" fw={500}>{row.station}</BaseText>
-                  <BaseText size="xs" c="dimmed">{row.date}, {row.truck}</BaseText>
+                  <BaseText size="sm" fw={500}>{row.vendor}</BaseText>
+                  <BaseText size="xs" c="dimmed">{row.date}, {row.order}</BaseText>
                 </BaseStack>
-                <BaseText size="sm">{formatTexoValue(row.gallons, 'number', { digits: 1 })} gal</BaseText>
+                <BaseText size="sm">{formatTexoValue(row.units, 'number', { digits: 1 })} units</BaseText>
               </BaseGroup>
             ))}
           </BaseStack>
@@ -409,19 +409,19 @@ export default defineDocs([
     ],
     layout: 'block',
     examples: {
-      'Trucks and detail': () => (
+      'Orders and detail': () => (
         <BaseSplitter h={200}>
           <BaseSplitter.Pane defaultSize="40%" min="25%">
             <BaseStack gap="xs" p="sm">
-              {trucks.map((truck) => (
-                <BaseText key={truck.id} size="sm">{truck.id}, {truck.driver}</BaseText>
+              {orders.map((order) => (
+                <BaseText key={order.id} size="sm">{order.id}, {order.rep}</BaseText>
               ))}
             </BaseStack>
           </BaseSplitter.Pane>
           <BaseSplitter.Pane defaultSize="60%" min="30%">
             <BaseStack gap="2xs" p="sm">
-              <BaseText fw={600}>T-01, Maria Lopez</BaseText>
-              <BaseText size="sm" c="dimmed">On route, Fresno to Bakersfield. ETA 3:40 PM.</BaseText>
+              <BaseText fw={600}>SO-101, Maria Lopez</BaseText>
+              <BaseText size="sm" c="dimmed">Shipped, Austin to Houston. ETA 3:40 PM.</BaseText>
             </BaseStack>
           </BaseSplitter.Pane>
         </BaseSplitter>
@@ -440,7 +440,7 @@ export default defineDocs([
         return (
           <BaseStack gap="xs">
             <BaseGroup justify="space-between">
-              <BaseText fw={600}>INV-2041, Harbor Energy</BaseText>
+              <BaseText fw={600}>INV-2041, Bayview Trading</BaseText>
               <BaseButton
                 size="xs"
                 variant="subtle"
@@ -452,8 +452,8 @@ export default defineDocs([
             </BaseGroup>
             <BaseCollapse expanded={opened}>
               <BaseStack gap="2xs">
-                <BaseText size="sm">Diesel, 201.1 gal at $4.12</BaseText>
-                <BaseText size="sm">Fuel surcharge, $18.00</BaseText>
+                <BaseText size="sm">Pallet wrap, 201 units at $4.12</BaseText>
+                <BaseText size="sm">Shipping surcharge, $18.00</BaseText>
               </BaseStack>
             </BaseCollapse>
           </BaseStack>
@@ -473,12 +473,12 @@ export default defineDocs([
         return (
           <BaseGroup gap="sm">
             <BaseButton size="xs" variant="default" onClick={toggle}>
-              {shown ? 'Hide status' : 'Save route'}
+              {shown ? 'Hide status' : 'Save order'}
             </BaseButton>
             <BaseTransition mounted={shown} transition="fade" duration={150}>
               {(styles) => (
                 <BaseText size="sm" c="teal" style={styles}>
-                  Route saved for T-05
+                  Order saved for SO-105
                 </BaseText>
               )}
             </BaseTransition>
@@ -499,7 +499,7 @@ export default defineDocs([
     examples: {
       'Back to top, contained': () => (
         <BaseBox h={160} pos="relative" style={{ contain: 'paint' }}>
-          <BaseText size="sm" c="dimmed">Fuel audit, 214 fill-ups this quarter.</BaseText>
+          <BaseText size="sm" c="dimmed">Order audit, 214 orders this quarter.</BaseText>
           <BaseAffix withinPortal={false} position={{ bottom: 'md', right: 'md' }}>
             <BaseActionIcon variant="default" size="lg" aria-label="Back to top">
               <IconArrowUp size={16} />
@@ -520,21 +520,21 @@ export default defineDocs([
     ],
     dont: ['Do not use it for confirmations or forms that block work; use BaseModal.'],
     examples: {
-      'Dispatch notes': () => {
+      'Fulfillment notes': () => {
         const [opened, { open, close }] = useBaseDisclosure(false);
         return (
           <BaseBox h={220} pos="relative" style={{ contain: 'paint' }}>
             <BaseButton size="xs" variant="default" leftSection={<IconNotes size={16} />} onClick={open}>
-              Open dispatch notes
+              Open fulfillment notes
             </BaseButton>
             {opened && (
               <BaseFloatingWindow withinPortal={false} initialPosition={{ top: 48, left: 0 }} w={260} p="sm" withBorder radius="md">
                 <BaseStack gap="xs">
                   <BaseGroup justify="space-between" wrap="nowrap">
-                    <BaseText fw={600} size="sm">Dispatch notes</BaseText>
+                    <BaseText fw={600} size="sm">Fulfillment notes</BaseText>
                     <BaseCloseButton size="sm" aria-label="Close notes" onClick={close} />
                   </BaseGroup>
-                  <BaseText size="sm">T-03 leaves Stockton at 2 PM. Call the dock before arrival.</BaseText>
+                  <BaseText size="sm">SO-103 leaves Phoenix at 2 PM. Call the dock before arrival.</BaseText>
                 </BaseStack>
               </BaseFloatingWindow>
             )}
@@ -560,20 +560,20 @@ export default defineDocs([
           <BaseAppShell mode="static" header={{ height: 48 }} navbar={{ width: 180, breakpoint: 'xs' }} padding="md">
             <BaseAppShell.Header px="md">
               <BaseGroup h="100%" gap="xs">
-                <IconTruck size={18} />
-                <BaseText fw={600}>North Valley Freight</BaseText>
+                <IconPackage size={18} />
+                <BaseText fw={600}>North Valley Supply</BaseText>
               </BaseGroup>
             </BaseAppShell.Header>
             <BaseAppShell.Navbar p="xs">
               <BaseNavLink label="Dashboard" leftSection={<IconLayoutDashboard size={16} />} active />
-              <BaseNavLink label="Trucks" leftSection={<IconTruck size={16} />} />
+              <BaseNavLink label="Orders" leftSection={<IconPackage size={16} />} />
               <BaseNavLink label="Invoices" leftSection={<IconFileInvoice size={16} />} />
-              <BaseNavLink label="Drivers" leftSection={<IconUsers size={16} />} />
+              <BaseNavLink label="Customers" leftSection={<IconUsers size={16} />} />
             </BaseAppShell.Navbar>
             <BaseAppShell.Main>
               <BaseStack gap="2xs">
                 <BaseTitle order={4}>Dashboard</BaseTitle>
-                <BaseText size="sm" c="dimmed">12 trucks, 3 on route right now.</BaseText>
+                <BaseText size="sm" c="dimmed">12 orders, 3 shipping right now.</BaseText>
               </BaseStack>
             </BaseAppShell.Main>
           </BaseAppShell>

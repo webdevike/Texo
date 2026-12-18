@@ -40,7 +40,7 @@
     "          <BaseStack gap=\"2xs\">",
     "            <BaseText fw={600}>3 invoices need review</BaseText>",
     "            <BaseText size=\"sm\" c=\"dimmed\">",
-    "              Their gallons do not match the card transactions.",
+    "              Their totals do not match the payment records.",
     "            </BaseText>",
     "          </BaseStack>",
     "          <BaseButton size=\"xs\" onClick={close}>",

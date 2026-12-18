@@ -28,14 +28,14 @@
  ],
  "examples": [
   {
-   "title": "'Fuel budget'",
+   "title": "'Shipping budget'",
    "code": [
     "import { BaseBulletChart, formatTexoValue } from '@texo/ui';",
     "",
     "export default function Example() {",
     "  return (",
     "    <BaseBulletChart",
-    "      label=\"December fuel spend\"",
+    "      label=\"December shipping spend\"",
     "      value={15560}",
     "      target={17000}",
     "      ranges={[",

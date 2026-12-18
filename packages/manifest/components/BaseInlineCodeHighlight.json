@@ -26,7 +26,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseText size=\"sm\">",
-    "      Subscribe to <BaseInlineCodeHighlight code=\"fillup.created\" language=\"txt\" /> to get every new fill-up as it happens.",
+    "      Subscribe to <BaseInlineCodeHighlight code=\"order.created\" language=\"txt\" /> to get every new order as it happens.",
     "    </BaseText>",
     "  );",
     "}"

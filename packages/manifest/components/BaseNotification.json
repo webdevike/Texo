@@ -31,7 +31,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseNotification icon={<IconCheck size={18} />} color=\"teal\" title=\"Export ready\" withCloseButton={false}>",
-    "      fuel-audit-dec.csv has 412 fill-ups.",
+    "      invoice-audit-dec.csv has 412 orders.",
     "    </BaseNotification>",
     "  );",
     "}"

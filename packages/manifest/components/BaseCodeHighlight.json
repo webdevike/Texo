@@ -43,7 +43,7 @@
     "      withBorder",
     "      radius=\"md\"",
     "      language=\"bash\"",
-    "      code={'curl https://api.example.com/v1/fillups \\\\\\n  -H \"Authorization: Bearer $FLEET_TOKEN\" \\\\\\n  -d truck=T-03'}",
+    "      code={'curl https://api.example.com/v1/orders \\\\\\n  -H \"Authorization: Bearer $API_TOKEN\" \\\\\\n  -d region=West'}",
     "    />",
     "  );",
     "}"

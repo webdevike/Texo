@@ -10,7 +10,7 @@ const api: [{ api: string[] }] = [{ api: ['@app/api'] }];
 ruleTester.run('allowed-imports', allowedImports, {
   valid: [
     { code: "import { BaseStack, BaseText } from '@texo/ui';", options: api },
-    { code: "import { IconTruck } from '@tabler/icons-react';", options: api },
+    { code: "import { IconPackage } from '@tabler/icons-react';", options: api },
     { code: "import { BarChart } from '@mantine/charts';\nimport { useDisclosure } from '@mantine/hooks';", options: api },
     { code: "import { useMemo, type ReactNode } from 'react';", options: api },
     { code: "import { useShipments } from '@app/api';", options: api },
@@ -69,10 +69,10 @@ ruleTester.run('no-raw-colors', noRawColors, {
 
 ruleTester.run('no-raw-px', noRawPx, {
   valid: [
-    '<BaseStack gap="2xs"><BaseTitle order={3}>Fleet</BaseTitle></BaseStack>',
+    '<BaseStack gap="2xs"><BaseTitle order={3}>Orders</BaseTitle></BaseStack>',
     '<BaseGroup gap="md" p="lg" mt={0} mx="auto" />',
     '<BaseBox mt="-md" py={{ base: "xs", md: "lg" }} />',
-    '<IconTruck size={18} />',
+    '<IconPackage size={18} />',
     '<BarChart h={260} w="100%" data={data} dataKey="day" series={series} />',
     '<BaseSimpleGrid cols={{ base: 1, md: 3 }} spacing="md" verticalSpacing="sm" />',
     '<BaseText fz="sm" lineClamp={2}>x</BaseText>',

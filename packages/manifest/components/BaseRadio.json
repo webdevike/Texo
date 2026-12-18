@@ -32,7 +32,7 @@
     "  return (",
     "    <BaseRadio.Group label=\"Fair price rule\" description=\"How an overpayment is calculated\" defaultValue=\"margin\">",
     "      <BaseStack gap=\"sm\" mt=\"xs\">",
-    "        <BaseRadio value=\"margin\" label=\"Wholesale plus margin\" description=\"Daily rack price plus $0.35 per gallon\" />",
+    "        <BaseRadio value=\"margin\" label=\"Wholesale plus margin\" description=\"List price plus $0.35 per unit\" />",
     "        <BaseRadio value=\"average\" label=\"Regional average\" description=\"Average retail price in the same state\" />",
     "      </BaseStack>",
     "    </BaseRadio.Group>",

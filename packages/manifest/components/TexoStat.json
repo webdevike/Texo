@@ -4,10 +4,10 @@
  "category": "Business",
  "summary": "One key number with label, change and context, for use inside a TexoKpiRow, a section or a detail panel.",
  "props": {
-  "label": "ReactNode (required) - What is measured (\"Total overpaid\").",
+  "label": "ReactNode (required) - What is measured (\"Total outstanding\").",
   "value": "number | string | null | undefined (required) - The number (formatted with `format`) or ready-made content.",
   "delta": "number | null - Change versus the comparison period as a ratio (0.12 = +12%).",
-  "description": "ReactNode - One short line of context (\"vs last 30 days\", \"12 trucks\").",
+  "description": "ReactNode - One short line of context (\"vs last 30 days\", \"12 accounts\").",
   "format": "TexoFormat",
   "formatOptions": "TexoFormatOptions",
   "goodDirection": "\"up\" | \"down\" - Which direction is good news; colors the delta.",
@@ -28,7 +28,7 @@
     "import { TexoStat } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <TexoStat label=\"Saved this month\" value={2140.5} format=\"currency\" delta={0.12} description=\"12 trucks\" />;",
+    "  return <TexoStat label=\"Saved this month\" value={2140.5} format=\"currency\" delta={0.12} description=\"12 accounts\" />;",
     "}"
    ]
   }

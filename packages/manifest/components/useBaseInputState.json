@@ -17,7 +17,7 @@
     "  const [note, setNote] = useBaseInputState('');",
     "  return (",
     "    <BaseStack gap=\"2xs\">",
-    "      <BaseTextInput label=\"Note for the driver\" placeholder=\"Fill up at PetroPoint on Route 9\" value={note} onChange={setNote} />",
+    "      <BaseTextInput label=\"Note for the courier\" placeholder=\"Deliver to Northwind Traders, dock 9\" value={note} onChange={setNote} />",
     "      <BaseText size=\"xs\" c=\"dimmed\">",
     "        {note.length} of 120 characters",
     "      </BaseText>",

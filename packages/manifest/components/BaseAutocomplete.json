@@ -52,7 +52,7 @@
     "import { BaseAutocomplete } from '@texo/ui';",
     "import { IconSearch } from '@tabler/icons-react';",
     "",
-    "const customers = ['Northwind Logistics', 'Harbor Freight Co.', 'Bluebird Couriers', 'Summit Haulage', 'Redline Movers'];",
+    "const customers = ['Northwind Traders', 'Acme Supply', 'Bluebird Wholesale', 'Summit Distribution', 'Redline Trading'];",
     "",
     "export default function Example() {",
     "  return (",

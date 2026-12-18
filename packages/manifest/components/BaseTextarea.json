@@ -41,7 +41,7 @@
     "    <BaseTextarea",
     "      label=\"Dispute reason\"",
     "      description=\"Sent to the supplier with the invoice\"",
-    "      placeholder=\"Charged $4.89/gal, wholesale that day was $3.12/gal.\"",
+    "      placeholder=\"Charged $4.89/unit, list price that day was $3.12/unit.\"",
     "      autosize",
     "      minRows={3}",
     "      maxRows={6}",

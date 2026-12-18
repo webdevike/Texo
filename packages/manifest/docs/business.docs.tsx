@@ -1,4 +1,4 @@
-import { IconDownload, IconGasStation, IconPlus, IconTruck } from '@tabler/icons-react';
+import { IconDownload, IconPackage, IconPlus, IconUsers } from '@tabler/icons-react';
 import {
   BaseBadge,
   BaseBarChart,
@@ -27,11 +27,11 @@ import {
 import { defineDocs } from './define';
 
 const invoices = [
-  { id: 1, date: '2026-12-14', truck: 'T-03', supplier: 'QuickFill', gallons: 212.4, overpaid: 118.2 },
-  { id: 2, date: '2026-12-13', truck: 'T-01', supplier: 'PetroPoint', gallons: 180.0, overpaid: -6.4 },
-  { id: 3, date: '2026-12-12', truck: 'T-07', supplier: 'RoadStar Fuel', gallons: 96.5, overpaid: 41.9 },
-  { id: 4, date: '2026-12-11', truck: 'T-03', supplier: 'Harbor Energy', gallons: 201.1, overpaid: 12.0 },
-  { id: 5, date: '2026-12-10', truck: 'T-05', supplier: 'QuickFill', gallons: 150.3, overpaid: 87.5 },
+  { id: 1, date: '2026-12-14', region: 'West', supplier: 'Acme Supply', weight: 212.4, outstanding: 118.2 },
+  { id: 2, date: '2026-12-13', region: 'East', supplier: 'Northwind Traders', weight: 180.0, outstanding: -6.4 },
+  { id: 3, date: '2026-12-12', region: 'North', supplier: 'Bluebird Goods', weight: 96.5, outstanding: 41.9 },
+  { id: 4, date: '2026-12-11', region: 'West', supplier: 'Harbor Trading', weight: 201.1, outstanding: 12.0 },
+  { id: 5, date: '2026-12-10', region: 'South', supplier: 'Acme Supply', weight: 150.3, outstanding: 87.5 },
 ];
 
 export default defineDocs([
@@ -41,7 +41,7 @@ export default defineDocs([
     summary: 'The top of every page: title and one-line description as a unit, primary actions on the right, an optional toolbar, then the page sections.',
     do: [
       'Start every page with it, exactly once.',
-      'Keep the description to one sentence about scope or period ("Last 90 days, 12 trucks").',
+      'Keep the description to one sentence about scope or period ("Last 90 days, 12 accounts").',
       'Put page-wide controls (date range, view switch) in `toolbar`.',
     ],
     dont: ['Do not add a second big title inside the page.', 'Do not put more than two buttons in `actions`.'],
@@ -49,15 +49,15 @@ export default defineDocs([
     examples: {
       Dashboard: () => (
         <TexoPageShell
-          title="Fuel audit"
-          description="Every fill-up compared with that day's wholesale price. Last 90 days."
+          title="Invoice review"
+          description="Every invoice compared with its purchase order. Last 90 days."
           actions={<BaseButton leftSection={<IconDownload size={16} />} variant="default">Export</BaseButton>}
           toolbar={<TexoDateRangePicker value={['2026-09-19', '2026-12-17']} onChange={() => undefined} today={new Date('2026-12-17')} />}
         >
           <TexoKpiRow
             items={[
-              { label: 'Total overpaid', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down' },
-              { label: 'Gallons', value: 48210, format: 'integer' },
+              { label: 'Total outstanding', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down' },
+              { label: 'Units shipped', value: 48210, format: 'integer' },
             ]}
           />
         </TexoPageShell>
@@ -70,23 +70,23 @@ export default defineDocs([
     summary: 'A titled block of a page (one chart, one table, one list) on a single bordered surface.',
     do: [
       'Give every chart or list its own section with a title that says what it shows.',
-      'Use `description` for the unit or method ("USD overpaid vs wholesale + $0.35/gal").',
+      'Use `description` for the unit or method ("USD outstanding across open invoices").',
       'Use `variant="plain"` around a TexoTableView or TexoKpiRow, which draw their own surface.',
     ],
     dont: ['Do not nest sections or put cards inside a section.', 'Do not wrap every number in its own section: use TexoKpiRow.'],
     layout: 'block',
     examples: {
       Chart: () => (
-        <TexoSection title="Overpaid by supplier" description="USD above wholesale plus a fair margin">
+        <TexoSection title="Outstanding by supplier" description="USD unpaid across open invoices">
           <BaseBarChart
             h={220}
             data={[
-              { supplier: 'QuickFill', overpaid: 6120 },
-              { supplier: 'RoadStar Fuel', overpaid: 4210 },
-              { supplier: 'Harbor Energy', overpaid: 2080 },
+              { supplier: 'Acme Supply', outstanding: 6120 },
+              { supplier: 'Bluebird Goods', outstanding: 4210 },
+              { supplier: 'Harbor Trading', outstanding: 2080 },
             ]}
             dataKey="supplier"
-            series={[{ name: 'overpaid', label: 'Overpaid', color: 'primary.6' }]}
+            series={[{ name: 'outstanding', label: 'Outstanding', color: 'primary.6' }]}
             valueFormatter={(v) => formatTexoValue(v, 'currency', { digits: 0 })}
           />
         </TexoSection>
@@ -105,17 +105,17 @@ export default defineDocs([
     dont: ['Do not build KPI rows from separate cards.', 'Do not show more than six numbers; move the rest into a table.'],
     layout: 'block',
     examples: {
-      Fleet: () => (
+      Overview: () => (
         <TexoKpiRow
           items={[
-            { label: 'Total overpaid', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down', description: 'vs previous 90 days' },
-            { label: 'Gallons', value: 48210, format: 'integer', icon: <IconGasStation size={18} /> },
-            { label: 'Trucks', value: 12, format: 'integer', icon: <IconTruck size={18} /> },
-            { label: 'Fair-price share', value: 0.64, format: 'percent', delta: 0.03 },
+            { label: 'Total outstanding', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down', description: 'vs previous 90 days' },
+            { label: 'Units shipped', value: 48210, format: 'integer', icon: <IconPackage size={18} /> },
+            { label: 'Accounts', value: 12, format: 'integer', icon: <IconUsers size={18} /> },
+            { label: 'On-time share', value: 0.64, format: 'percent', delta: 0.03 },
           ]}
         />
       ),
-      Loading: () => <TexoKpiRow loading items={[{ label: 'Total overpaid', value: null }, { label: 'Gallons', value: null }]} />,
+      Loading: () => <TexoKpiRow loading items={[{ label: 'Total outstanding', value: null }, { label: 'Units shipped', value: null }]} />,
     },
   },
   {
@@ -125,7 +125,7 @@ export default defineDocs([
     do: ['Pass raw numbers with a `format`; the stat formats and compacts big values.', 'Give `delta` as a ratio (0.12 = 12%).'],
     dont: ['Do not color the value yourself; the delta carries good or bad news.'],
     examples: {
-      Default: () => <TexoStat label="Saved this month" value={2140.5} format="currency" delta={0.12} description="12 trucks" />,
+      Default: () => <TexoStat label="Saved this month" value={2140.5} format="currency" delta={0.12} description="12 accounts" />,
     },
   },
   {
@@ -148,22 +148,22 @@ export default defineDocs([
         <TexoTableView
           rows={invoices}
           noun="invoice"
-          search={['supplier', 'truck']}
+          search={['supplier', 'region']}
           dateKey="date"
           today={new Date('2026-12-17')}
           defaultSort={{ key: 'date', direction: 'desc' }}
           columns={[
             { key: 'date', label: 'Date', format: 'date' },
-            { key: 'truck', label: 'Truck' },
+            { key: 'region', label: 'Region' },
             { key: 'supplier', label: 'Supplier' },
-            { key: 'gallons', label: 'Gallons', format: 'number', formatOptions: { digits: 1 } },
+            { key: 'weight', label: 'Weight (kg)', format: 'number', formatOptions: { digits: 1 } },
             {
-              key: 'overpaid',
-              label: 'Overpaid',
+              key: 'outstanding',
+              label: 'Outstanding',
               format: 'currency',
               render: (row) => (
-                <BaseText size="sm" c={row.overpaid > 0 ? 'red' : 'teal'} fw={500}>
-                  {formatTexoValue(row.overpaid, 'currency')}
+                <BaseText size="sm" c={row.outstanding > 0 ? 'red' : 'teal'} fw={500}>
+                  {formatTexoValue(row.outstanding, 'currency')}
                 </BaseText>
               ),
             },
@@ -175,7 +175,7 @@ export default defineDocs([
           rows={[] as { id: number; supplier: string }[]}
           columns={[{ key: 'supplier', label: 'Supplier' }]}
           emptyTitle="No invoices yet"
-          emptyDescription="Invoices appear here after the first fill-up is imported."
+          emptyDescription="Invoices appear here after the first order is imported."
         />
       ),
     },
@@ -190,18 +190,18 @@ export default defineDocs([
       Invoice: () => (
         <TexoRecordDetail
           title="Invoice #1042"
-          subtitle="T-03 · Dec 14, 2026"
-          status={{ label: 'Overpaid', color: 'red' }}
+          subtitle="West · Dec 14, 2026"
+          status={{ label: 'Overdue', color: 'red' }}
           sections={[
             {
               fields: [
-                { label: 'Supplier', value: 'QuickFill' },
-                { label: 'Gallons', value: 212.4, format: 'number' },
-                { label: 'Paid per gallon', value: 3.412, format: 'currency', formatOptions: { digits: 3 } },
-                { label: 'Wholesale that day', value: 2.511, format: 'currency', formatOptions: { digits: 3 } },
+                { label: 'Supplier', value: 'Acme Supply' },
+                { label: 'Weight (kg)', value: 212.4, format: 'number' },
+                { label: 'Billed per kg', value: 3.412, format: 'currency', formatOptions: { digits: 3 } },
+                { label: 'List price per kg', value: 2.511, format: 'currency', formatOptions: { digits: 3 } },
               ],
             },
-            { title: 'Outcome', fields: [{ label: 'Overpaid vs fair price', value: 118.2, format: 'currency' }] },
+            { title: 'Outcome', fields: [{ label: 'Outstanding balance', value: 118.2, format: 'currency' }] },
           ]}
         />
       ),
@@ -230,7 +230,7 @@ export default defineDocs([
                 columns={[
                   { key: 'date', label: 'Date', format: 'date' },
                   { key: 'supplier', label: 'Supplier' },
-                  { key: 'overpaid', label: 'Overpaid', format: 'currency' },
+                  { key: 'outstanding', label: 'Outstanding', format: 'currency' },
                 ]}
               />
             }
@@ -238,8 +238,8 @@ export default defineDocs([
               open ? (
                 <TexoRecordDetail
                   title={`Invoice #${open.id}`}
-                  subtitle={`${open.truck} · ${formatTexoValue(open.date, 'date')}`}
-                  sections={[{ fields: [{ label: 'Supplier', value: open.supplier }, { label: 'Overpaid', value: open.overpaid, format: 'currency' }] }]}
+                  subtitle={`${open.region} · ${formatTexoValue(open.date, 'date')}`}
+                  sections={[{ fields: [{ label: 'Supplier', value: open.supplier }, { label: 'Outstanding', value: open.outstanding, format: 'currency' }] }]}
                 />
               ) : null
             }
@@ -272,14 +272,14 @@ export default defineDocs([
       Suppliers: () => {
         const [state, setState] = useBaseSetState<{ search: string; filters: TexoFilter[]; range: TexoDateRange }>({
           search: '',
-          filters: [{ field: 'supplier', op: 'in', value: ['QuickFill'] }],
+          filters: [{ field: 'supplier', op: 'in', value: ['Acme Supply'] }],
           range: [null, null],
         });
         return (
           <TexoFilterBar
             fields={[
-              { name: 'supplier', kind: 'enum', label: 'Supplier', options: ['QuickFill', 'PetroPoint', 'RoadStar Fuel'] },
-              { name: 'gallons', kind: 'number', label: 'Gallons' },
+              { name: 'supplier', kind: 'enum', label: 'Supplier', options: ['Acme Supply', 'Northwind Traders', 'Bluebird Goods'] },
+              { name: 'weight', kind: 'number', label: 'Weight (kg)' },
             ]}
             filters={state.filters}
             onFiltersChange={(filters) => setState({ filters })}
@@ -302,7 +302,7 @@ export default defineDocs([
     dont: ['Do not render "Loading..." text or raw error strings yourself.'],
     examples: {
       Empty: () => (
-        <TexoAsync empty emptyTitle="No trucks assigned" emptyDescription="Trucks you dispatch show up here.">
+        <TexoAsync empty emptyTitle="No accounts assigned" emptyDescription="Accounts assigned to you show up here.">
           <BaseText>Never shown</BaseText>
         </TexoAsync>
       ),
@@ -377,7 +377,7 @@ export default defineDocs([
       Values: () => (
         <BaseText size="sm">
           {formatTexoValue(1234.5, 'currency')} · {formatTexoValue(0.125, 'percent')} · {formatTexoValue('2026-12-01', 'date')}{' '}
-          <BaseBadge variant="light">{formatTexoValue(48210, 'integer')} gal</BaseBadge>
+          <BaseBadge variant="light">{formatTexoValue(48210, 'integer')} units</BaseBadge>
         </BaseText>
       ),
     },

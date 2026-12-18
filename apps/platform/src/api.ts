@@ -7,7 +7,7 @@
 //   PATCH  /api/t/<table>/<id>       write                                    update
 //   DELETE /api/t/<table>/<id>       delete                                   delete
 // `mine=1` limits the rows to the requesting user's scope (app config `users.<id>.scope`), on the table itself and
-// through its `ref` fields: with Sam's scope {trucks: {dispatcher: 'Sam'}}, invoices?mine=1 returns his trucks' invoices.
+// through its `ref` fields: with Sam's scope {orders: {rep: 'Sam'}}, invoices?mine=1 returns his orders' invoices.
 // A read by id always applies the scope: ids come from URLs (detail pages), which anyone can type.
 import type { D1Database } from '@cloudflare/workers-types'
 import { z } from 'zod'

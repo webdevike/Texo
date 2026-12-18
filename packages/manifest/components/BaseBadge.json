@@ -2,7 +2,7 @@
  "name": "BaseBadge",
  "kind": "component",
  "category": "Data display",
- "summary": "A short label for a status or category (Paid, Overdue, In the shop) next to a record.",
+ "summary": "A short label for a status or category (Paid, Overdue, On hold) next to a record.",
  "props": {
   "children": "React.ReactNode",
   "circle": "boolean",

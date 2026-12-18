@@ -132,7 +132,7 @@ export function createGuard(app: TexoAppConfig, root = process.cwd()): Guard {
   }
 
   /**
-   * A page on a route with parameters (`/trucks/:id`) takes its ids from the URL, which anyone can type, so it reads
+   * A page on a route with parameters (`/orders/:id`) takes its ids from the URL, which anyone can type, so it reads
    * only in the viewer's scope: `useRow`/`fetchRow` (always scoped) or a list or sum query with `mine: true`.
    */
   function checkScoped(source: string): string[] {

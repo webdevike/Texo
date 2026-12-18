@@ -20,7 +20,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseBox pos=\"relative\" p=\"md\" bg=\"var(--mantine-color-default-hover)\" style={{ borderRadius: 'var(--mantine-radius-md)' }}>",
-    "      <BaseText size=\"sm\">Route map for T-05 loads here once the driver checks in.</BaseText>",
+    "      <BaseText size=\"sm\">Shipment map for SO-105 loads here once the carrier checks in.</BaseText>",
     "    </BaseBox>",
     "  );",
     "}"

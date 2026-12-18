@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { BaseBox, BaseGroup, BaseStack, BaseText, BaseTitle } from '../components';
 
 export interface TexoPageShellProps {
-  /** What the page is about, as the user would say it ("Fuel audit"). */
+  /** What the page is about, as the user would say it ("Invoice review"). */
   title: ReactNode;
   /** One short sentence under the title: scope, period or data source. */
   description?: ReactNode;

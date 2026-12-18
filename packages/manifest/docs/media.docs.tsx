@@ -25,15 +25,15 @@ import {
 import { defineDocs } from './define';
 
 const webhookPayload = {
-  event: 'fillup.created',
-  truck: 'T-03',
-  supplier: 'QuickFill',
-  gallons: 212.4,
-  pricePerGallon: 3.89,
+  event: 'order.created',
+  region: 'West',
+  supplier: 'Acme Supply',
+  units: 212.4,
+  pricePerUnit: 3.89,
   wholesale: { date: '2026-12-14', price: 3.12 },
 };
 
-const suppliers = ['QuickFill', 'PetroPoint', 'RoadStar Fuel', 'Harbor Energy', 'Summit Diesel', 'Valley Fuel Co'];
+const suppliers = ['Acme Supply', 'Northwind Traders', 'Bluebird Goods', 'Harbor Trading', 'Summit Wholesale', 'Valley Supply Co'];
 
 export default defineDocs([
   {
@@ -78,17 +78,17 @@ export default defineDocs([
   {
     name: 'BaseQRCode',
     category: 'Media and misc',
-    summary: 'Renders a scannable QR code for a link or ID, such as a truck\'s fuel log link to print on a dashboard sticker.',
+    summary: 'Renders a scannable QR code for a link or ID, such as an order\'s tracking link to print on a package label.',
     do: ['Put a short caption next to it that says what scanning opens.', 'Keep the default margin; the quiet zone keeps it scannable.'],
     dont: ['Do not tint it with a light color; scanners need strong contrast.'],
     examples: {
-      TruckSticker: () => (
+      PackageLabel: () => (
         <BaseGroup gap="md" wrap="nowrap">
-          <BaseQRCode value="https://fleet.example.com/trucks/T-03/log" size={120} />
+          <BaseQRCode value="https://app.example.com/orders/ORD-4821/track" size={120} />
           <BaseStack gap="2xs">
-            <BaseText fw={600}>T-03 fuel log</BaseText>
+            <BaseText fw={600}>Order ORD-4821 tracking</BaseText>
             <BaseText size="sm" c="dimmed">
-              Drivers scan this to record a fill-up.
+              Scan this to follow the shipment.
             </BaseText>
           </BaseStack>
         </BaseGroup>
@@ -124,9 +124,9 @@ export default defineDocs([
         <BaseTilt maxRotate={8} radius="md">
           <BasePaper withBorder p="md" radius="md">
             <BaseStack gap="2xs">
-              <BaseText fw={600}>Fleet plan</BaseText>
+              <BaseText fw={600}>Business plan</BaseText>
               <BaseText size="sm" c="dimmed">
-                Unlimited trucks, daily wholesale checks and supplier reports.
+                Unlimited accounts, daily wholesale checks and supplier reports.
               </BaseText>
             </BaseStack>
           </BasePaper>
@@ -161,7 +161,7 @@ export default defineDocs([
           withBorder
           radius="md"
           language="bash"
-          code={'curl https://api.example.com/v1/fillups \\\n  -H "Authorization: Bearer $FLEET_TOKEN" \\\n  -d truck=T-03'}
+          code={'curl https://api.example.com/v1/orders \\\n  -H "Authorization: Bearer $API_TOKEN" \\\n  -d region=West'}
         />
       ),
     },
@@ -177,8 +177,8 @@ export default defineDocs([
           withBorder
           radius="md"
           code={[
-            { fileName: 'webhook.ts', language: 'ts', code: "app.post('/fuel', (req, res) => {\n  audit(req.body);\n  res.sendStatus(200);\n});" },
-            { fileName: 'payload.json', language: 'json', code: '{\n  "event": "fillup.created",\n  "truck": "T-03"\n}' },
+            { fileName: 'webhook.ts', language: 'ts', code: "app.post('/orders', (req, res) => {\n  audit(req.body);\n  res.sendStatus(200);\n});" },
+            { fileName: 'payload.json', language: 'json', code: '{\n  "event": "order.created",\n  "region": "West"\n}' },
           ]}
         />
       ),
@@ -193,7 +193,7 @@ export default defineDocs([
     examples: {
       InText: () => (
         <BaseText size="sm">
-          Subscribe to <BaseInlineCodeHighlight code="fillup.created" language="txt" /> to get every new fill-up as it happens.
+          Subscribe to <BaseInlineCodeHighlight code="order.created" language="txt" /> to get every new order as it happens.
         </BaseText>
       ),
     },
@@ -207,8 +207,8 @@ export default defineDocs([
     examples: {
       ContractTerm: () => (
         <BaseDiff
-          previousValue={'Payment due in 30 days.\nFair margin: $0.40 per gallon.\nLate fee: 2%.'}
-          currentValue={'Payment due in 30 days.\nFair margin: $0.35 per gallon.\nLate fee: 1.5%.'}
+          previousValue={'Payment due in 30 days.\nEarly-pay discount: 2% within 10 days.\nLate fee: 2%.'}
+          currentValue={'Payment due in 30 days.\nEarly-pay discount: 3% within 10 days.\nLate fee: 1.5%.'}
           diffMethod="words"
         />
       ),

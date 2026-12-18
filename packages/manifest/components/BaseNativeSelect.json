@@ -31,7 +31,7 @@
     "import { BaseNativeSelect } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseNativeSelect label=\"Fuel unit\" description=\"Used on every report\" data={['Gallons', 'Liters']} defaultValue=\"Gallons\" />;",
+    "  return <BaseNativeSelect label=\"Quantity unit\" description=\"Used on every report\" data={['Units', 'Cases']} defaultValue=\"Units\" />;",
     "}"
    ]
   }

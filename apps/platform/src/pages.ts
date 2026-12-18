@@ -3,7 +3,7 @@
 import { assistantPage } from './assistant';
 
 /**
- * One page in a `pages.json`: `path` is its URL (`/trucks`, `/trucks/:id`), `file` its component (`<file>.tsx` in the
+ * One page in a `pages.json`: `path` is its URL (`/orders`, `/orders/:id`), `file` its component (`<file>.tsx` in the
  * layer), `title` its nav label, `nav` whether the nav lists it (default: yes unless the path has a `:param`).
  */
 export type PageEntry = {
@@ -20,7 +20,7 @@ export type Page = { path: string; file: string; title: string; nav: boolean };
 
 export const pagesFile = 'pages.json';
 const pageLimits = { pages: 24, segments: 4, path: 80, title: 40 };
-/** A page file name: `TruckDetail` for `TruckDetail.tsx`. */
+/** A page file name: `OrderDetail` for `OrderDetail.tsx`. */
 export const pageName = /^[A-Z][A-Za-z0-9]{0,39}$/;
 const segment = /^(?:[a-z0-9][a-z0-9-]*|:[a-z][A-Za-z0-9]*)$/;
 /** First path segments the Worker serves itself. */
@@ -81,7 +81,7 @@ export function parseManifest(
     if (typeof file !== 'string' || !pageName.test(file))
       return refuse(
         at,
-        `"file" must be a page name like "TruckDetail" (${pageName.source})`,
+        `"file" must be a page name like "OrderDetail" (${pageName.source})`,
       );
     if (file === assistantPage)
       refuse(at, `"${assistantPage}" is the Ask AI chat, not a page`);
@@ -202,7 +202,7 @@ export function matchRoute<R extends { path: string }>(
   return best;
 }
 
-/** The nav page `path` belongs to: the longest nav path that is a segment prefix of it (`/trucks` for `/trucks/3`). */
+/** The nav page `path` belongs to: the longest nav path that is a segment prefix of it (`/orders` for `/orders/3`). */
 export function activeNav<R extends { path: string; nav: boolean }>(
   routes: readonly R[],
   path: string,
@@ -218,7 +218,7 @@ export function activeNav<R extends { path: string; nav: boolean }>(
     .sort((a, b) => segments(b.path).length - segments(a.path).length)[0];
 }
 
-/** `/trucks/:id` with `{id: 3}` -> `/trucks/3`. Throws on a missing parameter. */
+/** `/orders/:id` with `{id: 3}` -> `/orders/3`. Throws on a missing parameter. */
 export function fillPath(
   pattern: string,
   params: Record<string, string | number> = {},

@@ -35,7 +35,7 @@
     "      variant=\"light\"",
     "      icon={<IconFileInvoice size={24} />}",
     "      title=\"No invoices yet\"",
-    "      description=\"Upload a supplier invoice and every fill-up on it is checked against wholesale.\"",
+    "      description=\"Upload a supplier invoice and every line item on it is checked against wholesale.\"",
     "    >",
     "      <BaseEmptyState.Actions>",
     "        <BaseButton leftSection={<IconPlus size={16} />}>Upload invoice</BaseButton>",

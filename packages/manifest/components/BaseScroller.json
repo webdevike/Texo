@@ -27,7 +27,7 @@
    "code": [
     "import { BaseButton, BaseGroup, BaseScroller } from '@texo/ui';",
     "",
-    "const suppliers = ['All suppliers', 'QuickFill', 'PetroPoint', 'RoadStar Fuel', 'Harbor Energy', 'Valley Diesel', 'Sierra Fuels', 'Central Energy'];",
+    "const suppliers = ['All suppliers', 'Acme Supply', 'Northwind Traders', 'Summit Wholesale', 'Bayview Trading', 'Cedar Valley Supply', 'Pinecrest Goods', 'Midland Parts'];",
     "",
     "export default function Example() {",
     "  return (",

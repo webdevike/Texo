@@ -143,7 +143,7 @@ createRoot(document.getElementById('root')!).render(
 import { BaseButton, TexoKpiRow, TexoPageShell, TexoSection, TexoTableView } from '@texo/ui';
 
 const orders = [
-  { id: 1, date: '2026-12-15', customer: 'Northwind Fleet', status: 'Paid', total: 1840 },
+  { id: 1, date: '2026-12-15', customer: 'Northwind Traders', status: 'Paid', total: 1840 },
   { id: 2, date: '2026-12-14', customer: 'Metro Express', status: 'Open', total: 920.5 },
   { id: 3, date: '2026-12-12', customer: 'Harbor Logistics', status: 'Paid', total: 2310 },
 ];

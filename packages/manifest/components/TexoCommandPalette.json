@@ -28,7 +28,7 @@
     "const commands: TexoPaletteItem[] = [",
     "  { id: 'upload', label: 'Upload invoice', group: 'Invoices', keys: 'mod+u' },",
     "  { id: 'export', label: 'Export audit as CSV', group: 'Invoices', keys: 'mod+e' },",
-    "  { id: 'trucks', label: 'Go to trucks', group: 'Navigate', keys: 'g t' },",
+    "  { id: 'customers', label: 'Go to customers', group: 'Navigate', keys: 'g c' },",
     "  { id: 'suppliers', label: 'Go to suppliers', group: 'Navigate', keys: 'g s' },",
     "  { id: 'settings', label: 'Go to settings', group: 'Navigate' },",
     "];",

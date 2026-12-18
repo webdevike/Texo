@@ -27,8 +27,8 @@
     "export default function Example() {",
     "  return (",
     "    <BaseStack gap=\"2xs\">",
-    "      <BaseTitle order={3}>Overpaid by supplier</BaseTitle>",
-    "      <BaseText size=\"sm\" c=\"dimmed\">USD above wholesale plus $0.35 per gallon, last 90 days</BaseText>",
+    "      <BaseTitle order={3}>Overcharged by supplier</BaseTitle>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">USD above list price plus $0.35 per unit, last 90 days</BaseText>",
     "    </BaseStack>",
     "  );",
     "}"

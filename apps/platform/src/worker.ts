@@ -25,7 +25,7 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
       const url = new URL(req.url), path = url.pathname
       if (!path.startsWith('/api/')) {
         let file = await env.ASSETS.fetch(req.url)
-        // A page URL (/trucks/3) is the shell, which routes in the browser: deep links and reloads open the page.
+        // A page URL (/orders/3) is the shell, which routes in the browser: deep links and reloads open the page.
         if (file.status === 404 && req.method === 'GET' && !/^\/(u|v|assets)\//.test(path) && !/\.\w+$/.test(path))
           file = await env.ASSETS.fetch(new URL('/', req.url).href)
         const res = new Response(file.body, { status: file.status, headers: file.headers })

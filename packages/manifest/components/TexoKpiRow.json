@@ -18,19 +18,19 @@
  ],
  "examples": [
   {
-   "title": "Fleet",
+   "title": "Overview",
    "code": [
     "import { TexoKpiRow } from '@texo/ui';",
-    "import { IconGasStation, IconTruck } from '@tabler/icons-react';",
+    "import { IconPackage, IconUsers } from '@tabler/icons-react';",
     "",
     "export default function Example() {",
     "  return (",
     "    <TexoKpiRow",
     "      items={[",
-    "        { label: 'Total overpaid', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down', description: 'vs previous 90 days' },",
-    "        { label: 'Gallons', value: 48210, format: 'integer', icon: <IconGasStation size={18} /> },",
-    "        { label: 'Trucks', value: 12, format: 'integer', icon: <IconTruck size={18} /> },",
-    "        { label: 'Fair-price share', value: 0.64, format: 'percent', delta: 0.03 },",
+    "        { label: 'Total outstanding', value: 18240, format: 'currency', delta: -0.06, goodDirection: 'down', description: 'vs previous 90 days' },",
+    "        { label: 'Units shipped', value: 48210, format: 'integer', icon: <IconPackage size={18} /> },",
+    "        { label: 'Accounts', value: 12, format: 'integer', icon: <IconUsers size={18} /> },",
+    "        { label: 'On-time share', value: 0.64, format: 'percent', delta: 0.03 },",
     "      ]}",
     "    />",
     "  );",
@@ -43,20 +43,20 @@
     "import { TexoKpiRow } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <TexoKpiRow loading items={[{ label: 'Total overpaid', value: null }, { label: 'Gallons', value: null }]} />;",
+    "  return <TexoKpiRow loading items={[{ label: 'Total outstanding', value: null }, { label: 'Units shipped', value: null }]} />;",
     "}"
    ]
   }
  ],
  "types": {
   "TexoStatProps": {
-   "label": "ReactNode (required) - What is measured (\"Total overpaid\").",
+   "label": "ReactNode (required) - What is measured (\"Total outstanding\").",
    "value": "number | string | null | undefined (required) - The number (formatted with `format`) or ready-made content.",
    "format": "TexoFormat",
    "formatOptions": "TexoFormatOptions",
    "delta": "number | null - Change versus the comparison period as a ratio (0.12 = +12%).",
    "goodDirection": "'up' | 'down' - Which direction is good news; colors the delta.",
-   "description": "ReactNode - One short line of context (\"vs last 30 days\", \"12 trucks\").",
+   "description": "ReactNode - One short line of context (\"vs last 30 days\", \"12 accounts\").",
    "icon": "ReactNode - A Tabler icon element, sized 18.",
    "loading": "boolean"
   },

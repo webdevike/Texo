@@ -10,7 +10,7 @@ import { rollupStatus, useAutoOpen } from './shared';
 export interface TexoTaskItem {
   /** Stable key. */
   id: string;
-  /** What the step did, in the tense of its status ("Searched fill-ups for QuickFill"). */
+  /** What the step did, in the tense of its status ("Searched invoices for Acme Supply"). */
   title: ReactNode;
   /** A Tabler icon at size 16 for the kind of step (`IconSearch`, `IconFileText`). */
   icon?: ReactNode;
@@ -27,7 +27,7 @@ export interface TexoTaskItem {
 }
 
 export interface TexoTaskProps {
-  /** The task, in the tense of its status ("Checking QuickFill invoices", "Checked QuickFill invoices"). */
+  /** The task, in the tense of its status ("Checking Acme Supply invoices", "Checked Acme Supply invoices"). */
   title: ReactNode;
   /** The steps so far, in order. */
   items?: TexoTaskItem[];
@@ -48,11 +48,34 @@ export interface TexoTaskProps {
 }
 
 /** A piece of work the agent is doing, with each step it takes listed under it as it takes it. */
-export function TexoTask({ title, items = [], children, status: statusProp, icon, description, open, defaultOpen, onOpenChange }: TexoTaskProps) {
-  const status = statusProp ?? rollupStatus(items.map((item) => item.status ?? 'done'));
-  const [opened, setOpened] = useAutoOpen(status === 'running', open, defaultOpen, onOpenChange);
+export function TexoTask({
+  title,
+  items = [],
+  children,
+  status: statusProp,
+  icon,
+  description,
+  open,
+  defaultOpen,
+  onOpenChange,
+}: TexoTaskProps) {
+  const status =
+    statusProp ?? rollupStatus(items.map((item) => item.status ?? 'done'));
+  const [opened, setOpened] = useAutoOpen(
+    status === 'running',
+    open,
+    defaultOpen,
+    onOpenChange,
+  );
   return (
-    <TexoTraceStep title={title} icon={icon ?? <IconListSearch size={16} />} description={description} status={status} open={opened} onOpenChange={setOpened}>
+    <TexoTraceStep
+      title={title}
+      icon={icon ?? <IconListSearch size={16} />}
+      description={description}
+      status={status}
+      open={opened}
+      onOpenChange={setOpened}
+    >
       <TexoTrace>
         {items.map((item) => (
           <TexoTraceStep
@@ -61,7 +84,13 @@ export function TexoTask({ title, items = [], children, status: statusProp, icon
               item.file ? (
                 <>
                   {item.title}{' '}
-                  <BaseBadge component="span" variant="default" size="sm" radius="sm" ff="monospace">
+                  <BaseBadge
+                    component="span"
+                    variant="default"
+                    size="sm"
+                    radius="sm"
+                    ff="monospace"
+                  >
                     {item.file}
                   </BaseBadge>
                 </>

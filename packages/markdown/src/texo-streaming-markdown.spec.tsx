@@ -30,12 +30,25 @@ const view = (text: string, streaming = true) => (
 describe('TexoStreamingMarkdown', () => {
   it('renders the sample with Texo components', () => {
     const { container } = render(view(TEXO_MARKDOWN_SAMPLE, false));
-    expect(container.querySelector('h2')?.textContent).toBe('Fuel spend review for November');
+    expect(container.querySelector('h2')?.textContent).toBe(
+      'Expense review for November',
+    );
     expect(container.querySelectorAll('table tbody tr')).toHaveLength(3);
-    expect(container.querySelector('a[href="https://example.com/contracts/quickfill"]')?.getAttribute('target')).toBe('_blank');
-    expect(container.querySelector('[data-language="sql"]')?.textContent).toContain('group by truck');
-    expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(2);
-    expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(true);
+    expect(
+      container
+        .querySelector('a[href="https://example.com/contracts/acme-supply"]')
+        ?.getAttribute('target'),
+    ).toBe('_blank');
+    expect(
+      container.querySelector('[data-language="sql"]')?.textContent,
+    ).toContain('group by category');
+    expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(
+      2,
+    );
+    expect(
+      container.querySelector<HTMLInputElement>('input[type="checkbox"]')
+        ?.checked,
+    ).toBe(true);
     expect(container.querySelector('ol')?.children).toHaveLength(3);
   });
 
@@ -46,9 +59,14 @@ describe('TexoStreamingMarkdown', () => {
       conversions.count = 0;
       rerender(view(TEXO_MARKDOWN_SAMPLE.slice(0, end)));
       // Appending text touches the last block, and at most the one before it as it ends.
-      expect(conversions.count, `update at ${end} chars`).toBeLessThanOrEqual(2);
-      const blocks = container.querySelector('[data-streaming]')!.children.length;
-      expect(blocks, `blocks at ${end} chars`).toBeGreaterThanOrEqual(blocksBefore - 1);
+      expect(conversions.count, `update at ${end} chars`).toBeLessThanOrEqual(
+        2,
+      );
+      const blocks =
+        container.querySelector('[data-streaming]')!.children.length;
+      expect(blocks, `blocks at ${end} chars`).toBeGreaterThanOrEqual(
+        blocksBefore - 1,
+      );
       blocksBefore = blocks;
     }
     expect(container.querySelector('[data-language="sql"]')).not.toBeNull();
@@ -56,10 +74,13 @@ describe('TexoStreamingMarkdown', () => {
 
   it('keeps the rendered elements of finished blocks while streaming', () => {
     const split = TEXO_MARKDOWN_SAMPLE.indexOf('### Next steps');
-    const { container, rerender } = render(view(TEXO_MARKDOWN_SAMPLE.slice(0, split)));
+    const { container, rerender } = render(
+      view(TEXO_MARKDOWN_SAMPLE.slice(0, split)),
+    );
     const table = container.querySelector('table');
     const heading = container.querySelector('h2');
-    for (let end = split; end <= TEXO_MARKDOWN_SAMPLE.length; end += 5) rerender(view(TEXO_MARKDOWN_SAMPLE.slice(0, end)));
+    for (let end = split; end <= TEXO_MARKDOWN_SAMPLE.length; end += 5)
+      rerender(view(TEXO_MARKDOWN_SAMPLE.slice(0, end)));
     // Same DOM nodes: nothing above the streaming tail was replaced (no flicker).
     expect(container.querySelector('table')).toBe(table);
     expect(container.querySelector('h2')).toBe(heading);

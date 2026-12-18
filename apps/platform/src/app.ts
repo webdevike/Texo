@@ -1,12 +1,12 @@
 // The app contract: everything app-specific the platform needs comes from the app's `texo.app.ts`.
 // Worker-, browser- and Node-safe (no imports).
 
-/** Row filters by table and field, e.g. `{trucks: {dispatcher: 'Sam'}}`. */
+/** Row filters by table and field, e.g. `{orders: {rep: 'Sam'}}`. */
 export type TexoScope = Record<string, Record<string, string | number>>
 
 export type TexoUser = {
   name: string
-  /** Shown next to the name ("fleet owner"). */
+  /** Shown next to the name ("account owner"). */
   title: string
   /** A role from config/tables.yaml `roles`. */
   role: string
@@ -15,7 +15,7 @@ export type TexoUser = {
    * reference a scoped table (a `ref` field) are scoped through it. `{}` = everything (the owner).
    */
   scope: TexoScope
-  /** Human words for the scope ("trucks you dispatch"), so pages never spell out a name. */
+  /** Human words for the scope ("orders you handle"), so pages never spell out a name. */
   scopeLabel: string
 }
 

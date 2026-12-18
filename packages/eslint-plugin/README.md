@@ -67,7 +67,7 @@ For build pipelines that check one generated file (runs the `oxlint` CLI with on
 ```ts
 import { lintSource } from '@texo/eslint-plugin';
 
-const { ok, messages } = await lintSource(source, 'src/pages/fleet.tsx', { api: ['@app/api'] });
+const { ok, messages } = await lintSource(source, 'src/pages/orders.tsx', { api: ['@app/api'] });
 // messages: { ruleId, line, column, message }[]; ruleId is null for a syntax error.
 ```
 

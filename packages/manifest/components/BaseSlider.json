@@ -53,7 +53,7 @@
     "    <BaseStack gap=\"xs\">",
     "      <BaseStack gap=\"2xs\">",
     "        <BaseText fw={500} fz=\"sm\">Overcharge alert: ${value}</BaseText>",
-    "        <BaseText c=\"dimmed\" fz=\"xs\">Flag fill-ups that cost this much more than the fair price</BaseText>",
+    "        <BaseText c=\"dimmed\" fz=\"xs\">Flag orders that cost this much more than the contract price</BaseText>",
     "      </BaseStack>",
     "      <BaseSlider",
     "        value={value}",

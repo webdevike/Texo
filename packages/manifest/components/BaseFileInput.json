@@ -50,7 +50,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseFileInput",
-    "      label=\"Fuel card statement\"",
+    "      label=\"Card statement\"",
     "      description=\"CSV or PDF from your card provider, up to 10 MB\"",
     "      placeholder=\"statement-2026-11.csv\"",
     "      accept=\".csv,application/pdf\"",

@@ -2,7 +2,7 @@
  "name": "BaseImage",
  "kind": "component",
  "category": "Data display",
- "summary": "A responsive image with theme radius and object fit, for record photos such as a truck or a receipt.",
+ "summary": "A responsive image with theme radius and object fit, for record photos such as a product or a receipt.",
  "props": {
   "fallbackSrc": "string",
   "fit": "\"fill\" | \"-moz-initial\" | \"inherit\" | \"initial\" | \"revert\" | \"revert-layer\" | \"unset\" | \"none\" | \"contain\" | \"cover\" | \"scale-down\" = 'cover'",
@@ -19,18 +19,18 @@
  ],
  "examples": [
   {
-   "title": "'Truck photo'",
+   "title": "'Product photo'",
    "code": [
     "import { BaseImage, BaseStack, BaseText } from '@texo/ui';",
     "",
-    "const truckPhoto =",
+    "const productPhoto =",
     "  \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill-opacity='0.06'/%3E%3Crect x='60' y='62' width='130' height='64' rx='6' fill-opacity='0.45'/%3E%3Cpath d='M190 82h38l28 26v18h-66z' fill-opacity='0.6'/%3E%3Ccircle cx='96' cy='132' r='14' fill-opacity='0.8'/%3E%3Ccircle cx='226' cy='132' r='14' fill-opacity='0.8'/%3E%3C/svg%3E\";",
     "",
     "export default function Example() {",
     "  return (",
     "    <BaseStack gap=\"xs\" maw={320}>",
-    "      <BaseImage src={truckPhoto} alt=\"Side view of truck T-03\" h={160} radius=\"md\" fit=\"cover\" />",
-    "      <BaseText size=\"sm\" c=\"dimmed\">T-03, photographed at intake on Dec 2, 2026</BaseText>",
+    "      <BaseImage src={productPhoto} alt=\"Side view of product SK-03\" h={160} radius=\"md\" fit=\"cover\" />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">SK-03, photographed at intake on Dec 2, 2026</BaseText>",
     "    </BaseStack>",
     "  );",
     "}"

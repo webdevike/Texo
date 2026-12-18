@@ -36,7 +36,7 @@ export default defineDocs([
     examples: {
       Warning: () => (
         <BaseAlert variant="light" color="yellow" title="Price feed is 2 days behind" icon={<IconAlertTriangle size={18} />}>
-          Fill-ups since Dec 15 are compared with the last known wholesale price.
+          Orders since Dec 15 are compared with the last known wholesale price.
         </BaseAlert>
       ),
       Info: () => (
@@ -64,7 +64,7 @@ export default defineDocs([
           variant="light"
           icon={<IconFileInvoice size={24} />}
           title="No invoices yet"
-          description="Upload a supplier invoice and every fill-up on it is checked against wholesale."
+          description="Upload a supplier invoice and every line item on it is checked against wholesale."
         >
           <BaseEmptyState.Actions>
             <BaseButton leftSection={<IconPlus size={16} />}>Upload invoice</BaseButton>
@@ -84,7 +84,7 @@ export default defineDocs([
         <BaseGroup gap="xs">
           <BaseLoader size="sm" />
           <BaseText size="sm" c="dimmed">
-            Recalculating overpayments for T-03
+            Recalculating balances for Acme Supply
           </BaseText>
         </BaseGroup>
       ),
@@ -107,9 +107,9 @@ export default defineDocs([
             <BaseBox pos="relative" h={120}>
               <BaseLoadingOverlay visible={visible} overlayProps={{ blur: 2 }} />
               <BaseStack gap="2xs" p="md">
-                <BaseText fw={600}>T-03 this week</BaseText>
+                <BaseText fw={600}>Acme Supply this week</BaseText>
                 <BaseText size="sm" c="dimmed">
-                  4 fill-ups, 812 gallons, $118 overpaid
+                  4 orders, 812 units, $118 outstanding
                 </BaseText>
               </BaseStack>
             </BaseBox>
@@ -133,7 +133,7 @@ export default defineDocs([
     examples: {
       Success: () => (
         <BaseNotification icon={<IconCheck size={18} />} color="teal" title="Export ready" withCloseButton={false}>
-          fuel-audit-dec.csv has 412 fill-ups.
+          invoice-audit-dec.csv has 412 orders.
         </BaseNotification>
       ),
       Pending: () => (
@@ -156,21 +156,21 @@ export default defineDocs([
       Budget: () => (
         <BaseStack gap="xs">
           <BaseGroup justify="space-between">
-            <BaseText size="sm" fw={500}>December fuel budget</BaseText>
+            <BaseText size="sm" fw={500}>December expense budget</BaseText>
             <BaseText size="sm" c="dimmed">$31,200 of $40,000</BaseText>
           </BaseGroup>
-          <BaseProgress value={78} aria-label="December fuel budget used" />
+          <BaseProgress value={78} aria-label="December expense budget used" />
         </BaseStack>
       ),
       Breakdown: () => (
         <BaseStack gap="xs">
-          <BaseText size="sm" fw={500}>Fill-ups this month</BaseText>
+          <BaseText size="sm" fw={500}>Orders this month</BaseText>
           <BaseProgress.Root size="lg">
             <BaseProgress.Section value={64} color="teal">
-              <BaseProgress.Label>Fair 64%</BaseProgress.Label>
+              <BaseProgress.Label>Paid 64%</BaseProgress.Label>
             </BaseProgress.Section>
             <BaseProgress.Section value={36} color="red">
-              <BaseProgress.Label>Overpaid 36%</BaseProgress.Label>
+              <BaseProgress.Label>Open 36%</BaseProgress.Label>
             </BaseProgress.Section>
           </BaseProgress.Root>
         </BaseStack>
@@ -198,7 +198,7 @@ export default defineDocs([
             }
           />
           <BaseStack gap="2xs">
-            <BaseText fw={600}>Fair-price fill-ups</BaseText>
+            <BaseText fw={600}>Paid orders</BaseText>
             <BaseText size="sm" c="dimmed">
               264 of 412 in December
             </BaseText>
@@ -210,14 +210,14 @@ export default defineDocs([
   {
     name: 'BaseSemiCircleProgress',
     category: 'Feedback and states',
-    summary: 'A half-circle gauge for one value against a limit, such as a quota used or a fleet utilization target.',
+    summary: 'A half-circle gauge for one value against a limit, such as a quota used or a warehouse utilization target.',
     do: ['Set `label` to the value and keep the limit in nearby text.', 'Use the theme color for neutral progress and red only past a limit.'],
     examples: {
       Utilization: () => (
         <BaseStack gap="2xs" align="center">
           <BaseSemiCircleProgress value={72} size={180} thickness={12} filledSegmentColor="primary" label="72%" />
           <BaseText size="sm" c="dimmed">
-            Fleet utilization, target 80%
+            Warehouse utilization, target 80%
           </BaseText>
         </BaseStack>
       ),

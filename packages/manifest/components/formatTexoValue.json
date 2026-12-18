@@ -17,7 +17,7 @@
     "  return (",
     "    <BaseText size=\"sm\">",
     "      {formatTexoValue(1234.5, 'currency')} · {formatTexoValue(0.125, 'percent')} · {formatTexoValue('2026-12-01', 'date')}{' '}",
-    "      <BaseBadge variant=\"light\">{formatTexoValue(48210, 'integer')} gal</BaseBadge>",
+    "      <BaseBadge variant=\"light\">{formatTexoValue(48210, 'integer')} units</BaseBadge>",
     "    </BaseText>",
     "  );",
     "}"

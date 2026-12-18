@@ -1,4 +1,4 @@
-import { IconCheck, IconCopy, IconPlus, IconSearch, IconTrash, IconUpload, IconDownload, IconTruck } from '@tabler/icons-react';
+import { IconCheck, IconCopy, IconPlus, IconSearch, IconTrash, IconUpload, IconDownload, IconUsers } from '@tabler/icons-react';
 import {
   BaseActionIcon,
   BaseButton,
@@ -38,16 +38,16 @@ const spotlightActions = [
   {
     id: 'export-audit',
     label: 'Export audit',
-    description: 'Download every fill-up for the period as CSV',
+    description: 'Download every order for the period as CSV',
     leftSection: <IconDownload size={18} />,
-    onClick: () => baseNotifications.show({ message: 'Preparing fuel-audit.csv' }),
+    onClick: () => baseNotifications.show({ message: 'Preparing invoice-audit.csv' }),
   },
   {
-    id: 'add-truck',
-    label: 'Add truck',
-    description: 'Register a new truck and its fuel card',
-    leftSection: <IconTruck size={18} />,
-    onClick: () => baseNotifications.show({ message: 'Opening the new truck form' }),
+    id: 'add-customer',
+    label: 'Add customer',
+    description: 'Register a new customer and its billing contact',
+    leftSection: <IconUsers size={18} />,
+    onClick: () => baseNotifications.show({ message: 'Opening the new customer form' }),
   },
 ];
 
@@ -85,7 +85,7 @@ export default defineDocs([
     summary: 'Opens ready-made modals imperatively; `baseModals.openConfirmModal` is the standard "are you sure" step before a destructive action.',
     do: [
       'Name the exact thing that will be lost in the title and say whether it can be undone.',
-      'Label buttons with the action ("Delete truck"), not "Yes"; set `confirmProps: { color: \'red\' }` for destructive actions.',
+      'Label buttons with the action ("Delete customer"), not "Yes"; set `confirmProps: { color: \'red\' }` for destructive actions.',
     ],
     dont: ['Do not confirm actions that are easy to undo; act and offer undo in a notification instead.'],
     examples: {
@@ -96,17 +96,17 @@ export default defineDocs([
           leftSection={<IconTrash size={16} />}
           onClick={() =>
             baseModals.openConfirmModal({
-              title: 'Delete truck T-03?',
+              title: 'Delete customer Acme Supply?',
               children: (
-                <BaseText size="sm">Its 412 fill-ups and 2 invoices are deleted too. This cannot be undone.</BaseText>
+                <BaseText size="sm">Its 412 orders and 2 invoices are deleted too. This cannot be undone.</BaseText>
               ),
-              labels: { confirm: 'Delete truck', cancel: 'Keep truck' },
+              labels: { confirm: 'Delete customer', cancel: 'Keep customer' },
               confirmProps: { color: 'red' },
-              onConfirm: () => baseNotifications.show({ message: 'T-03 deleted', color: 'teal' }),
+              onConfirm: () => baseNotifications.show({ message: 'Acme Supply deleted', color: 'teal' }),
             })
           }
         >
-          Delete truck
+          Delete customer
         </BaseButton>
       ),
     },
@@ -143,10 +143,10 @@ export default defineDocs([
         const [opened, { toggle }] = useBaseDisclosure(false);
         return (
           <BaseStack gap="xs" align="flex-start">
-            <BaseText size="sm">Invoice 4821 from QuickFill, $826.20 for 212.4 gallons.</BaseText>
+            <BaseText size="sm">Invoice 4821 from Acme Supply, $826.20 for 212.4 units.</BaseText>
             {opened && (
               <BaseText size="sm" c="dimmed">
-                Wholesale that day was $3.12/gal, so a fair total was $737.03. You overpaid $89.17.
+                The contract price was $3.12 per unit, so the expected total was $737.03. You were billed $89.17 extra.
               </BaseText>
             )}
             <BaseButton variant="subtle" size="xs" onClick={toggle}>
@@ -165,22 +165,22 @@ export default defineDocs([
     dont: ['Do not use it for validated forms; use `useBaseForm`.'],
     examples: {
       Filters: () => {
-        const [filters, setFilters] = useBaseSetState({ supplier: 'All suppliers', overpaidOnly: true });
+        const [filters, setFilters] = useBaseSetState({ supplier: 'All suppliers', overdueOnly: true });
         return (
           <BaseStack gap="sm">
             <BaseSelect
               label="Supplier"
-              data={['All suppliers', 'QuickFill', 'PetroPoint', 'Harbor Energy']}
+              data={['All suppliers', 'Acme Supply', 'Northwind Traders', 'Harbor Trading']}
               value={filters.supplier}
               onChange={(supplier) => setFilters({ supplier: supplier ?? 'All suppliers' })}
             />
             <BaseSwitch
-              label="Only overpaid fill-ups"
-              checked={filters.overpaidOnly}
-              onChange={(event) => setFilters({ overpaidOnly: event.currentTarget.checked })}
+              label="Only overdue invoices"
+              checked={filters.overdueOnly}
+              onChange={(event) => setFilters({ overdueOnly: event.currentTarget.checked })}
             />
             <BaseText size="sm" c="dimmed">
-              {filters.supplier}, {filters.overpaidOnly ? 'overpaid only' : 'all fill-ups'}
+              {filters.supplier}, {filters.overdueOnly ? 'overdue only' : 'all invoices'}
             </BaseText>
           </BaseStack>
         );
@@ -197,7 +197,7 @@ export default defineDocs([
         const [note, setNote] = useBaseInputState('');
         return (
           <BaseStack gap="2xs">
-            <BaseTextInput label="Note for the driver" placeholder="Fill up at PetroPoint on Route 9" value={note} onChange={setNote} />
+            <BaseTextInput label="Note for the courier" placeholder="Deliver to Northwind Traders, dock 9" value={note} onChange={setNote} />
             <BaseText size="xs" c="dimmed">
               {note.length} of 120 characters
             </BaseText>
@@ -217,7 +217,7 @@ export default defineDocs([
         const [view, toggle] = useBaseToggle(['List', 'Chart']);
         return (
           <BaseGroup justify="space-between">
-            <BaseText size="sm">Showing fill-ups as a {view.toLowerCase()}</BaseText>
+            <BaseText size="sm">Showing orders as a {view.toLowerCase()}</BaseText>
             <BaseSegmentedControl size="xs" data={['List', 'Chart']} value={view} onChange={(value) => toggle(value)} />
           </BaseGroup>
         );

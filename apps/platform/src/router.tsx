@@ -23,7 +23,7 @@ type ParamName<P extends string> =
     : P extends `${string}:${infer N}`
       ? N
       : never;
-/** The params of a path pattern: `PathParams<'/trucks/:id'>` is `{id: string}`. */
+/** The params of a path pattern: `PathParams<'/orders/:id'>` is `{id: string}`. */
 export type PathParams<P extends string> = { [K in ParamName<P>]: string };
 /** Values for the `:params` of `P`: required when it has any. */
 type ParamValues<P extends string> = [ParamName<P>] extends [never]
@@ -59,19 +59,19 @@ export const linkClick =
     router.navigate(path, options);
   };
 
-/** The page's route params: `const { id } = useParams<'/trucks/:id'>()`. Values are strings, as typed in the URL. */
+/** The page's route params: `const { id } = useParams<'/orders/:id'>()`. Values are strings, as typed in the URL. */
 export function useParams<P extends string = string>(): string extends P
   ? Record<string, string | undefined>
   : PathParams<P> {
   return useRoute().params as never;
 }
 
-/** `const navigate = useNavigate()`, then `navigate('/trucks')` or `navigate(href('/trucks/:id', {id}))`. */
+/** `const navigate = useNavigate()`, then `navigate('/orders')` or `navigate(href('/orders/:id', {id}))`. */
 export function useNavigate(): Router['navigate'] {
   return useRoute().router.navigate;
 }
 
-/** The URL of a page: `href('/trucks/:id', {id: 3})` is `/trucks/3`. */
+/** The URL of a page: `href('/orders/:id', {id: 3})` is `/orders/3`. */
 export function href<P extends string>(
   to: P,
   ...params: ParamValues<P>
@@ -88,7 +88,7 @@ export type LinkProps<P extends string> = {
   : { params: Record<ParamName<P>, string | number> }) &
   Omit<BaseAnchorProps, 'href'>;
 
-/** A link to a page: `<Link to="/trucks/:id" params={{id: truck.id}}>{truck.name}</Link>`; a real `<a href>`. */
+/** A link to a page: `<Link to="/orders/:id" params={{id: order.id}}>{order.name}</Link>`; a real `<a href>`. */
 export function Link<P extends string>({
   to,
   params,

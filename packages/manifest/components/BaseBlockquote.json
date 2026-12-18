@@ -2,7 +2,7 @@
  "name": "BaseBlockquote",
  "kind": "component",
  "category": "Typography",
- "summary": "A quoted passage with an optional citation, for a customer comment, a driver note or a clause from a contract.",
+ "summary": "A quoted passage with an optional citation, for a customer comment, a rep note or a clause from a contract.",
  "props": {
   "cite": "React.ReactNode",
   "color": "MantineColor = theme.primaryColor",

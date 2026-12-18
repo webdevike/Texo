@@ -21,7 +21,7 @@
     "",
     "export default function Example() {",
     "  return (",
-    "    <BaseCopyButton value=\"https://fleet.example.com/invoices/INV-2041\" timeout={2000}>",
+    "    <BaseCopyButton value=\"https://app.example.com/invoices/INV-2041\" timeout={2000}>",
     "      {({ copied, copy }) => (",
     "        <BaseButton",
     "          size=\"xs\"",

@@ -1,13 +1,27 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { BaseProvider } from '@texo/ui';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { TexoMessage } from './message';
 import { TexoMessageScroller } from './message-scroller';
-import { distanceFromEnd, followAfterScroll, scrollTargetAfterChange } from './scroll-follow';
+import {
+  distanceFromEnd,
+  followAfterScroll,
+  scrollTargetAfterChange,
+} from './scroll-follow';
 
 const LINE = 24;
-const at = (scrollTop: number, scrollHeight = 1000, clientHeight = 200) => ({ scrollTop, scrollHeight, clientHeight });
+const at = (scrollTop: number, scrollHeight = 1000, clientHeight = 200) => ({
+  scrollTop,
+  scrollHeight,
+  clientHeight,
+});
 
 describe('followAfterScroll', () => {
   it('follows again once the reader reaches the end, within a line', () => {
@@ -77,7 +91,11 @@ describe('TexoMessageScroller', () => {
       <BaseProvider>
         <TexoMessageScroller h={200}>
           {list.map((text, i) => (
-            <TexoMessage key={i} from={i % 2 ? 'assistant' : 'user'} text={text} />
+            <TexoMessage
+              key={i}
+              from={i % 2 ? 'assistant' : 'user'}
+              text={text}
+            />
           ))}
         </TexoMessageScroller>
       </BaseProvider>
@@ -86,8 +104,14 @@ describe('TexoMessageScroller', () => {
     const viewport = screen.getByRole('log');
     const height = { value: 0 };
     let top = 0;
-    Object.defineProperty(viewport, 'clientHeight', { configurable: true, get: () => 200 });
-    Object.defineProperty(viewport, 'scrollHeight', { configurable: true, get: () => height.value });
+    Object.defineProperty(viewport, 'clientHeight', {
+      configurable: true,
+      get: () => 200,
+    });
+    Object.defineProperty(viewport, 'scrollHeight', {
+      configurable: true,
+      get: () => height.value,
+    });
     Object.defineProperty(viewport, 'scrollTop', {
       configurable: true,
       get: () => top,
@@ -109,11 +133,19 @@ describe('TexoMessageScroller', () => {
         viewport.scrollTop = scrollTop;
         fireEvent.scroll(viewport);
       });
-    return { viewport, layout, scrollBy, rerender: (list: string[]) => result.rerender(view(list)) };
+    return {
+      viewport,
+      layout,
+      scrollBy,
+      rerender: (list: string[]) => result.rerender(view(list)),
+    };
   }
 
   it('follows a growing reply while the reader is at the end', () => {
-    const { viewport, layout } = mount(['Which trucks overspent?', 'T-11 and']);
+    const { viewport, layout } = mount([
+      'Which accounts overspent?',
+      'ACC-11 and',
+    ]);
     layout(1000);
     expect(viewport.scrollTop).toBe(800);
     layout(1300);
@@ -122,22 +154,34 @@ describe('TexoMessageScroller', () => {
   });
 
   it('keeps the reader in place after they scroll up, and offers Scroll to end', async () => {
-    const { viewport, layout, scrollBy } = mount(['Which trucks overspent?', 'T-11 and']);
+    const { viewport, layout, scrollBy } = mount([
+      'Which accounts overspent?',
+      'ACC-11 and',
+    ]);
     layout(1000);
     scrollBy(300);
     layout(1400);
     expect(viewport.scrollTop).toBe(300);
-    fireEvent.click(await screen.findByRole('button', { name: 'Scroll to end' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Scroll to end' }),
+    );
     expect(viewport.scrollTop).toBe(1200);
     layout(1500);
     expect(viewport.scrollTop).toBe(1300);
   });
 
   it('scrolls to the end when the person sends a new message', () => {
-    const { viewport, layout, scrollBy, rerender } = mount(['Which trucks overspent?', 'T-11 and T-03.']);
+    const { viewport, layout, scrollBy, rerender } = mount([
+      'Which accounts overspent?',
+      'ACC-11 and ACC-03.',
+    ]);
     layout(1000);
     scrollBy(100);
-    rerender(['Which trucks overspent?', 'T-11 and T-03.', 'And last week?']);
+    rerender([
+      'Which accounts overspent?',
+      'ACC-11 and ACC-03.',
+      'And last week?',
+    ]);
     layout(1200);
     expect(viewport.scrollTop).toBe(1000);
   });

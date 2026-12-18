@@ -15,7 +15,7 @@
   "value": "number | string"
  },
  "do": [
-  "Use it for units `formatTexoValue` does not cover (`suffix=\" gal\"`, `suffix=\" mi\"`).",
+  "Use it for units `formatTexoValue` does not cover (`suffix=\" units\"`, `suffix=\" orders\"`).",
   "Set `decimalScale` and `fixedDecimalScale` so a column of values lines up."
  ],
  "dont": [
@@ -31,10 +31,10 @@
     "  return (",
     "    <BaseStack gap=\"2xs\">",
     "      <BaseText size=\"sm\">",
-    "        Gallons this month: <BaseNumberFormatter value={48210.5} thousandSeparator decimalScale={1} fixedDecimalScale suffix=\" gal\" />",
+    "        Units shipped this month: <BaseNumberFormatter value={48210.5} thousandSeparator decimalScale={1} fixedDecimalScale suffix=\" units\" />",
     "      </BaseText>",
     "      <BaseText size=\"sm\">",
-    "        Odometer: <BaseNumberFormatter value={181942} thousandSeparator suffix=\" mi\" />",
+    "        Open orders: <BaseNumberFormatter value={181942} thousandSeparator suffix=\" orders\" />",
     "      </BaseText>",
     "    </BaseStack>",
     "  );",

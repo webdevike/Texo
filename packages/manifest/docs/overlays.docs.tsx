@@ -9,8 +9,8 @@ import {
   IconPencil,
   IconSearch,
   IconTrash,
-  IconTruck,
   IconUpload,
+  IconUsers,
 } from '@tabler/icons-react';
 import {
   BaseActionIcon,
@@ -57,23 +57,23 @@ const pageActions = [
   {
     id: 'export-audit',
     label: 'Export audit',
-    description: 'Download every fill-up for the selected period as CSV',
+    description: 'Download every order for the selected period as CSV',
     leftSection: <IconDownload size={18} />,
-    onClick: () => baseNotifications.show({ message: 'Preparing fuel-audit.csv' }),
+    onClick: () => baseNotifications.show({ message: 'Preparing invoice-audit.csv' }),
   },
   {
-    id: 'open-truck',
-    label: 'Open truck T-03',
-    description: 'Fill-ups, overpayments and driver for T-03',
-    leftSection: <IconTruck size={18} />,
-    onClick: () => baseNotifications.show({ message: 'Opening T-03' }),
+    id: 'open-customer',
+    label: 'Open customer Acme Supply',
+    description: 'Orders, invoices and sales rep for Acme Supply',
+    leftSection: <IconUsers size={18} />,
+    onClick: () => baseNotifications.show({ message: 'Opening Acme Supply' }),
   },
 ];
 
 const commands: TexoPaletteItem[] = [
   { id: 'upload', label: 'Upload invoice', group: 'Invoices', keys: 'mod+u' },
   { id: 'export', label: 'Export audit as CSV', group: 'Invoices', keys: 'mod+e' },
-  { id: 'trucks', label: 'Go to trucks', group: 'Navigate', keys: 'g t' },
+  { id: 'customers', label: 'Go to customers', group: 'Navigate', keys: 'g c' },
   { id: 'suppliers', label: 'Go to suppliers', group: 'Navigate', keys: 'g s' },
   { id: 'settings', label: 'Go to settings', group: 'Navigate' },
 ];
@@ -95,11 +95,11 @@ export default defineDocs([
         return (
           <>
             <BaseButton variant="default" leftSection={<IconPencil size={16} />} onClick={open}>
-              Rename truck
+              Rename customer
             </BaseButton>
-            <BaseModal opened={opened} onClose={close} title="Rename truck T-03">
+            <BaseModal opened={opened} onClose={close} title="Rename customer Acme Supply">
               <BaseStack gap="md">
-                <BaseTextInput label="Display name" defaultValue="T-03 Kenworth" data-autofocus />
+                <BaseTextInput label="Display name" defaultValue="Acme Supply West" data-autofocus />
                 <BaseGroup justify="flex-end" gap="sm">
                   <BaseButton variant="default" onClick={close}>
                     Cancel
@@ -130,11 +130,11 @@ export default defineDocs([
             <BaseButton variant="default" leftSection={<IconFilter size={16} />} onClick={open}>
               Filters
             </BaseButton>
-            <BaseDrawer opened={opened} onClose={close} position="right" title="Filter fill-ups">
+            <BaseDrawer opened={opened} onClose={close} position="right" title="Filter orders">
               <BaseStack gap="md">
                 <BaseStack gap="xs">
-                  <BaseCheckbox label="Only overpaid" defaultChecked />
-                  <BaseCheckbox label="Include trucks in the shop" />
+                  <BaseCheckbox label="Only overdue" defaultChecked />
+                  <BaseCheckbox label="Include inactive customers" />
                 </BaseStack>
                 <BaseButton onClick={close}>Apply filters</BaseButton>
               </BaseStack>
@@ -163,7 +163,7 @@ export default defineDocs([
                 <BaseStack gap="2xs">
                   <BaseText fw={600}>3 invoices need review</BaseText>
                   <BaseText size="sm" c="dimmed">
-                    Their gallons do not match the card transactions.
+                    Their totals do not match the payment records.
                   </BaseText>
                 </BaseStack>
                 <BaseButton size="xs" onClick={close}>
@@ -217,11 +217,11 @@ export default defineDocs([
       QuickSetting: () => (
         <BasePopover width={280} position="bottom-start" withArrow trapFocus>
           <BasePopover.Target>
-            <BaseButton variant="default">Fair margin: $0.35/gal</BaseButton>
+            <BaseButton variant="default">Handling fee: $0.35/unit</BaseButton>
           </BasePopover.Target>
           <BasePopover.Dropdown>
             <BaseStack gap="sm">
-              <BaseTextInput label="Fair margin per gallon" description="Added to wholesale before comparing" defaultValue="0.35" />
+              <BaseTextInput label="Handling fee per unit" description="Added to wholesale before invoicing" defaultValue="0.35" />
               <BaseButton size="xs">Save</BaseButton>
             </BaseStack>
           </BasePopover.Dropdown>
@@ -239,18 +239,18 @@ export default defineDocs([
       SupplierPreview: () => (
         <BaseHoverCard width={260} position="bottom-start" openDelay={200}>
           <BaseHoverCard.Target>
-            <BaseAnchor href="#supplier-quickfill">QuickFill</BaseAnchor>
+            <BaseAnchor href="#supplier-acme-supply">Acme Supply</BaseAnchor>
           </BaseHoverCard.Target>
           <BaseHoverCard.Dropdown>
             <BaseStack gap="xs">
               <BaseGroup justify="space-between">
-                <BaseText fw={600}>QuickFill</BaseText>
+                <BaseText fw={600}>Acme Supply</BaseText>
                 <BaseBadge variant="light" color="red">
                   Overpriced
                 </BaseBadge>
               </BaseGroup>
               <BaseText size="sm" c="dimmed">
-                142 fill-ups in the last 90 days, $6,120 above a fair price.
+                142 orders in the last 90 days, $6,120 outstanding.
               </BaseText>
             </BaseStack>
           </BaseHoverCard.Dropdown>
@@ -272,10 +272,10 @@ export default defineDocs([
               <IconDownload size={16} />
             </BaseActionIcon>
           </BaseTooltip>
-          <BaseTooltip label="Wholesale price plus $0.35/gal" withArrow>
+          <BaseTooltip label="Wholesale price plus $0.35/unit" withArrow>
             <BaseGroup gap="2xs">
-              <BaseText size="sm">Fair price</BaseText>
-              <IconInfoCircle size={16} aria-label="About fair price" />
+              <BaseText size="sm">Contract price</BaseText>
+              <IconInfoCircle size={16} aria-label="About contract price" />
             </BaseGroup>
           </BaseTooltip>
         </BaseGroup>
@@ -336,7 +336,7 @@ export default defineDocs([
             </BaseButton>
             <BaseTour active={active} onClose={close}>
               <BaseTour.Step target={`[data-tour="${id}-upload"]`} title="Upload invoices">
-                Every fill-up on an invoice is checked against that day&apos;s wholesale price.
+                Every line item on an invoice is checked against its wholesale price.
               </BaseTour.Step>
               <BaseTour.Step target={`[data-tour="${id}-export"]`} title="Export the audit">
                 Download the results as CSV for your supplier conversations.

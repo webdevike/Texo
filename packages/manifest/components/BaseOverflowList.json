@@ -18,19 +18,19 @@
  ],
  "examples": [
   {
-   "title": "'Assigned trucks'",
+   "title": "'Assigned SKUs'",
    "code": [
     "import { BaseBadge, BaseBox, BaseOverflowList } from '@texo/ui';",
     "",
-    "const assignedTrucks = ['T-01', 'T-03', 'T-05', 'T-07', 'T-09', 'T-11', 'T-12', 'T-14', 'T-15'];",
+    "const assignedSkus = ['SK-01', 'SK-03', 'SK-05', 'SK-07', 'SK-09', 'SK-11', 'SK-12', 'SK-14', 'SK-15'];",
     "",
     "export default function Example() {",
     "  return (",
     "    <BaseBox maw={260}>",
     "      <BaseOverflowList",
-    "        data={assignedTrucks}",
+    "        data={assignedSkus}",
     "        gap=\"xs\"",
-    "        renderItem={(truck) => <BaseBadge variant=\"light\" color=\"gray\">{truck}</BaseBadge>}",
+    "        renderItem={(sku) => <BaseBadge variant=\"light\" color=\"gray\">{sku}</BaseBadge>}",
     "        renderOverflow={(hidden) => <BaseBadge variant=\"light\">+{hidden.length} more</BaseBadge>}",
     "      />",
     "    </BaseBox>",

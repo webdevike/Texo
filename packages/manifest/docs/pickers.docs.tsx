@@ -38,7 +38,7 @@ export default defineDocs([
           <BaseStack gap="xs">
             <BaseStack gap="2xs">
               <BaseText fw={500} fz="sm">Overcharge alert: ${value}</BaseText>
-              <BaseText c="dimmed" fz="xs">Flag fill-ups that cost this much more than the fair price</BaseText>
+              <BaseText c="dimmed" fz="xs">Flag orders that cost this much more than the contract price</BaseText>
             </BaseStack>
             <BaseSlider
               value={value}
@@ -66,8 +66,8 @@ export default defineDocs([
         return (
           <BaseStack gap="xs">
             <BaseStack gap="2xs">
-              <BaseText fw={500} fz="sm">Price per gallon: ${range[0].toFixed(2)} to ${range[1].toFixed(2)}</BaseText>
-              <BaseText c="dimmed" fz="xs">Only fill-ups in this range are listed</BaseText>
+              <BaseText fw={500} fz="sm">Price per unit: ${range[0].toFixed(2)} to ${range[1].toFixed(2)}</BaseText>
+              <BaseText c="dimmed" fz="xs">Only orders in this range are listed</BaseText>
             </BaseStack>
             <BaseRangeSlider
               value={range}
@@ -88,7 +88,7 @@ export default defineDocs([
   {
     name: 'BaseRating',
     category: 'Inputs',
-    summary: 'A row of stars to give or show a score from 1 to 5, for supplier, driver or service reviews.',
+    summary: 'A row of stars to give or show a score from 1 to 5, for supplier, sales rep or service reviews.',
     do: ['Use `readOnly` with `fractions={2}` to display an average.', 'Put the numeric score and count next to read-only ratings.'],
     examples: {
       Display: () => (
@@ -239,7 +239,7 @@ export default defineDocs([
           />
           <BaseStack gap="2xs">
             <BaseText fw={500} fz="sm">Dock door heading</BaseText>
-            <BaseText c="dimmed" fz="xs">Trucks approach from this direction</BaseText>
+            <BaseText c="dimmed" fz="xs">Deliveries arrive from this direction</BaseText>
           </BaseStack>
         </BaseGroup>
       ),

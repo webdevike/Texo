@@ -1,10 +1,10 @@
 import {
   IconChartBar,
+  IconBuildingWarehouse,
   IconFileInvoice,
-  IconGasStation,
   IconLayoutDashboard,
+  IconPackage,
   IconSettings,
-  IconTruck,
   IconUsers,
 } from '@tabler/icons-react';
 import {
@@ -38,7 +38,7 @@ export default defineDocs([
   {
     name: 'BaseTabs',
     category: 'Navigation',
-    summary: 'Switches between views of the same record or page (overview, fill-ups, invoices) without leaving it.',
+    summary: 'Switches between views of the same record or page (overview, orders, invoices) without leaving it.',
     do: [
       'Use short nouns as tab labels and keep the most used view first.',
       'Use `defaultValue` for a plain switch; control `value` only when the URL or other state must follow it.',
@@ -52,21 +52,21 @@ export default defineDocs([
             <BaseTabs.Tab value="overview" leftSection={<IconLayoutDashboard size={16} />}>
               Overview
             </BaseTabs.Tab>
-            <BaseTabs.Tab value="fillups" leftSection={<IconGasStation size={16} />}>
-              Fill-ups
+            <BaseTabs.Tab value="orders" leftSection={<IconBuildingWarehouse size={16} />}>
+              Orders
             </BaseTabs.Tab>
             <BaseTabs.Tab value="invoices" leftSection={<IconFileInvoice size={16} />}>
               Invoices
             </BaseTabs.Tab>
           </BaseTabs.List>
           <BaseTabs.Panel value="overview" pt="md">
-            <BaseText size="sm">T-03 overpaid $118 across 4 fill-ups this week.</BaseText>
+            <BaseText size="sm">SO-103 was overcharged $118 across 4 invoices this week.</BaseText>
           </BaseTabs.Panel>
-          <BaseTabs.Panel value="fillups" pt="md">
-            <BaseText size="sm">812 gallons at 3 suppliers.</BaseText>
+          <BaseTabs.Panel value="orders" pt="md">
+            <BaseText size="sm">812 units at 3 suppliers.</BaseText>
           </BaseTabs.Panel>
           <BaseTabs.Panel value="invoices" pt="md">
-            <BaseText size="sm">2 invoices, both from QuickFill.</BaseText>
+            <BaseText size="sm">2 invoices, both from Acme Supply.</BaseText>
           </BaseTabs.Panel>
         </BaseTabs>
       ),
@@ -75,17 +75,17 @@ export default defineDocs([
   {
     name: 'BaseBreadcrumbs',
     category: 'Navigation',
-    summary: 'The path from a section to the current record (Trucks / T-03 / Invoice 4821), shown above a detail page title.',
+    summary: 'The path from a section to the current record (Orders / SO-103 / Invoice 4821), shown above a detail page title.',
     do: ['Link every crumb except the last, which is the current page as plain text.', 'Keep it to three or four levels.'],
     dont: ['Do not use breadcrumbs on top-level pages that have no parent.'],
     examples: {
       RecordPath: () => (
         <BaseBreadcrumbs>
-          <BaseAnchor href="#trucks" size="sm">
-            Trucks
+          <BaseAnchor href="#orders" size="sm">
+            Orders
           </BaseAnchor>
-          <BaseAnchor href="#trucks-t03" size="sm">
-            T-03
+          <BaseAnchor href="#orders-so103" size="sm">
+            SO-103
           </BaseAnchor>
           <BaseText size="sm" c="dimmed">
             Invoice 4821
@@ -184,7 +184,7 @@ export default defineDocs([
           <BaseMenubar.Menu>
             <BaseMenubar.Target>View</BaseMenubar.Target>
             <BaseMenubar.Dropdown>
-              <BaseMenu.Item>Show overpaid only</BaseMenu.Item>
+              <BaseMenu.Item>Show overcharged only</BaseMenu.Item>
               <BaseMenu.Item>Group by supplier</BaseMenu.Item>
             </BaseMenubar.Dropdown>
           </BaseMenubar.Menu>
@@ -210,11 +210,11 @@ export default defineDocs([
       Nested: () => (
         <BaseStack gap={0} maw={260}>
           <BaseNavLink href="#overview" label="Overview" leftSection={<IconLayoutDashboard size={16} />} />
-          <BaseNavLink label="Fleet" leftSection={<IconTruck size={16} />} defaultOpened>
-            <BaseNavLink href="#trucks" label="Trucks" active />
-            <BaseNavLink href="#drivers" label="Drivers" />
+          <BaseNavLink label="Sales" leftSection={<IconPackage size={16} />} defaultOpened>
+            <BaseNavLink href="#orders" label="Orders" active />
+            <BaseNavLink href="#customers" label="Customers" />
           </BaseNavLink>
-          <BaseNavLink href="#reports" label="Reports" description="Monthly fuel and cost summaries" leftSection={<IconChartBar size={16} />} />
+          <BaseNavLink href="#reports" label="Reports" description="Monthly sales and cost summaries" leftSection={<IconChartBar size={16} />} />
         </BaseStack>
       ),
     },
@@ -232,7 +232,7 @@ export default defineDocs([
         return (
           <BaseGroup justify="space-between">
             <BaseText size="sm" c="dimmed">
-              {from}-{Math.min(from + 24, 284)} of 284 fill-ups
+              {from}-{Math.min(from + 24, 284)} of 284 orders
             </BaseText>
             <BasePagination total={12} value={state.page} onChange={(page) => setState({ page })} size="sm" />
           </BaseGroup>
@@ -243,7 +243,7 @@ export default defineDocs([
   {
     name: 'BaseStepper',
     category: 'Navigation',
-    summary: 'Shows progress through a multi-step flow (connect a fuel card, map trucks, review) and the content of the current step.',
+    summary: 'Shows progress through a multi-step flow (connect a payment provider, map products, review) and the content of the current step.',
     do: [
       'Keep the step in state and move it with Back and Next buttons below the stepper.',
       'Give each step a short `label` and a `description` that says what happens there.',
@@ -256,14 +256,14 @@ export default defineDocs([
         return (
           <BaseStack gap="md">
             <BaseStepper active={state.step} onStepClick={(step) => setState({ step })} size="sm">
-              <BaseStepper.Step label="Fuel card" description="Connect your provider">
+              <BaseStepper.Step label="Payments" description="Connect your provider">
                 <BaseText size="sm">Connected to WEX, 12 cards found.</BaseText>
               </BaseStepper.Step>
-              <BaseStepper.Step label="Trucks" description="Match cards to trucks">
-                <BaseText size="sm">Match each card to the truck that uses it.</BaseText>
+              <BaseStepper.Step label="Products" description="Match SKUs to warehouses">
+                <BaseText size="sm">Match each SKU to the warehouse that stocks it.</BaseText>
               </BaseStepper.Step>
               <BaseStepper.Step label="Review" description="Check and start">
-                <BaseText size="sm">Review the first week of fill-ups before alerts start.</BaseText>
+                <BaseText size="sm">Review the first week of orders before alerts start.</BaseText>
               </BaseStepper.Step>
               <BaseStepper.Completed>
                 <BaseText size="sm">Setup done. Your first audit runs tonight.</BaseText>
@@ -295,7 +295,7 @@ export default defineDocs([
       Sidebar: () => (
         <BaseStack gap={0} maw={240}>
           <TexoNavItem href="#overview" icon={<IconLayoutDashboard size={18} />} label="Overview" />
-          <TexoNavItem href="#trucks" icon={<IconTruck size={18} />} label="Trucks" active />
+          <TexoNavItem href="#orders" icon={<IconPackage size={18} />} label="Orders" active />
           <TexoNavItem href="#invoices" icon={<IconFileInvoice size={18} />} label="Invoices" />
           <TexoNavItem href="#settings" icon={<IconSettings size={18} />} label="Settings" />
         </BaseStack>
@@ -306,14 +306,14 @@ export default defineDocs([
     name: 'TexoNavSection',
     category: 'Navigation',
     summary: 'A labeled group of `TexoNavItem` rows in the sidebar; the theme decides whether it shows as plain, labeled or collapsible.',
-    do: ['Group sidebar items by area ("Fleet", "Billing") with two to five items each.', 'Use `defaultCollapsed` for rarely used groups.'],
+    do: ['Group sidebar items by area ("Sales", "Billing") with two to five items each.', 'Use `defaultCollapsed` for rarely used groups.'],
     dont: ['Do not nest sections inside sections.'],
     examples: {
       Groups: () => (
         <BaseStack gap="xs" maw={240}>
-          <TexoNavSection label="Fleet">
-            <TexoNavItem href="#trucks" icon={<IconTruck size={18} />} label="Trucks" active />
-            <TexoNavItem href="#drivers" icon={<IconUsers size={18} />} label="Drivers" />
+          <TexoNavSection label="Sales">
+            <TexoNavItem href="#orders" icon={<IconPackage size={18} />} label="Orders" active />
+            <TexoNavItem href="#customers" icon={<IconUsers size={18} />} label="Customers" />
           </TexoNavSection>
           <TexoNavSection label="Billing">
             <TexoNavItem href="#invoices" icon={<IconFileInvoice size={18} />} label="Invoices" />

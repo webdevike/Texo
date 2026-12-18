@@ -18,7 +18,7 @@
  },
  "do": [
   "Keep one filled (default variant) button per view for the main action; use `variant=\"default\"` for secondary actions and `\"subtle\"` for low-stakes ones.",
-  "Label with a verb and the object (\"Export invoices\", \"Add truck\"); add a 16 px Tabler icon in `leftSection` when it helps scanning.",
+  "Label with a verb and the object (\"Export invoices\", \"Add customer\"); add a 16 px Tabler icon in `leftSection` when it helps scanning.",
   "Pass `loading` while the action runs instead of disabling the button with no feedback."
  ],
  "dont": [
@@ -35,7 +35,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseGroup gap=\"xs\">",
-    "      <BaseButton leftSection={<IconPlus size={16} />}>Add truck</BaseButton>",
+    "      <BaseButton leftSection={<IconPlus size={16} />}>Add customer</BaseButton>",
     "      <BaseButton variant=\"default\" leftSection={<IconDownload size={16} />}>Export</BaseButton>",
     "    </BaseGroup>",
     "  );",

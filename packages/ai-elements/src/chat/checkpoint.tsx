@@ -1,12 +1,18 @@
 // Adapted from shadcn/ui AI Elements Checkpoint (https://ui.shadcn.com/docs/ai-elements/base/checkpoint), MIT, Copyright (c) 2023 shadcn. See NOTICE.md.
 import { IconBookmark } from '@tabler/icons-react';
-import { BaseButton, BaseDivider, BaseGroup, BaseText, BaseTooltip } from '@texo/ui';
+import {
+  BaseButton,
+  BaseDivider,
+  BaseGroup,
+  BaseText,
+  BaseTooltip,
+} from '@texo/ui';
 import type { ReactNode } from 'react';
 
 import classes from './checkpoint.module.css';
 
 export interface TexoCheckpointProps {
-  /** What the thread looked like at this point ("Fuel report drafted"). */
+  /** What the thread looked like at this point ("Invoice report drafted"). */
   label: ReactNode;
   /** When it was saved ("2:14 PM"), shown after the label. */
   time?: ReactNode;
@@ -24,7 +30,14 @@ export interface TexoCheckpointProps {
  * A point in the conversation the person can return to: a quiet divider with a label, its time
  * and a Restore button that drops every later turn.
  */
-export function TexoCheckpoint({ label, time, onRestore, restoreLabel = 'Restore', tooltip, icon = <IconBookmark size={16} /> }: TexoCheckpointProps) {
+export function TexoCheckpoint({
+  label,
+  time,
+  onRestore,
+  restoreLabel = 'Restore',
+  tooltip,
+  icon = <IconBookmark size={16} />,
+}: TexoCheckpointProps) {
   const button = onRestore && (
     <BaseButton
       variant="default"
@@ -32,7 +45,9 @@ export function TexoCheckpoint({ label, time, onRestore, restoreLabel = 'Restore
       size="compact-sm"
       fw={500}
       onClick={onRestore}
-      aria-label={typeof label === 'string' ? `${restoreLabel} to ${label}` : undefined}
+      aria-label={
+        typeof label === 'string' ? `${restoreLabel} to ${label}` : undefined
+      }
     >
       {restoreLabel}
     </BaseButton>
@@ -57,7 +72,12 @@ export function TexoCheckpoint({ label, time, onRestore, restoreLabel = 'Restore
               </BaseText>
             )}
           </BaseGroup>
-          {button && (tooltip ? <BaseTooltip label={tooltip}>{button}</BaseTooltip> : button)}
+          {button &&
+            (tooltip ? (
+              <BaseTooltip label={tooltip}>{button}</BaseTooltip>
+            ) : (
+              button
+            ))}
         </BaseGroup>
       }
     />

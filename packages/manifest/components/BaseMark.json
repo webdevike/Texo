@@ -21,7 +21,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseText size=\"sm\">",
-    "      T-03 paid <BaseMark>$0.42 above wholesale</BaseMark> per gallon at QuickFill this week.",
+    "      SO-103 paid <BaseMark>$0.42 above list price</BaseMark> per unit at Acme Supply this week.",
     "    </BaseText>",
     "  );",
     "}"

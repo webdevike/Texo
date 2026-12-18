@@ -20,9 +20,9 @@
     "export default function Example() {",
     "  return (",
     "    <BaseBox>",
-    "      <BaseText size=\"sm\">Fuel card ending 4417 was declined at QuickFill, Fresno.</BaseText>",
+    "      <BaseText size=\"sm\">Payment card ending 4417 was declined by Acme Supply, Austin.</BaseText>",
     "      <BaseSpace h=\"sm\" />",
-    "      <BaseText size=\"sm\" c=\"dimmed\">The driver paid with a backup card. No action needed.</BaseText>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">The customer paid with a backup card. No action needed.</BaseText>",
     "    </BaseBox>",
     "  );",
     "}"

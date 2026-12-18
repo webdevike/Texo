@@ -24,7 +24,7 @@
     "import { BasePill, useBaseListState } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  const [filters, handlers] = useBaseListState(['Supplier: QuickFill', 'Truck: T-03', 'Overpaid only']);",
+    "  const [filters, handlers] = useBaseListState(['Supplier: Acme Supply', 'Order: SO-103', 'Overcharged only']);",
     "  return (",
     "    <BasePill.Group>",
     "      {filters.map((filter, index) => (",

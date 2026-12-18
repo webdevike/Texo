@@ -33,9 +33,9 @@ const deliveryDays = ['2026-12-03', '2026-12-08', '2026-12-10', '2026-12-15', '2
 const pickupSlots = ['08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'];
 
 const shiftStarts = [
-  { driver: 'Dana Ortiz', start: '06:30' },
-  { driver: 'Marcus Reed', start: '07:15' },
-  { driver: 'Priya Shah', start: '14:00' },
+  { rep: 'Dana Ortiz', start: '06:30' },
+  { rep: 'Marcus Reed', start: '07:15' },
+  { rep: 'Priya Shah', start: '14:00' },
 ];
 
 export default defineDocs([
@@ -99,7 +99,7 @@ export default defineDocs([
       Default: () => (
         <BaseMaskedDateInput
           label="License expiry"
-          description="From the front of the driver's license"
+          description="From the front of the business license"
           fieldsOrder={['month', 'day', 'year']}
           dateSeparator="/"
           defaultValue="2028-04-30"
@@ -116,7 +116,7 @@ export default defineDocs([
       Default: () => (
         <BaseDateTimePicker
           label="Pickup time"
-          description="The driver arrives within 30 minutes of this time"
+          description="The courier arrives within 30 minutes of this time"
           placeholder="Dec 19, 2026 9:00 AM"
           valueFormat="MMM D, YYYY h:mm A"
           minDate="2026-12-18"
@@ -134,7 +134,7 @@ export default defineDocs([
     examples: {
       Default: () => (
         <BaseStack gap="xs">
-          <BaseText fw={500} fz="sm">Schedule maintenance for T-03</BaseText>
+          <BaseText fw={500} fz="sm">Schedule a review call with Acme Supply</BaseText>
           <BaseInlineDateTimePicker defaultDate="2026-12-01" defaultValue="2026-12-21 09:00:00" minDate="2026-12-18" />
         </BaseStack>
       ),
@@ -220,7 +220,7 @@ export default defineDocs([
       Default: () => (
         <BaseQuarterPickerInput
           label="Report quarter"
-          description="Fuel tax (IFTA) is filed per quarter"
+          description="Sales tax is filed per quarter"
           defaultValue="2026-10-01"
           leftSection={<IconCalendar size={16} />}
         />
@@ -245,7 +245,7 @@ export default defineDocs([
       Default: () => (
         <BaseWeekPickerInput
           label="Timesheet week"
-          description="Hours for every driver in this week"
+          description="Hours for every sales rep in this week"
           defaultValue="2026-12-14"
           leftSection={<IconCalendar size={16} />}
         />
@@ -297,7 +297,7 @@ export default defineDocs([
       Default: () => (
         <BaseTimePicker
           label="Shift start"
-          description="Fuel cards unlock 15 minutes before"
+          description="Support queues open 15 minutes before"
           format="12h"
           withDropdown
           presets={['06:00', '06:30', '07:00', '07:30', '08:00']}
@@ -350,8 +350,8 @@ export default defineDocs([
       Shifts: () => (
         <BaseStack gap="xs">
           {shiftStarts.map((shift) => (
-            <BaseGroup key={shift.driver} justify="space-between">
-              <BaseText fz="sm">{shift.driver}</BaseText>
+            <BaseGroup key={shift.rep} justify="space-between">
+              <BaseText fz="sm">{shift.rep}</BaseText>
               <BaseText fz="sm" c="dimmed">
                 <BaseTimeValue value={shift.start} format="12h" />
               </BaseText>

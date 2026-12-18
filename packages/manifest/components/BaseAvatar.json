@@ -2,7 +2,7 @@
  "name": "BaseAvatar",
  "kind": "component",
  "category": "Data display",
- "summary": "A round initials badge for a person (driver, owner, assignee), alone or grouped to show who is involved.",
+ "summary": "A round initials badge for a person (sales rep, owner, assignee), alone or grouped to show who is involved.",
  "props": {
   "allowedInitialsColors": "MantineColor[]",
   "alt": "string",
@@ -23,7 +23,7 @@
  ],
  "examples": [
   {
-   "title": "'Assigned drivers'",
+   "title": "'Assigned reps'",
    "code": [
     "import { BaseAvatar, BaseGroup, BaseText } from '@texo/ui';",
     "",
@@ -36,7 +36,7 @@
     "        <BaseAvatar name=\"Priya Shah\" color=\"initials\" />",
     "        <BaseAvatar>+4</BaseAvatar>",
     "      </BaseAvatar.Group>",
-    "      <BaseText size=\"sm\" c=\"dimmed\">7 drivers on Route 12</BaseText>",
+    "      <BaseText size=\"sm\" c=\"dimmed\">7 reps on Shipment 12</BaseText>",
     "    </BaseGroup>",
     "  );",
     "}"

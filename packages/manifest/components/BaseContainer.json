@@ -26,7 +26,7 @@
     "    <BaseContainer size=\"xs\" px={0}>",
     "      <BaseStack gap=\"2xs\">",
     "        <BaseTitle order={4}>Billing contact</BaseTitle>",
-    "        <BaseText size=\"sm\" c=\"dimmed\">Invoices and payment receipts go to ap@northvalleyfreight.com.</BaseText>",
+    "        <BaseText size=\"sm\" c=\"dimmed\">Invoices and payment receipts go to ap@northvalleysupply.com.</BaseText>",
     "      </BaseStack>",
     "    </BaseContainer>",
     "  );",

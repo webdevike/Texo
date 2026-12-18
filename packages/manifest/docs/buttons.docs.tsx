@@ -5,10 +5,10 @@ import {
   IconFilter,
   IconLayoutGrid,
   IconLayoutList,
+  IconPackage,
   IconPencil,
   IconPlus,
   IconTrash,
-  IconTruck,
   IconUpload,
 } from '@tabler/icons-react';
 import {
@@ -34,12 +34,12 @@ import {
 import { defineDocs } from './define';
 
 const openInvoices = [
-  { id: 'INV-2041', supplier: 'Harbor Energy', amount: '$1,326.40' },
-  { id: 'INV-2038', supplier: 'QuickFill', amount: '$842.10' },
-  { id: 'INV-2033', supplier: 'RoadStar Fuel', amount: '$517.75' },
+  { id: 'INV-2041', supplier: 'Harbor Trading', amount: '$1,326.40' },
+  { id: 'INV-2038', supplier: 'Acme Supply', amount: '$842.10' },
+  { id: 'INV-2033', supplier: 'Bluebird Goods', amount: '$517.75' },
 ];
 
-const invoiceCsv = 'invoice,supplier,amount\nINV-2041,Harbor Energy,1326.40\nINV-2038,QuickFill,842.10\n';
+const invoiceCsv = 'invoice,supplier,amount\nINV-2041,Harbor Trading,1326.40\nINV-2038,Acme Supply,842.10\n';
 
 export default defineDocs([
   {
@@ -48,7 +48,7 @@ export default defineDocs([
     summary: 'The standard button for actions: one filled primary action per view, `default` or `light` for the rest.',
     do: [
       'Keep one filled (default variant) button per view for the main action; use `variant="default"` for secondary actions and `"subtle"` for low-stakes ones.',
-      'Label with a verb and the object ("Export invoices", "Add truck"); add a 16 px Tabler icon in `leftSection` when it helps scanning.',
+      'Label with a verb and the object ("Export invoices", "Add customer"); add a 16 px Tabler icon in `leftSection` when it helps scanning.',
       'Pass `loading` while the action runs instead of disabling the button with no feedback.',
     ],
     dont: [
@@ -58,7 +58,7 @@ export default defineDocs([
     examples: {
       'Primary and secondary': () => (
         <BaseGroup gap="xs">
-          <BaseButton leftSection={<IconPlus size={16} />}>Add truck</BaseButton>
+          <BaseButton leftSection={<IconPlus size={16} />}>Add customer</BaseButton>
           <BaseButton variant="default" leftSection={<IconDownload size={16} />}>Export</BaseButton>
         </BaseGroup>
       ),
@@ -84,13 +84,13 @@ export default defineDocs([
     examples: {
       'Row actions': () => (
         <BaseGroup gap="2xs">
-          <BaseTooltip label="Edit truck">
-            <BaseActionIcon variant="subtle" color="gray" aria-label="Edit truck">
+          <BaseTooltip label="Edit customer">
+            <BaseActionIcon variant="subtle" color="gray" aria-label="Edit customer">
               <IconPencil size={16} />
             </BaseActionIcon>
           </BaseTooltip>
-          <BaseTooltip label="Delete truck">
-            <BaseActionIcon variant="subtle" color="red" aria-label="Delete truck">
+          <BaseTooltip label="Delete customer">
+            <BaseActionIcon variant="subtle" color="red" aria-label="Delete customer">
               <IconTrash size={16} />
             </BaseActionIcon>
           </BaseTooltip>
@@ -107,7 +107,7 @@ export default defineDocs([
     examples: {
       'Dismissible row': () => (
         <BaseGroup justify="space-between" wrap="nowrap">
-          <BaseText size="sm">Filter: supplier is QuickFill</BaseText>
+          <BaseText size="sm">Filter: supplier is Acme Supply</BaseText>
           <BaseCloseButton size="sm" aria-label="Remove supplier filter" />
         </BaseGroup>
       ),
@@ -127,10 +127,10 @@ export default defineDocs([
         <BaseUnstyledButton w="100%" p="xs" style={{ borderRadius: 'var(--mantine-radius-sm)' }}>
           <BaseGroup justify="space-between" wrap="nowrap">
             <BaseGroup gap="sm" wrap="nowrap">
-              <IconTruck size={18} />
+              <IconPackage size={18} />
               <BaseStack gap="2xs">
-                <BaseText size="sm" fw={600}>T-05, Sam Okafor</BaseText>
-                <BaseText size="xs" c="dimmed">Modesto to Merced, ETA 4:10 PM</BaseText>
+                <BaseText size="sm" fw={600}>Order 4821, Sam Okafor</BaseText>
+                <BaseText size="xs" c="dimmed">Reno warehouse to Sparks, ETA 4:10 PM</BaseText>
               </BaseStack>
             </BaseGroup>
             <BaseText size="sm" c="dimmed">View</BaseText>
@@ -149,7 +149,7 @@ export default defineDocs([
     ],
     examples: {
       'Copy invoice link': () => (
-        <BaseCopyButton value="https://fleet.example.com/invoices/INV-2041" timeout={2000}>
+        <BaseCopyButton value="https://app.example.com/invoices/INV-2041" timeout={2000}>
           {({ copied, copy }) => (
             <BaseButton
               size="xs"

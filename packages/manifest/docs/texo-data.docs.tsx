@@ -19,27 +19,27 @@ import {
 
 import { defineDocs } from './define';
 
-const suppliers = ['QuickFill', 'PetroPoint', 'RoadStar Fuel', 'Harbor Energy'];
+const suppliers = ['Acme Supply', 'Northwind Traders', 'Bluebird Goods', 'Harbor Trading'];
 
-const fillUps = Array.from({ length: 5000 }, (_, i) => ({
-  id: `F-${10000 + i}`,
-  truck: `T-${String((i % 15) + 1).padStart(2, '0')}`,
+const orderRows = Array.from({ length: 5000 }, (_, i) => ({
+  id: `O-${10000 + i}`,
+  account: `A-${String((i % 15) + 1).padStart(2, '0')}`,
   supplier: suppliers[i % suppliers.length],
-  gallons: 80 + ((i * 37) % 140),
+  units: 80 + ((i * 37) % 140),
   total: Math.round((80 + ((i * 37) % 140)) * (3.6 + (i % 9) / 20) * 100) / 100,
 }));
 
 const invoiceFields: TexoFieldListItem[] = [
   { id: 'number', label: 'Invoice number', description: 'Printed on the supplier receipt', kind: 'text', badges: ['Required', 'Unique'] },
-  { id: 'date', label: 'Fill-up date', kind: 'date', badges: ['Required'] },
-  { id: 'gallons', label: 'Gallons', kind: 'number' },
+  { id: 'date', label: 'Order date', kind: 'date', badges: ['Required'] },
+  { id: 'units', label: 'Units', kind: 'number' },
   { id: 'supplier', label: 'Supplier', description: 'Links to the supplier record', kind: 'relation' },
   {
     id: 'payment',
     label: 'Payment',
     kind: 'group',
     children: [
-      { id: 'payment.method', label: 'Method', description: 'Fleet card, ACH or check', kind: 'enum' },
+      { id: 'payment.method', label: 'Method', description: 'Card, ACH or check', kind: 'enum' },
       { id: 'payment.reconciled', label: 'Reconciled', kind: 'boolean' },
     ],
   },
@@ -59,18 +59,18 @@ const orderStages = [
   { id: 'delivered', label: 'Delivered' },
 ];
 
-const weeklySummary = `### Fuel audit, week of Dec 8
+const weeklySummary = `### Sales review, week of Dec 8
 
-Overpaid **$412.60** on 9 of 61 fill-ups, down from $588.10 the week before.
+Outstanding **$412.60** on 9 of 61 invoices, down from $588.10 the week before.
 
-- **QuickFill** on I-80 charged $0.48 over wholesale on 5 fills.
-- T-03 filled twice on Dec 11; the second fill was 38 gallons.
+- **Acme Supply** was billed $0.48 per unit over contract on 5 orders.
+- Acme Supply ordered twice on Dec 11; the second order was 38 units.
 
-| Supplier | Fills | Overpaid |
+| Supplier | Orders | Outstanding |
 | --- | ---: | ---: |
-| QuickFill | 5 | $301.20 |
-| PetroPoint | 3 | $88.40 |
-| Harbor Energy | 1 | $23.00 |`;
+| Acme Supply | 5 | $301.20 |
+| Northwind Traders | 3 | $88.40 |
+| Harbor Trading | 1 | $23.00 |`;
 
 export default defineDocs([
   {
@@ -94,9 +94,9 @@ export default defineDocs([
             { key: 'amount', label: 'Amount', align: 'right' },
           ]}
           rows={[
-            { id: 'INV-2291', invoice: 'INV-2291', supplier: 'QuickFill', status: <BaseBadge variant="light" color="red">Overdue</BaseBadge>, amount: formatTexoValue(1840.5, 'currency') },
-            { id: 'INV-2304', invoice: 'INV-2304', supplier: 'PetroPoint', status: <BaseBadge variant="light" color="yellow">Due soon</BaseBadge>, amount: formatTexoValue(962, 'currency') },
-            { id: 'INV-2310', invoice: 'INV-2310', supplier: 'Harbor Energy', status: <BaseBadge variant="light" color="gray">Draft</BaseBadge>, amount: formatTexoValue(410.25, 'currency') },
+            { id: 'INV-2291', invoice: 'INV-2291', supplier: 'Acme Supply', status: <BaseBadge variant="light" color="red">Overdue</BaseBadge>, amount: formatTexoValue(1840.5, 'currency') },
+            { id: 'INV-2304', invoice: 'INV-2304', supplier: 'Northwind Traders', status: <BaseBadge variant="light" color="yellow">Due soon</BaseBadge>, amount: formatTexoValue(962, 'currency') },
+            { id: 'INV-2310', invoice: 'INV-2310', supplier: 'Harbor Trading', status: <BaseBadge variant="light" color="gray">Draft</BaseBadge>, amount: formatTexoValue(410.25, 'currency') },
           ]}
         />
       ),
@@ -150,12 +150,12 @@ export default defineDocs([
     dont: ['Do not use it for normal page lists; `TexoTableView` adds search, filters and pagination.'],
     layout: 'block',
     examples: {
-      'Fill-ups': () => {
+      Orders: () => {
         const [state, setState] = useBaseSetState<{ sort: TexoDataTableSort[]; selected: string[] }>({
           sort: [{ field: 'total', direction: 'desc' }],
           selected: [],
         });
-        const rows = [...fillUps].sort((a, b) => {
+        const rows = [...orderRows].sort((a, b) => {
           for (const { field, direction } of state.sort) {
             const x = a[field as keyof typeof a];
             const y = b[field as keyof typeof b];
@@ -168,14 +168,14 @@ export default defineDocs([
             <TexoDataTable
               rows={rows}
               columns={[
-                { key: 'id', label: 'Fill-up', width: 120 },
-                { key: 'truck', label: 'Truck', width: 100 },
+                { key: 'id', label: 'Order', width: 120 },
+                { key: 'account', label: 'Account', width: 100 },
                 { key: 'supplier', label: 'Supplier' },
-                { key: 'gallons', label: 'Gallons', align: 'right', width: 120 },
+                { key: 'units', label: 'Units', align: 'right', width: 120 },
                 { key: 'total', label: 'Total', align: 'right', width: 140 },
               ]}
               renderCell={(column, value) =>
-                column.key === 'total' ? formatTexoValue(value, 'currency') : column.key === 'gallons' ? formatTexoValue(value, 'integer') : String(value)
+                column.key === 'total' ? formatTexoValue(value, 'currency') : column.key === 'units' ? formatTexoValue(value, 'integer') : String(value)
               }
               sort={state.sort}
               onSortChange={(sort) => setState({ sort })}

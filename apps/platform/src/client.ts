@@ -6,12 +6,12 @@ import type { TexoUser } from './app'
 export { href, Link, useNavigate, useParams, type LinkProps, type NavigateOptions, type PathParams } from './router'
 
 /**
- * Filters: `mine: true` = only the signed-in user's rows (their scope, e.g. a dispatcher's trucks and those trucks'
+ * Filters: `mine: true` = only the signed-in user's rows (their scope, e.g. a sales rep's orders and those orders'
  * invoices; everything for the owner). `from`/`to` (YYYY-MM-DD) bound the date; any other field is equality.
  */
 export type Query = { mine?: boolean, from?: string, to?: string } & Record<string, string | number | boolean | undefined>
 export type Sum = { key: string | number, count: number } & Record<string, number>
-/** The signed-in user. `scopeLabel` names what `{mine: true}` returns for them ("trucks you dispatch"). */
+/** The signed-in user. `scopeLabel` names what `{mine: true}` returns for them ("orders you handle"). */
 export type Me = { id: string, name: string, title: string, role: string, scopeLabel: string }
 type Loaded<T> = { data: T | undefined, loading: boolean, error: string | null }
 
@@ -99,7 +99,7 @@ export function createClient<Rows extends Record<string, object>>(users: Record<
     useRows<T extends Table>(table: T, query?: Query) {
       return useLoad(() => fetchRows(table, query), table + '?' + queryString(query))
     },
-    /** `const {data: truck, loading} = useRow('trucks', id)`: `data` is null when the row is missing or outside the viewer's scope. */
+    /** `const {data: order, loading} = useRow('orders', id)`: `data` is null when the row is missing or outside the viewer's scope. */
     useRow<T extends Table>(table: T, id: string | number) {
       return useLoad(() => fetchRow(table, id), table + '/' + id)
     },

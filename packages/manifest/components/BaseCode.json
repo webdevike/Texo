@@ -23,7 +23,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseText size=\"sm\">",
-    "      Fuel card ending in <BaseCode>4417</BaseCode> is linked to purchase order <BaseCode>PO-88213</BaseCode>.",
+    "      Payment card ending in <BaseCode>4417</BaseCode> is linked to purchase order <BaseCode>PO-88213</BaseCode>.",
     "    </BaseText>",
     "  );",
     "}"
@@ -36,7 +36,7 @@
     "",
     "export default function Example() {",
     "  return (",
-    "          <BaseCode block>{`GET /api/invoices?status=overdue&supplier=quickfill",
+    "          <BaseCode block>{`GET /api/invoices?status=overdue&supplier=acme",
     "  Authorization: Bearer <your key>`}</BaseCode>",
     "        );",
     "}"

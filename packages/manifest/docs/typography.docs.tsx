@@ -37,14 +37,14 @@ export default defineDocs([
     examples: {
       'Value with caption': () => (
         <BaseStack gap="2xs">
-          <BaseText size="sm" c="dimmed">Overpaid this quarter</BaseText>
+          <BaseText size="sm" c="dimmed">Overcharged this quarter</BaseText>
           <BaseText fz="xl" fw={700}>{formatTexoValue(18240, 'currency')}</BaseText>
-          <BaseText size="xs" c="dimmed">Across 214 fill-ups at 9 suppliers</BaseText>
+          <BaseText size="xs" c="dimmed">Across 214 invoices at 9 suppliers</BaseText>
         </BaseStack>
       ),
       Truncated: () => (
         <BaseText size="sm" lineClamp={2} maw={280}>
-          Driver note from T-03: the QuickFill pump on Blackstone Ave was slow again, so the fill-up took 40 minutes and the delivery to Stockton was pushed to the afternoon window.
+          Rep note from SO-103: the Acme Supply portal on Blackstone Ave was slow again, so checkout took 40 minutes and the delivery to Phoenix was pushed to the afternoon window.
         </BaseText>
       ),
     },
@@ -62,8 +62,8 @@ export default defineDocs([
     examples: {
       'Title and description': () => (
         <BaseStack gap="2xs">
-          <BaseTitle order={3}>Overpaid by supplier</BaseTitle>
-          <BaseText size="sm" c="dimmed">USD above wholesale plus $0.35 per gallon, last 90 days</BaseText>
+          <BaseTitle order={3}>Overcharged by supplier</BaseTitle>
+          <BaseText size="sm" c="dimmed">USD above list price plus $0.35 per unit, last 90 days</BaseText>
         </BaseStack>
       ),
     },
@@ -73,7 +73,7 @@ export default defineDocs([
     category: 'Typography',
     summary: 'A themed text link, for navigation inside a sentence, a record id that opens its detail, or an external document.',
     do: [
-      'Link the thing itself ("INV-2041", "Harbor Energy contract"), never "click here".',
+      'Link the thing itself ("INV-2041", "Bayview Trading contract"), never "click here".',
       'For external links set `target="_blank"` and add a 14 px external-link icon.',
       'Keep `underline="hover"` in tables and lists; use `underline="always"` inside paragraphs.',
     ],
@@ -82,11 +82,11 @@ export default defineDocs([
       'Inline and external': () => (
         <BaseStack gap="xs">
           <BaseText size="sm">
-            Overpayment flagged on <BaseAnchor href="#inv-2041" underline="always">INV-2041</BaseAnchor> from Harbor Energy.
+            Overcharge flagged on <BaseAnchor href="#inv-2041" underline="always">INV-2041</BaseAnchor> from Bayview Trading.
           </BaseText>
-          <BaseAnchor href="https://example.com/contracts/harbor-energy.pdf" target="_blank" size="sm">
+          <BaseAnchor href="https://example.com/contracts/bayview-trading.pdf" target="_blank" size="sm">
             <BaseGroup gap="2xs" component="span">
-              Harbor Energy contract
+              Bayview Trading contract
               <IconExternalLink size={14} />
             </BaseGroup>
           </BaseAnchor>
@@ -103,10 +103,10 @@ export default defineDocs([
     examples: {
       'Search result': () => (
         <BaseStack gap="2xs">
-          <BaseHighlight highlight="quickfill" size="sm" fw={500}>
-            QuickFill, 1820 Blackstone Ave, Fresno
+          <BaseHighlight highlight="acme" size="sm" fw={500}>
+            Acme Supply, 1820 Blackstone Ave, Austin
           </BaseHighlight>
-          <BaseText size="xs" c="dimmed">14 fill-ups in December</BaseText>
+          <BaseText size="xs" c="dimmed">14 orders in December</BaseText>
         </BaseStack>
       ),
     },
@@ -120,7 +120,7 @@ export default defineDocs([
     examples: {
       Default: () => (
         <BaseText size="sm">
-          T-03 paid <BaseMark>$0.42 above wholesale</BaseMark> per gallon at QuickFill this week.
+          SO-103 paid <BaseMark>$0.42 above list price</BaseMark> per unit at Acme Supply this week.
         </BaseText>
       ),
     },
@@ -134,11 +134,11 @@ export default defineDocs([
     examples: {
       Inline: () => (
         <BaseText size="sm">
-          Fuel card ending in <BaseCode>4417</BaseCode> is linked to purchase order <BaseCode>PO-88213</BaseCode>.
+          Payment card ending in <BaseCode>4417</BaseCode> is linked to purchase order <BaseCode>PO-88213</BaseCode>.
         </BaseText>
       ),
       Block: () => (
-        <BaseCode block>{`GET /api/invoices?status=overdue&supplier=quickfill
+        <BaseCode block>{`GET /api/invoices?status=overdue&supplier=acme
 Authorization: Bearer <your key>`}</BaseCode>
       ),
     },
@@ -151,7 +151,7 @@ Authorization: Bearer <your key>`}</BaseCode>
     examples: {
       Shortcut: () => (
         <BaseText size="sm" c="dimmed">
-          Press <BaseKbd size="xs">⌘</BaseKbd> + <BaseKbd size="xs">K</BaseKbd> to search trucks, drivers and invoices.
+          Press <BaseKbd size="xs">⌘</BaseKbd> + <BaseKbd size="xs">K</BaseKbd> to search orders, customers and invoices.
         </BaseText>
       ),
     },
@@ -168,16 +168,16 @@ Authorization: Bearer <your key>`}</BaseCode>
     examples: {
       Checklist: () => (
         <BaseList size="sm" spacing="xs" icon={<IconCircleCheck size={16} color="var(--mantine-color-teal-6)" />} center>
-          <BaseList.Item>Fuel receipt uploaded</BaseList.Item>
-          <BaseList.Item>Odometer reading matches the trip log</BaseList.Item>
+          <BaseList.Item>Purchase receipt uploaded</BaseList.Item>
+          <BaseList.Item>Packing slip matches the order</BaseList.Item>
           <BaseList.Item>Supplier price within 2% of wholesale</BaseList.Item>
         </BaseList>
       ),
       Steps: () => (
         <BaseList type="ordered" size="sm" spacing="xs">
-          <BaseList.Item>Export the December fuel card statement.</BaseList.Item>
+          <BaseList.Item>Export the December card statement.</BaseList.Item>
           <BaseList.Item>Upload it under Imports.</BaseList.Item>
-          <BaseList.Item>Review flagged fill-ups before Dec 31, 2026.</BaseList.Item>
+          <BaseList.Item>Review flagged invoices before Dec 31, 2026.</BaseList.Item>
         </BaseList>
       ),
     },
@@ -187,7 +187,7 @@ Authorization: Bearer <your key>`}</BaseCode>
     category: 'Typography',
     summary: 'Renders a number with thousands separators, prefix, suffix and fixed decimals, as an inline element.',
     do: [
-      'Use it for units `formatTexoValue` does not cover (`suffix=" gal"`, `suffix=" mi"`).',
+      'Use it for units `formatTexoValue` does not cover (`suffix=" units"`, `suffix=" orders"`).',
       'Set `decimalScale` and `fixedDecimalScale` so a column of values lines up.',
     ],
     dont: ['Do not use it for currency, percent or dates; `formatTexoValue` and `format` props keep those consistent.'],
@@ -195,10 +195,10 @@ Authorization: Bearer <your key>`}</BaseCode>
       Units: () => (
         <BaseStack gap="2xs">
           <BaseText size="sm">
-            Gallons this month: <BaseNumberFormatter value={48210.5} thousandSeparator decimalScale={1} fixedDecimalScale suffix=" gal" />
+            Units shipped this month: <BaseNumberFormatter value={48210.5} thousandSeparator decimalScale={1} fixedDecimalScale suffix=" units" />
           </BaseText>
           <BaseText size="sm">
-            Odometer: <BaseNumberFormatter value={181942} thousandSeparator suffix=" mi" />
+            Open orders: <BaseNumberFormatter value={181942} thousandSeparator suffix=" orders" />
           </BaseText>
         </BaseStack>
       ),
@@ -207,7 +207,7 @@ Authorization: Bearer <your key>`}</BaseCode>
   {
     name: 'BaseBlockquote',
     category: 'Typography',
-    summary: 'A quoted passage with an optional citation, for a customer comment, a driver note or a clause from a contract.',
+    summary: 'A quoted passage with an optional citation, for a customer comment, a rep note or a clause from a contract.',
     do: [
       'Use `color="gray"` so the quote bar stays neutral.',
       'Keep the quote short and verbatim, with who said it and when as a dimmed line inside the quote (the built-in `cite` is faded and can fail contrast).',
@@ -234,9 +234,9 @@ Authorization: Bearer <your key>`}</BaseCode>
       'Long note': () => (
         <BaseSpoiler maxHeight={64} showLabel="Show full note" hideLabel="Show less">
           <BaseText size="sm">
-            Harbor Energy agreed to credit the December overcharge on the next statement. The credit covers 4 fill-ups at the Stockton
-            terminal between Dec 2 and Dec 11, 2026, where the posted rack price was not applied. Finance will confirm the credit when the
-            January statement arrives, and dispatch should keep routing T-03 to Stockton until then.
+            Bayview Trading agreed to credit the December overcharge on the next statement. The credit covers 4 invoices from the Phoenix
+            warehouse between Dec 2 and Dec 11, 2026, where the contract price was not applied. Finance will confirm the credit when the
+            January statement arrives, and fulfillment should keep shipping SO-103 from Phoenix until then.
           </BaseText>
         </BaseSpoiler>
       ),
@@ -251,11 +251,11 @@ Authorization: Bearer <your key>`}</BaseCode>
     examples: {
       'Policy text': () => (
         <BaseTypography>
-          <h4>Fuel reimbursement</h4>
-          <p>Drivers are reimbursed for fill-ups at approved suppliers within 3 business days.</p>
+          <h4>Expense reimbursement</h4>
+          <p>Employees are reimbursed for purchases from approved suppliers within 3 business days.</p>
           <ul>
-            <li>Upload the receipt in the driver app.</li>
-            <li>Include the odometer reading.</li>
+            <li>Upload the receipt in the expenses app.</li>
+            <li>Include the purchase order number.</li>
           </ul>
         </BaseTypography>
       ),
@@ -281,17 +281,17 @@ Authorization: Bearer <your key>`}</BaseCode>
             color="primary"
             size="sm"
             radius="sm"
-            scrollSpyOptions={{ selector: '#fuel-policy :is(h3, h4)' }}
+            scrollSpyOptions={{ selector: '#expense-policy :is(h3, h4)' }}
             getControlProps={({ data }) => ({
               onClick: () => data.getNode().scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
               children: data.value,
             })}
           />
-          <BaseStack id="fuel-policy" gap="sm" flex={1}>
+          <BaseStack id="expense-policy" gap="sm" flex={1}>
             <BaseTitle order={3}>Approved suppliers</BaseTitle>
-            <BaseText size="sm">Fill up at QuickFill, PetroPoint or Harbor Energy where a fleet price is on file.</BaseText>
+            <BaseText size="sm">Buy from Acme Supply, Northwind Traders or Bayview Trading where a contract price is on file.</BaseText>
             <BaseTitle order={4}>Out of network</BaseTitle>
-            <BaseText size="sm">Other stations are allowed when the tank is below a quarter. Add a note.</BaseText>
+            <BaseText size="sm">Other vendors are allowed when approved suppliers are out of stock. Add a note.</BaseText>
             <BaseTitle order={3}>Reimbursement</BaseTitle>
             <BaseText size="sm">Receipts are paid within 3 business days of upload.</BaseText>
           </BaseStack>

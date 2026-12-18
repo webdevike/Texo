@@ -75,7 +75,7 @@
     "  return (",
     "    <BaseQuarterPickerInput",
     "      label=\"Report quarter\"",
-    "      description=\"Fuel tax (IFTA) is filed per quarter\"",
+    "      description=\"Sales tax is filed per quarter\"",
     "      defaultValue=\"2026-10-01\"",
     "      leftSection={<IconCalendar size={16} />}",
     "    />",

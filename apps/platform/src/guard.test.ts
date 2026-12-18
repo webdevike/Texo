@@ -11,7 +11,7 @@ const app: TexoAppConfig = {
   apiModule: '@demo/api',
   users: {
     dana: { name: 'Dana', title: 'owner', role: 'admin', scope: {}, scopeLabel: 'everything' },
-    sam: { name: 'Sam', title: 'dispatcher', role: 'editor', scope: { trucks: { dispatcher: 'Sam' } }, scopeLabel: 'trucks you dispatch' },
+    sam: { name: 'Sam', title: 'sales rep', role: 'editor', scope: { orders: { rep: 'Sam' } }, scopeLabel: 'orders you handle' },
   },
 }
 // A layer tree on disk: base has Overview and Invoices; Sam's layer adds a Report page of his own.
@@ -28,7 +28,7 @@ const page = (body: string) => `import { useMe, useRows, useSum } from '@demo/ap
 
 test('a user may only touch their own layer', () => {
   expect(() => guard.checkPaths(['users/sam/Invoices.tsx', 'users/sam/theme.json', 'users/sam/pages.json'], 'sam')).not.toThrow()
-  for (const path of ['alchemy.run.ts', 'worker.gen.ts', 'config/tables.yaml', 'base/Overview.tsx', 'users/dana/Overview.tsx', 'users/sam/../../worker.ts', 'users/sam/helper.ts', 'users/sam/Trucks.tsx'])
+  for (const path of ['alchemy.run.ts', 'worker.gen.ts', 'config/tables.yaml', 'base/Overview.tsx', 'users/dana/Overview.tsx', 'users/sam/../../worker.ts', 'users/sam/helper.ts', 'users/sam/Orders.tsx'])
     expect(() => guard.checkPaths(['users/sam/Overview.tsx', path], 'sam', { 'users/sam/Overview.tsx': 'x', [path]: 'x' })).toThrow('Layer guard')
   expect(() => guard.checkPaths(['base/Invoices.tsx', 'base/pages.json'], 'base')).not.toThrow()
   expect(() => guard.layerFiles('mallory')).toThrow('Unknown layer')
@@ -50,7 +50,7 @@ test('the guard allows exactly the pages pages.json names; a new page needs its 
   expect(() => guard.checkPaths(Object.keys(removed), 'sam', removed)).not.toThrow()
   expect(() => guard.checkPaths(['users/sam/Helper.tsx'], 'sam', { 'users/sam/Helper.tsx': null })).not.toThrow() // deleting is fine
   expect(() => guard.checkPaths(['users/sam/helper.ts'], 'sam', { 'users/sam/helper.ts': null })).toThrow('refused diff')
-  expect(new RegExp(guard.pathPattern('sam')).test('users/sam/TruckDetail.tsx')).toBe(true)
+  expect(new RegExp(guard.pathPattern('sam')).test('users/sam/OrderDetail.tsx')).toBe(true)
   for (const bad of ['users/sam/../dana/X.tsx', 'users/dana/X.tsx', 'users/sam/x.tsx', 'users/sam/X.ts', 'users/sam/sub/X.tsx'])
     expect(new RegExp(guard.pathPattern('sam')).test(bad)).toBe(false)
   expect(() => guard.checkSource('users/sam/pages.json', '[{"path":"/api","file":"A","title":"A"}]')).toThrow('reserved by the platform')
@@ -58,15 +58,15 @@ test('the guard allows exactly the pages pages.json names; a new page needs its 
 
 test('a page on a route with parameters may only read in the viewer scope', () => {
   const scoped = page([
-    "const {data: row} = useRow('trucks', id)",
-    "const {data: invoices = []} = useRows('invoices', {mine: true, truck_id: Number(id)})",
+    "const {data: row} = useRow('orders', id)",
+    "const {data: invoices = []} = useRows('invoices', {mine: true, order_id: Number(id)})",
     "const q = {mine: true, from: '2026-12-01'}",
     "const {data: sums = []} = useSum('invoices', 'supplier', q)",
     "const label = (row?.total ?? 0).toLocaleString('en-US', {style: 'currency', currency: 'USD'}) + String(id).toString()",
   ].join('\n'))
   expect(guard.checkScoped(scoped)).toEqual([])
-  for (const body of ["const {data} = useRows('trucks')", "const {data} = useRows('trucks', {id})", "const {data} = useSum('invoices', 'truck_id', {mine: false})",
-    "const q = {}\nconst {data} = useRows('trucks', q)", "const {data} = useRows('trucks', {...{mine: true}})"])
+  for (const body of ["const {data} = useRows('orders')", "const {data} = useRows('orders', {id})", "const {data} = useSum('invoices', 'order_id', {mine: false})",
+    "const q = {}\nconst {data} = useRows('orders', q)", "const {data} = useRows('orders', {...{mine: true}})"])
     expect(guard.checkScoped(page(body))[0]).toContain('needs {mine: true}')
 })
 
@@ -91,32 +91,32 @@ test('theme files must be Texo tokens', () => {
 
 test('queries on the signed-in user or a user name are not viewer-neutral', () => {
   const tainted = [
-    "const me = useMe()\nconst {data} = useRows('trucks', {dispatcher: me.name})",
-    "const {name} = useMe()\nconst {data} = useRows('trucks', {dispatcher: name})",
-    "const me = useMe()\nconst who = me?.name ?? 'x'\nconst dispatcher = who\nconst {data} = useRows('trucks', {dispatcher})",
-    "const {data} = useSum('invoices', 'supplier', {dispatcher: useMe().id})",
-    "const {data} = useRows('trucks', {dispatcher: 'Dana'})",
-    "const q = {dispatcher: 'sam'}\nconst {data} = useRows('trucks', q)",
+    "const me = useMe()\nconst {data} = useRows('orders', {rep: me.name})",
+    "const {name} = useMe()\nconst {data} = useRows('orders', {rep: name})",
+    "const me = useMe()\nconst who = me?.name ?? 'x'\nconst rep = who\nconst {data} = useRows('orders', {rep})",
+    "const {data} = useSum('invoices', 'supplier', {rep: useMe().id})",
+    "const {data} = useRows('orders', {rep: 'Dana'})",
+    "const q = {rep: 'sam'}\nconst {data} = useRows('orders', q)",
   ]
   for (const body of tainted) expect(guard.checkViewerNeutral(page(body), 'dana').length).toBeGreaterThan(0)
-  const problems = guard.checkViewerNeutral(page("const me = useMe()\nconst {data} = useRows('trucks', {dispatcher: me.name})"), 'dana')
-  expect(problems[0]).toContain('"dispatcher"')
+  const problems = guard.checkViewerNeutral(page("const me = useMe()\nconst {data} = useRows('orders', {rep: me.name})"), 'dana')
+  expect(problems[0]).toContain('"rep"')
   expect(problems[0]).toContain('mine: true')
 })
 
 test("the author's name written into a page is not viewer-neutral; other names in copy are", () => {
-  expect(guard.checkViewerNeutral(page("const label = 'Trucks Sam dispatches'"), 'sam')).toHaveLength(1)
-  expect(guard.checkViewerNeutral(`export default function P(){ return <p>Sam's trucks</p> }`, 'sam')).toHaveLength(1)
+  expect(guard.checkViewerNeutral(page("const label = 'Orders Sam handles'"), 'sam')).toHaveLength(1)
+  expect(guard.checkViewerNeutral(`export default function P(){ return <p>Sam's orders</p> }`, 'sam')).toHaveLength(1)
   expect(guard.checkViewerNeutral(`export default function P(){ return <p>Sample: Dana's view</p> }`, 'sam')).toEqual([])
 })
 
 test('a page scoped with {mine: true} and described with scopeLabel is viewer-neutral', () => {
   const neutral = page([
     'const me = useMe()',
-    "const {data: trucks = []} = useRows('trucks', {mine: true})",
-    "const {data: invoices = []} = useRows('invoices', {mine: true, from: '2026-12-01', truck_id: trucks[0]?.id})",
+    "const {data: orders = []} = useRows('orders', {mine: true})",
+    "const {data: invoices = []} = useRows('invoices', {mine: true, from: '2026-12-01', order_id: orders[0]?.id})",
     "const {data: bySupplier = []} = useSum('invoices', 'supplier', {mine: true})",
-    'const label = `${trucks.length} ${me.scopeLabel}, hello ${me.name}`',
+    'const label = `${orders.length} ${me.scopeLabel}, hello ${me.name}`',
   ].join('\n'))
   expect(guard.checkViewerNeutral(neutral, 'sam')).toEqual([])
 })
