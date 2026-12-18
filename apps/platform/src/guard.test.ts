@@ -62,6 +62,7 @@ test('a page on a route with parameters may only read in the viewer scope', () =
     "const {data: invoices = []} = useRows('invoices', {mine: true, truck_id: Number(id)})",
     "const q = {mine: true, from: '2026-12-01'}",
     "const {data: sums = []} = useSum('invoices', 'supplier', q)",
+    "const label = (row?.total ?? 0).toLocaleString('en-US', {style: 'currency', currency: 'USD'}) + String(id).toString()",
   ].join('\n'))
   expect(guard.checkScoped(scoped)).toEqual([])
   for (const body of ["const {data} = useRows('trucks')", "const {data} = useRows('trucks', {id})", "const {data} = useSum('invoices', 'truck_id', {mine: false})",

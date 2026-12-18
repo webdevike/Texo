@@ -139,7 +139,7 @@ export function createGuard(app: TexoAppConfig, root = process.cwd()): Guard {
     const { file, decls, line } = parsePage(source)
     const problems: string[] = []
     visit(file, n => {
-      if (!ts.isCallExpression(n) || !(calleeName(n) in queryArg)) return
+      if (!ts.isCallExpression(n) || !Object.hasOwn(queryArg, calleeName(n))) return
       const arg = n.arguments[queryArg[calleeName(n)]!]
       const object = arg && queryObject(arg, decls)
       const mine = object?.properties.some(p => ts.isPropertyAssignment(p) && p.name.getText(file) === 'mine' && p.initializer.kind === ts.SyntaxKind.TrueKeyword)
@@ -163,7 +163,7 @@ export function createGuard(app: TexoAppConfig, root = process.cwd()): Guard {
      */
     function taint(n: ts.Node): string | null {
       if (ts.isCallExpression(n) && calleeName(n) === 'useMe') return 'useMe()'
-      if (ts.isCallExpression(n) && calleeName(n) in queryArg) return null
+      if (ts.isCallExpression(n) && Object.hasOwn(queryArg, calleeName(n))) return null
       if (ts.isStringLiteralLike(n) && userWords.has(n.text.trim().toLowerCase())) return `the user name ${JSON.stringify(n.text)}`
       if (ts.isIdentifier(n) && tainted.has(n.text) && isValueRef(n)) return tainted.get(n.text)!
       return ts.forEachChild(n, taint) ?? null
@@ -179,7 +179,7 @@ export function createGuard(app: TexoAppConfig, root = process.cwd()): Guard {
 
     const problems: string[] = []
     visit(file, n => {
-      if (!ts.isCallExpression(n) || !(calleeName(n) in queryArg)) return
+      if (!ts.isCallExpression(n) || !Object.hasOwn(queryArg, calleeName(n))) return
       const arg = n.arguments[queryArg[calleeName(n)]!]
       if (!arg) return
       const call = `${calleeName(n)}(${n.arguments[0]?.getText(file) ?? ''}, …)`

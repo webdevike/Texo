@@ -1,5 +1,5 @@
 // The Ask AI chat: how a person asks for changes to their app. The platform's panel renders this page with
-// AssistantProps (CONTEXT.md, "The Ask AI chat"); a user's layer can replace it with users/<id>/Assistant.tsx.
+// AssistantProps (the platform's layer-guide.md, "The Ask AI chat"); a user's layer can replace it with users/<id>/Assistant.tsx.
 import { IconRocket, IconSparkles } from '@tabler/icons-react'
 import { TexoChat, TexoConfirmation, TexoMessage, TexoPlan, TexoPromptInput, TexoSuggestion } from '@texo/ai-elements'
 import { BaseStack, BaseText, BaseThemeIcon } from '@texo/ui'
