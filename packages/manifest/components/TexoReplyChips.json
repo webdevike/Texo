@@ -1,0 +1,62 @@
+{
+ "name": "TexoReplyChips",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "Tappable answers under the newest assistant message; a tap is sent like a typed message.",
+ "props": {
+  "onSelect": "(reply: T) => void (required) - Called with the tapped reply.",
+  "replies": "T[] (required) - Two to four short answers (at most 24 characters each read best).",
+  "disabled": "boolean - Off while the assistant is answering."
+ },
+ "do": [
+  "Offer two to four short replies (24 characters or fewer) and only under the last message.",
+  "Pass `disabled` while the assistant is answering.",
+  "Every reply needs a `label`; extra fields on a reply come back in `onSelect`."
+ ],
+ "dont": [
+  "Do not use them for open questions; use `TexoQuestion` for a choice that blocks the work."
+ ],
+ "examples": [
+  {
+   "title": "'Next steps'",
+   "code": [
+    "import { BaseStack } from '@texo/ui';",
+    "import { TexoBubbles, TexoReplyChips, TexoThread, type TexoReplyChip } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "const followUps: TexoReplyChip[] = [",
+    "  { label: 'Show the unpaid ones' },",
+    "  { label: 'Remind the suppliers' },",
+    "  { label: 'Not now' },",
+    "];",
+    "",
+    "export default function Example() {",
+    "  const [sent, setSent] = useState<string | null>(null);",
+    "  return (",
+    "    <BaseStack gap=\"sm\">",
+    "      <TexoThread>",
+    "        <TexoBubbles",
+    "          from=\"assistant\"",
+    "          bubbles={['Five supplier invoices are unpaid.']}",
+    "        />",
+    "        {sent && <TexoBubbles from=\"user\" bubbles={[sent]} />}",
+    "      </TexoThread>",
+    "      {!sent && (",
+    "        <TexoReplyChips",
+    "          replies={followUps}",
+    "          onSelect={(reply) => setSent(reply.label)}",
+    "        />",
+    "      )}",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoReplyChip": {
+   "label": "string (required)"
+  }
+ }
+}

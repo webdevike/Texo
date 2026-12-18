@@ -1,0 +1,44 @@
+{
+ "name": "TexoThread",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "The messages of a texting-style assistant chat: close together within one sender, further apart when the sender changes.",
+ "props": {
+  "children": "ReactNode (required) - `TexoBubbles` and `TexoTyping`, oldest first."
+ },
+ "do": [
+  "Pass `TexoBubbles` and `TexoTyping` as children, oldest first.",
+  "Use it for a personal assistant that talks in short messages; use `TexoChat` for long, markdown-heavy answers."
+ ],
+ "dont": [
+  "Do not add your own spacing between messages; the thread sets it."
+ ],
+ "examples": [
+  {
+   "title": "'Order status'",
+   "code": [
+    "import { TexoBubbles, TexoThread } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoThread>",
+    "      <TexoBubbles",
+    "        from=\"user\"",
+    "        bubbles={['Where is the Acme Supply order?']}",
+    "      />",
+    "      <TexoBubbles",
+    "        from=\"assistant\"",
+    "        bubbles={[",
+    "          'Order **PO-1042** shipped on Tuesday.',",
+    "          'It is due at the West warehouse on Friday.',",
+    "        ]}",
+    "        footer=\"Just now\"",
+    "      />",
+    "    </TexoThread>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

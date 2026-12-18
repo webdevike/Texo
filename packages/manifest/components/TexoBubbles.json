@@ -1,0 +1,73 @@
+{
+ "name": "TexoBubbles",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "One chat message as a run of short bubbles from one sender, with optional cards under it.",
+ "props": {
+  "bubbles": "string[] (required) - One string per bubble, in order.",
+  "from": "\"user\" | \"assistant\" (required) - `user` bubbles sit on the right in the primary color; `assistant` bubbles on the left, as markdown.",
+  "children": "ReactNode - Cards that go with the message, under its bubbles: a data view, a question, a proposed change, a work card.",
+  "entering": "boolean - Plays the entrance (a message that just arrived; see `useTexoEntrances`).",
+  "footer": "ReactNode - A quiet line under the message (\"Seen\", a time).",
+  "streaming": "boolean - The last bubble is still arriving."
+ },
+ "do": [
+  "Give one string per bubble; assistant bubbles render markdown, user bubbles plain text.",
+  "Put a `TexoDataView`, `TexoQuestion`, `TexoActionCard` or `TexoWorkCard` in `children` so it belongs to the message.",
+  "Set `streaming` while the last bubble is still arriving and `entering` for messages that arrive live (`useTexoEntrances`)."
+ ],
+ "dont": [
+  "Do not put several turns of one sender in one bubble; split them into bubbles."
+ ],
+ "examples": [
+  {
+   "title": "'Assistant reply with a footer'",
+   "code": [
+    "import { TexoBubbles, TexoThread } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoThread>",
+    "      <TexoBubbles",
+    "        from=\"assistant\"",
+    "        bubbles={[",
+    "          'Three invoices are overdue.',",
+    "          'The oldest is **INV-2031** from Northwind Traders, 12 days late.',",
+    "        ]}",
+    "        footer=\"Seen 9:41 AM\"",
+    "      />",
+    "    </TexoThread>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'With a data card'",
+   "code": [
+    "import { TexoBubbles, TexoDataView, TexoThread } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoThread>",
+    "      <TexoBubbles from=\"user\" bubbles={['What do we owe Acme Supply?']} />",
+    "      <TexoBubbles",
+    "        from=\"assistant\"",
+    "        bubbles={['You owe Acme Supply this much right now.']}",
+    "      >",
+    "        <TexoDataView",
+    "          data={{",
+    "            kind: 'stat',",
+    "            label: 'Open balance',",
+    "            value: 4820.5,",
+    "            format: 'currency',",
+    "          }}",
+    "        />",
+    "      </TexoBubbles>",
+    "    </TexoThread>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

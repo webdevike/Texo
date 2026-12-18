@@ -116,21 +116,33 @@ The app frame is the platform's, not yours: the sidebar (pages, account, light/d
 search, History, Ask AI), the Ask AI panel, the Current/New toggle and toasts' position. A page draws only its content.
 
 ## The Ask AI chat (`Assistant.tsx`)
-The chat inside the Ask AI panel is a page too: `base/Assistant.tsx`, replaced for one user by `users/<id>/Assistant.tsx`
-("make my assistant compact", "bigger suggestions", "show the steps as a checklist" change this file). It has no URL and
-no `pages.json` entry. The platform owns the panel (button, width, close) and the conversation; the page only draws it
-from its props, typed `AssistantProps` (`import type { AssistantProps } from '{apiModule}'`):
-`export default function Assistant({ messages, job, suggestions, send, publish, discard }: AssistantProps)`.
-- `messages`: the conversation, oldest first. `{id, role: 'user' | 'assistant', text, change?}`. A user turn's `text` is the
-  ask; an assistant turn's `text` is markdown saying what happened ('' while working) and `change` is
-  `{id, state, error, steps}`, `steps` = `{id, title, status: 'pending' | 'running' | 'done' | 'error', detail?}` ready for `TexoPlan`.
-- `job`: the change in progress `{id, state, error}` or null. `state`: `queued`, `editing` (making and checking it), `preview`
-  (ready to compare), `approved`, `publishing`, then `live`, `failed`, `discarded`. One change at a time: no sending while `job` is set.
-- `suggestions`: short asks for an empty chat. `send(text)`: sends an ask. `publish()`, `discard()`: answer a change in `preview`
-  (the same as Publish and Discard in the compare bar).
-Build it from `@texo/ai-elements` (`TexoChat` with `TexoMessage` turns, `TexoPromptInput`, `TexoSuggestion`, `TexoPlan`,
-`TexoConfirmation`) and `@texo/ui`, in theme tokens like any page. It fills the panel's height (`TexoChat` default `h="100%"`).
-If it fails to build the change fails; if it throws while rendering, the panel shows the base chat instead.
+The chat inside the Ask AI panel is each user's personal assistant, and a page too: `base/Assistant.tsx`, replaced for
+one user by `users/<id>/Assistant.tsx` ("make my assistant compact", "bigger bubbles", "hide the step list" change this
+file). It has no URL and no `pages.json` entry. The platform owns the panel (button, width, close), the conversation and
+the assistant itself; the page only draws it from its props, typed `AssistantProps`
+(`import type { AssistantProps } from '{apiModule}'`):
+`export default function Assistant({ name, messages, thinking, question, job, suggestions, send, reply, publish, discard, back, confirm, cancel }: AssistantProps)`.
+- `messages`: the conversation, oldest first: `{id, role: 'user' | 'assistant', text, bubbles, at, ...}`. A user message's
+  `text` is what they typed. An assistant message has one or more short `bubbles` (markdown) and may carry:
+  `data` (rows it read: `{kind: 'table', columns, rows, total?}`, `{kind: 'stat', label, value, format?}` or
+  `{kind: 'chart', type: 'bar' | 'line', x, series, rows}`, ready for `TexoDataView`), `question` (`{id, text, options:
+  [{label, description?}], answer}`), `action` (a proposed record change: `{id, title, table, op, record, changes:
+  [{field, from, to}], state: 'proposed' | 'done' | 'cancelled' | 'failed', error}`), `change` (a change to the app it
+  started: `{id, prompt, state, error, status, steps, rounds: [{n, prompt, summary}]}`), `round` (the draft round it
+  reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest message, and pass a tapped
+  one to `reply`).
+- `name`: the assistant's name. `thinking`: it is answering (show `TexoTyping`; sending waits). `question`: the open
+  clarifying question, shown above the input until answered (any message answers it).
+- `job`: the change in progress `{id, state, error}` or null. `state`: `queued`, `editing`, `preview` (a draft ready to
+  compare), `revising` (its next round is being made), `approved`, `publishing`, then `live`, `failed`, `discarded`.
+- `suggestions`: short asks for an empty chat. `send(text)`: sends a message. `reply(r)`: runs a next step.
+  `publish()`, `discard()`: answer the draft in `preview` (like the compare bar). `back(n)`: make round `n` the draft
+  again. `confirm(id)`, `cancel(id)`: answer a proposed record change.
+Build it from `@texo/ai-elements` (`TexoChat` with a `TexoThread` of `TexoBubbles`, `TexoTyping`, `TexoReplyChips`,
+`TexoDataView`, `TexoActionCard`, `TexoWorkCard`, `TexoQuestion` above `TexoPromptInput`, `TexoSuggestion`,
+`useTexoEntrances` for the entrance of new messages) and `@texo/ui`, in theme tokens like any page. It fills the
+panel's height (`TexoChat` default `h="100%"`). If it fails to build the change fails; if it throws while rendering,
+the panel shows the base chat instead.
 
 ## Forbidden (the build refuses)
 Browser globals and network (window, document, fetch, storage, location), `eval`/`Function`, `constructor`/`prototype`,

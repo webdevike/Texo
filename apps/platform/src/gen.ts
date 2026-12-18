@@ -8,6 +8,8 @@
 //                                 views rebuilt); an existing migration is never rewritten, so a database keeps its rows
 //   migrations/NNNN_seed.sql      the statements of the app's seed.ts default export, written once (demo rows)
 //   config/tables.migrated.json   the tables and constants migrations/ builds, which the next gen diffs against
+//   migrations/NNNN_assistant.sql the platform's assistant tables (conversation, turns, draft rounds, proposed actions),
+//                                 written once after the app's first migrations
 import { parse } from 'yaml';
 import {
   existsSync,
@@ -159,7 +161,7 @@ function apiSource(data: DataConfig) {
     "import { createClient } from '@texo/platform/client'",
     "import app from './texo.app'",
     "export type { Me, Query, Sum } from '@texo/platform/client'",
-    "export type { AssistantChange, AssistantMessage, AssistantProps, AssistantStep, ChangeState } from '@texo/platform/assistant'",
+    "export type { AssistantAction, AssistantChange, AssistantData, AssistantMessage, AssistantProps, AssistantQuestion, AssistantReply, AssistantStep, ChangeState } from '@texo/platform/assistant'",
     "export { href, Link, useNavigate, useParams, usePageTitle, type LinkProps, type PathParams } from '@texo/platform/client'",
     '',
     ...tables.map(
@@ -277,5 +279,14 @@ export async function generate(app: TexoAppConfig) {
     );
     seeded = rows.length;
   }
+  // The assistant's tables: the platform's own second migration, after the app's first ones, written once.
+  const assistant = readdirSync('migrations').find((f) =>
+    f.endsWith('_assistant.sql'),
+  );
+  writeMigration(
+    assistant ?? nextMigration('assistant'),
+    readFileSync(new URL('./assistant.sql', import.meta.url), 'utf8'),
+    true,
+  );
   return { tables: Object.keys(data.tables), migration, seeded };
 }

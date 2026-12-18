@@ -1,5 +1,6 @@
-// The app's Worker: static assets (shell, layer builds, kept builds), the table API and the changes/versions API the
-// shell and the watcher share. The generated worker.gen.ts calls createWorker with the app's config.
+// The app's Worker: static assets (shell, layer builds, kept builds), the table API, the assistant's conversation
+// (chat.ts) and the changes/versions API the shell and the watcher share. The generated worker.gen.ts calls
+// createWorker with the app's config.
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import {
@@ -12,6 +13,7 @@ import {
 } from './app';
 import { createTableApi } from './api';
 import { next } from './change.machine';
+import { createChatApi } from './chat';
 import type { DataConfig } from './data';
 import { pageName } from './pages';
 
@@ -28,6 +30,8 @@ type Job = {
   prompt: string;
   url: string | null;
   user: string;
+  chat: number;
+  revision: string | null;
 };
 const error = (msg: string, status = 400) => new Response(msg, { status });
 const sha = /^[0-9a-f]{40}$/,
@@ -45,11 +49,17 @@ const Body = z
     layer: z.string(),
     page: z.string(),
     from: z.string(),
+    /** `ready`: what the builder says it changed, and one suggested next ask. */
+    summary: z.string().max(500),
+    next: z.string().max(60),
+    /** `step` (watcher): where the builder is. */
+    step: z.enum(['planning', 'building', 'checking']),
   })
   .partial();
 
 export function createWorker(app: TexoAppConfig, data: DataConfig) {
   const tableApi = createTableApi(app, data);
+  const chat = createChatApi(app, data, tableApi);
   // The cloud stages' origins; a local-only app has none (its previews are served from its own origin).
   const cloud = app.workersSubdomain
     ? { prod: origin(app, 'prod'), preview: origin(app, 'preview') }
@@ -104,11 +114,13 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
         req.headers.get('Authorization') === 'Bearer ' + env.WATCHER;
       const who = req.headers.get('X-User');
       const key = path.slice(5);
+      const answered = await chat.handle(req, db, key, watcher);
+      if (answered) return answered;
       if (key === 'pending' && watcher)
         return Response.json(
           await db
             .prepare(
-              "SELECT * FROM changes WHERE state IN ('queued','approved') LIMIT 1",
+              "SELECT * FROM changes WHERE state IN ('queued','approved','revising') LIMIT 1",
             )
             .first(),
         );
@@ -217,15 +229,29 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
           .run();
         return Response.json({ ok: true });
       }
+      if (job && watcher && body.action === 'step' && body.step) {
+        // Progress while a round is made; not a transition.
+        await db
+          .prepare(
+            "UPDATE changes SET step=? WHERE id=? AND state IN ('editing','revising')",
+          )
+          .bind(body.step, key)
+          .run();
+        return Response.json({ id: key, step: body.step });
+      }
       const actions = [
         'approve',
         'discard',
+        'revise',
         ...(watcher
           ? (['claim', 'accept', 'ready', 'publish', 'done', 'fail'] as const)
           : []),
       ] as const;
       const action = actions.find((a) => a === body.action);
       if (!job || !action) return error('Forbidden', 403);
+      // A step back to an earlier round of the draft (the instruction for a new round comes through the chat).
+      if (action === 'revise' && !(body.n && Number.isInteger(body.n)))
+        return error('Which round?');
       // Your own change, or an admin reviewing a change to the team default (a Promote).
       if (
         !watcher &&
@@ -242,12 +268,14 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
         return error('Bad version');
       const update = db
         .prepare(
-          'UPDATE changes SET state=?,url=?,error=? WHERE id=? AND state=?',
+          'UPDATE changes SET state=?,url=?,error=?,step=?,revision=? WHERE id=? AND state=?',
         )
         .bind(
           state,
-          state === 'preview' ? (body.url ?? null) : job.url,
+          action === 'ready' ? (body.url ?? null) : job.url,
           state === 'failed' ? (body.error ?? '').slice(0, 500) : null,
+          action === 'claim' ? 'planning' : null,
+          action === 'revise' ? `back:${body.n}` : job.revision,
           key,
           job.state,
         );
@@ -263,9 +291,19 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
                 .bind(body.commit, body.build, new Date().toISOString(), key),
             ],
       );
-      return result!.meta.changes
-        ? Response.json({ id: key, state })
-        : error('Request changed', 409);
+      if (!result!.meta.changes) return error('Request changed', 409);
+      if (job.chat) {
+        if (action === 'ready')
+          await chat.noteChange(db, key, {
+            summary: body.summary?.trim() || null,
+            next: body.next?.trim() || null,
+          });
+        else if (action === 'fail' && job.state === 'revising')
+          await chat.noteRevisionFailed(db, key, body.error ?? 'Watcher error');
+        else if (['live', 'failed', 'discarded', 'revising'].includes(state))
+          await chat.noteChange(db, key);
+      }
+      return Response.json({ id: key, state });
     },
   };
 }
