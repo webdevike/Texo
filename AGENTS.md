@@ -10,13 +10,15 @@ Read an app's or package's `CONTEXT.md` before changing it (workspace chat threa
 |---|---|
 | `packages/ui` | `@texo/ui`: Mantine as `Base*`, `Texo*` composites, the token theme. The only package apps install |
 | `packages/tokens` | `@texo/tokens`: the theme contract, presets, contrast-safe resolution, the Mantine mapping |
+| `packages/markdown` | `@texo/markdown`: streaming-safe markdown rendered with Texo components |
+| `packages/ai-elements` | `@texo/ai-elements`: chat and agent UI (AI Elements patterns, AI SDK messages) |
 | `packages/manifest` | `@texo/manifest`: the agent manifest, generated from ui types and component docs |
 | `packages/eslint-plugin` | `@texo/eslint-plugin`: guardrails for AI-written pages, run by Oxlint |
 | `packages/quality` | `@texo/quality`: the rendered-page quality gate (Playwright) |
 | `packages/cli` | `@texo/cli`: `texo init` and `texo dev` |
 | `apps/catalog` | Every component's examples in every preset; visual snapshots |
 | `apps/workspace` | The design workspace (`:4200`): pages, Prototype, token editor, canvas, agent chats |
-| `apps/platform` | `@texo/platform`: the managed-app engine (layers, change loop, publish) |
+| `apps/platform` | `@texo/platform`: the managed-app engine (layers, pages, Ask AI, change loop, publish) |
 | `examples/fuel` | Fleet fuel audit: one example platform app |
 | `scripts` | The guard: `pnpm guard`, `pnpm icm`, the git hooks' commands |
 

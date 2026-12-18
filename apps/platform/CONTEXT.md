@@ -6,7 +6,9 @@ The managed-app engine: one shared base app, one layer per user on top. A user a
 - `src/cli.ts`: `gen`, `build`, `watch`, `deploy`, run with cwd = an app folder.
 - `src/index.ts` and the package exports: `./client` (data hooks for pages), `./worker`, `./api`, `./gen`, `./guard`, `./watch`, `./testing`.
 - `src/guard.ts`: the layer guard (allowed imports, AST scan, theme tokens, viewer-neutral check); `src/build.ts` runs it.
-- `src/shell/`: the platform chrome and `layer.tsx`, which mounts a user's pages.
+- `src/shell/`: the platform chrome, the Ask AI panel (`assistant.tsx`) and `layer.tsx`, which mounts a user's pages.
+- `src/pages.ts` (`pages.json` per layer), `src/router.tsx` (links, params, navigation), `src/assistant.ts` (Ask AI server side).
+- `src/layer-guide.md`: what the change agent reads before the app's `base/CONTEXT.md`.
 
 ## Rules
 - Platform code stays app-agnostic: an app reaches it only through `texo.app.ts`, `config/tables.yaml` and its layers.
