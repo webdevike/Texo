@@ -103,25 +103,32 @@ describe('repairMarkdown', () => {
     expect(find(render('Between 20~25 orders'), 'del')).toHaveLength(0);
   });
 
-  it('never shows raw markers at any point of a streamed reply', () => {
-    // Every prefix of a long reply, as a stream delivers it: no `**`, `~~` or `](` outside code.
-    for (let end = 1; end <= TEXO_MARKDOWN_SAMPLE.length; end += 1) {
-      const nodes = render(TEXO_MARKDOWN_SAMPLE.slice(0, end));
-      const code = new Set(find(nodes, 'code').map(hastText));
-      const visible = nodes.map((n) => hastText(n)).join('\n');
-      const outsideCode = [...code].reduce(
-        (all, c) => all.replace(c, ''),
-        visible,
-      );
-      expect(outsideCode, `prefix of ${end} chars`).not.toMatch(/\*\*|~~|\]\(/);
-      // No empty bullet, list item or heading while its text is on the way.
-      for (const tag of ['li', 'h2', 'h3'])
-        expect(
-          find(nodes, tag).filter((n) => !hastText(n).trim()),
-          `empty ${tag} at ${end} chars`,
-        ).toEqual([]);
-    }
-  });
+  // Walks every prefix of the sample (about 1,500 parses): ~3 s on CI, close to the 5 s default.
+  it(
+    'never shows raw markers at any point of a streamed reply',
+    { timeout: 20_000 },
+    () => {
+      // Every prefix of a long reply, as a stream delivers it: no `**`, `~~` or `](` outside code.
+      for (let end = 1; end <= TEXO_MARKDOWN_SAMPLE.length; end += 1) {
+        const nodes = render(TEXO_MARKDOWN_SAMPLE.slice(0, end));
+        const code = new Set(find(nodes, 'code').map(hastText));
+        const visible = nodes.map((n) => hastText(n)).join('\n');
+        const outsideCode = [...code].reduce(
+          (all, c) => all.replace(c, ''),
+          visible,
+        );
+        expect(outsideCode, `prefix of ${end} chars`).not.toMatch(
+          /\*\*|~~|\]\(/,
+        );
+        // No empty bullet, list item or heading while its text is on the way.
+        for (const tag of ['li', 'h2', 'h3'])
+          expect(
+            find(nodes, tag).filter((n) => !hastText(n).trim()),
+            `empty ${tag} at ${end} chars`,
+          ).toEqual([]);
+      }
+    },
+  );
 });
 
 describe('parseMarkdownBlocks', () => {
