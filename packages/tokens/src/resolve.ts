@@ -70,7 +70,7 @@ export interface TexoTableConfig {
 }
 
 export interface TexoSidebarConfig {
-  activeIndicator: 'fill' | 'subtle' | 'text';
+  activeIndicator: 'fill' | 'subtle' | 'neutral' | 'text';
   collapsible: boolean;
   density: 'compact' | 'comfortable';
   hierarchy: 'flat' | 'tree';
@@ -190,7 +190,11 @@ const map = <K extends string, V, R>(
     Object.entries(record).map(([k, v]) => [k, fn(v as V, k as K)]),
   ) as Record<K, R>;
 
-/** Light surfaces: white body, cards and fields on the neutral's lightest steps. Dark: its deepest steps. */
+/**
+ * Light surfaces: white body, cards and fields on the neutral's lightest steps. Dark: its deepest steps. In both
+ * schemes the surface (the canvas behind the page: the app frame's sidebar, board lanes) sits a step below the body,
+ * so navigation recedes and the content leads.
+ */
 function neutralSurfaces(
   { gray, dark }: { gray: readonly string[]; dark: readonly string[] },
   text: Record<TexoColorScheme, { text: string; dimmed: string }>,
@@ -209,7 +213,7 @@ function neutralSurfaces(
     },
     dark: {
       body: dark[8],
-      surface: dark[7],
+      surface: dark[9],
       card: dark[7],
       popover: dark[6],
       input: dark[6],
@@ -476,7 +480,12 @@ export function resolveTokens(tokens: TexoTokens): TexoThemeConfig {
       striped: false,
     },
     sidebar: {
-      activeIndicator: values.surface === 'tinted' ? 'fill' : 'subtle',
+      activeIndicator:
+        values.highlight === 'fill'
+          ? 'fill'
+          : values.highlight === 'tint'
+            ? 'subtle'
+            : 'neutral',
       collapsible: true,
       density: shortRows ? 'compact' : 'comfortable',
       hierarchy: 'flat',

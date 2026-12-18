@@ -150,6 +150,14 @@
         "semibold",
         "bold"
       ]
+    },
+    "highlight": {
+      "description": "How the current nav item shows: neutral (a quiet gray fill, other items in secondary ink), tint (the primary tint) or fill (solid primary).",
+      "enum": [
+        "neutral",
+        "tint",
+        "fill"
+      ]
     }
   }
 }

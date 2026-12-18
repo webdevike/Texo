@@ -98,11 +98,20 @@ export function toMantineCssVariables(
         ? 'transparent'
         : sidebar.activeIndicator === 'fill'
           ? 'var(--mantine-primary-color-filled)'
-          : 'var(--mantine-primary-color-light)',
+          : sidebar.activeIndicator === 'neutral'
+            ? 'var(--mantine-color-default-hover)'
+            : 'var(--mantine-primary-color-light)',
     '--texo-sidebar-active-color':
       sidebar.activeIndicator === 'fill'
         ? 'var(--mantine-primary-color-contrast)'
-        : 'var(--mantine-primary-color-light-color)',
+        : sidebar.activeIndicator === 'neutral'
+          ? 'var(--mantine-color-text)'
+          : 'var(--mantine-primary-color-light-color)',
+    // With a neutral highlight the current item stands out by ink alone, so the others step back to secondary ink.
+    '--texo-sidebar-color':
+      sidebar.activeIndicator === 'neutral'
+        ? 'var(--mantine-color-dimmed)'
+        : 'var(--mantine-color-text)',
     '--texo-sidebar-indent':
       sidebar.hierarchy === 'flat'
         ? '0px'

@@ -128,7 +128,7 @@ const icons: Record<NavIcon, Icon> = {
   world: IconWorld,
 };
 /** A page's nav icon; pages without one get a plain file. */
-export const pageIcon = (page: { icon?: NavIcon }, size = 18) => {
+export const pageIcon = (page: { icon?: NavIcon }, size = 16) => {
   const Glyph = page.icon ? icons[page.icon] : IconFile;
   return <Glyph size={size} stroke={1.75} aria-hidden />;
 };
@@ -193,8 +193,13 @@ export function Sidebar({
 }: SidebarProps) {
   return (
     <>
-      <Group gap="xs" wrap="nowrap" className={classes.brand}>
-        <Avatar size={26} radius="sm" color="primary" variant="filled">
+      <div className={classes.brand}>
+        <Avatar
+          size={20}
+          radius="sm"
+          variant="filled"
+          classNames={{ root: classes.mark, placeholder: classes.markInitials }}
+        >
           {initials(title)}
         </Avatar>
         {!collapsed && (
@@ -202,7 +207,7 @@ export function Sidebar({
             {title}
           </Text>
         )}
-      </Group>
+      </div>
       <nav aria-label="Pages" className={classes.nav}>
         {pages
           .filter((p) => p.nav)
@@ -254,36 +259,49 @@ export function AccountMenu({
 }: AccountMenuProps) {
   const dark = scheme === 'dark';
   return (
-    <Menu position={collapsed ? 'right-end' : 'top-start'} width={260}>
+    <Menu position={collapsed ? 'right-end' : 'top-start'} width={240}>
       <Menu.Target>
         <UnstyledButton
           className={classes.accountButton}
+          data-collapsed={collapsed || undefined}
           aria-label={`Account: ${me.name}, ${me.title}`}
         >
-          <Group gap="xs" wrap="nowrap">
-            <Avatar size={26} radius="xl" color="initials" name={me.name}>
-              {initials(me.name)}
-            </Avatar>
-            {!collapsed && (
-              <>
-                <div className={classes.accountText}>
-                  <Text size="sm" fw={500} truncate>
-                    {me.name}
-                  </Text>
-                  <Text size="xs" c="dimmed" truncate>
-                    {me.title}
-                  </Text>
-                </div>
-                <IconSelector size={16} stroke={1.5} aria-hidden />
-              </>
-            )}
-          </Group>
+          <Avatar size={20} radius="xl" color="initials" name={me.name}>
+            {initials(me.name)}
+          </Avatar>
+          {!collapsed && (
+            <>
+              <Text size="sm" fw={500} truncate className={classes.accountName}>
+                {me.name}
+              </Text>
+              <IconSelector
+                size={14}
+                stroke={1.75}
+                className={classes.accountChevron}
+                aria-hidden
+              />
+            </>
+          )}
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>Appearance</Menu.Label>
+        <div className={classes.menuHeader}>
+          <Text size="sm" fw={500} truncate>
+            {me.name}
+          </Text>
+          <Text size="xs" c="dimmed" truncate>
+            {me.title}
+          </Text>
+        </div>
+        <Menu.Divider />
         <Menu.Item
-          leftSection={dark ? <IconSun size={16} /> : <IconMoon size={16} />}
+          leftSection={
+            dark ? (
+              <IconSun size={16} stroke={1.75} />
+            ) : (
+              <IconMoon size={16} stroke={1.75} />
+            )
+          }
           rightSection={<Keys keys="mod+shift+l" />}
           onClick={() => onScheme(dark ? 'light' : 'dark')}
         >
@@ -291,7 +309,7 @@ export function AccountMenu({
         </Menu.Item>
         {overridden && (
           <Menu.Item
-            leftSection={<IconPalette size={16} />}
+            leftSection={<IconPalette size={16} stroke={1.75} />}
             onClick={() => onScheme(null)}
           >
             Use the app's theme
@@ -323,7 +341,10 @@ export function AccountMenu({
           </>
         )}
         <Menu.Divider />
-        <Menu.Item leftSection={<IconLogout size={16} />} onClick={onSignOut}>
+        <Menu.Item
+          leftSection={<IconLogout size={16} stroke={1.75} />}
+          onClick={onSignOut}
+        >
           Sign out
         </Menu.Item>
       </Menu.Dropdown>
@@ -342,12 +363,12 @@ export function TeamDefaultItems({
   return (
     <>
       <Menu.Divider />
-      <Menu.Label>Team default</Menu.Label>
+      <Menu.Label>Make the team default</Menu.Label>
       {items.length ? (
         items.map((item) => (
           <Menu.Item
             key={item.key}
-            leftSection={<IconUsersGroup size={16} />}
+            leftSection={<IconUsersGroup size={16} stroke={1.75} />}
             disabled={disabled}
             onClick={item.onClick}
           >
@@ -355,7 +376,10 @@ export function TeamDefaultItems({
           </Menu.Item>
         ))
       ) : (
-        <Menu.Item disabled leftSection={<IconUsersGroup size={16} />}>
+        <Menu.Item
+          disabled
+          leftSection={<IconUsersGroup size={16} stroke={1.75} />}
+        >
           No personal pages yet
         </Menu.Item>
       )}
@@ -416,11 +440,11 @@ export function TopBar({
           onClick={onSidebar}
         >
           {narrow ? (
-            <IconMenu2 size={18} />
+            <IconMenu2 size={16} stroke={1.75} />
           ) : collapsed ? (
-            <IconLayoutSidebarLeftExpand size={18} />
+            <IconLayoutSidebarLeftExpand size={16} stroke={1.75} />
           ) : (
-            <IconLayoutSidebarLeftCollapse size={18} />
+            <IconLayoutSidebarLeftCollapse size={16} stroke={1.75} />
           )}
         </ActionIcon>
       </Tooltip>
@@ -469,7 +493,7 @@ export function TopBar({
             aria-label="Search"
             onClick={() => Spotlight.open()}
           >
-            <IconSearch size={18} />
+            <IconSearch size={16} stroke={1.75} />
           </ActionIcon>
         ) : (
           <Button
@@ -491,7 +515,7 @@ export function TopBar({
               aria-label="History"
               onClick={onHistory}
             >
-              <IconHistory size={18} />
+              <IconHistory size={16} stroke={1.75} />
             </ActionIcon>
           </Tooltip>
         )}
@@ -549,12 +573,13 @@ export function Palette({
       onSpotlightOpen={onOpen}
       scrollable
       maxHeight={440}
-      overlayProps={{ backgroundOpacity: 0.3, blur: 0 }}
-      classNames={{ action: classes.paletteAction }}
+      size={640}
+      shadow="lg"
+      overlayProps={{ backgroundOpacity: 0.2, blur: 0 }}
     >
       <Spotlight.Search
         placeholder="Search pages, records and actions"
-        leftSection={<IconSearch size={18} stroke={1.5} />}
+        leftSection={<IconSearch size={16} stroke={1.75} />}
       />
       <Spotlight.ActionsList>
         {groups

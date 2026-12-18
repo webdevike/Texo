@@ -98,6 +98,7 @@ The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`),
 - `shadow` (menus, popovers, modals; cards stay flat): `"none"` | `"subtle"` | `"soft"` | `"lifted"`
 - `surface`: `"plain"` | `"tinted"` (tinted with the primary color); `border`: `"hairline"` | `"strong"`
 - `neutral` (tint of the grays): `"gray"` | `"cool"` | `"warm"`; `headingWeight`: `"semibold"` | `"bold"`
+- `highlight` (the current nav item): `"neutral"` (gray fill, the others in secondary ink) | `"tint"` | `"fill"`
 Example: `{"preset": "crisp", "colorScheme": "dark", "primaryColor": "grape", "radius": "round", "typeScale": "large"}`.
 Spacing props take `2xs` | `xs` | `sm` | `md` | `lg` | `xl`; a title and its description are one unit (`BaseStack gap="2xs"`).
 The app frame is the platform's, not yours: the sidebar (pages, account, light/dark), the top bar (breadcrumbs, ⌘K

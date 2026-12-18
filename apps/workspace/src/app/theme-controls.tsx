@@ -14,6 +14,7 @@ import {
   TEXO_FONT_STACKS,
   TEXO_FONTS,
   TEXO_HEADING_WEIGHTS,
+  TEXO_HIGHLIGHTS,
   TEXO_NEUTRALS,
   TEXO_PRESET_DEFINITIONS,
   TEXO_RADII,
@@ -60,6 +61,7 @@ const TOKEN_LABELS: Record<TokenKey, string> = {
   border: 'Border',
   neutral: 'Grays',
   headingWeight: 'Heading weight',
+  highlight: 'Highlight',
 };
 
 const titleCase = (value: string) =>
@@ -257,7 +259,8 @@ function SegmentedToken<
     | 'surface'
     | 'border'
     | 'neutral'
-    | 'headingWeight',
+    | 'headingWeight'
+    | 'highlight',
 >({ token, values }: { token: K; values: readonly TexoTokenValues[K][] }) {
   const { overridden, reset, set, value } = useToken(token);
   return (
@@ -433,6 +436,7 @@ export function ThemeControls({ tab }: { tab: string | null }) {
           <AccentColorsToken />
           <SegmentedToken token="surface" values={TEXO_SURFACES} />
           <SegmentedToken token="neutral" values={TEXO_NEUTRALS} />
+          <SegmentedToken token="highlight" values={TEXO_HIGHLIGHTS} />
         </>
       )}
       {tab === 'type' && (

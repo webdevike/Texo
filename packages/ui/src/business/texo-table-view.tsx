@@ -191,6 +191,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
   const [hidden, setHidden] = useState<ReadonlySet<string>>(
     () => new Set(defaultHiddenColumns),
   );
+  const [columnsOpen, setColumnsOpen] = useState(false);
 
   const searchKeys = search === true ? columns.map((c) => c.key) : search || [];
   const visible = useMemo(() => {
@@ -248,32 +249,42 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
     });
 
   const columnsMenu = hideableColumns && (
-    <BaseMenu position="bottom-end" closeOnItemClick={false} withinPortal>
-      <BaseTooltip label="Columns" openDelay={400}>
+    <BaseMenu
+      position="bottom-end"
+      closeOnItemClick={false}
+      withinPortal
+      opened={columnsOpen}
+      onChange={setColumnsOpen}
+    >
+      <BaseTooltip label="Columns" openDelay={400} disabled={columnsOpen}>
         <BaseMenu.Target>
           <BaseActionIcon
             variant="default"
-            size="input-sm"
+            size="input-xs"
             aria-label="Columns"
           >
-            <IconColumns size={16} />
+            <IconColumns size={16} stroke={1.75} />
           </BaseActionIcon>
         </BaseMenu.Target>
       </BaseTooltip>
       <BaseMenu.Dropdown miw="12rem">
         <BaseMenu.Label>Columns</BaseMenu.Label>
-        <BaseStack gap="xs" px="sm" pb="xs" pt="2xs">
-          {columns.map((column, i) => (
-            <BaseCheckbox
-              key={column.key}
-              size="xs"
-              label={column.label}
-              checked={i === 0 || !hidden.has(column.key)}
-              disabled={i === 0}
-              onChange={() => toggleColumn(column.key)}
-            />
-          ))}
-        </BaseStack>
+        {columns.map((column, i) => (
+          <BaseCheckbox
+            key={column.key}
+            size="xs"
+            label={column.label}
+            checked={i === 0 || !hidden.has(column.key)}
+            disabled={i === 0}
+            onChange={() => toggleColumn(column.key)}
+            classNames={{
+              root: classes.columnOption,
+              body: classes.columnOptionBody,
+              labelWrapper: classes.columnOptionLabelWrapper,
+              label: classes.columnOptionLabel,
+            }}
+          />
+        ))}
       </BaseMenu.Dropdown>
     </BaseMenu>
   );
@@ -308,6 +319,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
         <BaseTextInput
           aria-label="Search"
           placeholder="Search"
+          size="xs"
           leftSection={<IconSearch size={14} />}
           rightSection={
             query ? (
@@ -334,6 +346,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
             reset();
           }}
           today={today}
+          size="xs"
         />
       )}
       {(columnsMenu || actions) && (
@@ -368,7 +381,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
           <BaseBox className={classes.tableScroll}>
             <BaseTable
               highlightOnHover={!!onRowClick && !loading}
-              verticalSpacing="xs"
+              verticalSpacing={0}
               horizontalSpacing="md"
               stickyHeader
               aria-label={caption}
@@ -405,7 +418,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
                           <BaseUnstyledButton
                             onClick={() => toggleSort(column.key)}
                             fz="xs"
-                            fw={600}
+                            fw={500}
                             c="inherit"
                             mih="1.5rem"
                           >

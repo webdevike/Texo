@@ -25,10 +25,12 @@ import {
   BaseCard,
   BaseCheckbox,
   BaseColorInput,
+  BaseCombobox,
   BaseInputBase,
   BaseMenu,
   BasePaper,
   BaseSelect,
+  BaseSpotlight,
   BaseTextarea,
   BaseTextInput,
 } from './components';
@@ -127,7 +129,33 @@ const componentThemes: MantineThemeOverride['components'] = {
   InputBase: BaseInputBase.extend({
     classNames: { input: componentClasses.input },
   }),
-  Menu: BaseMenu.extend({ classNames: { dropdown: componentClasses.popover } }),
+  Menu: BaseMenu.extend({
+    classNames: {
+      dropdown: componentClasses.popover,
+      item: componentClasses.menuItem,
+      itemSection: componentClasses.menuItemSection,
+      label: componentClasses.menuLabel,
+      divider: componentClasses.menuDivider,
+    },
+  }),
+  Combobox: BaseCombobox.extend({
+    classNames: {
+      dropdown: componentClasses.popover,
+      option: componentClasses.comboboxOption,
+      groupLabel: componentClasses.comboboxGroupLabel,
+    },
+  }),
+  Spotlight: BaseSpotlight.extend({
+    classNames: {
+      content: componentClasses.spotlightContent,
+      search: componentClasses.spotlightSearch,
+      actionsList: componentClasses.spotlightActionsList,
+      action: componentClasses.spotlightAction,
+      actionSection: componentClasses.spotlightActionSection,
+      actionsGroup: componentClasses.spotlightActionsGroup,
+      empty: componentClasses.spotlightEmpty,
+    },
+  }),
   Select: BaseSelect.extend({ classNames: { input: componentClasses.input } }),
   Textarea: BaseTextarea.extend({
     classNames: { input: componentClasses.input },

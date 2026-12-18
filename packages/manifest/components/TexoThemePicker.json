@@ -70,7 +70,7 @@
    "sidebar": "TexoSidebarConfig (required)"
   },
   "TexoSidebarConfig": {
-   "activeIndicator": "'fill' | 'subtle' | 'text' (required)",
+   "activeIndicator": "'fill' | 'subtle' | 'neutral' | 'text' (required)",
    "collapsible": "boolean (required)",
    "density": "'compact' | 'comfortable' (required)",
    "hierarchy": "'flat' | 'tree' (required)",
@@ -126,10 +126,12 @@
    "surface": "TexoSurface (required) - Plain neutral surfaces, or surfaces tinted with the primary color.",
    "border": "TexoBorder (required) - Border weight of cards, inputs and tables.",
    "neutral": "TexoNeutral (required) - Tint of the grays: surfaces, borders, secondary text, `gray` and `dark` palettes.",
-   "headingWeight": "TexoHeadingWeight (required) - Weight of titles."
+   "headingWeight": "TexoHeadingWeight (required) - Weight of titles.",
+   "highlight": "TexoHighlight (required) - How the current item shows: neutral (quiet fill, other items in secondary ink), the primary tint, or a solid primary fill."
   },
   "TexoTokens": "{ preset: TexoPresetName } & Partial<TexoTokenValues>",
   "TexoPresetName": "(typeof TEXO_PRESETS)[number]",
+  "TexoHighlight": "(typeof TEXO_HIGHLIGHTS)[number]",
   "TexoHeadingWeight": "(typeof TEXO_HEADING_WEIGHTS)[number]",
   "TexoNeutral": "(typeof TEXO_NEUTRALS)[number]",
   "TexoBorder": "(typeof TEXO_BORDERS)[number]",

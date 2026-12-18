@@ -1,0 +1,66 @@
+/* Sidebar rows (measured on Linear): a short row from the theme's sidebar density, 8px inside, a 16px icon 6px
+   from its 13px label, corners a step under the default radius. The current item takes the theme's highlight;
+   hover is a quiet fill that brings the label to full ink. */
+.item {
+  height: var(--texo-sidebar-row-height);
+  min-height: var(--texo-sidebar-row-height);
+  padding: 0 0.5rem;
+  color: var(--texo-sidebar-color);
+  border-radius: calc(var(--mantine-radius-default) * 0.75);
+  transition:
+    background-color 100ms ease,
+    color 100ms ease;
+}
+
+.item:hover {
+  color: var(--mantine-color-text);
+  background-color: var(--mantine-color-default-hover);
+}
+
+.item[data-active],
+.item[data-active]:hover {
+  color: var(--texo-sidebar-active-color);
+  background-color: var(--texo-sidebar-active-background);
+}
+
+/* Icon only: a square row with the icon centered. */
+.item[data-collapsed] {
+  justify-content: center;
+  width: var(--texo-sidebar-row-height);
+  padding: 0;
+}
+
+.section {
+  margin-inline-end: 0.375rem;
+}
+
+.item[data-collapsed] .section {
+  margin-inline-end: 0;
+}
+
+.item[data-collapsed] .body {
+  display: none;
+}
+
+.label {
+  font-size: var(--mantine-font-size-sm);
+  letter-spacing: -0.01em;
+}
+
+/* Section labels: secondary ink, sentence case, on the rows' left edge, a row's height. */
+.sectionLabel {
+  color: var(--mantine-color-dimmed);
+  font-weight: 500;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.sectionHeading {
+  display: var(--texo-sidebar-section-display);
+  padding: 0.375rem 0.5rem 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+}

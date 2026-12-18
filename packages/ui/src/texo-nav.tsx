@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 
 import { BaseNavLink, BaseStack, BaseText, BaseTooltip } from './components';
+import classes from './texo-nav.module.css';
 import { useTexoTheme } from './texo-theme-provider';
 
 /**
@@ -39,20 +40,12 @@ export function TexoNavItem({
       label={collapsed ? null : label}
       leftSection={icon}
       onClick={onClick}
-      styles={{
-        root: {
-          height: 'var(--texo-sidebar-row-height)',
-          minHeight: 'var(--texo-sidebar-row-height)',
-          paddingBlock: 0,
-          borderRadius: 'var(--mantine-radius-default)',
-          ...(active
-            ? {
-                background: 'var(--texo-sidebar-active-background)',
-                color: 'var(--texo-sidebar-active-color)',
-              }
-            : {}),
-        },
-        section: collapsed ? { marginInlineEnd: 0 } : undefined,
+      data-collapsed={collapsed || undefined}
+      classNames={{
+        root: classes.item,
+        section: classes.section,
+        body: classes.body,
+        label: classes.label,
       }}
       variant="subtle"
     />
@@ -87,41 +80,24 @@ export function TexoNavSection({
         childrenOffset={hierarchy === 'tree' ? 'var(--texo-sidebar-indent)' : 0}
         defaultOpened={!defaultCollapsed}
         label={label}
-        styles={{
-          root: {
-            height: 'var(--texo-sidebar-row-height)',
-            minHeight: 'var(--texo-sidebar-row-height)',
-            paddingBlock: 0,
-          },
-          label: {
-            fontSize: 'calc(var(--mantine-font-size-xs) * 0.875)',
-            fontWeight: 600,
-            color: 'var(--mantine-color-dimmed)',
-          },
+        classNames={{
+          root: classes.item,
+          label: classes.sectionLabel,
         }}
         variant="subtle"
       >
-        <BaseStack gap={2}>{children}</BaseStack>
+        <BaseStack gap={0}>{children}</BaseStack>
       </BaseNavLink>
     );
   }
 
   return (
-    <BaseStack gap={2}>
-      <BaseText
-        c="dimmed"
-        fw={600}
-        px="sm"
-        style={{
-          display: 'var(--texo-sidebar-section-display)',
-          fontSize: 'calc(var(--mantine-font-size-xs) * 0.875)',
-          marginTop: 'var(--mantine-spacing-sm)',
-        }}
-      >
+    <BaseStack gap={0}>
+      <BaseText className={`${classes.sectionHeading} ${classes.sectionLabel}`}>
         {label}
       </BaseText>
       <BaseStack
-        gap={2}
+        gap={0}
         pl={hierarchy === 'tree' ? 'var(--texo-sidebar-indent)' : 0}
       >
         {children}

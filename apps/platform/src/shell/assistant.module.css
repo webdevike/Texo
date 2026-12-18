@@ -63,10 +63,11 @@
   outline: none;
 }
 
+/* 48px, like the top bar beside it. */
 .header {
   flex: none;
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
-    var(--mantine-spacing-sm) max(var(--mantine-spacing-md), 1.5rem);
+  min-height: 3rem;
+  padding: 0 var(--mantine-spacing-sm) 0 max(var(--mantine-spacing-md), 1.5rem);
   border-bottom: var(--texo-border-width, 1px) solid
     var(--mantine-color-default-border);
 }

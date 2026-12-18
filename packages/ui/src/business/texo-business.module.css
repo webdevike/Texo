@@ -1,8 +1,9 @@
 /* Shared styles for the business composites. Tokens only; quiet 150ms color shifts. */
 
+/* A KPI value takes the page title's size at a lighter weight, so the title still leads. */
 .value {
-  font-size: 1.75rem;
-  font-weight: 600;
+  font-size: var(--mantine-h2-font-size);
+  font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -10,7 +11,7 @@
 }
 
 .valueSkeleton {
-  height: calc(1.75rem * 1.1);
+  height: calc(var(--mantine-h2-font-size) * 1.1);
 }
 
 .sparkline {
@@ -51,9 +52,10 @@
     var(--texo-table-header-background),
     var(--texo-table-header-background)
   );
+  height: 2.25rem;
   color: var(--texo-table-header-color);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -77,6 +79,34 @@
 
 .row {
   transition: background-color 150ms ease;
+}
+
+/* Columns menu: each checkbox is a menu row (32px, 8px inside, a quiet fill on hover), the whole row clickable. */
+.columnOption {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-inline: 0.5rem;
+  border-radius: max(0px, calc(var(--mantine-radius-default) - 0.25rem));
+}
+
+.columnOption:hover:not(:has(input:disabled)) {
+  background: var(--mantine-color-default-hover);
+}
+
+.columnOptionBody {
+  flex: 1;
+  align-items: center;
+}
+
+.columnOptionLabelWrapper {
+  flex: 1;
+}
+
+.columnOptionLabel {
+  display: block;
+  padding-inline-start: 0.5rem;
+  font-size: var(--mantine-font-size-sm);
 }
 
 .row[data-clickable] {

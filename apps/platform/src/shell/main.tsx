@@ -684,14 +684,14 @@ function Shell({
               {
                 id: 'ask',
                 label: 'Ask AI for a change',
-                icon: <IconSparkles size={18} stroke={1.75} />,
+                icon: <IconSparkles size={16} stroke={1.75} />,
                 keys: 'mod+j',
                 run: () => setAssistantOpen(true),
               },
               {
                 id: 'history',
                 label: 'Show version history',
-                icon: <IconHistory size={18} stroke={1.75} />,
+                icon: <IconHistory size={16} stroke={1.75} />,
                 run: () => setHistoryOpen(true),
               },
             ]
@@ -704,9 +704,9 @@ function Shell({
               : 'Switch to dark theme',
           icon:
             scheme === 'dark' ? (
-              <IconSun size={18} stroke={1.75} />
+              <IconSun size={16} stroke={1.75} />
             ) : (
-              <IconMoon size={18} stroke={1.75} />
+              <IconMoon size={16} stroke={1.75} />
             ),
           keys: 'mod+shift+l',
           run: toggleScheme,
@@ -716,7 +716,7 @@ function Shell({
               {
                 id: 'sidebar',
                 label: collapsed ? 'Expand sidebar' : 'Collapse sidebar',
-                icon: <IconLayoutSidebarLeftCollapse size={18} stroke={1.75} />,
+                icon: <IconLayoutSidebarLeftCollapse size={16} stroke={1.75} />,
                 keys: 'mod+b',
                 run: toggleSidebar,
               },
@@ -726,13 +726,13 @@ function Shell({
           id: 'user:' + id,
           label: `Switch to ${users[id]!.name}`,
           description: users[id]!.title,
-          icon: <IconUser size={18} stroke={1.75} />,
+          icon: <IconUser size={16} stroke={1.75} />,
           run: () => signIn(id),
         })),
         {
           id: 'signout',
           label: 'Sign out',
-          icon: <IconLogout size={18} stroke={1.75} />,
+          icon: <IconLogout size={16} stroke={1.75} />,
           run: signOut,
         },
       ].filter((a) => matches(query, a.label)),
@@ -755,7 +755,7 @@ function Shell({
             disabled={!!jobId}
             items={promotable.map(({ u, page }) => ({
               key: u + page.file,
-              label: `Make ${users[u]?.name}'s ${page.title} the team default`,
+              label: `${users[u]?.name}'s ${page.title}`,
               onClick: () => act('promote', { from: u, page: page.file }),
             }))}
           />

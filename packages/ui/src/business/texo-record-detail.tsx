@@ -325,30 +325,33 @@ export function TexoRecordDetail({
     </BaseGroup>
   );
 
+  // The page variant spaces like TexoPageShell: a bigger gap after the header than between the blocks under it.
   if (page)
     return (
-      <BaseStack gap="lg" data-texo="record-detail" data-variant="page">
+      <BaseStack gap="xl" data-texo="record-detail" data-variant="page">
         {header}
-        {facts && facts.length > 0 && (
-          <BaseBox className={classes.facts}>
-            <BaseBox className={classes.factsGrid}>
-              {facts.map((fact, i) => (
-                <BaseStack key={i} gap={2} className={classes.fact}>
-                  <BaseText size="xs" c="dimmed" truncate>
-                    {fact.label}
-                  </BaseText>
-                  <FieldValue field={fact} size="md" />
-                </BaseStack>
-              ))}
+        <BaseStack gap="lg">
+          {facts && facts.length > 0 && (
+            <BaseBox className={classes.facts}>
+              <BaseBox className={classes.factsGrid}>
+                {facts.map((fact, i) => (
+                  <BaseStack key={i} gap={2} className={classes.fact}>
+                    <BaseText size="xs" c="dimmed" truncate>
+                      {fact.label}
+                    </BaseText>
+                    <FieldValue field={fact} size="md" />
+                  </BaseStack>
+                ))}
+              </BaseBox>
             </BaseBox>
-          </BaseBox>
-        )}
-        {sections.map((section, i) => (
-          <TexoSection key={i} title={section.title}>
-            <FieldGrid fields={section.fields} columns={columns} />
-          </TexoSection>
-        ))}
-        {children}
+          )}
+          {sections.map((section, i) => (
+            <TexoSection key={i} title={section.title}>
+              <FieldGrid fields={section.fields} columns={columns} />
+            </TexoSection>
+          ))}
+          {children}
+        </BaseStack>
       </BaseStack>
     );
 

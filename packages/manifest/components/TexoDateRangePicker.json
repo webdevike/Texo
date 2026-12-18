@@ -10,6 +10,7 @@
   "label": "string",
   "maxDate": "string",
   "minDate": "string - Earliest and latest selectable days (`YYYY-MM-DD`).",
+  "size": "\"xs\" | \"sm\" - Input size; `xs` matches a table toolbar's search and buttons.",
   "today": "Date - Presets are relative to this day; pass the latest date in the data for historical data."
  },
  "do": [

@@ -35,6 +35,8 @@ export interface TexoDateRangePickerProps {
   maxDate?: string;
   /** Allow clearing back to "all time". */
   clearable?: boolean;
+  /** Input size; `xs` matches a table toolbar's search and buttons. Default `sm`. */
+  size?: 'xs' | 'sm';
 }
 
 /** Date range input with quick picks, for page toolbars and filter bars. */
@@ -46,17 +48,19 @@ export function TexoDateRangePicker({
   minDate,
   maxDate,
   clearable = true,
+  size = 'sm',
 }: TexoDateRangePickerProps) {
   return (
     <BaseDatePickerInput
       type="range"
+      size={size}
       aria-label={label ?? 'Date range'}
       label={label}
       placeholder="All dates"
       value={value}
       onChange={(next) => onChange([next[0] ?? null, next[1] ?? null])}
       presets={texoDateRangePresets(today)}
-      leftSection={<IconCalendar size={16} />}
+      leftSection={<IconCalendar size={size === 'xs' ? 14 : 16} />}
       valueFormat="MMM D, YYYY"
       minDate={minDate}
       maxDate={maxDate}
