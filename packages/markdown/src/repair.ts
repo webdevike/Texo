@@ -43,17 +43,20 @@ const tables: RemendHandler = {
 
 const OPEN_FENCES = /^\s{0,3}(```|~~~)/gm;
 const TRAILING_OPENER = /(^|\s)(\*{1,3}|_{1,3}|~{1,2}|`+|\[|!\[?)$/;
+/** A list item, heading or quote marker on the last line with no text yet: an empty bullet or heading. */
+const TRAILING_BLOCK_MARKER = /(^|\n)[ \t]*(?:[-+*]|\d{1,9}[.)]|#{1,6}|>)[ \t]*$/;
 
 /**
  * An opening marker with nothing after it yet (`spend came in at **`) cannot be closed, so remend
- * leaves it and it would flash as literal asterisks. Hold it back until its content arrives.
+ * leaves it and it would flash as literal asterisks; a list, heading or quote marker alone on the
+ * last line would flash as an empty bullet or heading. Hold them back until their content arrives.
  */
 const trailingOpeners: RemendHandler = {
   name: 'texo-trailing-openers',
   priority: 110,
   handle(text) {
     if ((text.match(OPEN_FENCES)?.length ?? 0) % 2 === 1) return text;
-    return text.replace(TRAILING_OPENER, '$1');
+    return text.replace(TRAILING_BLOCK_MARKER, '$1').replace(TRAILING_OPENER, '$1');
   },
 };
 

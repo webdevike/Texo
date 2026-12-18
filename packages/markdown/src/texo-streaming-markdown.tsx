@@ -70,7 +70,7 @@ export const TexoStreamingMarkdown = memo(function TexoStreamingMarkdown({
   const components = useMemo(() => markdownComponents({ size, highlight }), [size, highlight]);
   const volatile = hasDefinitions(text);
   return (
-    <BaseStack gap="sm" fz={size} c={c} className={classes.root} data-streaming={streaming || undefined}>
+    <BaseStack gap="sm" fz={size} c={c} className={classes.root} data-markdown data-streaming={streaming || undefined}>
       {blocks.map((block, i) => (
         <MarkdownBlock key={i} block={block} components={components} volatile={volatile} />
       ))}

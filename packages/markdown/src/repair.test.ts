@@ -65,6 +65,13 @@ describe('repairMarkdown', () => {
     expect(repairMarkdown(input)).toBe(input);
   });
 
+  it.each(['- a\n- ', '1. a\n2.', 'Intro\n\n### ', 'Intro\n\n>'])('holds back an empty block marker at the end of %j', (input) => {
+    const nodes = render(input);
+    expect(find(nodes, 'li').filter((li) => !hastText(li).trim())).toHaveLength(0);
+    expect(find(nodes, 'h3')).toHaveLength(0);
+    expect(find(nodes, 'blockquote')).toHaveLength(0);
+  });
+
   it('does not strike through a range like 20~25', () => {
     expect(find(render('Between 20~25 gallons'), 'del')).toHaveLength(0);
   });
@@ -77,6 +84,8 @@ describe('repairMarkdown', () => {
       const visible = nodes.map((n) => hastText(n)).join('\n');
       const outsideCode = [...code].reduce((all, c) => all.replace(c, ''), visible);
       expect(outsideCode, `prefix of ${end} chars`).not.toMatch(/\*\*|~~|\]\(/);
+      // No empty bullet, list item or heading while its text is on the way.
+      for (const tag of ['li', 'h2', 'h3']) expect(find(nodes, tag).filter((n) => !hastText(n).trim()), `empty ${tag} at ${end} chars`).toEqual([]);
     }
   });
 });
