@@ -1,0 +1,41 @@
+# Git hooks, installed by `pnpm install` (the root `prepare` script). Each command is a gate of
+# `pnpm guard` (scripts/guard.mts) run on the staged files. `--no-verify` skips them here; CI runs every
+# gate again, so a skipped failure only fails later (README.md § Guardrails).
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
+      run: node scripts/guard.mts lint --staged
+    format:
+      run: node scripts/guard.mts format --staged
+    # No glob: a staged deletion (which lefthook does not match) can break importers too.
+    typecheck:
+      run: node scripts/guard.mts typecheck --staged
+    boundaries:
+      glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json}'
+      run: node scripts/guard.mts boundaries --staged
+    secrets:
+      run: node scripts/guard.mts secrets --staged
+    generated:
+      glob: '{packages/ui/**,packages/tokens/**,packages/manifest/**,pnpm-lock.yaml}'
+      run: node scripts/guard.mts generated --staged
+    lockfile:
+      glob: '{**/package.json,package.json,pnpm-workspace.yaml,pnpm-lock.yaml}'
+      run: node scripts/guard.mts lockfile
+    catalog:
+      glob: '{**/package.json,package.json,pnpm-workspace.yaml}'
+      run: node scripts/guard.mts catalog
+    # No glob: fast, and a deleted CONTEXT.md must fail too.
+    icm:
+      run: node scripts/guard.mts icm
+
+commit-msg:
+  commands:
+    conventional:
+      run: node scripts/guard.mts commit-msg {1}
+
+pre-push:
+  commands:
+    check:
+      run: pnpm check

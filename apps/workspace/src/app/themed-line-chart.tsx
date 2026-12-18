@@ -60,5 +60,7 @@ export function ThemedLineChart({
     });
   }, [series]);
 
-  return <Chart ariaLabel={ariaLabel} definition={definition} height={height} />;
+  return (
+    <Chart ariaLabel={ariaLabel} definition={definition} height={height} />
+  );
 }

@@ -28,13 +28,17 @@ const tables: RemendHandler = {
     const block = lines.slice(start);
     if (!block.length || !TABLE_ROW.test(block[0])) return text;
     // Inside an open code fence, pipes are code.
-    const fences = lines.slice(0, start).filter((l) => /^\s{0,3}(```|~~~)/.test(l)).length;
+    const fences = lines
+      .slice(0, start)
+      .filter((l) => /^\s{0,3}(```|~~~)/.test(l)).length;
     if (fences % 2 === 1) return text;
     const columns = columnCount(block[0]);
     if (columns < 2) return text;
     const delimiter = `|${' --- |'.repeat(columns)}`;
-    if (block.length === 1) return `${text}${text.endsWith('\n') ? '' : '\n'}${delimiter}`;
-    if (FULL_DELIMITER.test(block[1]) && columnCount(block[1]) >= columns) return text;
+    if (block.length === 1)
+      return `${text}${text.endsWith('\n') ? '' : '\n'}${delimiter}`;
+    if (FULL_DELIMITER.test(block[1]) && columnCount(block[1]) >= columns)
+      return text;
     if (!PARTIAL_DELIMITER.test(block[1])) return text;
     lines[start + 1] = delimiter;
     return lines.join('\n');
@@ -44,7 +48,8 @@ const tables: RemendHandler = {
 const OPEN_FENCES = /^\s{0,3}(```|~~~)/gm;
 const TRAILING_OPENER = /(^|\s)(\*{1,3}|_{1,3}|~{1,2}|`+|\[|!\[?)$/;
 /** A list item, heading or quote marker on the last line with no text yet: an empty bullet or heading. */
-const TRAILING_BLOCK_MARKER = /(^|\n)[ \t]*(?:[-+*]|\d{1,9}[.)]|#{1,6}|>)[ \t]*$/;
+const TRAILING_BLOCK_MARKER =
+  /(^|\n)[ \t]*(?:[-+*]|\d{1,9}[.)]|#{1,6}|>)[ \t]*$/;
 
 /**
  * An opening marker with nothing after it yet (`spend came in at **`) cannot be closed, so remend
@@ -56,7 +61,9 @@ const trailingOpeners: RemendHandler = {
   priority: 110,
   handle(text) {
     if ((text.match(OPEN_FENCES)?.length ?? 0) % 2 === 1) return text;
-    return text.replace(TRAILING_BLOCK_MARKER, '$1').replace(TRAILING_OPENER, '$1');
+    return text
+      .replace(TRAILING_BLOCK_MARKER, '$1')
+      .replace(TRAILING_OPENER, '$1');
   },
 };
 
@@ -66,7 +73,10 @@ const trailingOpeners: RemendHandler = {
  * closed, a link whose URL has not arrived shows as its text, a half-written image is dropped, and a
  * table shows as a table from its header row. Built on remend (Apache-2.0, vercel/streamdown).
  */
-export function repairMarkdown(text: string, options?: TexoMarkdownRepairOptions): string {
+export function repairMarkdown(
+  text: string,
+  options?: TexoMarkdownRepairOptions,
+): string {
   return remend(text, {
     linkMode: 'text-only',
     ...options,

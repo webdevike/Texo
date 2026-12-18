@@ -34,18 +34,36 @@ import { checkPage } from '../src/index.ts';
 
 // A real Mantine page (server-rendered markup plus Mantine's own CSS) must not trip the error checks:
 // input sections, badges inside buttons, Overlay, LoadingOverlay, avatar groups (overlapping without hiding initials), segmented controls.
-const css = readFileSync(createRequire(import.meta.url).resolve('@mantine/core/styles.css'), 'utf8');
+const css = readFileSync(
+  createRequire(import.meta.url).resolve('@mantine/core/styles.css'),
+  'utf8',
+);
 // Texo's themes darken Mantine's defaults to pass AA (filled shade 8, dimmed #5f666d); stock Mantine fails contrast.
 const theme = createTheme({ primaryShade: 8, spacing: { '2xs': '0.25rem' } });
-const dimmed = () => ({ variables: {}, light: { '--mantine-color-dimmed': '#5f666d' }, dark: {} });
+const dimmed = () => ({
+  variables: {},
+  light: { '--mantine-color-dimmed': '#5f666d' },
+  dark: {},
+});
 const Icon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-    <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="2" />
+    <circle
+      cx="7"
+      cy="7"
+      r="5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    />
   </svg>
 );
 
 const markup = renderToStaticMarkup(
-  <MantineProvider theme={theme} forceColorScheme="light" cssVariablesResolver={dimmed}>
+  <MantineProvider
+    theme={theme}
+    forceColorScheme="light"
+    cssVariablesResolver={dimmed}
+  >
     <Container size="md" py="xl">
       <Stack gap="lg">
         <Stack gap="2xs">
@@ -53,14 +71,28 @@ const markup = renderToStaticMarkup(
           <Text c="dimmed">Bookings and payouts for the last 30 days.</Text>
         </Stack>
         <Group>
-          <Button rightSection={<Badge size="xs" color="gray" variant="white">New</Badge>}>Export</Button>
+          <Button
+            rightSection={
+              <Badge size="xs" color="gray" variant="white">
+                New
+              </Badge>
+            }
+          >
+            Export
+          </Button>
           <Button variant="default">Share</Button>
           <Button variant="light" disabled>
             Archived
           </Button>
         </Group>
         <SimpleGrid cols={2}>
-          <TextInput label="Search customers" description="Name, email or invoice number" leftSection={<Icon />} rightSection={<Icon />} placeholder="Search" />
+          <TextInput
+            label="Search customers"
+            description="Name, email or invoice number"
+            leftSection={<Icon />}
+            rightSection={<Icon />}
+            placeholder="Search"
+          />
           <PasswordInput label="API key" defaultValue="secret" />
         </SimpleGrid>
         <Group>
@@ -117,7 +149,8 @@ const markup = renderToStaticMarkup(
           <LoadingOverlay visible />
         </Box>
         <Text>
-          Payouts settle in two business days. <Anchor href="#terms">Read the terms</Anchor> for details.
+          Payouts settle in two business days.{' '}
+          <Anchor href="#terms">Read the terms</Anchor> for details.
         </Text>
       </Stack>
     </Container>
@@ -131,13 +164,19 @@ beforeAll(async () => {
 afterAll(() => browser?.close());
 
 it('reports nothing on a real Mantine page', async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+  });
   await page.setContent(
     `<!doctype html><html lang="en" data-mantine-color-scheme="light"><head><meta name="viewport" content="width=device-width"><style>${css}</style></head><body>${markup}</body></html>`,
   );
   // The layers this test is about really rendered over their content.
-  expect(await page.locator('.mantine-Overlay-root').first().isVisible()).toBe(true);
-  expect(await page.locator('.mantine-LoadingOverlay-root').isVisible()).toBe(true);
+  expect(await page.locator('.mantine-Overlay-root').first().isVisible()).toBe(
+    true,
+  );
+  expect(await page.locator('.mantine-LoadingOverlay-root').isVisible()).toBe(
+    true,
+  );
   const report = await checkPage(page);
   await page.close();
   expect(report.issues).toEqual([]);

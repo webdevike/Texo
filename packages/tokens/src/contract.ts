@@ -4,16 +4,47 @@
  * turns a token set into the full theme; `toMantineTheme` maps that onto Mantine.
  */
 
-export const TEXO_PRESETS = ['crisp', 'calm', 'bold', 'fun', 'compact', 'dark'] as const;
+export const TEXO_PRESETS = [
+  'crisp',
+  'calm',
+  'bold',
+  'fun',
+  'compact',
+  'dark',
+] as const;
 export const TEXO_COLOR_SCHEMES = ['light', 'dark'] as const;
 /** Mantine's palettes. Any of them can be the primary color; all of them are available to `color` props. */
 export const TEXO_COLORS = [
-  'blue', 'indigo', 'violet', 'grape', 'pink', 'red', 'orange', 'yellow', 'lime', 'green', 'teal', 'cyan',
+  'blue',
+  'indigo',
+  'violet',
+  'grape',
+  'pink',
+  'red',
+  'orange',
+  'yellow',
+  'lime',
+  'green',
+  'teal',
+  'cyan',
 ] as const;
-export const TEXO_FONTS = ['system', 'inter', 'nunito', 'space-grotesk', 'fraunces', 'jetbrains-mono'] as const;
+export const TEXO_FONTS = [
+  'system',
+  'inter',
+  'nunito',
+  'space-grotesk',
+  'fraunces',
+  'jetbrains-mono',
+] as const;
 export const TEXO_TYPE_SCALES = ['small', 'default', 'large'] as const;
 export const TEXO_DENSITIES = ['compact', 'comfortable', 'spacious'] as const;
-export const TEXO_RADII = ['none', 'small', 'medium', 'large', 'round'] as const;
+export const TEXO_RADII = [
+  'none',
+  'small',
+  'medium',
+  'large',
+  'round',
+] as const;
 export const TEXO_SHADOWS = ['none', 'subtle', 'soft', 'lifted'] as const;
 export const TEXO_SURFACES = ['plain', 'tinted'] as const;
 export const TEXO_BORDERS = ['hairline', 'strong'] as const;
@@ -77,55 +108,113 @@ export interface TexoPresetDefinition {
   tokens: TexoTokenValues;
 }
 
-export const TEXO_PRESET_DEFINITIONS: Record<TexoPresetName, TexoPresetDefinition> = {
+export const TEXO_PRESET_DEFINITIONS: Record<
+  TexoPresetName,
+  TexoPresetDefinition
+> = {
   crisp: {
     name: 'crisp',
     label: 'Crisp',
-    description: 'The default. Precise, quiet work UI: warm grays, Inter at 14px with semibold titles, hairlines instead of shadows, short rows, one indigo accent.',
+    description:
+      'The default. Precise, quiet work UI: warm grays, Inter at 14px with semibold titles, hairlines instead of shadows, short rows, one indigo accent.',
     tokens: {
-      colorScheme: 'light', primaryColor: 'indigo', accentColors: ['teal', 'orange', 'pink', 'cyan'],
-      font: 'inter', headingFont: 'inter', typeScale: 'small', density: 'comfortable',
-      radius: 'medium', shadow: 'subtle', surface: 'plain', border: 'hairline', neutral: 'warm', headingWeight: 'semibold',
+      colorScheme: 'light',
+      primaryColor: 'indigo',
+      accentColors: ['teal', 'orange', 'pink', 'cyan'],
+      font: 'inter',
+      headingFont: 'inter',
+      typeScale: 'small',
+      density: 'comfortable',
+      radius: 'medium',
+      shadow: 'subtle',
+      surface: 'plain',
+      border: 'hairline',
+      neutral: 'warm',
+      headingWeight: 'semibold',
     },
   },
   calm: {
     name: 'calm',
     label: 'Calm',
-    description: 'Quiet, neutral business UI: Inter, soft corners, hairline borders.',
+    description:
+      'Quiet, neutral business UI: Inter, soft corners, hairline borders.',
     tokens: {
-      colorScheme: 'light', primaryColor: 'indigo', accentColors: ['teal', 'orange', 'grape', 'cyan'],
-      font: 'inter', headingFont: 'inter', typeScale: 'default', density: 'comfortable',
-      radius: 'medium', shadow: 'subtle', surface: 'plain', border: 'hairline', neutral: 'gray', headingWeight: 'bold',
+      colorScheme: 'light',
+      primaryColor: 'indigo',
+      accentColors: ['teal', 'orange', 'grape', 'cyan'],
+      font: 'inter',
+      headingFont: 'inter',
+      typeScale: 'default',
+      density: 'comfortable',
+      radius: 'medium',
+      shadow: 'subtle',
+      surface: 'plain',
+      border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
     },
   },
   bold: {
     name: 'bold',
     label: 'Bold',
-    description: 'Confident and graphic: Space Grotesk titles, tight corners, strong borders, larger type.',
+    description:
+      'Confident and graphic: Space Grotesk titles, tight corners, strong borders, larger type.',
     tokens: {
-      colorScheme: 'light', primaryColor: 'violet', accentColors: ['orange', 'teal', 'pink', 'yellow'],
-      font: 'inter', headingFont: 'space-grotesk', typeScale: 'large', density: 'comfortable',
-      radius: 'small', shadow: 'none', surface: 'plain', border: 'strong', neutral: 'gray', headingWeight: 'bold',
+      colorScheme: 'light',
+      primaryColor: 'violet',
+      accentColors: ['orange', 'teal', 'pink', 'yellow'],
+      font: 'inter',
+      headingFont: 'space-grotesk',
+      typeScale: 'large',
+      density: 'comfortable',
+      radius: 'small',
+      shadow: 'none',
+      surface: 'plain',
+      border: 'strong',
+      neutral: 'gray',
+      headingWeight: 'bold',
     },
   },
   fun: {
     name: 'fun',
     label: 'Fun',
-    description: 'Playful and warm: rounded Nunito, round corners, tinted surfaces, roomy spacing.',
+    description:
+      'Playful and warm: rounded Nunito, round corners, tinted surfaces, roomy spacing.',
     tokens: {
-      colorScheme: 'light', primaryColor: 'grape', accentColors: ['orange', 'cyan', 'lime', 'pink'],
-      font: 'nunito', headingFont: 'nunito', typeScale: 'large', density: 'spacious',
-      radius: 'round', shadow: 'soft', surface: 'tinted', border: 'hairline', neutral: 'gray', headingWeight: 'bold',
+      colorScheme: 'light',
+      primaryColor: 'grape',
+      accentColors: ['orange', 'cyan', 'lime', 'pink'],
+      font: 'nunito',
+      headingFont: 'nunito',
+      typeScale: 'large',
+      density: 'spacious',
+      radius: 'round',
+      shadow: 'soft',
+      surface: 'tinted',
+      border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
     },
   },
   compact: {
     name: 'compact',
     label: 'Compact',
-    description: 'Dense data work: smaller type, tight spacing, short rows, square-ish corners.',
+    description:
+      'Dense data work: smaller type, tight spacing, short rows, square-ish corners.',
     tokens: {
-      colorScheme: 'light', primaryColor: 'blue', accentColors: ['teal', 'orange', 'violet', 'pink'],
-      font: 'inter', headingFont: 'inter', typeScale: 'small', density: 'compact',
-      radius: 'small', shadow: 'subtle', surface: 'plain', border: 'hairline', neutral: 'gray', headingWeight: 'bold',
+      colorScheme: 'light',
+      primaryColor: 'blue',
+      accentColors: ['teal', 'orange', 'violet', 'pink'],
+      font: 'inter',
+      headingFont: 'inter',
+      typeScale: 'small',
+      density: 'compact',
+      radius: 'small',
+      shadow: 'subtle',
+      surface: 'plain',
+      border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
     },
   },
   dark: {
@@ -133,9 +222,19 @@ export const TEXO_PRESET_DEFINITIONS: Record<TexoPresetName, TexoPresetDefinitio
     label: 'Dark',
     description: 'Low-light dark UI with a teal accent.',
     tokens: {
-      colorScheme: 'dark', primaryColor: 'teal', accentColors: ['blue', 'orange', 'grape', 'yellow'],
-      font: 'inter', headingFont: 'inter', typeScale: 'default', density: 'comfortable',
-      radius: 'medium', shadow: 'soft', surface: 'plain', border: 'hairline', neutral: 'gray', headingWeight: 'bold',
+      colorScheme: 'dark',
+      primaryColor: 'teal',
+      accentColors: ['blue', 'orange', 'grape', 'yellow'],
+      font: 'inter',
+      headingFont: 'inter',
+      typeScale: 'default',
+      density: 'comfortable',
+      radius: 'medium',
+      shadow: 'soft',
+      surface: 'plain',
+      border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
     },
   },
 };
@@ -144,16 +243,38 @@ export const TEXO_PRESET_DEFINITIONS: Record<TexoPresetName, TexoPresetDefinitio
 export const TEXO_DEFAULT_TOKENS: TexoTokens = { preset: 'crisp' };
 
 /** Font stacks for each approved font. Webfonts are self-hosted by @texo/ui (Fontsource). */
-export const TEXO_FONT_STACKS: Record<TexoFontName, { label: string; stack: string }> = {
+export const TEXO_FONT_STACKS: Record<
+  TexoFontName,
+  { label: string; stack: string }
+> = {
   system: {
     label: 'System',
-    stack: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    stack:
+      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   },
-  inter: { label: 'Inter', stack: '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
-  nunito: { label: 'Nunito', stack: '"Nunito Variable", Nunito, ui-rounded, -apple-system, sans-serif' },
-  'space-grotesk': { label: 'Space Grotesk', stack: '"Space Grotesk Variable", "Space Grotesk", -apple-system, sans-serif' },
-  fraunces: { label: 'Fraunces', stack: '"Fraunces Variable", Fraunces, Georgia, serif' },
-  'jetbrains-mono': { label: 'JetBrains Mono', stack: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace' },
+  inter: {
+    label: 'Inter',
+    stack:
+      '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  },
+  nunito: {
+    label: 'Nunito',
+    stack: '"Nunito Variable", Nunito, ui-rounded, -apple-system, sans-serif',
+  },
+  'space-grotesk': {
+    label: 'Space Grotesk',
+    stack:
+      '"Space Grotesk Variable", "Space Grotesk", -apple-system, sans-serif',
+  },
+  fraunces: {
+    label: 'Fraunces',
+    stack: '"Fraunces Variable", Fraunces, Georgia, serif',
+  },
+  'jetbrains-mono': {
+    label: 'JetBrains Mono',
+    stack:
+      '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace',
+  },
 };
 
 /** Every token and its allowed values, for docs, validation messages and the JSON schema. */
@@ -175,9 +296,10 @@ export const TEXO_TOKEN_VALUES = {
 } as const;
 
 export const TEXO_TOKEN_DOCS: Record<keyof typeof TEXO_TOKEN_VALUES, string> = {
-  preset: 'Starting point; every other token defaults to the preset\'s value.',
+  preset: "Starting point; every other token defaults to the preset's value.",
   colorScheme: 'Light or dark UI.',
-  primaryColor: 'Brand color: buttons, links, active states, the first chart series.',
+  primaryColor:
+    'Brand color: buttons, links, active states, the first chart series.',
   accentColors: 'Exactly four colors for chart series after the primary.',
   font: 'Body text font.',
   headingFont: 'Title font.',
@@ -187,6 +309,7 @@ export const TEXO_TOKEN_DOCS: Record<keyof typeof TEXO_TOKEN_VALUES, string> = {
   shadow: 'Elevation of overlays and shadow props; cards stay flat.',
   surface: 'Plain neutral surfaces, or surfaces tinted with the primary color.',
   border: 'Border weight of cards, inputs and tables.',
-  neutral: 'Tint of the grays (surfaces, borders, secondary text): gray, cool (blue-gray) or warm (sand-gray).',
+  neutral:
+    'Tint of the grays (surfaces, borders, secondary text): gray, cool (blue-gray) or warm (sand-gray).',
   headingWeight: 'Weight of titles: semibold (quieter) or bold.',
 };

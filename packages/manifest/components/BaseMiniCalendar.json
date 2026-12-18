@@ -29,7 +29,14 @@
     "",
     "export default function Example() {",
     "  const [day, setDay] = useBaseInputState<string | null>('2026-12-18');",
-    "  return <BaseMiniCalendar value={day} onChange={setDay} defaultDate=\"2026-12-15\" numberOfDays={6} />;",
+    "  return (",
+    "    <BaseMiniCalendar",
+    "      value={day}",
+    "      onChange={setDay}",
+    "      defaultDate=\"2026-12-15\"",
+    "      numberOfDays={6}",
+    "    />",
+    "  );",
     "}"
    ]
   }

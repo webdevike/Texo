@@ -34,7 +34,12 @@
     "import { BaseSegmentedControl } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseSegmentedControl data={['Day', 'Week', 'Month', 'Quarter']} defaultValue=\"Month\" />;",
+    "  return (",
+    "    <BaseSegmentedControl",
+    "      data={['Day', 'Week', 'Month', 'Quarter']}",
+    "      defaultValue=\"Month\"",
+    "    />",
+    "  );",
     "}"
    ]
   }

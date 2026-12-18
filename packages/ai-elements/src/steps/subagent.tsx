@@ -41,9 +41,29 @@ export interface TexoSubagentProps {
 }
 
 /** A run handed to a subagent: a line naming it, that expands into its task, tool calls and result. */
-export function TexoSubagent({ name, status = 'done', title, task, duration, model, tools, parts = [], children, result, icon, open, defaultOpen, onOpenChange }: TexoSubagentProps) {
+export function TexoSubagent({
+  name,
+  status = 'done',
+  title,
+  task,
+  duration,
+  model,
+  tools,
+  parts = [],
+  children,
+  result,
+  icon,
+  open,
+  defaultOpen,
+  onOpenChange,
+}: TexoSubagentProps) {
   const running = status === 'running';
-  const [opened, setOpened] = useAutoOpen(running, open, defaultOpen, onOpenChange);
+  const [opened, setOpened] = useAutoOpen(
+    running,
+    open,
+    defaultOpen,
+    onOpenChange,
+  );
   const hasCalls = parts.length > 0 || Children.toArray(children).length > 0;
   const hasBadges = !!model || (tools?.length ?? 0) > 0;
   const hasDetail = hasBadges || task !== undefined || hasCalls || !!result;
@@ -51,7 +71,9 @@ export function TexoSubagent({ name, status = 'done', title, task, duration, mod
     <TexoTraceStep
       title={title ?? `${RUN_VERBS[status]} ${name}`}
       icon={icon ?? <IconRobot size={16} />}
-      description={typeof duration === 'number' ? formatSeconds(duration) : duration}
+      description={
+        typeof duration === 'number' ? formatSeconds(duration) : duration
+      }
       status={status}
       open={opened}
       onOpenChange={setOpened}
@@ -66,7 +88,13 @@ export function TexoSubagent({ name, status = 'done', title, task, duration, mod
                 </BaseBadge>
               )}
               {tools?.map((tool) => (
-                <BaseBadge key={tool} variant="default" size="sm" radius="sm" ff="monospace">
+                <BaseBadge
+                  key={tool}
+                  variant="default"
+                  size="sm"
+                  radius="sm"
+                  ff="monospace"
+                >
                   {tool}
                 </BaseBadge>
               ))}
@@ -80,12 +108,20 @@ export function TexoSubagent({ name, status = 'done', title, task, duration, mod
           {hasCalls && (
             <TexoTrace>
               {parts.map((part) => (
-                <TexoTool key={part.toolCallId} part={part} streaming={running} />
+                <TexoTool
+                  key={part.toolCallId}
+                  part={part}
+                  streaming={running}
+                />
               ))}
               {children}
             </TexoTrace>
           )}
-          {result && <TexoStreamingMarkdown streaming={running}>{result}</TexoStreamingMarkdown>}
+          {result && (
+            <TexoStreamingMarkdown streaming={running}>
+              {result}
+            </TexoStreamingMarkdown>
+          )}
         </BaseStack>
       )}
     </TexoTraceStep>

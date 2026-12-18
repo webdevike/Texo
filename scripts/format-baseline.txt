@@ -1,0 +1,2 @@
+# Files that predate the format gate and are not Prettier-formatted yet (scripts/guard.mts § format).
+# The list only shrinks: format a file (pnpm format <file>) and delete its line; the gate fails while

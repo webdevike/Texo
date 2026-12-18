@@ -1,4 +1,7 @@
-export { TexoStreamingMarkdown, type TexoStreamingMarkdownProps } from './texo-streaming-markdown';
+export {
+  TexoStreamingMarkdown,
+  type TexoStreamingMarkdownProps,
+} from './texo-streaming-markdown';
 export { TexoCodeBlock, type TexoCodeBlockProps } from './code-block';
 export { repairMarkdown, type TexoMarkdownRepairOptions } from './repair';
 export {

@@ -20,7 +20,10 @@ export function BaseProvider({
   ...props
 }: BaseProviderProps) {
   return (
-    <MantineProvider theme={mergeThemeOverrides(theme, themeOverride)} {...props}>
+    <MantineProvider
+      theme={mergeThemeOverrides(theme, themeOverride)}
+      {...props}
+    >
       {children}
     </MantineProvider>
   );

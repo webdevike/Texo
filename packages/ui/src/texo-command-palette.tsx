@@ -1,7 +1,20 @@
 import { IconSearch } from '@tabler/icons-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 
-import { BaseBox, BaseKbd, BaseModal, BaseText, BaseTextInput } from './components';
+import {
+  BaseBox,
+  BaseKbd,
+  BaseModal,
+  BaseText,
+  BaseTextInput,
+} from './components';
 import classes from './texo-command-palette.module.css';
 import { formatKeys, keysOf } from './texo-hotkeys';
 
@@ -63,7 +76,12 @@ export function rankItems(items: TexoPaletteItem[], query: string): Match[] {
   const matches: Match[] = [];
   for (const item of items) {
     const hits = fuzzyMatch(trimmed, item.label);
-    if (hits) matches.push({ item, hits, score: trimmed ? scoreHits(hits, item.label) : 0 });
+    if (hits)
+      matches.push({
+        item,
+        hits,
+        score: trimmed ? scoreHits(hits, item.label) : 0,
+      });
   }
   if (trimmed) matches.sort((a, b) => b.score - a.score);
   return matches;
@@ -100,7 +118,13 @@ export function TexoKeys({ keys }: { keys: string }) {
   );
 }
 
-export function TexoCommandPalette({ items, onClose, onRun, opened, placeholder = 'Type a command' }: TexoCommandPaletteProps) {
+export function TexoCommandPalette({
+  items,
+  onClose,
+  onRun,
+  opened,
+  placeholder = 'Type a command',
+}: TexoCommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -129,7 +153,9 @@ export function TexoCommandPalette({ items, onClose, onRun, opened, placeholder 
   }, [opened]);
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
-    listRef.current?.querySelector<HTMLElement>('[data-active]')?.scrollIntoView({ block: 'nearest' });
+    listRef.current
+      ?.querySelector<HTMLElement>('[data-active]')
+      ?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
   const run = (match: Match | undefined) => {

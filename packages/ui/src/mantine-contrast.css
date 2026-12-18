@@ -28,22 +28,110 @@ button[data-outside]:not([data-selected]) {
  * var(--mantine-color-teal-filled)`). They take that role's text color instead of Mantine's fixed
  * white. Explicit shades (`color="teal.7"`) are not covered: use a palette name.
  */
-.mantine-Pagination-root { --pagination-active-color: var(--mantine-primary-color-contrast); }
-.mantine-Progress-section[style*='-primary-color-filled)'] { --progress-label-color: var(--mantine-primary-color-contrast); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-dark-filled)'] { --progress-label-color: var(--texo-color-dark-on-filled); --pagination-active-color: var(--texo-color-dark-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-gray-filled)'] { --progress-label-color: var(--texo-color-gray-on-filled); --pagination-active-color: var(--texo-color-gray-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-red-filled)'] { --progress-label-color: var(--texo-color-red-on-filled); --pagination-active-color: var(--texo-color-red-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-pink-filled)'] { --progress-label-color: var(--texo-color-pink-on-filled); --pagination-active-color: var(--texo-color-pink-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-grape-filled)'] { --progress-label-color: var(--texo-color-grape-on-filled); --pagination-active-color: var(--texo-color-grape-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-violet-filled)'] { --progress-label-color: var(--texo-color-violet-on-filled); --pagination-active-color: var(--texo-color-violet-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-indigo-filled)'] { --progress-label-color: var(--texo-color-indigo-on-filled); --pagination-active-color: var(--texo-color-indigo-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-blue-filled)'] { --progress-label-color: var(--texo-color-blue-on-filled); --pagination-active-color: var(--texo-color-blue-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-cyan-filled)'] { --progress-label-color: var(--texo-color-cyan-on-filled); --pagination-active-color: var(--texo-color-cyan-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-teal-filled)'] { --progress-label-color: var(--texo-color-teal-on-filled); --pagination-active-color: var(--texo-color-teal-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-green-filled)'] { --progress-label-color: var(--texo-color-green-on-filled); --pagination-active-color: var(--texo-color-green-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-lime-filled)'] { --progress-label-color: var(--texo-color-lime-on-filled); --pagination-active-color: var(--texo-color-lime-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-yellow-filled)'] { --progress-label-color: var(--texo-color-yellow-on-filled); --pagination-active-color: var(--texo-color-yellow-on-filled); }
-:is(.mantine-Progress-section, .mantine-Pagination-root)[style*='-orange-filled)'] { --progress-label-color: var(--texo-color-orange-on-filled); --pagination-active-color: var(--texo-color-orange-on-filled); }
+.mantine-Pagination-root {
+  --pagination-active-color: var(--mantine-primary-color-contrast);
+}
+.mantine-Progress-section[style*='-primary-color-filled)'] {
+  --progress-label-color: var(--mantine-primary-color-contrast);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-dark-filled)'] {
+  --progress-label-color: var(--texo-color-dark-on-filled);
+  --pagination-active-color: var(--texo-color-dark-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-gray-filled)'] {
+  --progress-label-color: var(--texo-color-gray-on-filled);
+  --pagination-active-color: var(--texo-color-gray-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-red-filled)'] {
+  --progress-label-color: var(--texo-color-red-on-filled);
+  --pagination-active-color: var(--texo-color-red-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-pink-filled)'] {
+  --progress-label-color: var(--texo-color-pink-on-filled);
+  --pagination-active-color: var(--texo-color-pink-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-grape-filled)'] {
+  --progress-label-color: var(--texo-color-grape-on-filled);
+  --pagination-active-color: var(--texo-color-grape-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-violet-filled)'] {
+  --progress-label-color: var(--texo-color-violet-on-filled);
+  --pagination-active-color: var(--texo-color-violet-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-indigo-filled)'] {
+  --progress-label-color: var(--texo-color-indigo-on-filled);
+  --pagination-active-color: var(--texo-color-indigo-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-blue-filled)'] {
+  --progress-label-color: var(--texo-color-blue-on-filled);
+  --pagination-active-color: var(--texo-color-blue-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-cyan-filled)'] {
+  --progress-label-color: var(--texo-color-cyan-on-filled);
+  --pagination-active-color: var(--texo-color-cyan-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-teal-filled)'] {
+  --progress-label-color: var(--texo-color-teal-on-filled);
+  --pagination-active-color: var(--texo-color-teal-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-green-filled)'] {
+  --progress-label-color: var(--texo-color-green-on-filled);
+  --pagination-active-color: var(--texo-color-green-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-lime-filled)'] {
+  --progress-label-color: var(--texo-color-lime-on-filled);
+  --pagination-active-color: var(--texo-color-lime-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-yellow-filled)'] {
+  --progress-label-color: var(--texo-color-yellow-on-filled);
+  --pagination-active-color: var(--texo-color-yellow-on-filled);
+}
+:is(
+  .mantine-Progress-section,
+  .mantine-Pagination-root
+)[style*='-orange-filled)'] {
+  --progress-label-color: var(--texo-color-orange-on-filled);
+  --pagination-active-color: var(--texo-color-orange-on-filled);
+}
 
 /* Diff gutters and JSON viewer syntax colors. */
 .mantine-Diff-lineNumber {
@@ -52,12 +140,18 @@ button[data-outside]:not([data-selected]) {
 .mantine-JsonViewer-value[data-value-type='string'] {
   color: var(--mantine-color-teal-text);
 }
-.mantine-JsonViewer-value:is([data-value-type='number'], [data-value-type='bigint']) {
+.mantine-JsonViewer-value:is(
+  [data-value-type='number'],
+  [data-value-type='bigint']
+) {
   color: var(--mantine-color-blue-text);
 }
 .mantine-JsonViewer-value[data-value-type='boolean'] {
   color: var(--mantine-color-orange-text);
 }
-.mantine-JsonViewer-value:is([data-value-type='null'], [data-value-type='undefined']) {
+.mantine-JsonViewer-value:is(
+  [data-value-type='null'],
+  [data-value-type='undefined']
+) {
   color: var(--mantine-color-red-text);
 }

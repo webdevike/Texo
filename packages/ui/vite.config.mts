@@ -48,7 +48,10 @@ export default defineConfig(() => ({
       // including Mantine's stylesheet imports which stay as side-effect imports.
       // Workspace packages (@texo/tokens) are bundled in: the release ships one package.
       external: (id) =>
-        !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0') && !id.startsWith('@texo/'),
+        !id.startsWith('.') &&
+        !id.startsWith('/') &&
+        !id.startsWith('\0') &&
+        !id.startsWith('@texo/'),
       output: {
         chunkFileNames: 'chunks/[name]-[hash].js',
       },

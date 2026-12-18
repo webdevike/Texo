@@ -7,7 +7,7 @@
  "props": {
   "code": "string (required) - The code, shown verbatim.",
   "actions": "ReactNode - Extra controls in the header, before the copy button.",
-  "highlight": "boolean - Highlight with `@mantine/code-highlight`, loaded lazily on first use.",
+  "highlight": "boolean - Highlight with `BaseCodeHighlight`, through the app's `BaseCodeHighlightAdapterProvider` adapter (plain text without one).",
   "language": "string - Language name shown in the header (`ts`, `bash`); also picks the highlighter grammar."
  },
  "do": [
@@ -20,11 +20,11 @@
    "code": [
     "import { TexoCodeBlock } from '@texo/markdown';",
     "",
-    "const overspendQuery = `select supplier, sum(amount - gallons * wholesale) as overpaid",
-    "from fillups",
-    "where filled_on >= '2026-12-08'",
+    "const overspendQuery = `select supplier, sum(amount - units * list_price) as overbilled",
+    "from orders",
+    "where ordered_on >= '2026-12-08'",
     "group by supplier",
-    "order by overpaid desc;`;",
+    "order by overbilled desc;`;",
     "",
     "export default function Example() {",
     "  return <TexoCodeBlock language=\"sql\" code={overspendQuery} />;",

@@ -10,7 +10,10 @@ import type { CheckOptions, QualityIssue, QualityReport } from './types.ts';
 const SEVERITY_ORDER = { error: 0, warning: 1 } as const;
 
 /** Measures the page as it is rendered now (it never navigates, resizes or scrolls). */
-export async function checkPage(page: Page, options: CheckOptions = {}): Promise<QualityReport> {
+export async function checkPage(
+  page: Page,
+  options: CheckOptions = {},
+): Promise<QualityReport> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const issues = await page.evaluate(measure, {
     checks: options.checks ?? CHECKS,
@@ -25,7 +28,11 @@ export async function checkPage(page: Page, options: CheckOptions = {}): Promise
       a.box.x - b.box.x,
   );
   const error = issues.filter((i) => i.severity === 'error').length;
-  return { url: page.url(), issues, counts: { error, warning: issues.length - error } };
+  return {
+    url: page.url(),
+    issues,
+    counts: { error, warning: issues.length - error },
+  };
 }
 
 export interface CheckUrlOptions extends CheckOptions {
@@ -52,13 +59,22 @@ export function normalizeUrl(input: string): string {
     }
     return `${input.slice(0, comma)},${encodeURIComponent(payload)}`;
   }
-  if (!/^[a-z][a-z\d+.-]*:/i.test(input) && existsSync(input)) return pathToFileURL(resolve(input)).href;
+  if (!/^[a-z][a-z\d+.-]*:/i.test(input) && existsSync(input))
+    return pathToFileURL(resolve(input)).href;
   return input;
 }
 
 /** Launches chromium, loads `url`, waits for network idle and fonts, runs every check and closes. */
-export async function checkUrl(url: string, options: CheckUrlOptions = {}): Promise<QualityReport> {
-  const { viewport = { width: 1280, height: 800 }, waitFor, browser: shared, ...checkOptions } = options;
+export async function checkUrl(
+  url: string,
+  options: CheckUrlOptions = {},
+): Promise<QualityReport> {
+  const {
+    viewport = { width: 1280, height: 800 },
+    waitFor,
+    browser: shared,
+    ...checkOptions
+  } = options;
   const browser = shared ?? (await chromium.launch());
   const context = await browser.newContext({ viewport });
   try {
@@ -66,7 +82,13 @@ export async function checkUrl(url: string, options: CheckUrlOptions = {}): Prom
     await page.goto(normalizeUrl(url), { waitUntil: 'networkidle' });
     // Measure the settled page: finite transitions (a color scheme fading in) end first.
     await page.waitForFunction(() =>
-      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+      document
+        .getAnimations()
+        .every(
+          (a) =>
+            a.playState !== 'running' ||
+            a.effect?.getTiming().iterations === Infinity,
+        ),
     );
     if (typeof waitFor === 'string') await page.waitForSelector(waitFor);
     else if (typeof waitFor === 'number') await page.waitForTimeout(waitFor);
@@ -78,15 +100,27 @@ export async function checkUrl(url: string, options: CheckUrlOptions = {}): Prom
   }
 }
 
-const COLORS: Record<QualityIssue['severity'], string> = { error: '#e03131', warning: '#f08c00' };
+const COLORS: Record<QualityIssue['severity'], string> = {
+  error: '#e03131',
+  warning: '#f08c00',
+};
 
 /** Saves a full-page screenshot to `path` with a box and label over each issue; returns the PNG. */
-export async function annotate(page: Page, issues: readonly QualityIssue[], path: string): Promise<Buffer> {
-  const marks = issues.map((i) => ({ ...i.box, color: COLORS[i.severity], label: i.check }));
+export async function annotate(
+  page: Page,
+  issues: readonly QualityIssue[],
+  path: string,
+): Promise<Buffer> {
+  const marks = issues.map((i) => ({
+    ...i.box,
+    color: COLORS[i.severity],
+    label: i.check,
+  }));
   await page.evaluate((list) => {
     const layer = document.createElement('div');
     layer.id = 'texo-quality-annotations';
-    layer.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none';
+    layer.style.cssText =
+      'position:absolute;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none';
     for (const m of list) {
       const box = document.createElement('div');
       box.style.cssText = `position:absolute;left:${m.x}px;top:${m.y}px;width:${m.width}px;height:${m.height}px;outline:2px solid ${m.color};outline-offset:1px`;
@@ -102,7 +136,9 @@ export async function annotate(page: Page, issues: readonly QualityIssue[], path
   try {
     return await page.screenshot({ path, fullPage: true });
   } finally {
-    await page.evaluate(() => document.getElementById('texo-quality-annotations')?.remove());
+    await page.evaluate(() =>
+      document.getElementById('texo-quality-annotations')?.remove(),
+    );
   }
 }
 

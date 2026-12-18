@@ -10,7 +10,7 @@ import { rollupStatus, statusIcon } from './shared';
 export interface TexoPlanStep {
   /** Stable key. */
   id: string;
-  /** What the step does ("Pull fill-ups for Dec 8 to Dec 14"). */
+  /** What the step does ("Pull orders for Dec 8 to Dec 14"). */
   title: ReactNode;
   /** `done`, `running` (the step in progress), `pending` (not started) or `error`. */
   status: TexoTraceStatus;
@@ -19,7 +19,7 @@ export interface TexoPlanStep {
 }
 
 export interface TexoPlanProps {
-  /** What the plan is for ("Audit December fuel spend"). */
+  /** What the plan is for ("Audit December invoices"). */
   title: ReactNode;
   /** Context shown above the steps when the plan is open. */
   description?: ReactNode;
@@ -38,10 +38,21 @@ export interface TexoPlanProps {
 }
 
 /** The steps the agent plans to take and how far it got: a header with "3 of 5 done" over a checklist. */
-export function TexoPlan({ title, description, steps, streaming = false, icon, defaultOpen = true, open, onOpenChange }: TexoPlanProps) {
+export function TexoPlan({
+  title,
+  description,
+  steps,
+  streaming = false,
+  icon,
+  defaultOpen = true,
+  open,
+  onOpenChange,
+}: TexoPlanProps) {
   const done = steps.filter((s) => s.status === 'done').length;
   const failed = steps.filter((s) => s.status === 'error').length;
-  const status = streaming ? 'running' : rollupStatus(steps.map((s) => s.status));
+  const status = streaming
+    ? 'running'
+    : rollupStatus(steps.map((s) => s.status));
   return (
     <TexoTraceStep
       title={title}
@@ -60,7 +71,12 @@ export function TexoPlan({ title, description, steps, streaming = false, icon, d
         )}
         <TexoTrace>
           {steps.map((step) => (
-            <TexoTraceStep key={step.id} title={step.title} icon={statusIcon(step.status)} status={step.status}>
+            <TexoTraceStep
+              key={step.id}
+              title={step.title}
+              icon={statusIcon(step.status)}
+              status={step.status}
+            >
               {step.description !== undefined && (
                 <BaseText component="div" size="sm" c="dimmed">
                   {step.description}

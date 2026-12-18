@@ -7,7 +7,12 @@ const NETWORK_CLASSES = table(['XMLHttpRequest', 'WebSocket', 'EventSource']);
 const GLOBAL_OBJECTS = table(['window', 'globalThis', 'self']);
 
 type Options = [{ allowSameOriginFetch?: boolean }];
-type MessageIds = 'fetch' | 'networkClass' | 'sendBeacon' | 'windowOpen' | 'dynamicImport';
+type MessageIds =
+  | 'fetch'
+  | 'networkClass'
+  | 'sendBeacon'
+  | 'windowOpen'
+  | 'dynamicImport';
 
 /** `fetch`, `XMLHttpRequest`... or the same through `window.`/`globalThis.`/`self.`. */
 function globalName(node: TSESTree.Node): string | undefined {
@@ -32,14 +37,22 @@ function isSameOriginPath(node: TSESTree.Node | undefined): boolean {
       : node?.type === 'TemplateLiteral'
         ? (node.quasis[0]?.value.cooked ?? '')
         : undefined;
-  return text !== undefined && text.startsWith('/') && !text.startsWith('//') && !text.startsWith('/\\');
+  return (
+    text !== undefined &&
+    text.startsWith('/') &&
+    !text.startsWith('//') &&
+    !text.startsWith('/\\')
+  );
 }
 
 export const noForeignNetwork = createRule<Options, MessageIds>({
   name: 'no-foreign-network',
   meta: {
     type: 'problem',
-    docs: { description: 'Data goes through the app API client: no fetch, XHR, sockets, beacons, popups or dynamic import().' },
+    docs: {
+      description:
+        'Data goes through the app API client: no fetch, XHR, sockets, beacons, popups or dynamic import().',
+    },
     schema: [
       {
         type: 'object',
@@ -48,26 +61,43 @@ export const noForeignNetwork = createRule<Options, MessageIds>({
       },
     ],
     messages: {
-      fetch: 'fetch() is not allowed. Load and save data through the app API client.',
-      networkClass: '{{name}} is not allowed. Load and save data through the app API client.',
-      sendBeacon: 'navigator.sendBeacon() is not allowed. Send data through the app API client.',
-      windowOpen: 'window.open() is not allowed. Link with an Anchor or Button component instead.',
-      dynamicImport: 'Dynamic import() is not allowed: it loads code at runtime. Use a static import.',
+      fetch:
+        'fetch() is not allowed. Load and save data through the app API client.',
+      networkClass:
+        '{{name}} is not allowed. Load and save data through the app API client.',
+      sendBeacon:
+        'navigator.sendBeacon() is not allowed. Send data through the app API client.',
+      windowOpen:
+        'window.open() is not allowed. Link with an Anchor or Button component instead.',
+      dynamicImport:
+        'Dynamic import() is not allowed: it loads code at runtime. Use a static import.',
     },
   },
   defaultOptions: [{ allowSameOriginFetch: false }],
   create(context, [options]) {
     return {
-      ImportExpression: (node) => context.report({ node, messageId: 'dynamicImport' }),
+      ImportExpression: (node) =>
+        context.report({ node, messageId: 'dynamicImport' }),
       NewExpression(node) {
         const name = globalName(node.callee);
-        if (has(NETWORK_CLASSES, name)) context.report({ node, messageId: 'networkClass', data: { name: String(name) } });
+        if (has(NETWORK_CLASSES, name))
+          context.report({
+            node,
+            messageId: 'networkClass',
+            data: { name: String(name) },
+          });
       },
       CallExpression(node) {
         const callee = node.callee;
         const name = globalName(callee);
         if (name === 'fetch') {
-          if (!(options.allowSameOriginFetch && isSameOriginPath(node.arguments[0]))) context.report({ node, messageId: 'fetch' });
+          if (
+            !(
+              options.allowSameOriginFetch &&
+              isSameOriginPath(node.arguments[0])
+            )
+          )
+            context.report({ node, messageId: 'fetch' });
           return;
         }
         if (name === 'open' && callee.type === 'MemberExpression') {

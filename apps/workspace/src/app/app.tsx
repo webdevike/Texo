@@ -27,7 +27,11 @@ import { CardsPage } from './cards-page';
 import { DashboardPage } from './dashboard-page';
 import { CustomComponentsPage } from './custom-components-page';
 import { CanvasLibrary, CanvasPage, CanvasProvider } from './canvas-entry';
-import { THEME_CONTROL_TABS, ThemeControls, ThemeHeader } from './theme-controls';
+import {
+  THEME_CONTROL_TABS,
+  ThemeControls,
+  ThemeHeader,
+} from './theme-controls';
 import { PagesWorkspace } from './pages-workspace';
 import {
   PreviewProvider,
@@ -73,11 +77,7 @@ const {
   BaseTooltip,
   BaseTree,
 } = BaseComponents;
-const {
-  TexoAppShell,
-  TexoPanel,
-  useTexoTheme,
-} = BaseComponents;
+const { TexoAppShell, TexoPanel, useTexoTheme } = BaseComponents;
 
 function formatComponentName(name: string) {
   return name.replace(/^Base/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -94,12 +94,40 @@ function componentPath(name: string) {
  * data or open state to render, and the full set lives in apps/catalog.
  */
 const galleryComponents = new Set([
-  'BaseAccordion', 'BaseActionIcon', 'BaseAppShell', 'BaseBox', 'BaseButton', 'BaseCheckbox',
-  'BaseCard', 'BaseCenter', 'BaseCodeHighlight', 'BaseColorInput', 'BaseCombobox', 'BaseDrawer',
-  'BaseGroup', 'BaseInputBase', 'BaseMenu', 'BaseNavLink', 'BaseScrollArea', 'BaseScroller',
-  'BaseSelect', 'BaseStack', 'BaseSwitch', 'BaseTabs', 'BaseText', 'BaseTextarea', 'BaseTextInput',
-  'BaseTitle', 'BaseTooltip', 'BaseTree', 'BaseBurger', 'BaseGrid', 'BaseHoverCard', 'BaseImage',
-  'BasePagination', 'BaseTimeline',
+  'BaseAccordion',
+  'BaseActionIcon',
+  'BaseAppShell',
+  'BaseBox',
+  'BaseButton',
+  'BaseCheckbox',
+  'BaseCard',
+  'BaseCenter',
+  'BaseCodeHighlight',
+  'BaseColorInput',
+  'BaseCombobox',
+  'BaseDrawer',
+  'BaseGroup',
+  'BaseInputBase',
+  'BaseMenu',
+  'BaseNavLink',
+  'BaseScrollArea',
+  'BaseScroller',
+  'BaseSelect',
+  'BaseStack',
+  'BaseSwitch',
+  'BaseTabs',
+  'BaseText',
+  'BaseTextarea',
+  'BaseTextInput',
+  'BaseTitle',
+  'BaseTooltip',
+  'BaseTree',
+  'BaseBurger',
+  'BaseGrid',
+  'BaseHoverCard',
+  'BaseImage',
+  'BasePagination',
+  'BaseTimeline',
 ]);
 
 const componentNavigationItems = Object.entries(BaseComponents)
@@ -319,8 +347,12 @@ function ComponentPreview({
     case 'BaseGrid':
       return (
         <BaseComponents.BaseGrid>
-          <BaseComponents.BaseGrid.Col span={6}>First</BaseComponents.BaseGrid.Col>
-          <BaseComponents.BaseGrid.Col span={6}>Second</BaseComponents.BaseGrid.Col>
+          <BaseComponents.BaseGrid.Col span={6}>
+            First
+          </BaseComponents.BaseGrid.Col>
+          <BaseComponents.BaseGrid.Col span={6}>
+            Second
+          </BaseComponents.BaseGrid.Col>
         </BaseComponents.BaseGrid>
       );
     case 'BaseHoverCard':
@@ -329,18 +361,31 @@ function ComponentPreview({
           <BaseComponents.BaseHoverCard.Target>
             <BaseButton>Hover card</BaseButton>
           </BaseComponents.BaseHoverCard.Target>
-          <BaseComponents.BaseHoverCard.Dropdown>Details</BaseComponents.BaseHoverCard.Dropdown>
+          <BaseComponents.BaseHoverCard.Dropdown>
+            Details
+          </BaseComponents.BaseHoverCard.Dropdown>
         </BaseComponents.BaseHoverCard>
       );
     case 'BaseImage':
-      return <BaseComponents.BaseImage alt="Image" h={80} w={120} src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Crect width='3' height='2' fill='%23ccc'/%3E%3C/svg%3E" />;
+      return (
+        <BaseComponents.BaseImage
+          alt="Image"
+          h={80}
+          w={120}
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Crect width='3' height='2' fill='%23ccc'/%3E%3C/svg%3E"
+        />
+      );
     case 'BasePagination':
       return <BaseComponents.BasePagination total={5} />;
     case 'BaseTimeline':
       return (
         <BaseComponents.BaseTimeline active={0}>
-          <BaseComponents.BaseTimeline.Item title="First">Step one</BaseComponents.BaseTimeline.Item>
-          <BaseComponents.BaseTimeline.Item title="Second">Step two</BaseComponents.BaseTimeline.Item>
+          <BaseComponents.BaseTimeline.Item title="First">
+            Step one
+          </BaseComponents.BaseTimeline.Item>
+          <BaseComponents.BaseTimeline.Item title="Second">
+            Step two
+          </BaseComponents.BaseTimeline.Item>
         </BaseComponents.BaseTimeline>
       );
     default: {
@@ -390,21 +435,26 @@ function ThemePage() {
   );
 }
 
-export function App() {
+function App() {
   const { pathname } = useLocation();
-  const customId = pathname.startsWith('/custom/') ? pathname.slice('/custom/'.length) : null;
-  const label = (customId ? projectComponents[customId as keyof typeof projectComponents]?.name : undefined)
-    ?? navigationItems.find((item) => item.path === pathname)?.label
-    ?? (pathname.startsWith('/pages/') ? 'Page preview' : 'Texo workspace');
+  const customId = pathname.startsWith('/custom/')
+    ? pathname.slice('/custom/'.length)
+    : null;
+  const label =
+    (customId
+      ? projectComponents[customId as keyof typeof projectComponents]?.name
+      : undefined) ??
+    navigationItems.find((item) => item.path === pathname)?.label ??
+    (pathname.startsWith('/pages/') ? 'Page preview' : 'Texo workspace');
   return (
     <AgentContextProvider route={pathname} label={label}>
-    <PrototypeProvider page={pageIdFromPath(pathname)}>
-      <PreviewProvider>
-        <ChatProvider>
-          <Workspace />
-        </ChatProvider>
-      </PreviewProvider>
-    </PrototypeProvider>
+      <PrototypeProvider page={pageIdFromPath(pathname)}>
+        <PreviewProvider>
+          <ChatProvider>
+            <Workspace />
+          </ChatProvider>
+        </PreviewProvider>
+      </PrototypeProvider>
     </AgentContextProvider>
   );
 }

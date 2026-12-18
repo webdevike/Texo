@@ -19,7 +19,8 @@
     "export default function Example() {",
     "  return (",
     "    <BaseText size=\"sm\" c=\"dimmed\">",
-    "      Press <BaseKbd size=\"xs\">⌘</BaseKbd> + <BaseKbd size=\"xs\">K</BaseKbd> to search trucks, drivers and invoices.",
+    "      Press <BaseKbd size=\"xs\">⌘</BaseKbd> + <BaseKbd size=\"xs\">K</BaseKbd>{' '}",
+    "      to search orders, customers and invoices.",
     "    </BaseText>",
     "  );",
     "}"

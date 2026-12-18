@@ -28,7 +28,8 @@
 }
 
 .toolbar {
-  border-bottom: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-bottom: var(--texo-border-width) solid
+    var(--mantine-color-default-border);
 }
 
 .stage {

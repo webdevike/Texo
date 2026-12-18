@@ -22,7 +22,10 @@ export interface TexoMarkdownCache {
   stableSource: string;
 }
 
-export const createMarkdownCache = (): TexoMarkdownCache => ({ stable: [], stableSource: '' });
+export const createMarkdownCache = (): TexoMarkdownCache => ({
+  stable: [],
+  stableSource: '',
+});
 
 // GitHub's schema: no raw HTML, no inline styles, no classes beyond `language-*` on code and the
 // task list markers. Raw HTML never reaches it (mdast-util-to-hast drops it), so the only ids are
@@ -32,8 +35,12 @@ const schema = { ...defaultSchema, clobberPrefix: '' };
 
 /** Drops images whose URL has not arrived yet (remend's placeholder), so a half-written image shows nothing. */
 function dropIncompleteImages(node: MdastParent) {
-  node.children = node.children.filter((child) => !(child.type === 'image' && child.url === INCOMPLETE_IMAGE_PLACEHOLDER));
-  for (const child of node.children) if ('children' in child) dropIncompleteImages(child);
+  node.children = node.children.filter(
+    (child) =>
+      !(child.type === 'image' && child.url === INCOMPLETE_IMAGE_PLACEHOLDER),
+  );
+  for (const child of node.children)
+    if ('children' in child) dropIncompleteImages(child);
 }
 
 const micromarkExtensions = [gfm()];
@@ -43,7 +50,11 @@ const cleaners = new Map<string, (tree: HastRoot) => void>();
 
 /** Sanitizes one block's hast, then limits its URLs (sanitizing drops positions, so it runs after the split). */
 function cleanerFor(safety: TexoMarkdownSafety) {
-  const key = JSON.stringify([safety.allowedLinkPrefixes, safety.allowedImagePrefixes, safety.defaultOrigin]);
+  const key = JSON.stringify([
+    safety.allowedLinkPrefixes,
+    safety.allowedImagePrefixes,
+    safety.defaultOrigin,
+  ]);
   let cleaner = cleaners.get(key);
   if (!cleaner) {
     cleaner = hardenUrls(safety);
@@ -66,8 +77,14 @@ function clean(nodes: ElementContent[], harden: (tree: HastRoot) => void) {
 }
 
 /** Splits `markdown` into its top-level blocks and turns each into a sanitized HTML tree. */
-function parse(markdown: string, harden: (tree: HastRoot) => void): TexoMarkdownBlock[] {
-  const mdast: MdastRoot = fromMarkdown(markdown, { extensions: micromarkExtensions, mdastExtensions });
+function parse(
+  markdown: string,
+  harden: (tree: HastRoot) => void,
+): TexoMarkdownBlock[] {
+  const mdast: MdastRoot = fromMarkdown(markdown, {
+    extensions: micromarkExtensions,
+    mdastExtensions,
+  });
   const starts = mdast.children.map((node) => node.position?.start.offset ?? 0);
   if (!starts.length) return [];
   const groups: ElementContent[][] = starts.map(() => []);
@@ -82,12 +99,16 @@ function parse(markdown: string, harden: (tree: HastRoot) => void): TexoMarkdown
       if (node.type === 'element') groups[groups.length - 1]!.push(node);
       continue;
     }
-    while (block + 1 < starts.length && offset >= starts[block + 1]!) block += 1;
+    while (block + 1 < starts.length && offset >= starts[block + 1]!)
+      block += 1;
     groups[block]!.push(node);
   }
   return starts.map((start, i) => ({
     // A block owns the blank lines after it, so `source` tells whether it has ended.
-    source: markdown.slice(i === 0 ? 0 : start, starts[i + 1] ?? markdown.length),
+    source: markdown.slice(
+      i === 0 ? 0 : start,
+      starts[i + 1] ?? markdown.length,
+    ),
     nodes: groups[i]!.length ? clean(groups[i]!, harden) : [],
   }));
 }
@@ -98,7 +119,11 @@ function parse(markdown: string, harden: (tree: HastRoot) => void): TexoMarkdown
  * the rest of the document is parsed again. A block is final once it ends with a blank line and two
  * more blocks follow it (the approach of vercel/streamdown's parse-blocks).
  */
-export function parseMarkdownBlocks(markdown: string, safety: TexoMarkdownSafety = {}, cache?: TexoMarkdownCache): TexoMarkdownBlock[] {
+export function parseMarkdownBlocks(
+  markdown: string,
+  safety: TexoMarkdownSafety = {},
+  cache?: TexoMarkdownCache,
+): TexoMarkdownBlock[] {
   const { key, cleaner } = cleanerFor(safety);
   const reusable =
     cache &&
@@ -108,7 +133,9 @@ export function parseMarkdownBlocks(markdown: string, safety: TexoMarkdownSafety
     markdown.startsWith(cache.stableSource) &&
     !hasDefinitions(markdown);
   const blocks = reusable
-    ? cache.stable.concat(parse(markdown.slice(cache.stableSource.length), cleaner))
+    ? cache.stable.concat(
+        parse(markdown.slice(cache.stableSource.length), cleaner),
+      )
     : parse(markdown, cleaner);
   if (cache) {
     let stable = 0;

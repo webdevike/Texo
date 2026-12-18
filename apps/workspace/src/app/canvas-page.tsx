@@ -104,11 +104,14 @@ export function CanvasProvider({
   const [notesOpened, setNotesOpened] = useState(false);
   const flow = useRef<ReactFlowInstance<ComponentNode> | null>(null);
   const surface = useRef<HTMLDivElement | null>(null);
-  const select = useCallback<Dispatch<SetStateAction<string | null>>>((next) => {
-    setSelectedId(next);
-    selectNote(null);
-    setDraft(null);
-  }, []);
+  const select = useCallback<Dispatch<SetStateAction<string | null>>>(
+    (next) => {
+      setSelectedId(next);
+      selectNote(null);
+      setDraft(null);
+    },
+    [],
+  );
   useEffect(() => {
     if (pathname !== '/canvas') {
       setSelectedId(null);
@@ -122,15 +125,21 @@ export function CanvasProvider({
       : !file.document
         ? { status: 'loading' as const, reason: 'Loading the canvas document.' }
         : null;
-    const instance = pathname === '/canvas' && mode !== 'preview'
-      ? file.document?.instances.find((item) => item.id === selectedId)
-      : undefined;
-    const note = mode === 'annotate' && draft
-      ? draft
-      : file.document?.annotations.find((item) => item.id === selectedNoteId);
+    const instance =
+      pathname === '/canvas' && mode !== 'preview'
+        ? file.document?.instances.find((item) => item.id === selectedId)
+        : undefined;
+    const note =
+      mode === 'annotate' && draft
+        ? draft
+        : file.document?.annotations.find((item) => item.id === selectedNoteId);
     const target = (annotation: AnnotationTarget): AgentTarget => {
-      const owner = file.document?.instances.find((item) => item.id === annotation.instanceId);
-      const label = owner ? registry[owner.componentId]?.name ?? owner.componentId : annotation.instanceId;
+      const owner = file.document?.instances.find(
+        (item) => item.id === annotation.instanceId,
+      );
+      const label = owner
+        ? (registry[owner.componentId]?.name ?? owner.componentId)
+        : annotation.instanceId;
       return {
         key: annotation.target ?? annotation.instanceId,
         label: annotation.target ?? label,
@@ -142,24 +151,40 @@ export function CanvasProvider({
       mode,
       selection: unavailable ?? {
         status: 'ready',
-        value: instance ? {
-          instanceId: instance.id,
-          componentId: instance.componentId,
-          label: registry[instance.componentId]?.name ?? instance.componentId,
-          props: instance.props,
-          ...(note?.instanceId === instance.id ? { target: target(note) } : {}),
-        } : null,
+        value: instance
+          ? {
+              instanceId: instance.id,
+              componentId: instance.componentId,
+              label:
+                registry[instance.componentId]?.name ?? instance.componentId,
+              props: instance.props,
+              ...(note?.instanceId === instance.id
+                ? { target: target(note) }
+                : {}),
+            }
+          : null,
       },
       requests: unavailable ?? {
         status: 'ready',
         value: (file.document?.annotations ?? [])
           .filter((annotation) => !annotation.resolved)
           .map((annotation) => ({
-            id: annotation.id, body: annotation.body, target: target(annotation),
+            id: annotation.id,
+            body: annotation.body,
+            target: target(annotation),
           })),
       },
     };
-  }, [pathname, mode, file.document, file.error, selectedId, selectedNoteId, draft, registry]);
+  }, [
+    pathname,
+    mode,
+    file.document,
+    file.error,
+    selectedId,
+    selectedNoteId,
+    draft,
+    registry,
+  ]);
   useAgentContextSource('canvas', source);
 
   const insert = (componentId: string, position?: CanvasPoint) => {
@@ -516,9 +541,15 @@ export function CanvasPage() {
         (change) => change.type === 'select' && change.selected,
       );
       if (selection?.type === 'select') select(selection.id);
-      else if (changes.some((change) =>
-        change.type === 'select' && change.id === selectedId && !change.selected,
-      )) select(null);
+      else if (
+        changes.some(
+          (change) =>
+            change.type === 'select' &&
+            change.id === selectedId &&
+            !change.selected,
+        )
+      )
+        select(null);
       if (designing) {
         const positions = changes.filter(
           (change) =>
@@ -530,7 +561,9 @@ export function CanvasPage() {
           update((current) => ({
             ...current,
             instances: current.instances.map((instance) => {
-              const change = positions.find((item) => item.type === 'position' && item.id === instance.id);
+              const change = positions.find(
+                (item) => item.type === 'position' && item.id === instance.id,
+              );
               return change?.type === 'position' && change.position
                 ? { ...instance, position: change.position }
                 : instance;

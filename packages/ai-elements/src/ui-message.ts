@@ -82,21 +82,35 @@ export interface TexoUIMessage {
   parts: readonly TexoUIMessageAnyPart[];
 }
 
-export const isTextPart = (part: TexoUIMessagePart): part is TexoTextPart => part.type === 'text';
-export const isReasoningPart = (part: TexoUIMessagePart): part is TexoReasoningPart => part.type === 'reasoning';
-export const isToolPart = (part: TexoUIMessagePart): part is TexoToolPart => part.type.startsWith('tool-') || part.type === 'dynamic-tool';
-export const isSourceUrlPart = (part: TexoUIMessagePart): part is TexoSourceUrlPart => part.type === 'source-url';
-export const isSourceDocumentPart = (part: TexoUIMessagePart): part is TexoSourceDocumentPart => part.type === 'source-document';
-export const isFilePart = (part: TexoUIMessagePart): part is TexoFilePart => part.type === 'file';
+export const isTextPart = (part: TexoUIMessagePart): part is TexoTextPart =>
+  part.type === 'text';
+export const isReasoningPart = (
+  part: TexoUIMessagePart,
+): part is TexoReasoningPart => part.type === 'reasoning';
+export const isToolPart = (part: TexoUIMessagePart): part is TexoToolPart =>
+  part.type.startsWith('tool-') || part.type === 'dynamic-tool';
+export const isSourceUrlPart = (
+  part: TexoUIMessagePart,
+): part is TexoSourceUrlPart => part.type === 'source-url';
+export const isSourceDocumentPart = (
+  part: TexoUIMessagePart,
+): part is TexoSourceDocumentPart => part.type === 'source-document';
+export const isFilePart = (part: TexoUIMessagePart): part is TexoFilePart =>
+  part.type === 'file';
 
 /** The message's text parts joined, e.g. to copy a reply. */
 export function getTexoMessageText(message: TexoUIMessage): string {
-  return message.parts.filter(isTextPart).map((p) => p.text).join('\n\n');
+  return message.parts
+    .filter(isTextPart)
+    .map((p) => p.text)
+    .join('\n\n');
 }
 
 /** `tool-runCommand` -> `runCommand`; a dynamic tool -> its `toolName`. */
 export function getTexoToolName(part: TexoToolPart): string {
-  return part.type === 'dynamic-tool' ? (part.toolName ?? 'tool') : part.type.slice('tool-'.length);
+  return part.type === 'dynamic-tool'
+    ? (part.toolName ?? 'tool')
+    : part.type.slice('tool-'.length);
 }
 
 export interface TexoToolStatus {
@@ -114,7 +128,11 @@ export interface TexoToolStatus {
  * output after the stream stopped failed, unless it runs on the client (`clientSide`), where it
  * waits for `addToolOutput`.
  */
-export function getTexoToolStatus(part: TexoToolPart, streaming: boolean, clientSide = false): TexoToolStatus {
+export function getTexoToolStatus(
+  part: TexoToolPart,
+  streaming: boolean,
+  clientSide = false,
+): TexoToolStatus {
   switch (part.state) {
     case 'approval-requested':
       return { status: 'pending', verb: 'Waiting to run', needsApproval: true };
@@ -129,16 +147,27 @@ export function getTexoToolStatus(part: TexoToolPart, streaming: boolean, client
     case 'output-denied':
       return { status: 'done', verb: 'Denied', needsApproval: false };
     default:
-      if (streaming) return { status: 'running', verb: 'Running', needsApproval: false };
-      return clientSide ? { status: 'pending', verb: 'Waiting to run', needsApproval: false } : { status: 'error', verb: 'Failed to run', needsApproval: false };
+      if (streaming)
+        return { status: 'running', verb: 'Running', needsApproval: false };
+      return clientSide
+        ? { status: 'pending', verb: 'Waiting to run', needsApproval: false }
+        : { status: 'error', verb: 'Failed to run', needsApproval: false };
   }
 }
 
 /** A run of message parts rendered together: text as markdown, agent steps as one trace, sources as one list. */
 export type TexoMessageSegment =
   | { kind: 'text'; part: TexoTextPart; index: number }
-  | { kind: 'steps'; parts: (TexoReasoningPart | TexoToolPart)[]; index: number }
-  | { kind: 'sources'; parts: (TexoSourceUrlPart | TexoSourceDocumentPart)[]; index: number }
+  | {
+      kind: 'steps';
+      parts: (TexoReasoningPart | TexoToolPart)[];
+      index: number;
+    }
+  | {
+      kind: 'sources';
+      parts: (TexoSourceUrlPart | TexoSourceDocumentPart)[];
+      index: number;
+    }
   | { kind: 'files'; parts: TexoFilePart[]; index: number };
 
 /**
@@ -146,7 +175,9 @@ export type TexoMessageSegment =
  * trace, consecutive files one attachment row; sources are collected into one list after the rest.
  * Parts Texo does not render are skipped. `index` is the first part's position (a stable key).
  */
-export function groupTexoMessageParts(message: TexoUIMessage): TexoMessageSegment[] {
+export function groupTexoMessageParts(
+  message: TexoUIMessage,
+): TexoMessageSegment[] {
   const segments: TexoMessageSegment[] = [];
   const sources: (TexoSourceUrlPart | TexoSourceDocumentPart)[] = [];
   let sourcesIndex = -1;
@@ -165,6 +196,7 @@ export function groupTexoMessageParts(message: TexoUIMessage): TexoMessageSegmen
       sources.push(part);
     }
   });
-  if (sources.length) segments.push({ kind: 'sources', parts: sources, index: sourcesIndex });
+  if (sources.length)
+    segments.push({ kind: 'sources', parts: sources, index: sourcesIndex });
   return segments;
 }

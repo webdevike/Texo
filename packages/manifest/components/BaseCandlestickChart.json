@@ -2,7 +2,7 @@
  "name": "BaseCandlestickChart",
  "kind": "component",
  "category": "Charts",
- "summary": "Open, high, low and close per period, for market prices such as weekly wholesale diesel.",
+ "summary": "Open, high, low and close per period, for market prices such as weekly supplier unit cost.",
  "props": {
   "data": "Record<string, any>[] (required)",
   "dataKey": "string (required)",
@@ -40,11 +40,11 @@
  ],
  "examples": [
   {
-   "title": "'Wholesale diesel'",
+   "title": "'Supplier unit cost'",
    "code": [
     "import { BaseCandlestickChart, formatTexoValue } from '@texo/ui';",
     "",
-    "const wholesaleWeeks = [",
+    "const supplierCostWeeks = [",
     "  { week: 'Nov 3', open: 3.18, high: 3.29, low: 3.14, close: 3.21 },",
     "  { week: 'Nov 10', open: 3.21, high: 3.24, low: 3.11, close: 3.18 },",
     "  { week: 'Nov 17', open: 3.18, high: 3.33, low: 3.17, close: 3.26 },",
@@ -57,7 +57,7 @@
     "  return (",
     "    <BaseCandlestickChart",
     "      h={240}",
-    "      data={wholesaleWeeks}",
+    "      data={supplierCostWeeks}",
     "      dataKey=\"week\"",
     "      yAxisProps={{ domain: [3, 3.4] }}",
     "      valueFormatter={(v) => formatTexoValue(v, 'currency')}",

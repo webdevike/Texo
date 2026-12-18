@@ -47,7 +47,8 @@ async function readDocument(path: string, file: ProjectFile) {
   try {
     raw = await readFile(path, 'utf8');
   } catch (error) {
-    if (file.optional && (error as NodeJS.ErrnoException).code === 'ENOENT') return missing;
+    if (file.optional && (error as NodeJS.ErrnoException).code === 'ENOENT')
+      return missing;
     throw new FileError(
       500,
       `Cannot read ${file.label}. Restore the file or check its permissions. ${error instanceof Error ? error.message : ''}`,
@@ -208,7 +209,8 @@ export function projectFiles(): Plugin {
     },
     async load(id) {
       if (id !== resolvedVirtualId) return;
-      const document = (await readDocument(canvasPath, canvasFile)).document as CanvasDocument;
+      const document = (await readDocument(canvasPath, canvasFile))
+        .document as CanvasDocument;
       this.addWatchFile(canvasPath);
       return `export const instances = JSON.parse(${JSON.stringify(JSON.stringify(document.instances))});\nexport default instances;\n`;
     },

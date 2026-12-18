@@ -11,7 +11,6 @@ export type ChatThread = {
 
 export type ChatStatus = 'idle' | 'starting' | 'ready' | 'streaming' | 'error';
 
-
 export type ChatItem =
   | {
       id: string;

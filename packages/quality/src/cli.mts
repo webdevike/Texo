@@ -28,8 +28,13 @@ function readArgs() {
 
 const { values, positionals } = readArgs();
 const size = /^(\d+)x(\d+)$/.exec(values.viewport);
-const maxWarnings = values['max-warnings'] === undefined ? Infinity : Number(values['max-warnings']);
-const validMax = maxWarnings === Infinity || (Number.isInteger(maxWarnings) && maxWarnings >= 0);
+const maxWarnings =
+  values['max-warnings'] === undefined
+    ? Infinity
+    : Number(values['max-warnings']);
+const validMax =
+  maxWarnings === Infinity ||
+  (Number.isInteger(maxWarnings) && maxWarnings >= 0);
 if (values.help || !positionals.length || !size || !validMax) {
   console.error(USAGE);
   process.exit(values.help ? 0 : 2);

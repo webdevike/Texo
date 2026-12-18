@@ -26,8 +26,16 @@
     "import { TexoDateRangePicker, type TexoDateRange, useBaseSetState } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  const [state, setState] = useBaseSetState<{ range: TexoDateRange }>({ range: ['2026-11-18', '2026-12-17'] });",
-    "  return <TexoDateRangePicker value={state.range} onChange={(range) => setState({ range })} today={new Date('2026-12-17')} />;",
+    "  const [state, setState] = useBaseSetState<{ range: TexoDateRange }>({",
+    "    range: ['2026-11-18', '2026-12-17'],",
+    "  });",
+    "  return (",
+    "    <TexoDateRangePicker",
+    "      value={state.range}",
+    "      onChange={(range) => setState({ range })}",
+    "      today={new Date('2026-12-17')}",
+    "    />",
+    "  );",
     "}"
    ]
   }

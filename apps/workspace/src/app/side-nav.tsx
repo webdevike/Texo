@@ -51,7 +51,9 @@ export function SideNav({
         </BaseGroup>
         <TexoThemeSwatchMenu
           onChange={(value) => {
-            const preset = TEXO_THEME_PRESETS.find((option) => option.value === value);
+            const preset = TEXO_THEME_PRESETS.find(
+              (option) => option.value === value,
+            );
             if (preset) applyPreset(preset.value);
           }}
           options={TEXO_THEME_PRESETS.map((option) =>

@@ -34,7 +34,6 @@ const ompBinary = (() => {
   return existsSync(bun) ? bun : 'omp';
 })();
 
-
 type ThreadsFile = { version: 1; threads: ChatThread[] };
 
 type Pending = { method: string; item: ChatItem & { kind: 'ask' } };

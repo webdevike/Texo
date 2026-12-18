@@ -1,33 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { lintSource, lintSources } from '../src/index.ts';
 
-const options = { api: ['@fuel/api'] };
+const options = { api: ['@app/api'] };
 
 const dashboard = `
 import { BaseBadge, BaseCard, BaseGroup, BaseSimpleGrid, BaseStack, BaseText, BaseTitle } from '@texo/ui';
 import { BarChart } from '@mantine/charts';
 import { useMemo } from 'react';
-import { IconAlertTriangle, IconTruck } from '@tabler/icons-react';
-import { useFleetSummary, useDeliveries } from '@fuel/api';
+import { IconAlertTriangle, IconPackage } from '@tabler/icons-react';
+import { useOrderSummary, useDeliveries } from '@app/api';
 
 const series = [{ name: 'delivered', color: 'teal.6' }, { name: 'late', color: 'red.6' }];
 
-export default function FleetDashboard() {
-  const { data: summary } = useFleetSummary();
+export default function OrderDashboard() {
+  const { data: summary } = useOrderSummary();
   const { data: deliveries = [] } = useDeliveries({ days: 7 });
   const late = useMemo(() => deliveries.filter((d) => d.late).length, [deliveries]);
 
   return (
     <BaseStack gap="lg" p="md">
       <BaseStack gap="2xs">
-        <BaseTitle order={2}>Fleet</BaseTitle>
+        <BaseTitle order={2}>Orders</BaseTitle>
         <BaseText c="dimmed" fz="sm">Deliveries over the last 7 days</BaseText>
       </BaseStack>
       <BaseSimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
         <BaseCard withBorder radius="md" p="lg">
           <BaseGroup gap="xs">
-            <IconTruck size={18} />
-            <BaseText fw={600}>{summary?.active ?? 0} trucks on the road</BaseText>
+            <IconPackage size={18} />
+            <BaseText fw={600}>{summary?.active ?? 0} orders in transit</BaseText>
           </BaseGroup>
         </BaseCard>
         <BaseCard withBorder radius="md" p="lg">
@@ -54,7 +54,7 @@ export default function Page() {
 
 describe('lintSource', () => {
   it('passes a realistic dashboard page', async () => {
-    const result = await lintSource(dashboard, 'src/pages/fleet.tsx', options);
+    const result = await lintSource(dashboard, 'src/pages/orders.tsx', options);
     expect(result.messages).toEqual([]);
     expect(result.ok).toBe(true);
   });
@@ -70,7 +70,11 @@ describe('lintSource', () => {
   });
 
   it('fails a file that does not parse', async () => {
-    const result = await lintSource('export default function (', 'src/pages/broken.tsx', options);
+    const result = await lintSource(
+      'export default function (',
+      'src/pages/broken.tsx',
+      options,
+    );
     expect(result.ok).toBe(false);
     expect(result.messages[0]?.ruleId).toBeNull();
   });

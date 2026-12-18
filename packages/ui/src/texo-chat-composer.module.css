@@ -4,7 +4,9 @@
   flex-shrink: 0;
   min-width: 0;
   padding: calc(var(--mantine-spacing-xs) / 2);
-  border-radius: calc(var(--mantine-radius-default) + var(--mantine-spacing-xs) / 2);
+  border-radius: calc(
+    var(--mantine-radius-default) + var(--mantine-spacing-xs) / 2
+  );
   background: var(--texo-chat-context-background);
   color: var(--mantine-color-text);
   font-family: var(--mantine-font-family);

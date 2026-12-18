@@ -28,7 +28,7 @@
     "    <BaseGroup gap=\"xs\">",
     "      <BaseLoader size=\"sm\" />",
     "      <BaseText size=\"sm\" c=\"dimmed\">",
-    "        Recalculating overpayments for T-03",
+    "        Recalculating balances for Acme Supply",
     "      </BaseText>",
     "    </BaseGroup>",
     "  );",

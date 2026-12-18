@@ -15,7 +15,7 @@ instead of the bundled consumer app. The project holds a `texo.json`:
 `/preview/` is proxied to `url` (the app must serve itself under `/preview/`, e.g. Vite `base`)
 and chat agents run in `agentRoot` (default: the project directory itself; point it at the
 monorepo root so the agent sees the whole repo). The app installs `@texo/ui`
-(`github:webdevike/Texo#ui-v<version>`, published by `node tools/release-ui.mts`) and mounts
+(`github:webdevike/Texo#ui-v<version>`, published by `node packages/ui/release.mts`) and mounts
 `useTexoBridge` with its page list (`id`, `label`, `path`, `sourcePath` relative to
 `agentRoot`), `TexoThemeProvider`, and `TexoThemeSync` to follow the admin's theme.
 

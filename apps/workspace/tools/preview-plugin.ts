@@ -33,7 +33,9 @@ export function previewApp(): Plugin {
     async configureServer(server) {
       const app = loadProject();
       if (app) {
-        server.config.logger.info(`  texo preview proxied to ${app.url} (${app.root})`);
+        server.config.logger.info(
+          `  texo preview proxied to ${app.url} (${app.root})`,
+        );
         return;
       }
       preview = await createServer({

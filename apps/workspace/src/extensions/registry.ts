@@ -1,4 +1,7 @@
-import { isTexoComponentDefinition, type TexoComponentRegistry } from '@texo/ui';
+import {
+  isTexoComponentDefinition,
+  type TexoComponentRegistry,
+} from '@texo/ui';
 import { modules } from 'virtual:texo-project-components';
 
 import { baseButton, baseStack, baseTextInput } from './base-components';
@@ -24,12 +27,18 @@ const discovered: TexoComponentRegistry = {};
 for (const { path, module } of modules) {
   for (const value of Object.values(module)) {
     if (!isTexoComponentDefinition(value)) continue;
-    if (discovered[value.id]) console.warn(`Texo: component id "${value.id}" defined twice (${path}); keeping the first.`);
+    if (discovered[value.id])
+      console.warn(
+        `Texo: component id "${value.id}" defined twice (${path}); keeping the first.`,
+      );
     else discovered[value.id] = value;
   }
 }
 
-export const projectComponents: TexoComponentRegistry = { ...texoExamples, ...discovered };
+export const projectComponents: TexoComponentRegistry = {
+  ...texoExamples,
+  ...discovered,
+};
 
 export const componentLibrary: TexoComponentRegistry = {
   [baseButton.id]: baseButton,

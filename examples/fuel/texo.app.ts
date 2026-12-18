@@ -1,15 +1,28 @@
 // Fleet fuel: everything app-specific the Texo platform reads. Browser-safe (the client and shell import it).
-import type { TexoAppConfig } from '@texo/platform'
+import type { TexoAppConfig } from '@texo/platform';
 
 export default {
   name: 'texo-fuel',
   title: 'Fleet fuel',
-  description: 'Fuel invoices checked against the day\'s wholesale price, per truck and supplier.',
+  description:
+    "Fuel invoices checked against the day's wholesale price, per truck and supplier.",
   workersSubdomain: 'ikey2244',
   secrets: '~/Eva/secrets/texo-fuel-',
   apiModule: '@fuel/api',
   users: {
-    dana: { name: 'Dana', title: 'fleet owner', role: 'admin', scope: {}, scopeLabel: 'all trucks in your fleets' },
-    sam: { name: 'Sam', title: 'dispatcher', role: 'editor', scope: { trucks: { dispatcher: 'Sam' } }, scopeLabel: 'trucks you dispatch' },
+    dana: {
+      name: 'Dana',
+      title: 'fleet owner',
+      role: 'admin',
+      scope: {},
+      scopeLabel: 'all trucks in your fleets',
+    },
+    sam: {
+      name: 'Sam',
+      title: 'dispatcher',
+      role: 'editor',
+      scope: { trucks: { dispatcher: 'Sam' } },
+      scopeLabel: 'trucks you dispatch',
+    },
   },
-} satisfies TexoAppConfig
+} satisfies TexoAppConfig;

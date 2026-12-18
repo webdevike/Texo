@@ -53,7 +53,7 @@
  },
  "do": [
   "Set `min`, `max` and `decimalScale` so invalid numbers cannot be typed.",
-  "Use `prefix=\"$\"` or `suffix=\" gal\"` for units instead of a separate label.",
+  "Use `prefix=\"$\"` or `suffix=\" units\"` for units instead of a separate label.",
   "Turn on `thousandSeparator=\",\"` for amounts above 999."
  ],
  "dont": [
@@ -68,7 +68,7 @@
     "export default function Example() {",
     "  return (",
     "    <BaseNumberInput",
-    "      label=\"Monthly fuel budget\"",
+    "      label=\"Monthly shipping budget\"",
     "      description=\"Alerts fire when spend passes 90% of this\"",
     "      prefix=\"$\"",
     "      thousandSeparator=\",\"",

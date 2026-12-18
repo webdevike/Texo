@@ -1,5 +1,11 @@
 // Adapted from shadcn/ui AI Elements Test Results (https://ui.shadcn.com/docs/ai-elements/base/test-results), MIT, Copyright (c) 2023 shadcn. See NOTICE.md.
-import { IconCheck, IconCircleDashed, IconFileCode, IconFlask, IconX } from '@tabler/icons-react';
+import {
+  IconCheck,
+  IconCircleDashed,
+  IconFileCode,
+  IconFlask,
+  IconX,
+} from '@tabler/icons-react';
 import { TexoCodeBlock } from '@texo/markdown';
 import { BaseBadge, BaseGroup, BaseProgress, BaseStack } from '@texo/ui';
 
@@ -55,30 +61,74 @@ function count(tests: readonly TexoTestCase[]): Counts {
 }
 
 function describeCounts({ total, failed, skipped }: Counts) {
-  return [`${total} ${total === 1 ? 'test' : 'tests'}`, failed > 0 && `${failed} failed`, skipped > 0 && `${skipped} skipped`].filter(Boolean).join(', ');
+  return [
+    `${total} ${total === 1 ? 'test' : 'tests'}`,
+    failed > 0 && `${failed} failed`,
+    skipped > 0 && `${skipped} skipped`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 function TestLine({ test }: { test: TexoTestCase }) {
-  const time = test.duration === undefined ? undefined : formatTexoDuration(test.duration);
+  const time =
+    test.duration === undefined ? undefined : formatTexoDuration(test.duration);
   if (test.status === 'failed') {
     return (
-      <TexoTraceStep icon={<IconX size={16} />} title={test.name} description={time} status="error" defaultOpen={!!test.error}>
+      <TexoTraceStep
+        icon={<IconX size={16} />}
+        title={test.name}
+        description={time}
+        status="error"
+        defaultOpen={!!test.error}
+      >
         {test.error && <TexoCodeBlock code={test.error} language="text" />}
       </TexoTraceStep>
     );
   }
-  if (test.status === 'skipped') return <TexoTraceStep icon={<IconCircleDashed size={16} />} title={`Skipped ${test.name}`} />;
-  return <TexoTraceStep icon={<IconCheck size={16} />} title={test.name} description={time} />;
+  if (test.status === 'skipped')
+    return (
+      <TexoTraceStep
+        icon={<IconCircleDashed size={16} />}
+        title={`Skipped ${test.name}`}
+      />
+    );
+  return (
+    <TexoTraceStep
+      icon={<IconCheck size={16} />}
+      title={test.name}
+      description={time}
+    />
+  );
 }
 
 /** A test run by the agent: pass, fail and skip counts, then each suite and its tests, failures open with their error. */
-export function TexoTestResults({ suites, duration, running = false, title, defaultOpen }: TexoTestResultsProps) {
+export function TexoTestResults({
+  suites,
+  duration,
+  running = false,
+  title,
+  defaultOpen,
+}: TexoTestResultsProps) {
   const counts = count(suites.flatMap((suite) => suite.tests));
-  const time = duration === undefined ? undefined : formatTexoDuration(duration);
+  const time =
+    duration === undefined ? undefined : formatTexoDuration(duration);
   const failed = counts.failed > 0;
-  const heading = title ?? (running ? (counts.total ? `Running tests, ${describeCounts(counts)} so far` : 'Running tests') : `Ran ${describeCounts(counts)}`);
+  const heading =
+    title ??
+    (running
+      ? counts.total
+        ? `Running tests, ${describeCounts(counts)} so far`
+        : 'Running tests'
+      : `Ran ${describeCounts(counts)}`);
   return (
-    <TexoTraceStep icon={<IconFlask size={16} />} title={heading} description={time} status={running ? 'running' : failed ? 'error' : 'done'} defaultOpen={defaultOpen ?? failed}>
+    <TexoTraceStep
+      icon={<IconFlask size={16} />}
+      title={heading}
+      description={time}
+      status={running ? 'running' : failed ? 'error' : 'done'}
+      defaultOpen={defaultOpen ?? failed}
+    >
       <BaseStack gap="xs">
         <BaseStack gap="2xs">
           <BaseGroup gap="xs">
@@ -97,10 +147,22 @@ export function TexoTestResults({ suites, duration, running = false, title, defa
             )}
           </BaseGroup>
           {counts.total > 0 && (
-            <BaseProgress.Root size="xs" aria-label={`${counts.passed} of ${counts.total} tests passed`}>
-              <BaseProgress.Section value={(counts.passed / counts.total) * 100} color="teal" />
-              <BaseProgress.Section value={(counts.failed / counts.total) * 100} color="red" />
-              <BaseProgress.Section value={(counts.skipped / counts.total) * 100} color="gray" />
+            <BaseProgress.Root
+              size="xs"
+              aria-label={`${counts.passed} of ${counts.total} tests passed`}
+            >
+              <BaseProgress.Section
+                value={(counts.passed / counts.total) * 100}
+                color="teal"
+              />
+              <BaseProgress.Section
+                value={(counts.failed / counts.total) * 100}
+                color="red"
+              />
+              <BaseProgress.Section
+                value={(counts.skipped / counts.total) * 100}
+                color="gray"
+              />
             </BaseProgress.Root>
           )}
         </BaseStack>

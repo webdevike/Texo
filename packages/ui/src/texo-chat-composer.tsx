@@ -1,4 +1,10 @@
-import { IconArrowUp, IconFocus2, IconPlayerStop, IconSparkles, IconX } from '@tabler/icons-react';
+import {
+  IconArrowUp,
+  IconFocus2,
+  IconPlayerStop,
+  IconSparkles,
+  IconX,
+} from '@tabler/icons-react';
 import { useRef } from 'react';
 
 import {
@@ -52,10 +58,15 @@ export function TexoChatComposer({
     if (canSubmit) onSubmit();
   };
   const contextAction = context ? onInspectContext : onAttachContext;
-  const contextActionLabel = context ? 'Inspect current context' : 'Attach current context';
+  const contextActionLabel = context
+    ? 'Inspect current context'
+    : 'Attach current context';
 
   return (
-    <div className={[classes.root, className].filter(Boolean).join(' ')} data-context={context ? true : undefined}>
+    <div
+      className={[classes.root, className].filter(Boolean).join(' ')}
+      data-context={context ? true : undefined}
+    >
       {context && (
         <div className={classes.context}>
           <BaseTooltip
@@ -68,7 +79,10 @@ export function TexoChatComposer({
                 aria-label={`Inspect current context: ${context.label}`}
                 aria-haspopup="dialog"
                 className={classes.contextButton}
-                classNames={{ label: classes.label, inner: classes.contextInner }}
+                classNames={{
+                  label: classes.label,
+                  inner: classes.contextInner,
+                }}
                 color="gray"
                 h="auto"
                 leftSection={<IconSparkles aria-hidden size="1em" />}
@@ -76,12 +90,27 @@ export function TexoChatComposer({
                 type="button"
                 variant="transparent"
               >
-                <BaseText component="span" c="dimmed" fw={400} size="sm" truncate>{context.label}</BaseText>
+                <BaseText
+                  component="span"
+                  c="dimmed"
+                  fw={400}
+                  size="sm"
+                  truncate
+                >
+                  {context.label}
+                </BaseText>
               </BaseButton>
             ) : (
-              <BaseGroup className={classes.metadata} gap="xs" wrap="nowrap" tabIndex={context.source ? 0 : undefined}>
+              <BaseGroup
+                className={classes.metadata}
+                gap="xs"
+                wrap="nowrap"
+                tabIndex={context.source ? 0 : undefined}
+              >
                 <IconSparkles aria-hidden size="1em" />
-                <BaseText c="dimmed" fw={400} size="sm" truncate>{context.label}</BaseText>
+                <BaseText c="dimmed" fw={400} size="sm" truncate>
+                  {context.label}
+                </BaseText>
               </BaseGroup>
             )}
           </BaseTooltip>
@@ -112,10 +141,21 @@ export function TexoChatComposer({
           maxRows={8}
           minRows={1}
           onChange={(event) => onChange(event.currentTarget.value)}
-          onCompositionStart={() => { composing.current = true; }}
-          onCompositionEnd={() => { composing.current = false; }}
+          onCompositionStart={() => {
+            composing.current = true;
+          }}
+          onCompositionEnd={() => {
+            composing.current = false;
+          }}
           onKeyDown={(event) => {
-            if (event.key !== 'Enter' || event.shiftKey || composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+            if (
+              event.key !== 'Enter' ||
+              event.shiftKey ||
+              composing.current ||
+              event.nativeEvent.isComposing ||
+              event.nativeEvent.keyCode === 229
+            )
+              return;
             event.preventDefault();
             submit();
           }}
@@ -124,7 +164,12 @@ export function TexoChatComposer({
           value={value}
           variant="unstyled"
         />
-        <BaseGroup className={classes.toolbar} gap="xs" justify="flex-end" wrap="nowrap">
+        <BaseGroup
+          className={classes.toolbar}
+          gap="xs"
+          justify="flex-end"
+          wrap="nowrap"
+        >
           {streaming && onStop && (
             <BaseButton
               leftSection={<IconPlayerStop aria-hidden size="1em" />}

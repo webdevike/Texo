@@ -65,7 +65,12 @@
     "",
     "export default function Example() {",
     "  return (",
-    "    <BaseDatePicker type=\"range\" defaultDate=\"2026-12-01\" defaultValue={['2026-12-07', '2026-12-11']} allowSingleDateInRange />",
+    "    <BaseDatePicker",
+    "      type=\"range\"",
+    "      defaultDate=\"2026-12-01\"",
+    "      defaultValue={['2026-12-07', '2026-12-11']}",
+    "      allowSingleDateInRange",
+    "    />",
     "  );",
     "}"
    ]

@@ -18,7 +18,8 @@ const resolvedVirtualId = `\0${virtualId}`;
 async function matches(root: string, patterns: string[]) {
   const files: string[] = [];
   for (const pattern of patterns) {
-    for await (const file of glob(pattern, { cwd: root })) files.push(resolve(root, file));
+    for await (const file of glob(pattern, { cwd: root }))
+      files.push(resolve(root, file));
   }
   return files.sort();
 }
@@ -37,10 +38,22 @@ export function projectComponents(): Plugin {
       if (!project?.components.length) return;
       return {
         resolve: {
-          dedupe: ['react', 'react-dom', '@mantine/core', '@mantine/hooks', '@mantine/code-highlight', '@texo/ui'],
+          dedupe: [
+            'react',
+            'react-dom',
+            '@mantine/core',
+            '@mantine/hooks',
+            '@mantine/code-highlight',
+            '@texo/ui',
+          ],
         },
         server: {
-          fs: { allow: [searchForWorkspaceRoot(config.root ?? process.cwd()), project.root] },
+          fs: {
+            allow: [
+              searchForWorkspaceRoot(config.root ?? process.cwd()),
+              project.root,
+            ],
+          },
         },
       };
     },
@@ -49,15 +62,24 @@ export function projectComponents(): Plugin {
     },
     async load(id) {
       if (id !== resolvedVirtualId) return;
-      const files = project?.components.length ? await matches(project.root, project.components) : [];
-      const imports = files.map((file, index) => `import * as m${index} from ${JSON.stringify(file)};`);
-      const entries = files.map((file, index) => `  { path: ${JSON.stringify(relative(project!.root, file))}, module: m${index} },`);
+      const files = project?.components.length
+        ? await matches(project.root, project.components)
+        : [];
+      const imports = files.map(
+        (file, index) => `import * as m${index} from ${JSON.stringify(file)};`,
+      );
+      const entries = files.map(
+        (file, index) =>
+          `  { path: ${JSON.stringify(relative(project!.root, file))}, module: m${index} },`,
+      );
       return `${imports.join('\n')}\nexport const modules = [\n${entries.join('\n')}\n];\n`;
     },
     configureServer(dev) {
       if (!project?.components.length) return;
       // New or removed component files change the module list, not a module.
-      const dirs = project.components.map((pattern) => patternDir(project.root, pattern));
+      const dirs = project.components.map((pattern) =>
+        patternDir(project.root, pattern),
+      );
       dev.watcher.add(dirs);
       const refresh = (file: string) => {
         if (!dirs.some((dir) => file.startsWith(dir))) return;

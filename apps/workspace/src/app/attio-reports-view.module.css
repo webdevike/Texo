@@ -41,19 +41,41 @@
   width: max-content;
   align-items: center;
   gap: calc(var(--mantine-spacing-xs) / 3);
-  padding: calc(var(--mantine-spacing-xs) / 5) calc(var(--mantine-spacing-sm) / 2);
+  padding: calc(var(--mantine-spacing-xs) / 5)
+    calc(var(--mantine-spacing-sm) / 2);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-default);
   background: var(--texo-color-muted);
 }
 
-.badge[data-tone='link'] { color: var(--mantine-color-anchor); }
-.badge[data-tone='violet'] { background: var(--mantine-color-violet-light); color: var(--mantine-color-violet-light-color); }
-.badge[data-tone='green'] { background: var(--mantine-color-green-light); color: var(--mantine-color-green-light-color); }
-.badge[data-tone='blue'] { background: var(--mantine-color-blue-light); color: var(--mantine-color-blue-light-color); }
-.badge[data-tone='orange'] { background: var(--mantine-color-orange-light); color: var(--mantine-color-orange-light-color); }
-.badge[data-tone='cyan'] { background: var(--mantine-color-cyan-light); color: var(--mantine-color-cyan-light-color); }
-.badge[data-tone='thinking'] { border-color: transparent; background: transparent; color: var(--mantine-color-dimmed); }
+.badge[data-tone='link'] {
+  color: var(--mantine-color-anchor);
+}
+.badge[data-tone='violet'] {
+  background: var(--mantine-color-violet-light);
+  color: var(--mantine-color-violet-light-color);
+}
+.badge[data-tone='green'] {
+  background: var(--mantine-color-green-light);
+  color: var(--mantine-color-green-light-color);
+}
+.badge[data-tone='blue'] {
+  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+}
+.badge[data-tone='orange'] {
+  background: var(--mantine-color-orange-light);
+  color: var(--mantine-color-orange-light-color);
+}
+.badge[data-tone='cyan'] {
+  background: var(--mantine-color-cyan-light);
+  color: var(--mantine-color-cyan-light-color);
+}
+.badge[data-tone='thinking'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+}
 
 @media (max-width: 48em) {
   .toolbar {

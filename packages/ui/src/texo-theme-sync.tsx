@@ -13,7 +13,9 @@ export const TEXO_THEME_KEY = 'texo.theme';
 export function readTexoTheme(): TexoTokens | undefined {
   if (typeof localStorage === 'undefined') return undefined;
   try {
-    const parsed = parseTokens(JSON.parse(localStorage.getItem(TEXO_THEME_KEY) ?? 'null'));
+    const parsed = parseTokens(
+      JSON.parse(localStorage.getItem(TEXO_THEME_KEY) ?? 'null'),
+    );
     return parsed.ok ? parsed.tokens : undefined;
   } catch {
     return undefined;
@@ -36,7 +38,10 @@ export function TexoThemeSync() {
   useEffect(() => {
     const apply = () => {
       const next = readTexoTheme();
-      if (next) update.current((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+      if (next)
+        update.current((current) =>
+          JSON.stringify(current) === JSON.stringify(next) ? current : next,
+        );
     };
     apply();
     const onStorage = (event: StorageEvent) => {

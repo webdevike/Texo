@@ -24,8 +24,8 @@ import { TexoStreamingMarkdown } from '@texo/markdown';
 - **Texo components.** `BaseTitle`, `BaseText`, `BaseAnchor`, `BaseList`, `BaseTable`,
   `BaseBlockquote`, `BaseCode`, `BaseImage`, `BaseDivider` and `BaseCheckbox` (task lists), so
   markdown follows the theme tokens and every preset. Code blocks (`TexoCodeBlock`) show their
-  language and a copy button; `highlight` loads `@mantine/code-highlight` on first use, which
-  highlights with the app's `BaseCodeHighlightAdapterProvider` adapter.
+  language and a copy button; `highlight` renders them with `BaseCodeHighlight`, which highlights
+  with the app's `BaseCodeHighlightAdapterProvider` adapter.
 
 | Prop | Default | |
 |---|---|---|
@@ -33,7 +33,7 @@ import { TexoStreamingMarkdown } from '@texo/markdown';
 | `streaming` | `false` | Complete half-written markdown. |
 | `size` | `sm` | Body text size; headings scale from it. |
 | `c` | | Text color (theme name). |
-| `highlight` | `false` | Highlight code blocks (lazy). |
+| `highlight` | `false` | Highlight code blocks. |
 | `allowedLinkPrefixes`, `allowedImagePrefixes` | `['*']` | URL prefixes links and images may use. |
 | `defaultOrigin` | | Origin relative URLs resolve against before the prefix check. |
 | `repair` | | remend options (which constructs to complete). |
@@ -42,8 +42,9 @@ Also exported: `TexoCodeBlock`, `repairMarkdown(text)`, `parseMarkdownBlocks(tex
 
 ## Size
 
-`pnpm --filter @texo/markdown size` measures a minimal consumer bundle the way Streamdown's
-`scripts/bundle-size.js` does (esbuild, minified ESM, gzip):
+`pnpm --filter @texo/markdown size` measures a minimal consumer bundle the way Streamdown's own
+[bundle-size script](https://github.com/vercel/streamdown/blob/main/scripts/bundle-size.js) does
+(esbuild, minified ESM, gzip):
 
 | Bundle | Minified | Gzipped |
 |---|---|---|
@@ -51,7 +52,6 @@ Also exported: `TexoCodeBlock`, `repairMarkdown(text)`, `parseMarkdownBlocks(tex
 | `streamdown/core` entry (no raw HTML) | 420.2 KB | 134.2 KB |
 | `@texo/markdown`, Texo peers external (React, `@texo/ui`, Mantine, Tabler) | 158.8 KB | 50.7 KB |
 
-Peers: `react`, `@texo/ui`, `@tabler/icons-react`; `@mantine/code-highlight` optionally, for
-`highlight`.
+Peers: `react`, `@texo/ui`, `@tabler/icons-react`.
 
 License notices: [NOTICE.md](NOTICE.md).

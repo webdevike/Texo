@@ -1,7 +1,12 @@
 import { IconAlertTriangle, IconInbox, IconRefresh } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
-import { BaseButton, BaseEmptyState, BaseSkeleton, BaseStack } from '../components';
+import {
+  BaseButton,
+  BaseEmptyState,
+  BaseSkeleton,
+  BaseStack,
+} from '../components';
 
 export interface TexoEmptyStateProps {
   title: ReactNode;
@@ -14,7 +19,12 @@ export interface TexoEmptyStateProps {
 }
 
 /** Nothing to show: says why and offers the one next step. */
-export function TexoEmptyState({ title, description, icon, action }: TexoEmptyStateProps) {
+export function TexoEmptyState({
+  title,
+  description,
+  icon,
+  action,
+}: TexoEmptyStateProps) {
   return (
     <BaseEmptyState
       data-texo="empty-state"
@@ -37,9 +47,18 @@ export interface TexoLoadingStateProps {
 }
 
 /** Placeholder lines while data loads; keeps the layout from jumping. */
-export function TexoLoadingState({ rows = 4, label = 'Loading' }: TexoLoadingStateProps) {
+export function TexoLoadingState({
+  rows = 4,
+  label = 'Loading',
+}: TexoLoadingStateProps) {
   return (
-    <BaseStack gap="sm" data-texo="loading-state" aria-busy="true" aria-label={label} role="status">
+    <BaseStack
+      gap="sm"
+      data-texo="loading-state"
+      aria-busy="true"
+      aria-label={label}
+      role="status"
+    >
       {Array.from({ length: rows }, (_, i) => (
         <BaseSkeleton key={i} h="1rem" w={i === rows - 1 ? '60%' : '100%'} />
       ))}
@@ -62,7 +81,11 @@ function message(error: unknown) {
 }
 
 /** A failed load: what failed, the reason, and a retry when one makes sense. */
-export function TexoErrorState({ title = 'Could not load this', error, onRetry }: TexoErrorStateProps) {
+export function TexoErrorState({
+  title = 'Could not load this',
+  error,
+  onRetry,
+}: TexoErrorStateProps) {
   return (
     <BaseEmptyState
       data-texo="error-state"
@@ -76,7 +99,11 @@ export function TexoErrorState({ title = 'Could not load this', error, onRetry }
     >
       {onRetry && (
         <BaseEmptyState.Actions>
-          <BaseButton variant="default" leftSection={<IconRefresh size={16} />} onClick={onRetry}>
+          <BaseButton
+            variant="default"
+            leftSection={<IconRefresh size={16} />}
+            onClick={onRetry}
+          >
             Retry
           </BaseButton>
         </BaseEmptyState.Actions>
@@ -103,9 +130,26 @@ export interface TexoAsyncProps {
  * Picks the right state for data from a hook (`{data, loading, error}`): loading skeleton, error
  * with retry, empty state, or the content. Wrap every data-driven block in one.
  */
-export function TexoAsync({ loading, error, empty, emptyTitle = 'Nothing here yet', emptyDescription, emptyAction, onRetry, rows, children }: TexoAsyncProps) {
+export function TexoAsync({
+  loading,
+  error,
+  empty,
+  emptyTitle = 'Nothing here yet',
+  emptyDescription,
+  emptyAction,
+  onRetry,
+  rows,
+  children,
+}: TexoAsyncProps) {
   if (error) return <TexoErrorState error={error} onRetry={onRetry} />;
   if (loading) return <TexoLoadingState rows={rows} />;
-  if (empty) return <TexoEmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />;
+  if (empty)
+    return (
+      <TexoEmptyState
+        title={emptyTitle}
+        description={emptyDescription}
+        action={emptyAction}
+      />
+    );
   return <>{children}</>;
 }

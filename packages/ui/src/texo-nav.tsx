@@ -18,7 +18,13 @@ export interface TexoNavItemProps {
   href?: string;
 }
 
-export function TexoNavItem({ active, icon, label, onClick, href }: TexoNavItemProps) {
+export function TexoNavItem({
+  active,
+  icon,
+  label,
+  onClick,
+  href,
+}: TexoNavItemProps) {
   return (
     <BaseNavLink
       active={active}
@@ -53,7 +59,11 @@ export interface TexoNavSectionProps {
   defaultCollapsed?: boolean;
 }
 
-export function TexoNavSection({ children, label, defaultCollapsed = false }: TexoNavSectionProps) {
+export function TexoNavSection({
+  children,
+  label,
+  defaultCollapsed = false,
+}: TexoNavSectionProps) {
   const { config } = useTexoTheme();
   const { hierarchy, sections } = config.sidebar;
 
@@ -96,7 +106,10 @@ export function TexoNavSection({ children, label, defaultCollapsed = false }: Te
       >
         {label}
       </BaseText>
-      <BaseStack gap={2} pl={hierarchy === 'tree' ? 'var(--texo-sidebar-indent)' : 0}>
+      <BaseStack
+        gap={2}
+        pl={hierarchy === 'tree' ? 'var(--texo-sidebar-indent)' : 0}
+      >
         {children}
       </BaseStack>
     </BaseStack>

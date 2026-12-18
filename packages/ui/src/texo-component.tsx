@@ -11,7 +11,13 @@ import type { TexoIconValue } from './texo-icons';
 
 export type TexoPropertyDefinition =
   | { default: string; label: string; type: 'string' | 'color' }
-  | { default: number; label: string; max?: number; min?: number; type: 'number' }
+  | {
+      default: number;
+      label: string;
+      max?: number;
+      min?: number;
+      type: 'number';
+    }
   | { default: boolean; label: string; type: 'boolean' }
   | { default: string; label: string; options: readonly string[]; type: 'enum' }
   | { default: TexoIconValue; label: string; type: 'icon' };
@@ -20,7 +26,9 @@ export type TexoPropertySchema<Props extends Record<string, unknown>> = {
   [Key in keyof Props]: TexoPropertyDefinition;
 };
 
-export interface TexoComponentDefinition<Props extends Record<string, unknown> = Record<string, unknown>> {
+export interface TexoComponentDefinition<
+  Props extends Record<string, unknown> = Record<string, unknown>,
+> {
   component: ComponentType<Props>;
   defaultProps: Props;
   id: string;
@@ -30,8 +38,11 @@ export interface TexoComponentDefinition<Props extends Record<string, unknown> =
   targets?: Record<string, { label: string; selector: string }>;
 }
 // Each definition has its own Props; `unknown` would reject them since Props appears in parameter positions.
-// oxlint-disable-next-line typescript/no-explicit-any
-export type TexoComponentRegistry = Record<string, TexoComponentDefinition<any>>;
+export type TexoComponentRegistry = Record<
+  string,
+  // oxlint-disable-next-line typescript/no-explicit-any
+  TexoComponentDefinition<any>
+>;
 
 export function defineTexoComponent<Props extends Record<string, unknown>>(
   definition: TexoComponentDefinition<Props>,
@@ -40,7 +51,9 @@ export function defineTexoComponent<Props extends Record<string, unknown>>(
 }
 
 /** True for values produced by `defineTexoComponent`; used to collect definitions from discovered modules. */
-export function isTexoComponentDefinition(value: unknown): value is TexoComponentDefinition {
+export function isTexoComponentDefinition(
+  value: unknown,
+): value is TexoComponentDefinition {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<TexoComponentDefinition>;
   return (
@@ -69,8 +82,12 @@ class TexoComponentErrorBoundary extends Component<
       return (
         <BaseCard padding="md" withBorder>
           <BaseStack gap={4}>
-            <BaseText fw={600}>Could not render {this.props.componentName}</BaseText>
-            <BaseText c="dimmed" size="sm">{this.state.error.message}</BaseText>
+            <BaseText fw={600}>
+              Could not render {this.props.componentName}
+            </BaseText>
+            <BaseText c="dimmed" size="sm">
+              {this.state.error.message}
+            </BaseText>
           </BaseStack>
         </BaseCard>
       );

@@ -22,7 +22,17 @@
     "",
     "export default function Example() {",
     "  return (",
-    "    <TexoContext usedTokens={12400} maxTokens={200000} usage={{ inputTokens: 9800, outputTokens: 1620, reasoningTokens: 980, cachedInputTokens: 6200 }} cost={0.0421} />",
+    "    <TexoContext",
+    "      usedTokens={12400}",
+    "      maxTokens={200000}",
+    "      usage={{",
+    "        inputTokens: 9800,",
+    "        outputTokens: 1620,",
+    "        reasoningTokens: 980,",
+    "        cachedInputTokens: 6200,",
+    "      }}",
+    "      cost={0.0421}",
+    "    />",
     "  );",
     "}"
    ]
@@ -33,7 +43,14 @@
     "import { TexoContext } from '@texo/ai-elements';",
     "",
     "export default function Example() {",
-    "  return <TexoContext usedTokens={184000} maxTokens={200000} usage={{ inputTokens: 171000, outputTokens: 13000 }} cost={1.86} />;",
+    "  return (",
+    "    <TexoContext",
+    "      usedTokens={184000}",
+    "      maxTokens={200000}",
+    "      usage={{ inputTokens: 171000, outputTokens: 13000 }}",
+    "      cost={1.86}",
+    "    />",
+    "  );",
     "}"
    ]
   }

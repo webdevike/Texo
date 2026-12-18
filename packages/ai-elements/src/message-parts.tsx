@@ -1,12 +1,31 @@
 import { IconFile, IconTool } from '@tabler/icons-react';
-import { BaseAnchor, BaseGroup, BaseImage, BasePaper, BaseStack, BaseText } from '@texo/ui';
+import {
+  BaseAnchor,
+  BaseGroup,
+  BaseImage,
+  BasePaper,
+  BaseStack,
+  BaseText,
+} from '@texo/ui';
 import { TexoStreamingMarkdown } from '@texo/markdown';
 import type { ReactNode } from 'react';
 
 import { TexoSources } from './references';
-import { TexoConfirmation, TexoReasoning, TexoTool, type TexoApprovalResponse } from './steps';
+import {
+  TexoConfirmation,
+  TexoReasoning,
+  TexoTool,
+  type TexoApprovalResponse,
+} from './steps';
 import { TexoTrace } from './trace';
-import { getTexoToolStatus, groupTexoMessageParts, isReasoningPart, type TexoFilePart, type TexoToolPart, type TexoUIMessage } from './ui-message';
+import {
+  getTexoToolStatus,
+  groupTexoMessageParts,
+  isReasoningPart,
+  type TexoFilePart,
+  type TexoToolPart,
+  type TexoUIMessage,
+} from './ui-message';
 
 export interface TexoMessagePartsProps {
   /** A `UIMessage` from AI SDK `useChat` (or any message with the same parts). */
@@ -23,13 +42,29 @@ export interface TexoMessagePartsProps {
 
 function FileChip({ part }: { part: TexoFilePart }) {
   if (part.mediaType.startsWith('image/')) {
-    return <BaseImage src={part.url} alt={part.filename ?? 'Attached image'} h={120} w="auto" maw="100%" radius="md" />;
+    return (
+      <BaseImage
+        src={part.url}
+        alt={part.filename ?? 'Attached image'}
+        h={120}
+        w="auto"
+        maw="100%"
+        radius="md"
+      />
+    );
   }
   return (
     <BasePaper withBorder radius="md" px="sm" py="2xs">
       <BaseGroup gap="xs" wrap="nowrap">
         <IconFile size={16} />
-        <BaseAnchor href={part.url} target="_blank" rel="noopener noreferrer" size="sm" truncate maw={240}>
+        <BaseAnchor
+          href={part.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          size="sm"
+          truncate
+          maw={240}
+        >
           {part.filename ?? part.mediaType}
         </BaseAnchor>
       </BaseGroup>
@@ -42,7 +77,13 @@ function FileChip({ part }: { part: TexoFilePart }) {
  * reasoning and tool calls as one trace, tool approvals as confirmations, files as attachments and
  * sources as one list after the reply.
  */
-export function TexoMessageParts({ message, streaming = false, onToolApproval, renderTool, clientTools }: TexoMessagePartsProps) {
+export function TexoMessageParts({
+  message,
+  streaming = false,
+  onToolApproval,
+  renderTool,
+  clientTools,
+}: TexoMessagePartsProps) {
   const segments = groupTexoMessageParts(message);
   const lastText = segments.findLast((s) => s.kind === 'text');
   return (
@@ -51,7 +92,14 @@ export function TexoMessageParts({ message, streaming = false, onToolApproval, r
         switch (segment.kind) {
           case 'text':
             return (
-              <TexoStreamingMarkdown key={segment.index} streaming={streaming && segment === lastText && segment.part.state !== 'done'}>
+              <TexoStreamingMarkdown
+                key={segment.index}
+                streaming={
+                  streaming &&
+                  segment === lastText &&
+                  segment.part.state !== 'done'
+                }
+              >
                 {segment.part.text}
               </TexoStreamingMarkdown>
             );
@@ -61,7 +109,9 @@ export function TexoMessageParts({ message, streaming = false, onToolApproval, r
             segment.parts.forEach((part, i) => {
               const key = `${segment.index}-${i}`;
               if (isReasoningPart(part)) {
-                lines.push(<TexoReasoning key={key} part={part} streaming={streaming} />);
+                lines.push(
+                  <TexoReasoning key={key} part={part} streaming={streaming} />,
+                );
                 return;
               }
               const custom = renderTool?.(part);
@@ -69,12 +119,29 @@ export function TexoMessageParts({ message, streaming = false, onToolApproval, r
                 lines.push(<BaseStack key={key}>{custom}</BaseStack>);
                 return;
               }
-              const clientSide = clientTools?.includes(part.type.replace(/^tool-/, '')) ?? false;
-              if (getTexoToolStatus(part, streaming, clientSide).needsApproval) {
-                approvals.push(<TexoConfirmation key={key} part={part} onRespond={onToolApproval} />);
+              const clientSide =
+                clientTools?.includes(part.type.replace(/^tool-/, '')) ?? false;
+              if (
+                getTexoToolStatus(part, streaming, clientSide).needsApproval
+              ) {
+                approvals.push(
+                  <TexoConfirmation
+                    key={key}
+                    part={part}
+                    onRespond={onToolApproval}
+                  />,
+                );
                 return;
               }
-              lines.push(<TexoTool key={key} part={part} streaming={streaming} clientSide={clientSide} icon={<IconTool size={16} />} />);
+              lines.push(
+                <TexoTool
+                  key={key}
+                  part={part}
+                  streaming={streaming}
+                  clientSide={clientSide}
+                  icon={<IconTool size={16} />}
+                />,
+              );
             });
             return (
               <BaseStack key={segment.index} gap="xs">

@@ -123,7 +123,7 @@ function jsonValue(value: unknown, ancestors: Set<object>) {
   ancestors.delete(value);
 }
 
-export function validateCanvasDocument(
+function validateCanvasDocument(
   value: unknown,
 ): asserts value is CanvasDocument {
   object(value, 'Document');

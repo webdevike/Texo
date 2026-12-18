@@ -22,24 +22,29 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
   // ---- spacing scale (read before anything is cached: the probe touches the DOM) ----
   let scale: { name: string; px: number }[] = [];
   if (on('spacing')) {
-    if (opts.spacingScale) scale = opts.spacingScale.map((px) => ({ name: `${px}px`, px }));
+    if (opts.spacingScale)
+      scale = opts.spacingScale.map((px) => ({ name: `${px}px`, px }));
     else {
       const rootStyle = getComputedStyle(de);
       const names = new Set(['2xs', 'xs', 'sm', 'md', 'lg', 'xl']);
       for (let i = 0; i < rootStyle.length; i++) {
         const p = rootStyle[i];
-        if (p.startsWith('--mantine-spacing-')) names.add(p.slice('--mantine-spacing-'.length));
+        if (p.startsWith('--mantine-spacing-'))
+          names.add(p.slice('--mantine-spacing-'.length));
       }
       const probe = document.createElement('div');
-      probe.style.cssText = 'position:absolute;visibility:hidden;height:0;left:0;top:0';
+      probe.style.cssText =
+        'position:absolute;visibility:hidden;height:0;left:0;top:0';
       de.appendChild(probe);
       const resolve = (value: string) => {
         probe.style.width = value;
         return probe.getBoundingClientRect().width;
       };
       for (const name of names)
-        if (rootStyle.getPropertyValue(`--mantine-spacing-${name}`).trim()) scale.push({ name, px: resolve(`var(--mantine-spacing-${name})`) });
-      if (scale.length && !scale.some((s) => s.name === '2xs')) scale.push({ name: '2xs', px: resolve('0.25rem') });
+        if (rootStyle.getPropertyValue(`--mantine-spacing-${name}`).trim())
+          scale.push({ name, px: resolve(`var(--mantine-spacing-${name})`) });
+      if (scale.length && !scale.some((s) => s.name === '2xs'))
+        scale.push({ name: '2xs', px: resolve('0.25rem') });
       probe.remove();
       if (scale.length) scale.push({ name: '0', px: 0 });
     }
@@ -59,7 +64,7 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
     if (!r) rectMemo.set(el, (r = el.getBoundingClientRect()));
     return r;
   };
-  const memo = <T,>(fn: (el: Element) => T) => {
+  const memo = <T>(fn: (el: Element) => T) => {
     const m = new Map<Element, T>();
     return (el: Element): T => {
       if (m.has(el)) return m.get(el) as T;
@@ -71,17 +76,36 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
   const r1 = (n: number) => Math.round(n * 10) / 10;
   const sx = window.scrollX;
   const sy = window.scrollY;
-  const pageBox = (e: Edges): QualityBox => ({ x: r1(e.l + sx), y: r1(e.t + sy), width: r1(e.r - e.l), height: r1(e.b - e.t) });
-  const edges = (r: DOMRect): Edges => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+  const pageBox = (e: Edges): QualityBox => ({
+    x: r1(e.l + sx),
+    y: r1(e.t + sy),
+    width: r1(e.r - e.l),
+    height: r1(e.b - e.t),
+  });
+  const edges = (r: DOMRect): Edges => ({
+    l: r.left,
+    t: r.top,
+    r: r.right,
+    b: r.bottom,
+  });
   const INF: Edges = { l: -1e7, t: -1e7, r: 1e7, b: 1e7 };
 
   // ---- selectors ----
-  const stableClass = (c: string) => c.length <= 40 && /^[A-Za-z][\w-]*$/.test(c) && !/^m_[0-9a-f]+$|^(css|sc|emotion|jsx)-|\d{3,}/.test(c);
-  const stableId = (id: string) => /^[A-Za-z][\w-]*$/.test(id) && !/^(mantine|radix|headlessui|react-aria|rc)[-_]|\d{3,}/.test(id);
+  const stableClass = (c: string) =>
+    c.length <= 40 &&
+    /^[A-Za-z][\w-]*$/.test(c) &&
+    !/^m_[0-9a-f]+$|^(css|sc|emotion|jsx)-|\d{3,}/.test(c);
+  const stableId = (id: string) =>
+    /^[A-Za-z][\w-]*$/.test(id) &&
+    !/^(mantine|radix|headlessui|react-aria|rc)[-_]|\d{3,}/.test(id);
   const seg = (e: Element) => {
     if (e === body) return 'body';
     let s = e.tagName.toLowerCase();
-    s += [...e.classList].filter(stableClass).slice(0, 2).map((c) => `.${CSS.escape(c)}`).join('');
+    s += [...e.classList]
+      .filter(stableClass)
+      .slice(0, 2)
+      .map((c) => `.${CSS.escape(c)}`)
+      .join('');
     const p = e.parentElement;
     if (p) {
       const same = [...p.children].filter((k) => k.tagName === e.tagName);
@@ -93,12 +117,20 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
     if (el === de) return 'html';
     const parts: string[] = [];
     for (let e: Element | null = el; e && e !== de; e = e.parentElement) {
-      if (e.id && stableId(e.id) && document.querySelectorAll(`#${CSS.escape(e.id)}`).length === 1) {
+      if (
+        e.id &&
+        stableId(e.id) &&
+        document.querySelectorAll(`#${CSS.escape(e.id)}`).length === 1
+      ) {
         parts.unshift(`#${CSS.escape(e.id)}`);
         break;
       }
       parts.unshift(seg(e));
-      if (e === body || document.querySelectorAll(parts.join(' > ')).length === 1) break;
+      if (
+        e === body ||
+        document.querySelectorAll(parts.join(' > ')).length === 1
+      )
+        break;
     }
     return parts.join(' > ');
   });
@@ -106,9 +138,22 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
     const t = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
     return t ? (t.length > 60 ? `${t.slice(0, 59)}...` : t) : undefined;
   };
-  const report = (check: CheckName, severity: QualityIssue['severity'], el: Element, detail: string, box?: Edges) => {
+  const report = (
+    check: CheckName,
+    severity: QualityIssue['severity'],
+    el: Element,
+    detail: string,
+    box?: Edges,
+  ) => {
     const text = snippet(el);
-    issues.push({ check, severity, selector: selector(el), ...(text ? { text } : {}), detail, box: pageBox(box ?? edges(rect(el))) });
+    issues.push({
+      check,
+      severity,
+      selector: selector(el),
+      ...(text ? { text } : {}),
+      detail,
+      box: pageBox(box ?? edges(rect(el))),
+    });
   };
 
   // ---- visibility and layering ----
@@ -116,61 +161,121 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
   const childClip = memo((p: Element): Edges => {
     if (p === de || p === body) return INF; // page-level overflow is the horizontal-overflow check's business
     const s = cs(p);
-    let c = s.position === 'fixed' || !p.parentElement ? INF : childClip(p.parentElement);
-    if (s.display !== 'contents' && (s.overflowX !== 'visible' || s.overflowY !== 'visible')) {
+    let c =
+      s.position === 'fixed' || !p.parentElement
+        ? INF
+        : childClip(p.parentElement);
+    if (
+      s.display !== 'contents' &&
+      (s.overflowX !== 'visible' || s.overflowY !== 'visible')
+    ) {
       const r = rect(p);
       const x = s.overflowX !== 'visible';
       const y = s.overflowY !== 'visible';
-      c = { l: x ? Math.max(c.l, r.left) : c.l, r: x ? Math.min(c.r, r.right) : c.r, t: y ? Math.max(c.t, r.top) : c.t, b: y ? Math.min(c.b, r.bottom) : c.b };
+      c = {
+        l: x ? Math.max(c.l, r.left) : c.l,
+        r: x ? Math.min(c.r, r.right) : c.r,
+        t: y ? Math.max(c.t, r.top) : c.t,
+        b: y ? Math.min(c.b, r.bottom) : c.b,
+      };
     }
     return c;
   });
-  const clipFor = (el: Element) => (cs(el).position === 'fixed' || !el.parentElement ? INF : childClip(el.parentElement));
-  const intersect = (a: Edges, b: Edges): Edges => ({ l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) });
-  const faded = memo((el: Element): boolean => +cs(el).opacity < 0.05 || (!!el.parentElement && faded(el.parentElement)));
-  const srOnly = (s: CSSStyleDeclaration) => /rect\(0(px)?,? 0|rect\(1px,? 1px|inset\(50%/.test(`${s.clip} ${s.clipPath}`);
+  const clipFor = (el: Element) =>
+    cs(el).position === 'fixed' || !el.parentElement
+      ? INF
+      : childClip(el.parentElement);
+  const intersect = (a: Edges, b: Edges): Edges => ({
+    l: Math.max(a.l, b.l),
+    t: Math.max(a.t, b.t),
+    r: Math.min(a.r, b.r),
+    b: Math.min(a.b, b.b),
+  });
+  const faded = memo(
+    (el: Element): boolean =>
+      +cs(el).opacity < 0.05 || (!!el.parentElement && faded(el.parentElement)),
+  );
+  const srOnly = (s: CSSStyleDeclaration) =>
+    /rect\(0(px)?,? 0|rect\(1px,? 1px|inset\(50%/.test(
+      `${s.clip} ${s.clipPath}`,
+    );
   const shown = memo((el: Element): boolean => {
     const s = cs(el);
-    if (s.display === 'none' || s.display === 'contents' || s.visibility !== 'visible' || srOnly(s) || faded(el)) return false;
+    if (
+      s.display === 'none' ||
+      s.display === 'contents' ||
+      s.visibility !== 'visible' ||
+      srOnly(s) ||
+      faded(el)
+    )
+      return false;
     const r = rect(el);
-    if (r.width < 1 || r.height < 1 || (r.width <= 1 && r.height <= 1)) return false;
+    if (r.width < 1 || r.height < 1 || (r.width <= 1 && r.height <= 1))
+      return false;
     const v = intersect(edges(r), clipFor(el));
     return v.r - v.l >= 1 && v.b - v.t >= 1;
   });
-  const decorative = (el: Element) => cs(el).pointerEvents === 'none' || !!el.closest('[aria-hidden="true"],[inert]');
+  const decorative = (el: Element) =>
+    cs(el).pointerEvents === 'none' ||
+    !!el.closest('[aria-hidden="true"],[inert]');
   // Shapes inside an SVG (chart internals, icon paths) are drawn on purpose; only the svg itself is a box.
-  const inSvg = (el: Element) => el instanceof SVGElement && el.ownerSVGElement !== null;
+  const inSvg = (el: Element) =>
+    el instanceof SVGElement && el.ownerSVGElement !== null;
   // The overlay layer an element paints in: its nearest absolute/fixed ancestor-or-self (popovers, input
   // sections, Overlay, LoadingOverlay, badges pinned to a corner), or null for normal flow.
   const layer = memo((el: Element): Element | null => {
     if (/absolute|fixed/.test(cs(el).position)) return el;
-    return el.parentElement && el.parentElement !== de ? layer(el.parentElement) : null;
+    return el.parentElement && el.parentElement !== de
+      ? layer(el.parentElement)
+      : null;
   });
-  const stuck = memo((el: Element): boolean => cs(el).position === 'sticky' || (!!el.parentElement && el.parentElement !== de && stuck(el.parentElement)));
+  const stuck = memo(
+    (el: Element): boolean =>
+      cs(el).position === 'sticky' ||
+      (!!el.parentElement &&
+        el.parentElement !== de &&
+        stuck(el.parentElement)),
+  );
   const SIDES = ['top', 'right', 'bottom', 'left'] as const;
   // Negative margins and transforms stack boxes on purpose (avatar groups, overlapping cards).
   const pulled = memo((el: Element): boolean => {
     if (el === body || el === de) return false;
     const s = cs(el);
-    if (SIDES.some((k) => parseFloat(s.getPropertyValue(`margin-${k}`)) < -0.5)) return true;
-    if (s.transform !== 'none' && s.transform !== 'matrix(1, 0, 0, 1, 0, 0)') return true;
+    if (SIDES.some((k) => parseFloat(s.getPropertyValue(`margin-${k}`)) < -0.5))
+      return true;
+    if (s.transform !== 'none' && s.transform !== 'matrix(1, 0, 0, 1, 0, 0)')
+      return true;
     return !!el.parentElement && pulled(el.parentElement);
   });
   const blockOwner = memo((el: Element): Element => {
     const d = cs(el).display;
-    if ((d !== 'inline' && d !== 'contents') || !el.parentElement || el === body) return el;
+    if (
+      (d !== 'inline' && d !== 'contents') ||
+      !el.parentElement ||
+      el === body
+    )
+      return el;
     return blockOwner(el.parentElement);
   });
-  const disabled = (el: Element) => !!el.closest(':disabled,[aria-disabled="true"],[data-disabled]:not([data-disabled="false"])');
-  const autoMargin = (el: Element, side: string) => String(el.computedStyleMap().get(`margin-${side}`)) === 'auto';
+  const disabled = (el: Element) =>
+    !!el.closest(
+      ':disabled,[aria-disabled="true"],[data-disabled]:not([data-disabled="false"])',
+    );
+  const autoMargin = (el: Element, side: string) =>
+    String(el.computedStyleMap().get(`margin-${side}`)) === 'auto';
 
   // ---- text ----
   const range = document.createRange();
   const textRects = (n: Node) => {
     range.selectNodeContents(n);
-    return [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+    return [...range.getClientRects()].filter(
+      (r) => r.width > 0.5 && r.height > 0.5,
+    );
   };
-  const textNodes = (el: Element) => [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && !!n.textContent?.trim());
+  const textNodes = (el: Element) =>
+    [...el.childNodes].filter(
+      (n) => n.nodeType === Node.TEXT_NODE && !!n.textContent?.trim(),
+    );
 
   // ---- colors ----
   let ctx: CanvasRenderingContext2D | null = null;
@@ -188,26 +293,48 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
     const d = ctx.getImageData(0, 0, 1, 1).data;
     return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
   };
-  const channel = (v: string, max: number) => (v === 'none' ? 0 : v.endsWith('%') ? (parseFloat(v) / 100) * max : parseFloat(v));
-  const alpha = (v: string | undefined) => (v === undefined ? 1 : v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v));
+  const channel = (v: string, max: number) =>
+    v === 'none'
+      ? 0
+      : v.endsWith('%')
+        ? (parseFloat(v) / 100) * max
+        : parseFloat(v);
+  const alpha = (v: string | undefined) =>
+    v === undefined ? 1 : v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v);
   const parseColor = (raw: string): RGBA | null => {
     const str = raw.trim();
     if (!str || str === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
     let m = /^rgba?\(([^)]*)\)$/i.exec(str);
     if (m) {
       const p = m[1].split(/[\s,/]+/).filter(Boolean);
-      return { r: channel(p[0], 255), g: channel(p[1], 255), b: channel(p[2], 255), a: alpha(p[3]) };
+      return {
+        r: channel(p[0], 255),
+        g: channel(p[1], 255),
+        b: channel(p[2], 255),
+        a: alpha(p[3]),
+      };
     }
     // Chrome serializes color-mix() and other modern colors as `color(srgb r g b / a)` with 0..1 channels.
     m = /^color\(srgb\s+([^)]*)\)$/i.exec(str);
     if (m) {
       const p = m[1].split(/[\s/]+/).filter(Boolean);
-      return { r: channel(p[0], 1) * 255, g: channel(p[1], 1) * 255, b: channel(p[2], 1) * 255, a: alpha(p[3]) };
+      return {
+        r: channel(p[0], 1) * 255,
+        g: channel(p[1], 1) * 255,
+        b: channel(p[2], 1) * 255,
+        a: alpha(p[3]),
+      };
     }
     return viaCanvas(str);
   };
   const colorsIn = (image: string) =>
-    (image.match(/(rgba?|color|hsla?|hwb|lab|lch|oklab|oklch)\([^()]*\)|#[0-9a-f]{3,8}\b/gi) ?? []).map(parseColor).filter((c): c is RGBA => !!c);
+    (
+      image.match(
+        /(rgba?|color|hsla?|hwb|lab|lch|oklab|oklch)\([^()]*\)|#[0-9a-f]{3,8}\b/gi,
+      ) ?? []
+    )
+      .map(parseColor)
+      .filter((c): c is RGBA => !!c);
   const over = (top: RGBA, under: RGBA): RGBA => ({
     r: top.r * top.a + under.r * (1 - top.a),
     g: top.g * top.a + under.g * (1 - top.a),
@@ -226,8 +353,12 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
     const lb = luminance(b);
     return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
   };
-  const hex = (c: RGBA) => `#${[c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-  const opacity = memo((el: Element): number => +cs(el).opacity * (el.parentElement ? opacity(el.parentElement) : 1));
+  const hex = (c: RGBA) =>
+    `#${[c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  const opacity = memo(
+    (el: Element): number =>
+      +cs(el).opacity * (el.parentElement ? opacity(el.parentElement) : 1),
+  );
   // Every background the text may sit on, from the element's ancestors (gradients give one per color stop).
   // null means an image is underneath and contrast cannot be measured from styles.
   const backgrounds = memo((el: Element): RGBA[] | null => {
@@ -236,7 +367,11 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       const s = cs(a);
       if (s.backgroundImage !== 'none') {
         const stops = colorsIn(s.backgroundImage);
-        if (/url\(|image-set\(|element\(/.test(s.backgroundImage) || !stops.length) return null;
+        if (
+          /url\(|image-set\(|element\(/.test(s.backgroundImage) ||
+          !stops.length
+        )
+          return null;
         layers.push(stops);
         if (stops.every((c) => c.a >= 0.999)) break;
       }
@@ -247,7 +382,10 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       }
     }
     let result: RGBA[] = [{ r: 255, g: 255, b: 255, a: 1 }]; // the canvas is white unless something paints it
-    for (let i = layers.length - 1; i >= 0; i--) result = result.flatMap((under) => layers[i].map((top) => over(top, under))).slice(0, 64);
+    for (let i = layers.length - 1; i >= 0; i--)
+      result = result
+        .flatMap((under) => layers[i].map((top) => over(top, under)))
+        .slice(0, 64);
     return result;
   });
 
@@ -271,7 +409,8 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
         if (cs(el).position === 'fixed' || !shown(el) || inSvg(el)) continue;
         const right = Math.min(rect(el).right, clipFor(el).r);
         const p = el.parentElement;
-        const parentInside = !p || p === de || Math.min(rect(p).right, clipFor(p).r) <= vw + 1;
+        const parentInside =
+          !p || p === de || Math.min(rect(p).right, clipFor(p).r) <= vw + 1;
         if (right > vw + 1 && parentInside && right - vw > worst) {
           worst = right - vw;
           culprit = el;
@@ -282,7 +421,9 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
         'error',
         culprit,
         `the page is ${docW}px wide in a ${vw}px viewport and scrolls sideways; constrain this element (max-width: 100%, min-width: 0 on flex children, wrap long words)`,
-        culprit === de ? { l: 0, t: 0, r: docW, b: de.clientHeight } : undefined,
+        culprit === de
+          ? { l: 0, t: 0, r: docW, b: de.clientHeight }
+          : undefined,
       );
     }
   }
@@ -290,7 +431,13 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
   // ---- clipped-text ----
   if (on('clipped-text')) {
     for (const el of all) {
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || inSvg(el) || !shown(el) || decorative(el)) continue;
+      if (
+        /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ||
+        inSvg(el) ||
+        !shown(el) ||
+        decorative(el)
+      )
+        continue;
       const h = el as HTMLElement;
       const sw = h.scrollWidth;
       const cw = h.clientWidth;
@@ -304,20 +451,46 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       // A carousel (WAI-ARIA pattern) clips its off-screen slides on purpose; they scroll into view.
       if (el.closest('[aria-roledescription="carousel"]')) continue;
       // A collapsed disclosure region ("Show more" with aria-expanded=false) is cut on purpose.
-      if (h.id && document.querySelector(`[aria-controls="${CSS.escape(h.id)}"][aria-expanded="false"]`)) continue;
+      if (
+        h.id &&
+        document.querySelector(
+          `[aria-controls="${CSS.escape(h.id)}"][aria-expanded="false"]`,
+        )
+      )
+        continue;
       const ellipsis = clipsX && s.textOverflow === 'ellipsis' && sw > cw + 1;
-      const clamp = clipsY && !!s.webkitLineClamp && s.webkitLineClamp !== 'none' && sh > ch + 1;
+      const clamp =
+        clipsY &&
+        !!s.webkitLineClamp &&
+        s.webkitLineClamp !== 'none' &&
+        sh > ch + 1;
       if (ellipsis || clamp) {
         if (!h.innerText.trim()) continue;
-        const full = !!el.closest('[title]:not([title=""])') || el.hasAttribute('aria-label') || el.hasAttribute('aria-description');
+        const full =
+          !!el.closest('[title]:not([title=""])') ||
+          el.hasAttribute('aria-label') ||
+          el.hasAttribute('aria-description');
         if (!full)
-          report('clipped-text', 'warning', el, `text is truncated with ${ellipsis ? 'an ellipsis' : 'a line clamp'} and the full text is not available; add a title (or a tooltip) or let it wrap`);
+          report(
+            'clipped-text',
+            'warning',
+            el,
+            `text is truncated with ${ellipsis ? 'an ellipsis' : 'a line clamp'} and the full text is not available; add a title (or a tooltip) or let it wrap`,
+          );
         continue;
       }
       // Measure how far the element's own text runs past its padding box.
       const r = rect(el);
-      const bw = (k: string) => (/none|hidden/.test(s.getPropertyValue(`border-${k}-style`)) ? 0 : parseFloat(s.getPropertyValue(`border-${k}-width`)) || 0);
-      const inner = { l: r.left + bw('left'), r: r.right - bw('right'), t: r.top + bw('top'), b: r.bottom - bw('bottom') };
+      const bw = (k: string) =>
+        /none|hidden/.test(s.getPropertyValue(`border-${k}-style`))
+          ? 0
+          : parseFloat(s.getPropertyValue(`border-${k}-width`)) || 0;
+      const inner = {
+        l: r.left + bw('left'),
+        r: r.right - bw('right'),
+        t: r.top + bw('top'),
+        b: r.bottom - bw('bottom'),
+      };
       let x = 0;
       let y = 0;
       let fs = 0;
@@ -333,7 +506,12 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
         let owned = false;
         for (let a: Element | null = p; a && a !== el; a = a.parentElement) {
           const as = cs(a);
-          if (as.overflowX !== 'visible' || as.overflowY !== 'visible' || /absolute|fixed/.test(as.position) || as.display === 'none') {
+          if (
+            as.overflowX !== 'visible' ||
+            as.overflowY !== 'visible' ||
+            /absolute|fixed/.test(as.position) ||
+            as.display === 'none'
+          ) {
             owned = true;
             break;
           }
@@ -363,18 +541,32 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
   // ---- contrast ----
   if (on('contrast')) {
     for (const el of all) {
-      if (inSvg(el) || el.tagName === 'svg' || !textNodes(el).length || !shown(el) || el.closest('[aria-hidden="true"],[inert]') || disabled(el)) continue;
+      if (
+        inSvg(el) ||
+        el.tagName === 'svg' ||
+        !textNodes(el).length ||
+        !shown(el) ||
+        el.closest('[aria-hidden="true"],[inert]') ||
+        disabled(el)
+      )
+        continue;
       const s = cs(el);
       const fill = parseColor(s.webkitTextFillColor || s.color);
       if (!fill || fill.a === 0) continue; // gradient-clipped or invisible text
       const text = { ...fill, a: fill.a * opacity(el) };
       const bgs = backgrounds(el);
       if (!bgs) {
-        report('contrast', 'warning', el, 'text sits on a background image; contrast could not be measured, check it by eye');
+        report(
+          'contrast',
+          'warning',
+          el,
+          'text sits on a background image; contrast could not be measured, check it by eye',
+        );
         continue;
       }
       const fs = parseFloat(s.fontSize);
-      const large = fs >= 24 || (fs >= 18.66 && parseInt(s.fontWeight, 10) >= 700);
+      const large =
+        fs >= 24 || (fs >= 18.66 && parseInt(s.fontWeight, 10) >= 700);
       const need = large ? 3 : 4.5;
       let worst = Infinity;
       let worstBg = bgs[0];
@@ -397,35 +589,56 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
 
   // ---- overlap ----
   if (on('overlap')) {
-    type Item = { el: Element; own: Element; layer: Element | null; e: Edges; text: boolean };
+    type Item = {
+      el: Element;
+      own: Element;
+      layer: Element | null;
+      e: Edges;
+      text: boolean;
+    };
     const items: Item[] = [];
     const push = (el: Element, own: Element, e: Edges, text: boolean) => {
-      if (e.r - e.l >= 1 && e.b - e.t >= 1) items.push({ el, own, layer: layer(el), e, text });
+      if (e.r - e.l >= 1 && e.b - e.t >= 1)
+        items.push({ el, own, layer: layer(el), e, text });
     };
     for (const el of all) {
       if (inSvg(el) || !shown(el) || decorative(el) || stuck(el)) continue;
       const nodes = textNodes(el);
       if (nodes.length) {
         const clip = childClip(el); // text is cut by its own element's overflow too
-        for (const n of nodes) for (const tr of textRects(n)) push(el, blockOwner(el), intersect(edges(tr), clip), true);
+        for (const n of nodes)
+          for (const tr of textRects(n))
+            push(el, blockOwner(el), intersect(edges(tr), clip), true);
       }
       // A pulled box that paints a background (an avatar in a group) can hide the text it is stacked over.
-      const painted = MEDIA.test(el.tagName) || el.matches(INTERACTIVE) || (pulled(el) && (parseColor(cs(el).backgroundColor)?.a ?? 0) > 0.5);
+      const painted =
+        MEDIA.test(el.tagName) ||
+        el.matches(INTERACTIVE) ||
+        (pulled(el) && (parseColor(cs(el).backgroundColor)?.a ?? 0) > 0.5);
       if (painted) push(el, el, intersect(edges(rect(el)), clipFor(el)), false);
     }
     // Same grid cell on purpose (a stacked hero, a badge laid over a card).
     const sameCell = (a: Element, b: Element) => {
       let ca = a;
-      while (ca.parentElement && !ca.parentElement.contains(b)) ca = ca.parentElement;
+      while (ca.parentElement && !ca.parentElement.contains(b))
+        ca = ca.parentElement;
       const common = ca.parentElement;
       if (!common || !/grid/.test(cs(common).display)) return false;
       let cb = b;
-      while (cb.parentElement && cb.parentElement !== common) cb = cb.parentElement;
+      while (cb.parentElement && cb.parentElement !== common)
+        cb = cb.parentElement;
       const sa = cs(ca);
       const sb = cs(cb);
-      return sa.gridRowStart !== 'auto' && sa.gridRowStart === sb.gridRowStart && sa.gridColumnStart === sb.gridColumnStart;
+      return (
+        sa.gridRowStart !== 'auto' &&
+        sa.gridRowStart === sb.gridRowStart &&
+        sa.gridColumnStart === sb.gridColumnStart
+      );
     };
-    const pairs = new Map<string, { top: Item; under: Item; area: number; hit: Edges }>();
+    const pairs = new Map<
+      string,
+      { top: Item; under: Item; area: number; hit: Edges }
+    >();
     items.sort((a, b) => a.e.t - b.e.t);
     for (let i = 0; i < items.length; i++) {
       const a = items[i];
@@ -436,19 +649,37 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
         const ox = hit.r - hit.l;
         const oy = hit.b - hit.t;
         if (ox < 2 || oy < 2) continue;
-        if (a.text && b.text && oy < 0.3 * Math.min(a.e.b - a.e.t, b.e.b - b.e.t)) continue; // line-box slop
-        if (a.el.contains(b.el) || b.el.contains(a.el) || a.own.contains(b.own) || b.own.contains(a.own)) continue;
+        if (
+          a.text &&
+          b.text &&
+          oy < 0.3 * Math.min(a.e.b - a.e.t, b.e.b - b.e.t)
+        )
+          continue; // line-box slop
+        if (
+          a.el.contains(b.el) ||
+          b.el.contains(a.el) ||
+          a.own.contains(b.own) ||
+          b.own.contains(a.own)
+        )
+          continue;
         if (sameCell(a.el, b.el)) continue;
         // The later element in the document paints on top; it is the one reported.
-        const [top, under] = a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? [b, a] : [a, b];
+        const [top, under] =
+          a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING
+            ? [b, a]
+            : [a, b];
         // Stacked on purpose (negative margin, transform): fine unless it covers text underneath.
         if ((pulled(a.el) || pulled(b.el)) && !under.text) continue;
         const key = `${selector(top.el)}|${selector(under.el)}`;
         const prev = pairs.get(key);
-        if (!prev || ox * oy > prev.area) pairs.set(key, { top, under, area: ox * oy, hit });
+        if (!prev || ox * oy > prev.area)
+          pairs.set(key, { top, under, area: ox * oy, hit });
       }
     }
-    const what = (it: Item) => (it.text ? `text "${snippet(it.el) ?? ''}"` : `<${it.el.tagName.toLowerCase()}>`);
+    const what = (it: Item) =>
+      it.text
+        ? `text "${snippet(it.el) ?? ''}"`
+        : `<${it.el.tagName.toLowerCase()}>`;
     for (const { top, under, hit } of pairs.values())
       report(
         'overlap',
@@ -462,7 +693,12 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
   // ---- spacing ----
   if (on('spacing')) {
     const flowChildren = (el: Element): Element[] =>
-      [...el.children].flatMap((c) => (cs(c).display === 'contents' ? flowChildren(c) : [c])).filter((c) => !inSvg(c) && !/absolute|fixed/.test(cs(c).position) && shown(c));
+      [...el.children]
+        .flatMap((c) => (cs(c).display === 'contents' ? flowChildren(c) : [c]))
+        .filter(
+          (c) =>
+            !inSvg(c) && !/absolute|fixed/.test(cs(c).position) && shown(c),
+        );
     for (const el of all) {
       if (inSvg(el) || !shown(el) || decorative(el)) continue;
       const s = cs(el);
@@ -478,7 +714,9 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       if (flex) {
         const row = s.flexDirection.startsWith('row');
         const reverse = s.flexDirection.endsWith('reverse');
-        const [start, end, startSide, endSide] = row ? (['l', 'r', 'left', 'right'] as const) : (['t', 'b', 'top', 'bottom'] as const);
+        const [start, end, startSide, endSide] = row
+          ? (['l', 'r', 'left', 'right'] as const)
+          : (['t', 'b', 'top', 'bottom'] as const);
         for (let i = 1; i < kids.length; i++) {
           let [p, n] = [kids[i - 1], kids[i]];
           if (reverse) [p, n] = [n, p];
@@ -489,17 +727,31 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
           gaps.push(ne[start] - pe[end]);
         }
       } else {
-        const stretchX = /normal|stretch|legacy/.test(s.justifyItems) && kids.every((k) => /auto|normal|stretch/.test(cs(k).justifySelf));
-        const stretchY = /normal|stretch/.test(s.alignItems) && kids.every((k) => /auto|normal|stretch/.test(cs(k).alignSelf));
+        const stretchX =
+          /normal|stretch|legacy/.test(s.justifyItems) &&
+          kids.every((k) => /auto|normal|stretch/.test(cs(k).justifySelf));
+        const stretchY =
+          /normal|stretch/.test(s.alignItems) &&
+          kids.every((k) => /auto|normal|stretch/.test(cs(k).alignSelf));
         const rows: Element[][] = [];
-        for (const k of [...kids].sort((a, b) => rect(a).top - rect(b).top || rect(a).left - rect(b).left)) {
+        for (const k of [...kids].sort(
+          (a, b) => rect(a).top - rect(b).top || rect(a).left - rect(b).left,
+        )) {
           const last = rows[rows.length - 1];
-          if (last && Math.abs(rect(last[0]).top - rect(k).top) < 1) last.push(k);
+          if (last && Math.abs(rect(last[0]).top - rect(k).top) < 1)
+            last.push(k);
           else rows.push([k]);
         }
-        if (stretchX) for (const r of rows) for (let i = 1; i < r.length; i++) gaps.push(rect(r[i]).left - rect(r[i - 1]).right);
+        if (stretchX)
+          for (const r of rows)
+            for (let i = 1; i < r.length; i++)
+              gaps.push(rect(r[i]).left - rect(r[i - 1]).right);
         if (stretchY)
-          for (let i = 1; i < rows.length; i++) gaps.push(Math.min(...rows[i].map((k) => rect(k).top)) - Math.max(...rows[i - 1].map((k) => rect(k).bottom)));
+          for (let i = 1; i < rows.length; i++)
+            gaps.push(
+              Math.min(...rows[i].map((k) => rect(k).top)) -
+                Math.max(...rows[i - 1].map((k) => rect(k).bottom)),
+            );
       }
       if (gaps.length < 2) continue;
       const spread = Math.max(...gaps) - Math.min(...gaps);
@@ -513,11 +765,15 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
     }
 
     if (scale.length) {
-      const offScale = new Map<number, { el: Element; count: number; prop: string }>();
+      const offScale = new Map<
+        number,
+        { el: Element; count: number; prop: string }
+      >();
       const check = (el: Element, prop: string, raw: string) => {
         // Under 3px is an optical nudge (centering an icon), over 96px a layout offset: neither is a spacing step.
         const v = r1(Math.abs(parseFloat(raw) || 0));
-        if (v < 3 || v > 96 || scale.some((t) => Math.abs(t.px - v) <= 0.5)) return;
+        if (v < 3 || v > 96 || scale.some((t) => Math.abs(t.px - v) <= 0.5))
+          return;
         const hit = offScale.get(v);
         if (hit) hit.count++;
         else offScale.set(v, { el, count: 1, prop });
@@ -525,12 +781,20 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       // Mantine's component internals (`mantine-Input-wrapper`, not `-root`) space themselves from the theme
       // on purpose (an input description sits xs / 2 below its label); only authored spacing is judged.
       for (const el of all) {
-        if (inSvg(el) || !shown(el) || [...el.classList].some((c) => /^mantine-[A-Z]\w*-\w+$/.test(c) && !c.endsWith('-root'))) continue;
+        if (
+          inSvg(el) ||
+          !shown(el) ||
+          [...el.classList].some(
+            (c) => /^mantine-[A-Z]\w*-\w+$/.test(c) && !c.endsWith('-root'),
+          )
+        )
+          continue;
         const s = cs(el);
         for (const k of SIDES) {
           const raw = s.getPropertyValue(`margin-${k}`);
           // A negative margin stacks boxes (judged by overlap), it does not space them.
-          if (parseFloat(raw) > 0 && !autoMargin(el, k)) check(el, `margin-${k}`, raw);
+          if (parseFloat(raw) > 0 && !autoMargin(el, k))
+            check(el, `margin-${k}`, raw);
         }
         if (/flex|grid/.test(s.display)) {
           check(el, 'row-gap', s.rowGap);
@@ -539,7 +803,9 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
       }
       const tokens = scale.map((t) => `${t.name} ${r1(t.px)}px`).join(', ');
       for (const [v, { el, count, prop }] of offScale) {
-        const nearest = scale.reduce((a, b) => (Math.abs(b.px - v) < Math.abs(a.px - v) ? b : a));
+        const nearest = scale.reduce((a, b) =>
+          Math.abs(b.px - v) < Math.abs(a.px - v) ? b : a,
+        );
         report(
           'spacing',
           'warning',
@@ -553,15 +819,32 @@ export function measure(opts: MeasureOptions): QualityIssue[] {
   // ---- tiny-target ----
   if (on('tiny-target')) {
     for (const el of all) {
-      if (!el.matches(TARGETS) || inSvg(el) || !shown(el) || decorative(el) || disabled(el)) continue;
+      if (
+        !el.matches(TARGETS) ||
+        inSvg(el) ||
+        !shown(el) ||
+        decorative(el) ||
+        disabled(el)
+      )
+        continue;
       const s = cs(el);
       // Links inside running text are sized by the line height (WCAG 2.5.8 inline exception).
       if (el.tagName === 'A' && s.display === 'inline') continue;
       // A labelled checkbox or radio extends its target over the label.
-      if (el instanceof HTMLInputElement && /checkbox|radio/.test(el.type) && el.labels?.length) continue;
+      if (
+        el instanceof HTMLInputElement &&
+        /checkbox|radio/.test(el.type) &&
+        el.labels?.length
+      )
+        continue;
       const r = rect(el);
       if (r.width >= 24 && r.height >= 24) continue;
-      report('tiny-target', 'warning', el, `target is ${r1(r.width)}x${r1(r.height)}px, under 24x24px (WCAG 2.5.8); give it at least 24px with size or padding`);
+      report(
+        'tiny-target',
+        'warning',
+        el,
+        `target is ${r1(r.width)}x${r1(r.height)}px, under 24x24px (WCAG 2.5.8); give it at least 24px with size or padding`,
+      );
     }
   }
 

@@ -8,8 +8,14 @@ import { useAgentContextSource } from '../context/agent-context-provider';
 
 const runtimeContext: AgentCanvasContext = {
   mode: 'preview',
-  selection: { status: 'unavailable', reason: 'The runtime canvas has no editor selection state.' },
-  requests: { status: 'unavailable', reason: 'Canvas annotations are only available in the editor.' },
+  selection: {
+    status: 'unavailable',
+    reason: 'The runtime canvas has no editor selection state.',
+  },
+  requests: {
+    status: 'unavailable',
+    reason: 'Canvas annotations are only available in the editor.',
+  },
 };
 
 export function CanvasProvider({

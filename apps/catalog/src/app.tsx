@@ -1,5 +1,15 @@
-import { IconCheck, IconLayoutGrid, IconPlayerPlay, IconSearch, IconX } from '@tabler/icons-react';
-import { TEXO_DOC_CATEGORIES, TEXO_DOCS, type TexoComponentDocs } from '@texo/manifest/docs';
+import {
+  IconCheck,
+  IconLayoutGrid,
+  IconPlayerPlay,
+  IconSearch,
+  IconX,
+} from '@tabler/icons-react';
+import {
+  TEXO_DOC_CATEGORIES,
+  TEXO_DOCS,
+  type TexoComponentDocs,
+} from '@texo/manifest/docs';
 import {
   BaseAnchor,
   BaseBadge,
@@ -42,8 +52,15 @@ interface ManifestEntry {
   /** APIs named like the component (`baseSpotlight`), documented in its file. */
   related?: ManifestEntry[];
 }
-const details = import.meta.glob<ManifestEntry>(['../../../packages/manifest/components/*.json', '!**/hooks.json'], { eager: true, import: 'default' });
-const entriesByName = new Map(Object.values(details).flatMap((e) => [e, ...(e.related ?? [])]).map((e) => [e.name, e]));
+const details = import.meta.glob<ManifestEntry>(
+  ['../../../packages/manifest/components/*.json', '!**/hooks.json'],
+  { eager: true, import: 'default' },
+);
+const entriesByName = new Map(
+  Object.values(details)
+    .flatMap((e) => [e, ...(e.related ?? [])])
+    .map((e) => [e.name, e]),
+);
 
 /**
  * Location state: `?preset=fun&c=BaseButton` or `?preset=fun&view=all&category=Charts`. `primary` and
@@ -67,7 +84,9 @@ function readRoute(): Route {
     ...(params.get('scheme') ? { colorScheme: params.get('scheme') } : {}),
   });
   return {
-    preset: (TEXO_PRESETS as readonly string[]).includes(preset ?? '') ? (preset as TexoPresetName) : TEXO_DEFAULT_TOKENS.preset,
+    preset: (TEXO_PRESETS as readonly string[]).includes(preset ?? '')
+      ? (preset as TexoPresetName)
+      : TEXO_DEFAULT_TOKENS.preset,
     overrides: overrides.ok ? overrides.tokens : TEXO_DEFAULT_TOKENS,
     component: params.get('c') ?? undefined,
     category: params.get('category') ?? undefined,
@@ -75,7 +94,9 @@ function readRoute(): Route {
   };
 }
 
-function href(route: Partial<Omit<Route, 'overrides'>> & { preset: TexoPresetName }) {
+function href(
+  route: Partial<Omit<Route, 'overrides'>> & { preset: TexoPresetName },
+) {
   const params = new URLSearchParams({ preset: route.preset });
   if (route.component) params.set('c', route.component);
   else params.set('view', 'all');
@@ -83,7 +104,10 @@ function href(route: Partial<Omit<Route, 'overrides'>> & { preset: TexoPresetNam
   return `?${params}`;
 }
 
-class ExampleBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
+class ExampleBoundary extends Component<
+  { children: ReactNode },
+  { error: string | null }
+> {
   state = { error: null as string | null };
   static getDerivedStateFromError(error: unknown) {
     return { error: String(error) };
@@ -99,10 +123,22 @@ class ExampleBoundary extends Component<{ children: ReactNode }, { error: string
   }
 }
 
-function Example({ docs, title, render }: { docs: TexoComponentDocs; title: string; render: () => ReactNode }) {
+function Example({
+  docs,
+  title,
+  render,
+}: {
+  docs: TexoComponentDocs;
+  title: string;
+  render: () => ReactNode;
+}) {
   const Render = render as () => ReactNode;
   return (
-    <BaseStack gap="xs" data-example={`${docs.name}/${title}`} className={docs.layout === 'block' ? classes.block : undefined}>
+    <BaseStack
+      gap="xs"
+      data-example={`${docs.name}/${title}`}
+      className={docs.layout === 'block' ? classes.block : undefined}
+    >
       <BaseText size="xs" c="dimmed">
         {title}
       </BaseText>
@@ -131,17 +167,35 @@ function Rules({ docs }: { docs: TexoComponentDocs }) {
     <BaseSimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
       {docs.do?.length ? (
         <BaseStack gap="xs">
-          <BaseText fw={600} size="sm">Do</BaseText>
-          <BaseList size="sm" spacing="2xs" icon={<IconCheck size={16} color="var(--mantine-color-teal-text)" />}>
-            {docs.do.map((rule) => <BaseList.Item key={rule}>{rule}</BaseList.Item>)}
+          <BaseText fw={600} size="sm">
+            Do
+          </BaseText>
+          <BaseList
+            size="sm"
+            spacing="2xs"
+            icon={
+              <IconCheck size={16} color="var(--mantine-color-teal-text)" />
+            }
+          >
+            {docs.do.map((rule) => (
+              <BaseList.Item key={rule}>{rule}</BaseList.Item>
+            ))}
           </BaseList>
         </BaseStack>
       ) : null}
       {docs.dont?.length ? (
         <BaseStack gap="xs">
-          <BaseText fw={600} size="sm">Don't</BaseText>
-          <BaseList size="sm" spacing="2xs" icon={<IconX size={16} color="var(--mantine-color-red-text)" />}>
-            {docs.dont.map((rule) => <BaseList.Item key={rule}>{rule}</BaseList.Item>)}
+          <BaseText fw={600} size="sm">
+            Don't
+          </BaseText>
+          <BaseList
+            size="sm"
+            spacing="2xs"
+            icon={<IconX size={16} color="var(--mantine-color-red-text)" />}
+          >
+            {docs.dont.map((rule) => (
+              <BaseList.Item key={rule}>{rule}</BaseList.Item>
+            ))}
           </BaseList>
         </BaseStack>
       ) : null}
@@ -172,7 +226,13 @@ function Props({ entry }: { entry: ManifestEntry }) {
                   <BaseCode>{name}</BaseCode>
                 </BaseTable.Td>
                 <BaseTable.Td maw="22rem">
-                  <BaseText size="xs" ff="monospace" style={{ overflowWrap: 'anywhere' }}>{type}</BaseText>
+                  <BaseText
+                    size="xs"
+                    ff="monospace"
+                    style={{ overflowWrap: 'anywhere' }}
+                  >
+                    {type}
+                  </BaseText>
                 </BaseTable.Td>
                 <BaseTable.Td>
                   <BaseText size="sm">{description}</BaseText>
@@ -193,18 +253,27 @@ function ComponentPage({ docs }: { docs: TexoComponentDocs }) {
       <BaseStack gap="2xs">
         <BaseGroup gap="xs">
           <BaseTitle order={2}>{docs.name}</BaseTitle>
-          <BaseBadge variant="light" color="gray">{docs.category}</BaseBadge>
+          <BaseBadge variant="light" color="gray">
+            {docs.category}
+          </BaseBadge>
         </BaseGroup>
         <BaseText c="dimmed">{docs.summary}</BaseText>
       </BaseStack>
-      <BaseCode block>{`import { ${docs.name} } from '${entry?.import ?? '@texo/ui'}';`}</BaseCode>
+      <BaseCode
+        block
+      >{`import { ${docs.name} } from '${entry?.import ?? '@texo/ui'}';`}</BaseCode>
       <Rules docs={docs} />
       <Examples docs={docs} />
       {entry?.examples.length ? (
         <BaseStack gap="xs">
           <BaseTitle order={4}>Example code</BaseTitle>
           {entry.examples.map((example) => (
-            <BaseSpoiler key={example.title} maxHeight={160} showLabel="Show all" hideLabel="Show less">
+            <BaseSpoiler
+              key={example.title}
+              maxHeight={160}
+              showLabel="Show all"
+              hideLabel="Show less"
+            >
               <BaseCode block>{example.code.join('\n')}</BaseCode>
             </BaseSpoiler>
           ))}
@@ -212,7 +281,9 @@ function ComponentPage({ docs }: { docs: TexoComponentDocs }) {
       ) : null}
       {entry && (
         <BaseStack gap="xs">
-          <BaseTitle order={4}>{entry.signature ? 'Signature' : 'Props'}</BaseTitle>
+          <BaseTitle order={4}>
+            {entry.signature ? 'Signature' : 'Props'}
+          </BaseTitle>
           <Props entry={entry} />
         </BaseStack>
       )}
@@ -222,7 +293,9 @@ function ComponentPage({ docs }: { docs: TexoComponentDocs }) {
 
 /** Every example of every component (or one category): what the quality gate and snapshots measure. */
 function AllComponents({ category }: { category?: string }) {
-  const categories = TEXO_DOC_CATEGORIES.filter((c) => !category || c === category);
+  const categories = TEXO_DOC_CATEGORIES.filter(
+    (c) => !category || c === category,
+  );
   return (
     <BaseStack gap="xl">
       {categories.map((name) => {
@@ -248,7 +321,9 @@ function AllComponents({ category }: { category?: string }) {
               <BaseStack key={d.name} gap="sm" data-component={d.name}>
                 <BaseStack gap="2xs">
                   <BaseText fw={600}>{d.name}</BaseText>
-                  <BaseText size="sm" c="dimmed">{d.summary}</BaseText>
+                  <BaseText size="sm" c="dimmed">
+                    {d.summary}
+                  </BaseText>
                 </BaseStack>
                 <Examples docs={d} />
               </BaseStack>
@@ -264,10 +339,19 @@ function Sidebar({ route }: { route: Route }) {
   const [query, setQuery] = useBaseInputState('');
   const needle = query.trim().toLowerCase();
   return (
-    <BaseStack gap="sm" className={classes.sidebar} component="nav" aria-label="Components">
+    <BaseStack
+      gap="sm"
+      className={classes.sidebar}
+      component="nav"
+      aria-label="Components"
+    >
       <BaseStack gap="2xs" px="xs">
-        <BaseText fw={700} size="lg">Texo</BaseText>
-        <BaseText size="xs" c="dimmed">{TEXO_DOCS.length} components and APIs</BaseText>
+        <BaseText fw={700} size="lg">
+          Texo
+        </BaseText>
+        <BaseText size="xs" c="dimmed">
+          {TEXO_DOCS.length} components and APIs
+        </BaseText>
       </BaseStack>
       <BaseTextInput
         aria-label="Search components"
@@ -285,7 +369,11 @@ function Sidebar({ route }: { route: Route }) {
           active={route.all && !route.category}
         />
         {TEXO_DOC_CATEGORIES.map((category) => {
-          const docs = TEXO_DOCS.filter((d) => d.category === category && (!needle || d.name.toLowerCase().includes(needle)));
+          const docs = TEXO_DOCS.filter(
+            (d) =>
+              d.category === category &&
+              (!needle || d.name.toLowerCase().includes(needle)),
+          );
           if (!docs.length) return null;
           return (
             <BaseNavLink
@@ -293,11 +381,18 @@ function Sidebar({ route }: { route: Route }) {
               label={category}
               href={href({ preset: route.preset, category })}
               active={route.all && route.category === category}
-              defaultOpened={!!needle || docs.some((d) => d.name === route.component)}
+              defaultOpened={
+                !!needle || docs.some((d) => d.name === route.component)
+              }
               childrenOffset="xs"
             >
               {docs.map((d) => (
-                <BaseNavLink key={d.name} label={d.name} href={href({ preset: route.preset, component: d.name })} active={route.component === d.name} />
+                <BaseNavLink
+                  key={d.name}
+                  label={d.name}
+                  href={href({ preset: route.preset, component: d.name })}
+                  active={route.component === d.name}
+                />
               ))}
             </BaseNavLink>
           );
@@ -314,26 +409,51 @@ export function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
-  const docs = route.component ? TEXO_DOCS.find((d) => d.name === route.component) : undefined;
+  const docs = route.component
+    ? TEXO_DOCS.find((d) => d.name === route.component)
+    : undefined;
   return (
-    <TexoThemeProvider key={route.preset} tokens={{ ...route.overrides, preset: route.preset }}>
+    <TexoThemeProvider
+      key={route.preset}
+      tokens={{ ...route.overrides, preset: route.preset }}
+    >
       <BaseBox className={classes.shell} data-preset={route.preset}>
         <Sidebar route={route} />
         <BaseBox component="main" className={classes.main}>
-          <BaseGroup justify="space-between" className={classes.toolbar} px="lg" py="sm" wrap="wrap" gap="sm">
-            <BaseText size="sm" c="dimmed">{TEXO_PRESET_DEFINITIONS[route.preset].description}</BaseText>
+          <BaseGroup
+            justify="space-between"
+            className={classes.toolbar}
+            px="lg"
+            py="sm"
+            wrap="wrap"
+            gap="sm"
+          >
+            <BaseText size="sm" c="dimmed">
+              {TEXO_PRESET_DEFINITIONS[route.preset].description}
+            </BaseText>
             <BaseSegmentedControl
               aria-label="Theme preset"
               size="xs"
               value={route.preset}
               onChange={(preset) => {
-                location.search = href({ ...route, preset: preset as TexoPresetName, component: route.all ? undefined : route.component });
+                location.search = href({
+                  ...route,
+                  preset: preset as TexoPresetName,
+                  component: route.all ? undefined : route.component,
+                });
               }}
-              data={TEXO_PRESETS.map((p) => ({ value: p, label: TEXO_PRESET_DEFINITIONS[p].label }))}
+              data={TEXO_PRESETS.map((p) => ({
+                value: p,
+                label: TEXO_PRESET_DEFINITIONS[p].label,
+              }))}
             />
           </BaseGroup>
           <BaseBox p="lg">
-            {docs ? <ComponentPage docs={docs} /> : <AllComponents category={route.category} />}
+            {docs ? (
+              <ComponentPage docs={docs} />
+            ) : (
+              <AllComponents category={route.category} />
+            )}
           </BaseBox>
         </BaseBox>
       </BaseBox>

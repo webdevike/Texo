@@ -27,7 +27,14 @@ export interface Chord {
 }
 
 const SEQUENCE_TIMEOUT_MS = 1000;
-const MODIFIER_KEYS: Record<string, true> = { Meta: true, Control: true, Shift: true, Alt: true, AltGraph: true, CapsLock: true };
+const MODIFIER_KEYS: Record<string, true> = {
+  Meta: true,
+  Control: true,
+  Shift: true,
+  Alt: true,
+  AltGraph: true,
+  CapsLock: true,
+};
 const KEY_ALIASES: Record<string, string> = {
   esc: 'escape',
   return: 'enter',
@@ -40,7 +47,8 @@ const KEY_ALIASES: Record<string, string> = {
 };
 
 export const isMac =
-  typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+  typeof navigator !== 'undefined' &&
+  /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
 
 export function parseChord(text: string): Chord {
   const parts = text.toLowerCase().split('+').filter(Boolean);
@@ -48,10 +56,18 @@ export function parseChord(text: string): Chord {
   const mods = parts.slice(0, -1);
   return {
     key,
-    mod: mods.includes('mod') || (isMac ? mods.includes('cmd') || mods.includes('meta') : mods.includes('ctrl')),
+    mod:
+      mods.includes('mod') ||
+      (isMac
+        ? mods.includes('cmd') || mods.includes('meta')
+        : mods.includes('ctrl')),
     ctrl: isMac ? mods.includes('ctrl') : false,
     alt: mods.includes('alt') || mods.includes('option'),
-    shift: mods.includes('shift') ? true : /^[a-z0-9]$/.test(key) ? false : undefined,
+    shift: mods.includes('shift')
+      ? true
+      : /^[a-z0-9]$/.test(key)
+        ? false
+        : undefined,
   };
 }
 
@@ -82,7 +98,10 @@ function chordMatches(spec: Chord, actual: Chord) {
 }
 
 function isPrefix(buffer: Chord[], spec: Chord[]) {
-  return buffer.length <= spec.length && buffer.every((chord, i) => chordMatches(spec[i], chord));
+  return (
+    buffer.length <= spec.length &&
+    buffer.every((chord, i) => chordMatches(spec[i], chord))
+  );
 }
 
 export function isEditable(target: EventTarget | null) {
@@ -101,7 +120,10 @@ export function keysOf(command: { keys?: string | string[] }): string[] {
  * Bind `commands` on `target`. Returns the unbind function. `getCommands` is read on every
  * keypress so callers can hand in a ref and never rebind.
  */
-export function bindHotkeys(getCommands: () => HotkeyCommand[], target: Window | HTMLElement = window) {
+export function bindHotkeys(
+  getCommands: () => HotkeyCommand[],
+  target: Window | HTMLElement = window,
+) {
   let buffer: Chord[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -119,19 +141,27 @@ export function bindHotkeys(getCommands: () => HotkeyCommand[], target: Window |
     const editable = isEditable(keyboardEvent.target);
     const candidates: Array<{ sequence: Chord[]; command: HotkeyCommand }> = [];
     for (const command of getCommands()) {
-      if ((editable && !command.inInputs) || !(command.when?.() ?? true)) continue;
-      for (const keys of keysOf(command)) candidates.push({ sequence: parseSequence(keys), command });
+      if ((editable && !command.inInputs) || !(command.when?.() ?? true))
+        continue;
+      for (const keys of keysOf(command))
+        candidates.push({ sequence: parseSequence(keys), command });
     }
 
     const attempt = (next: Chord[]) => {
-      const exact = candidates.find((c) => c.sequence.length === next.length && isPrefix(next, c.sequence));
+      const exact = candidates.find(
+        (c) => c.sequence.length === next.length && isPrefix(next, c.sequence),
+      );
       if (exact) {
         keyboardEvent.preventDefault();
         reset();
         exact.command.run();
         return true;
       }
-      if (candidates.some((c) => c.sequence.length > next.length && isPrefix(next, c.sequence))) {
+      if (
+        candidates.some(
+          (c) => c.sequence.length > next.length && isPrefix(next, c.sequence),
+        )
+      ) {
         keyboardEvent.preventDefault();
         buffer = next;
         clearTimeout(timer);
@@ -161,8 +191,32 @@ export function useHotkeys(commands: HotkeyCommand[]) {
 }
 
 const GLYPHS: Record<string, string> = isMac
-  ? { mod: '\u2318', shift: '\u21E7', alt: '\u2325', ctrl: '\u2303', enter: '\u21A9', escape: 'Esc', arrowup: '\u2191', arrowdown: '\u2193', arrowleft: '\u2190', arrowright: '\u2192', ' ': 'Space' }
-  : { mod: 'Ctrl', shift: 'Shift', alt: 'Alt', ctrl: 'Ctrl', enter: 'Enter', escape: 'Esc', arrowup: '\u2191', arrowdown: '\u2193', arrowleft: '\u2190', arrowright: '\u2192', ' ': 'Space' };
+  ? {
+      mod: '\u2318',
+      shift: '\u21E7',
+      alt: '\u2325',
+      ctrl: '\u2303',
+      enter: '\u21A9',
+      escape: 'Esc',
+      arrowup: '\u2191',
+      arrowdown: '\u2193',
+      arrowleft: '\u2190',
+      arrowright: '\u2192',
+      ' ': 'Space',
+    }
+  : {
+      mod: 'Ctrl',
+      shift: 'Shift',
+      alt: 'Alt',
+      ctrl: 'Ctrl',
+      enter: 'Enter',
+      escape: 'Esc',
+      arrowup: '\u2191',
+      arrowdown: '\u2193',
+      arrowleft: '\u2190',
+      arrowright: '\u2192',
+      ' ': 'Space',
+    };
 
 /** Human-readable form of one binding: one list of keycap glyphs per chord in the sequence. */
 export function formatKeys(keys: string): string[][] {
@@ -171,9 +225,11 @@ export function formatKeys(keys: string): string[][] {
     .split(/\s+/)
     .map((chord) => {
       const parts = chord.toLowerCase().split('+').filter(Boolean);
-      const key = KEY_ALIASES[parts[parts.length - 1]] ?? parts[parts.length - 1];
+      const key =
+        KEY_ALIASES[parts[parts.length - 1]] ?? parts[parts.length - 1];
       const glyphs: string[] = [];
-      for (const m of ['ctrl', 'alt', 'shift', 'mod']) if (parts.includes(m)) glyphs.push(GLYPHS[m]);
+      for (const m of ['ctrl', 'alt', 'shift', 'mod'])
+        if (parts.includes(m)) glyphs.push(GLYPHS[m]);
       glyphs.push(GLYPHS[key] ?? (key.length === 1 ? key.toUpperCase() : key));
       return glyphs;
     });

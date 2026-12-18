@@ -30,7 +30,10 @@ export interface TexoFileTreeOptions {
  * Turns flat file paths into folders: folders first, then files, each sorted by name. A path seen
  * twice keeps its first entry.
  */
-export function buildTexoFileTree(files: readonly TexoFileChange[], { collapse = true }: TexoFileTreeOptions = {}): TexoFileTreeNode[] {
+export function buildTexoFileTree(
+  files: readonly TexoFileChange[],
+  { collapse = true }: TexoFileTreeOptions = {},
+): TexoFileTreeNode[] {
   const root: TexoFileTreeNode = { name: '', path: '', children: [] };
   const folders = new Map<string, TexoFileTreeNode>([['', root]]);
   const seen = new Set<string>();
@@ -51,27 +54,50 @@ export function buildTexoFileTree(files: readonly TexoFileChange[], { collapse =
       }
       parent = folder;
     }
-    parent.children!.push({ name: segments[segments.length - 1], path, file: { ...file, path } });
+    parent.children!.push({
+      name: segments[segments.length - 1],
+      path,
+      file: { ...file, path },
+    });
   }
   return finish(root.children!, collapse);
 }
 
-function finish(nodes: TexoFileTreeNode[], collapse: boolean): TexoFileTreeNode[] {
+function finish(
+  nodes: TexoFileTreeNode[],
+  collapse: boolean,
+): TexoFileTreeNode[] {
   return nodes
     .map((node) => {
       if (!node.children) return node;
       let folder = node;
       let name = node.name;
-      while (collapse && folder.children!.length === 1 && folder.children![0].children) {
+      while (
+        collapse &&
+        folder.children!.length === 1 &&
+        folder.children![0].children
+      ) {
         folder = folder.children![0];
         name = `${name}/${folder.name}`;
       }
-      return { name, path: folder.path, children: finish(folder.children!, collapse) };
+      return {
+        name,
+        path: folder.path,
+        children: finish(folder.children!, collapse),
+      };
     })
-    .sort((a, b) => Number(!a.children) - Number(!b.children) || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        Number(!a.children) - Number(!b.children) ||
+        a.name.localeCompare(b.name),
+    );
 }
 
 /** Every folder path in a tree, for expanding all of it. */
-export function getTexoFileTreeFolders(nodes: readonly TexoFileTreeNode[]): string[] {
-  return nodes.flatMap((node) => (node.children ? [node.path, ...getTexoFileTreeFolders(node.children)] : []));
+export function getTexoFileTreeFolders(
+  nodes: readonly TexoFileTreeNode[],
+): string[] {
+  return nodes.flatMap((node) =>
+    node.children ? [node.path, ...getTexoFileTreeFolders(node.children)] : [],
+  );
 }

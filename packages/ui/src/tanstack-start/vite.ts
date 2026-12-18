@@ -23,7 +23,9 @@ export interface TexoViteOptions {
 export function texo(options: TexoViteOptions = {}): Plugin {
   const preview = process.env.TEXO_PREVIEW === '1';
   const source = options.source ?? process.env.TEXO_UI_SRC;
-  const entry = source ? resolve(source, 'packages/ui/src/index.ts') : undefined;
+  const entry = source
+    ? resolve(source, 'packages/ui/src/index.ts')
+    : undefined;
   return {
     name: 'texo',
     // TanStack Start reads `base` in its own pre-enforced config hook; list
@@ -34,10 +36,23 @@ export function texo(options: TexoViteOptions = {}): Plugin {
         base: preview ? '/preview/' : undefined,
         resolve: {
           alias: entry ? { '@texo/ui': entry } : undefined,
-          dedupe: ['react', 'react-dom', '@mantine/core', '@mantine/hooks', '@mantine/code-highlight'],
+          dedupe: [
+            'react',
+            'react-dom',
+            '@mantine/core',
+            '@mantine/hooks',
+            '@mantine/code-highlight',
+          ],
         },
         server: entry
-          ? { fs: { allow: [searchForWorkspaceRoot(config.root ?? process.cwd()), entry] } }
+          ? {
+              fs: {
+                allow: [
+                  searchForWorkspaceRoot(config.root ?? process.cwd()),
+                  entry,
+                ],
+              },
+            }
           : undefined,
         ssr: { noExternal: ['@texo/ui', /^@mantine\//] },
       };

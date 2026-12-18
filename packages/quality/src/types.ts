@@ -1,6 +1,19 @@
-export type CheckName = 'overlap' | 'clipped-text' | 'contrast' | 'spacing' | 'tiny-target' | 'horizontal-overflow';
+export type CheckName =
+  | 'overlap'
+  | 'clipped-text'
+  | 'contrast'
+  | 'spacing'
+  | 'tiny-target'
+  | 'horizontal-overflow';
 
-export const CHECKS: readonly CheckName[] = ['overlap', 'clipped-text', 'contrast', 'spacing', 'tiny-target', 'horizontal-overflow'];
+export const CHECKS: readonly CheckName[] = [
+  'overlap',
+  'clipped-text',
+  'contrast',
+  'spacing',
+  'tiny-target',
+  'horizontal-overflow',
+];
 
 export type Severity = 'error' | 'warning';
 

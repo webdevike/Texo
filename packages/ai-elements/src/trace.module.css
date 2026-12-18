@@ -70,7 +70,9 @@
 /* Detail lines up under the title, past the icon. */
 .content {
   min-width: 0;
-  padding-inline-start: calc(var(--mantine-spacing-md) + var(--mantine-spacing-xs));
+  padding-inline-start: calc(
+    var(--mantine-spacing-md) + var(--mantine-spacing-xs)
+  );
   overflow-wrap: anywhere;
 }
 

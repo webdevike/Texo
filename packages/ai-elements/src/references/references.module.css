@@ -38,7 +38,8 @@
 
 .panelHeader {
   min-width: 0;
-  border-bottom: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-bottom: var(--texo-border-width) solid
+    var(--mantine-color-default-border);
 }
 
 .noShrink {

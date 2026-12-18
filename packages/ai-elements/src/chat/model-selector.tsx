@@ -1,6 +1,14 @@
 // Adapted from shadcn/ui AI Elements Model Selector (https://ui.shadcn.com/docs/ai-elements/base/model-selector), MIT, Copyright (c) 2023 shadcn. See NOTICE.md.
 import { IconCheck, IconChevronDown } from '@tabler/icons-react';
-import { BaseButton, BaseGroup, BaseMenu, BaseStack, BaseText, BaseVisuallyHidden, useBaseUncontrolled } from '@texo/ui';
+import {
+  BaseButton,
+  BaseGroup,
+  BaseMenu,
+  BaseStack,
+  BaseText,
+  BaseVisuallyHidden,
+  useBaseUncontrolled,
+} from '@texo/ui';
 import { Fragment, type ReactNode } from 'react';
 
 /** A model the agent can run. */
@@ -43,9 +51,25 @@ export interface TexoModelSelectorProps {
 }
 
 /** Two compact menus for the prompt input's tools: which model the agent runs and how hard it thinks. */
-export function TexoModelSelector({ models, model, onModelChange, efforts, effort, onEffortChange, disabled = false }: TexoModelSelectorProps) {
-  const [modelId, setModel] = useBaseUncontrolled({ value: model, finalValue: models[0]?.id ?? '', onChange: onModelChange });
-  const [effortId, setEffort] = useBaseUncontrolled({ value: effort, finalValue: efforts?.[0]?.id ?? '', onChange: onEffortChange });
+export function TexoModelSelector({
+  models,
+  model,
+  onModelChange,
+  efforts,
+  effort,
+  onEffortChange,
+  disabled = false,
+}: TexoModelSelectorProps) {
+  const [modelId, setModel] = useBaseUncontrolled({
+    value: model,
+    finalValue: models[0]?.id ?? '',
+    onChange: onModelChange,
+  });
+  const [effortId, setEffort] = useBaseUncontrolled({
+    value: effort,
+    finalValue: efforts?.[0]?.id ?? '',
+    onChange: onEffortChange,
+  });
   const current = models.find((m) => m.id === modelId) ?? models[0];
   const currentEffort = efforts?.find((e) => e.id === effortId) ?? efforts?.[0];
   const providers = [...new Set(models.map((m) => m.provider ?? ''))];
@@ -56,7 +80,10 @@ export function TexoModelSelector({ models, model, onModelChange, efforts, effor
         label={`Model ${current?.name ?? ''}`.trim()}
         trigger={current?.name ?? 'Model'}
         disabled={disabled || !models.length}
-        sections={providers.map((provider) => ({ title: provider, options: models.filter((m) => (m.provider ?? '') === provider) }))}
+        sections={providers.map((provider) => ({
+          title: provider,
+          options: models.filter((m) => (m.provider ?? '') === provider),
+        }))}
         selected={current?.id}
         onSelect={setModel}
       />
@@ -85,16 +112,34 @@ interface OptionMenuProps {
   label: string;
   trigger: ReactNode;
   disabled: boolean;
-  sections: { title: string; options: (TexoModelOption | TexoEffortOption)[] }[];
+  sections: {
+    title: string;
+    options: (TexoModelOption | TexoEffortOption)[];
+  }[];
   selected: string | undefined;
   onSelect: (id: string) => void;
 }
 
-function OptionMenu({ label, trigger, disabled, sections, selected, onSelect }: OptionMenuProps) {
+function OptionMenu({
+  label,
+  trigger,
+  disabled,
+  sections,
+  selected,
+  onSelect,
+}: OptionMenuProps) {
   return (
     <BaseMenu position="top-start" width={260} disabled={disabled}>
       <BaseMenu.Target>
-        <BaseButton variant="subtle" color="gray" size="compact-sm" fw={500} aria-label={label} rightSection={<IconChevronDown size={16} />} disabled={disabled}>
+        <BaseButton
+          variant="subtle"
+          color="gray"
+          size="compact-sm"
+          fw={500}
+          aria-label={label}
+          rightSection={<IconChevronDown size={16} />}
+          disabled={disabled}
+        >
           {trigger}
         </BaseButton>
       </BaseMenu.Target>
@@ -107,12 +152,18 @@ function OptionMenu({ label, trigger, disabled, sections, selected, onSelect }: 
               <BaseMenu.Item
                 key={option.id}
                 onClick={() => onSelect(option.id)}
-                rightSection={option.id === selected ? <IconCheck size={16} /> : undefined}
+                rightSection={
+                  option.id === selected ? <IconCheck size={16} /> : undefined
+                }
               >
                 <BaseStack component="span" gap={0}>
                   <BaseText span size="sm">
                     {option.name}
-                    {option.id === selected && <BaseVisuallyHidden component="span">, selected</BaseVisuallyHidden>}
+                    {option.id === selected && (
+                      <BaseVisuallyHidden component="span">
+                        , selected
+                      </BaseVisuallyHidden>
+                    )}
                   </BaseText>
                   {option.description && (
                     <BaseText span size="xs" c="dimmed">

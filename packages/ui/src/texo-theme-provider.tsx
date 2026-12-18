@@ -60,13 +60,15 @@ export interface TexoThemePreset {
 }
 
 /** The named presets, resolved, for pickers. */
-export const TEXO_THEME_PRESETS: TexoThemePreset[] = TEXO_PRESETS.map((name) => ({
-  value: name,
-  label: TEXO_PRESET_DEFINITIONS[name].label,
-  description: TEXO_PRESET_DEFINITIONS[name].description,
-  tokens: { preset: name },
-  config: resolveTokens({ preset: name }),
-}));
+export const TEXO_THEME_PRESETS: TexoThemePreset[] = TEXO_PRESETS.map(
+  (name) => ({
+    value: name,
+    label: TEXO_PRESET_DEFINITIONS[name].label,
+    description: TEXO_PRESET_DEFINITIONS[name].description,
+    tokens: { preset: name },
+    config: resolveTokens({ preset: name }),
+  }),
+);
 
 interface ThemeHistory {
   future: TexoTokens[];
@@ -111,13 +113,23 @@ const componentThemes: MantineThemeOverride['components'] = {
   AvatarGroup: BaseAvatar.Group.extend({ defaultProps: { spacing: 8 } }),
   Card: BaseCard.extend({ classNames: { root: componentClasses.card } }),
   Paper: BasePaper.extend({ classNames: { root: componentClasses.paper } }),
-  Checkbox: BaseCheckbox.extend({ classNames: { input: componentClasses.checkboxInput } }),
-  ColorInput: BaseColorInput.extend({ classNames: { input: componentClasses.input } }),
-  InputBase: BaseInputBase.extend({ classNames: { input: componentClasses.input } }),
+  Checkbox: BaseCheckbox.extend({
+    classNames: { input: componentClasses.checkboxInput },
+  }),
+  ColorInput: BaseColorInput.extend({
+    classNames: { input: componentClasses.input },
+  }),
+  InputBase: BaseInputBase.extend({
+    classNames: { input: componentClasses.input },
+  }),
   Menu: BaseMenu.extend({ classNames: { dropdown: componentClasses.popover } }),
   Select: BaseSelect.extend({ classNames: { input: componentClasses.input } }),
-  Textarea: BaseTextarea.extend({ classNames: { input: componentClasses.input } }),
-  TextInput: BaseTextInput.extend({ classNames: { input: componentClasses.input } }),
+  Textarea: BaseTextarea.extend({
+    classNames: { input: componentClasses.input },
+  }),
+  TextInput: BaseTextInput.extend({
+    classNames: { input: componentClasses.input },
+  }),
 };
 
 /**
@@ -125,30 +137,54 @@ const componentThemes: MantineThemeOverride['components'] = {
  * toggle) commits `colorScheme` like any other token, so it persists through `onChange` instead of
  * being overridden by the theme.
  */
-function useTokenColorSchemeManager(scheme: TexoColorScheme, setScheme: (scheme: TexoColorScheme) => void) {
+function useTokenColorSchemeManager(
+  scheme: TexoColorScheme,
+  setScheme: (scheme: TexoColorScheme) => void,
+) {
   const current = useRef(scheme);
   current.current = scheme;
   const set = useRef(setScheme);
   set.current = setScheme;
   const listener = useRef<((scheme: MantineColorScheme) => void) | null>(null);
-  const manager = useMemo<MantineColorSchemeManager>(() => ({
-    get: () => current.current,
-    set: (value) => {
-      const next: TexoColorScheme = value === 'auto'
-        ? (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-        : value;
-      if (next !== current.current) set.current(next);
-    },
-    subscribe: (onUpdate) => { listener.current = onUpdate; },
-    unsubscribe: () => { listener.current = null; },
-    clear: () => undefined,
-  }), []);
-  useEffect(() => { listener.current?.(scheme); }, [scheme]);
+  const manager = useMemo<MantineColorSchemeManager>(
+    () => ({
+      get: () => current.current,
+      set: (value) => {
+        const next: TexoColorScheme =
+          value === 'auto'
+            ? typeof window !== 'undefined' &&
+              window.matchMedia?.('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : value;
+        if (next !== current.current) set.current(next);
+      },
+      subscribe: (onUpdate) => {
+        listener.current = onUpdate;
+      },
+      unsubscribe: () => {
+        listener.current = null;
+      },
+      clear: () => undefined,
+    }),
+    [],
+  );
+  useEffect(() => {
+    listener.current?.(scheme);
+  }, [scheme]);
   return manager;
 }
 
-export function TexoThemeProvider({ children, tokens, onChange }: TexoThemeProviderProps) {
-  const [history, setHistory] = useState<ThemeHistory>({ future: [], past: [], present: tokens ?? TEXO_DEFAULT_TOKENS });
+export function TexoThemeProvider({
+  children,
+  tokens,
+  onChange,
+}: TexoThemeProviderProps) {
+  const [history, setHistory] = useState<ThemeHistory>({
+    future: [],
+    past: [],
+    present: tokens ?? TEXO_DEFAULT_TOKENS,
+  });
   const seeded = useRef(true);
   const change = useRef(onChange);
   change.current = onChange;
@@ -160,13 +196,22 @@ export function TexoThemeProvider({ children, tokens, onChange }: TexoThemeProvi
     change.current?.(history.present);
   }, [history.present]);
 
-  const config = useMemo(() => resolveTokens(history.present), [history.present]);
+  const config = useMemo(
+    () => resolveTokens(history.present),
+    [history.present],
+  );
 
   const value = useMemo<TexoThemeContextValue>(() => {
     const commit = (update: (tokens: TexoTokens) => TexoTokens) =>
       setHistory((current) => {
         const next = update(current.present);
-        return next === current.present ? current : { future: [], past: [...current.past, current.present], present: next };
+        return next === current.present
+          ? current
+          : {
+              future: [],
+              past: [...current.past, current.present],
+              present: next,
+            };
       });
     return {
       tokens: history.present,
@@ -174,28 +219,50 @@ export function TexoThemeProvider({ children, tokens, onChange }: TexoThemeProvi
       setTokens: commit,
       applyPreset: (preset) => commit(() => ({ preset })),
       setColorScheme: (colorScheme) =>
-        commit((current) => (resolveTokens(current).colorScheme === colorScheme ? current : { ...current, colorScheme })),
+        commit((current) =>
+          resolveTokens(current).colorScheme === colorScheme
+            ? current
+            : { ...current, colorScheme },
+        ),
       canRedo: history.future.length > 0,
       canUndo: history.past.length > 0,
-      undo: () => setHistory((current) => {
-        const previous = current.past.at(-1);
-        return previous
-          ? { future: [current.present, ...current.future], past: current.past.slice(0, -1), present: previous }
-          : current;
-      }),
-      redo: () => setHistory((current) => {
-        const next = current.future[0];
-        return next ? { future: current.future.slice(1), past: [...current.past, current.present], present: next } : current;
-      }),
+      undo: () =>
+        setHistory((current) => {
+          const previous = current.past.at(-1);
+          return previous
+            ? {
+                future: [current.present, ...current.future],
+                past: current.past.slice(0, -1),
+                present: previous,
+              }
+            : current;
+        }),
+      redo: () =>
+        setHistory((current) => {
+          const next = current.future[0];
+          return next
+            ? {
+                future: current.future.slice(1),
+                past: [...current.past, current.present],
+                present: next,
+              }
+            : current;
+        }),
     };
   }, [history, config]);
 
-  const manager = useTokenColorSchemeManager(config.colorScheme, value.setColorScheme);
+  const manager = useTokenColorSchemeManager(
+    config.colorScheme,
+    value.setColorScheme,
+  );
   const themeOverride = useMemo<MantineThemeOverride>(
     () => ({ ...toMantineTheme(config), components: componentThemes }),
     [config],
   );
-  const cssVariablesResolver = useMemo(() => toMantineCssVariables(config), [config]);
+  const cssVariablesResolver = useMemo(
+    () => toMantineCssVariables(config),
+    [config],
+  );
 
   return (
     <TexoThemeContext.Provider value={value}>
@@ -218,6 +285,7 @@ export function TexoThemeProvider({ children, tokens, onChange }: TexoThemeProvi
 
 export function useTexoTheme() {
   const context = useContext(TexoThemeContext);
-  if (!context) throw new Error('useTexoTheme must be used within TexoThemeProvider');
+  if (!context)
+    throw new Error('useTexoTheme must be used within TexoThemeProvider');
   return context;
 }

@@ -3,13 +3,29 @@ import type { AgentCanvasContext, AgentPreviewContext } from './agent-context';
 import { createAgentContextStore } from './agent-context-store';
 
 const preview: AgentPreviewContext = {
-  page: { status: 'ready', value: { id: 'customers', label: 'Customers', sourcePath: 'preview/src/pages/accounts.tsx', previewUrl: '/preview/pages/customers' } },
+  page: {
+    status: 'ready',
+    value: {
+      id: 'customers',
+      label: 'Customers',
+      sourcePath: 'preview/src/pages/accounts.tsx',
+      previewUrl: '/preview/pages/customers',
+    },
+  },
   targets: { status: 'ready', value: [] },
 };
 
 const canvas: AgentCanvasContext = {
   mode: 'design',
-  selection: { status: 'ready', value: { instanceId: 'instance-1', componentId: 'customer-card', label: 'Customer card', props: { customer: { name: 'Original' } } } },
+  selection: {
+    status: 'ready',
+    value: {
+      instanceId: 'instance-1',
+      componentId: 'customer-card',
+      label: 'Customer card',
+      props: { customer: { name: 'Original' } },
+    },
+  },
   requests: { status: 'ready', value: [] },
 };
 
@@ -19,14 +35,19 @@ describe('workspace agent context', () => {
     const store = createAgentContextStore('/canvas', 'Canvas');
     store.publish('canvas', source);
     const sent = store.capture();
-    if (source.selection.status !== 'ready' || !source.selection.value) throw new Error('Missing fixture selection');
+    if (source.selection.status !== 'ready' || !source.selection.value)
+      throw new Error('Missing fixture selection');
     const customer = source.selection.value.props.customer;
-    if (!customer || typeof customer !== 'object' || !('name' in customer)) throw new Error('Missing fixture customer');
+    if (!customer || typeof customer !== 'object' || !('name' in customer))
+      throw new Error('Missing fixture customer');
     customer.name = 'Changed';
     store.setRoute('/theme', 'Theme');
     expect(sent.canvas?.selection).toEqual(canvas.selection);
     expect(sent.route).toBe('/canvas');
-    expect(store.capture()).toMatchObject({ route: '/theme', surface: 'workspace' });
+    expect(store.capture()).toMatchObject({
+      route: '/theme',
+      surface: 'workspace',
+    });
     expect(store.capture().canvas).toBeUndefined();
   });
 
@@ -34,10 +55,13 @@ describe('workspace agent context', () => {
     const store = createAgentContextStore('/pages/customers', 'Page preview');
     const changed: AgentPreviewContext = {
       ...preview,
-      targets: { status: 'ready', value: [
-        { key: 'page.table.row', label: 'Customer', record: 'one' },
-        { key: 'page.table.row', label: 'Customer', record: 'two' },
-      ] },
+      targets: {
+        status: 'ready',
+        value: [
+          { key: 'page.table.row', label: 'Customer', record: 'one' },
+          { key: 'page.table.row', label: 'Customer', record: 'two' },
+        ],
+      },
     };
     store.publish('preview', preview, () => changed);
     const snapshot = store.capture();
@@ -52,9 +76,24 @@ describe('workspace agent context', () => {
   it('distinguishes an unavailable source from a known empty selection', () => {
     const store = createAgentContextStore('/canvas', 'Canvas');
     expect(store.capture().canvas?.selection.status).toBe('loading');
-    store.publish('canvas', { ...canvas, selection: { status: 'ready', value: null } });
-    expect(store.capture().canvas?.selection).toEqual({ status: 'ready', value: null });
-    store.publish('canvas', { ...canvas, selection: { status: 'unavailable', reason: 'Canvas document failed to load.' } });
-    expect(store.capture().canvas?.selection).toEqual({ status: 'unavailable', reason: 'Canvas document failed to load.' });
+    store.publish('canvas', {
+      ...canvas,
+      selection: { status: 'ready', value: null },
+    });
+    expect(store.capture().canvas?.selection).toEqual({
+      status: 'ready',
+      value: null,
+    });
+    store.publish('canvas', {
+      ...canvas,
+      selection: {
+        status: 'unavailable',
+        reason: 'Canvas document failed to load.',
+      },
+    });
+    expect(store.capture().canvas?.selection).toEqual({
+      status: 'unavailable',
+      reason: 'Canvas document failed to load.',
+    });
   });
 });

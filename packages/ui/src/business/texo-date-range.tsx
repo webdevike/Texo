@@ -6,10 +6,13 @@ import { BaseDatePickerInput } from '../components';
 export type TexoDateRange = [string | null, string | null];
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
-const daysBefore = (date: Date, days: number) => new Date(date.getTime() - days * 86_400_000);
+const daysBefore = (date: Date, days: number) =>
+  new Date(date.getTime() - days * 86_400_000);
 
 /** Quick picks relative to `today` (default: now): last 7, 30 and 90 days, month and year to date. */
-export function texoDateRangePresets(today: Date = new Date()): { label: string; value: [string, string] }[] {
+export function texoDateRangePresets(
+  today: Date = new Date(),
+): { label: string; value: [string, string] }[] {
   const end = iso(today);
   return [
     { label: 'Last 7 days', value: [iso(daysBefore(today, 6)), end] },
@@ -64,7 +67,10 @@ export function TexoDateRangePicker({
 }
 
 /** True when `date` (`YYYY-MM-DD` or ISO) falls inside the range (ends inclusive, null = open). */
-export function inTexoDateRange(date: string | null | undefined, [from, to]: TexoDateRange): boolean {
+export function inTexoDateRange(
+  date: string | null | undefined,
+  [from, to]: TexoDateRange,
+): boolean {
   if (!date) return !from && !to;
   const day = date.slice(0, 10);
   return (!from || day >= from) && (!to || day <= to);

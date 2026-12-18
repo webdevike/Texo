@@ -10,7 +10,10 @@ export function getTexoSourceHost(url: string): string {
 // CSI sequences (colors, cursor moves), OSC sequences (titles, links) and single-character escapes.
 const ESC = String.fromCharCode(0x1b);
 const BEL = String.fromCharCode(0x07);
-const ANSI = new RegExp(`${ESC}\\[[0-?]*[ -/]*[@-~]|${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)|${ESC}[@-Z\\\\-_]`, 'g');
+const ANSI = new RegExp(
+  `${ESC}\\[[0-?]*[ -/]*[@-~]|${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)|${ESC}[@-Z\\\\-_]`,
+  'g',
+);
 
 /** Terminal output without ANSI escape codes (colors, cursor moves, links), for plain display and copying. */
 export function stripTexoAnsi(text: string): string {

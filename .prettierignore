@@ -4,3 +4,18 @@
 /.nx/cache
 /.nx/workspace-data
 pnpm-lock.yaml
+
+# Markdown: its shape is checked by `pnpm icm` (scripts/icm.mts), not reflowed by Prettier.
+*.md
+
+# Generated: the `generated` gate keeps these equal to their generators' output.
+packages/manifest/manifest.json
+packages/manifest/components/
+packages/tokens/schema.json
+packages/ui/src/mantine-base.ts
+**/*.gen.ts
+**/migrations/
+
+# Recorded artifacts and snapshots.
+**/proof/
+**/__snapshots__/

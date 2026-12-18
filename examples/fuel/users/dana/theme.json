@@ -1,1 +1,7 @@
-{"preset":"crisp","colorScheme":"light","primaryColor":"grape","radius":"round","typeScale":"large"}
+{
+  "preset": "crisp",
+  "colorScheme": "light",
+  "primaryColor": "grape",
+  "radius": "round",
+  "typeScale": "large"
+}

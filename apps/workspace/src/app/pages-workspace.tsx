@@ -11,7 +11,9 @@ export function PagesWorkspace() {
   const { pageId = null } = useParams();
   const { pages, framePage, setFrame, show } = usePreview();
   const { panelOpen } = usePrototype();
-  const [src] = useState(() => previewUrl(pages.find((page) => page.id === pageId)));
+  const [src] = useState(() =>
+    previewUrl(pages.find((page) => page.id === pageId)),
+  );
 
   // Admin route changed (sidebar click): steer the frame without reloading it.
   useEffect(() => {

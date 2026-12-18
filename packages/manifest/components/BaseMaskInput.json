@@ -45,7 +45,14 @@
     "import { BaseMaskInput } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseMaskInput label=\"Employer ID (EIN)\" description=\"Nine digits from the IRS letter\" mask=\"99-9999999\" placeholder=\"12-3456789\" />;",
+    "  return (",
+    "    <BaseMaskInput",
+    "      label=\"Employer ID (EIN)\"",
+    "      description=\"Nine digits from the IRS letter\"",
+    "      mask=\"99-9999999\"",
+    "      placeholder=\"12-3456789\"",
+    "    />",
+    "  );",
     "}"
    ]
   }

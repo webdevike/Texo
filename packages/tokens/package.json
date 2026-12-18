@@ -1,6 +1,6 @@
 {
   "name": "@texo/tokens",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Texo's theme contract: typed, validated design tokens, the named presets, and their mapping onto Mantine's theme.",
   "license": "MIT",

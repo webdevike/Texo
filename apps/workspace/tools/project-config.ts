@@ -28,8 +28,8 @@ export interface TexoProject {
   themePath: string;
 }
 
-export const PROJECT_FILE = 'texo.json';
-export const THEME_FILE = 'texo.theme.json';
+const PROJECT_FILE = 'texo.json';
+const THEME_FILE = 'texo.theme.json';
 
 export function resolveProjectFile(path: string) {
   const target = resolve(path);
@@ -40,20 +40,28 @@ export function loadProject(): TexoProject | null {
   const selected = process.env.TEXO_PROJECT;
   if (!selected) return null;
   const file = resolveProjectFile(selected);
-  if (!existsSync(file)) throw new Error(`${file} not found. Create it or run texo dev on a directory that has one.`);
+  if (!existsSync(file))
+    throw new Error(
+      `${file} not found. Create it or run texo dev on a directory that has one.`,
+    );
   const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<{
     url: string;
     agentRoot: string;
     components: string | string[];
   }>;
   if (typeof raw.url !== 'string')
-    throw new Error(`${file}: expected { url: string, agentRoot?: string, components?: string | string[] }`);
+    throw new Error(
+      `${file}: expected { url: string, agentRoot?: string, components?: string | string[] }`,
+    );
   const root = dirname(file);
   return {
     root,
     url: raw.url.replace(/\/$/, ''),
     agentRoot: resolve(root, raw.agentRoot ?? '.'),
-    components: typeof raw.components === 'string' ? [raw.components] : (raw.components ?? []),
+    components:
+      typeof raw.components === 'string'
+        ? [raw.components]
+        : (raw.components ?? []),
     threadsDir: resolve(root, '.texo/threads'),
     themePath: resolve(root, THEME_FILE),
   };

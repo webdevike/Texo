@@ -37,7 +37,13 @@
     "import { BaseYearPicker } from '@texo/ui';",
     "",
     "export default function Example() {",
-    "  return <BaseYearPicker defaultValue=\"2026-01-01\" minDate=\"2022-01-01\" maxDate=\"2026-12-31\" />;",
+    "  return (",
+    "    <BaseYearPicker",
+    "      defaultValue=\"2026-01-01\"",
+    "      minDate=\"2022-01-01\"",
+    "      maxDate=\"2026-12-31\"",
+    "    />",
+    "  );",
     "}"
    ]
   }

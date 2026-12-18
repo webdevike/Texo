@@ -111,7 +111,7 @@
     "  return (",
     "    <BaseMaskedDateInput",
     "      label=\"License expiry\"",
-    "      description=\"From the front of the driver's license\"",
+    "      description=\"From the front of the business license\"",
     "      fieldsOrder={['month', 'day', 'year']}",
     "      dateSeparator=\"/\"",
     "      defaultValue=\"2028-04-30\"",

@@ -27,14 +27,23 @@ export function hastText(node: ElementContent): string {
 
 const classList = (node: Element | undefined): string[] => {
   const value: unknown = node?.properties.className;
-  return Array.isArray(value) ? value.map(String) : typeof value === 'string' ? value.split(' ') : [];
+  return Array.isArray(value)
+    ? value.map(String)
+    : typeof value === 'string'
+      ? value.split(' ')
+      : [];
 };
 const childElement = (node: Element | undefined, tagName: string) =>
-  node?.children.find((c: ElementContent): c is Element => c.type === 'element' && c.tagName === tagName);
+  node?.children.find(
+    (c: ElementContent): c is Element =>
+      c.type === 'element' && c.tagName === tagName,
+  );
 
 const align = (node: Element | undefined) => {
   const value = node?.properties.align;
-  return value === 'left' || value === 'center' || value === 'right' ? value : undefined;
+  return value === 'left' || value === 'center' || value === 'right'
+    ? value
+    : undefined;
 };
 
 type TitleSize = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
@@ -53,7 +62,10 @@ export interface TexoMarkdownRenderOptions {
 }
 
 /** hast tag -> Texo component, for one text size. */
-export function markdownComponents({ size, highlight }: TexoMarkdownRenderOptions): Components {
+export function markdownComponents({
+  size,
+  highlight,
+}: TexoMarkdownRenderOptions): Components {
   const heading = (order: 1 | 2 | 3 | 4 | 5 | 6) =>
     function Heading({ children }: { children?: ReactNode }) {
       return (
@@ -76,28 +88,59 @@ export function markdownComponents({ size, highlight }: TexoMarkdownRenderOption
     ),
     a: ({ href, title, children }) =>
       href ? (
-        <BaseAnchor href={href} title={title} target="_blank" rel="noopener noreferrer" inherit underline="always">
+        <BaseAnchor
+          href={href}
+          title={title}
+          target="_blank"
+          rel="noopener noreferrer"
+          inherit
+          underline="always"
+        >
           {children}
         </BaseAnchor>
       ) : (
         <span>{children}</span>
       ),
     ul: ({ children, node }) => (
-      <BaseList size={size} spacing="2xs" withPadding listStyleType={classList(node).includes('contains-task-list') ? 'none' : undefined} className={classes.list}>
+      <BaseList
+        size={size}
+        spacing="2xs"
+        withPadding
+        listStyleType={
+          classList(node).includes('contains-task-list') ? 'none' : undefined
+        }
+        className={classes.list}
+      >
         {children}
       </BaseList>
     ),
     ol: ({ children, start }) => (
-      <BaseList type="ordered" size={size} spacing="2xs" withPadding start={start} className={classes.list}>
+      <BaseList
+        type="ordered"
+        size={size}
+        spacing="2xs"
+        withPadding
+        start={start}
+        className={classes.list}
+      >
         {children}
       </BaseList>
     ),
     li: ({ children, node }) => {
-      if (!classList(node).includes('task-list-item')) return <BaseList.Item className={classes.item}>{children}</BaseList.Item>;
+      if (!classList(node).includes('task-list-item'))
+        return (
+          <BaseList.Item className={classes.item}>{children}</BaseList.Item>
+        );
       const box = childElement(node, 'input');
       return (
         <BaseList.Item className={classes.item}>
-          <BaseCheckbox readOnly checked={!!box?.properties.checked} size="xs" label={children} classNames={{ label: classes.taskLabel }} />
+          <BaseCheckbox
+            readOnly
+            checked={!!box?.properties.checked}
+            size="xs"
+            label={children}
+            classNames={{ label: classes.taskLabel }}
+          />
         </BaseList.Item>
       );
     },
@@ -109,10 +152,26 @@ export function markdownComponents({ size, highlight }: TexoMarkdownRenderOption
       </BaseBlockquote>
     ),
     hr: () => <BaseDivider />,
-    img: ({ src, alt, title }) => (src ? <BaseImage src={src} alt={alt ?? ''} title={title} radius="md" w="auto" maw="100%" loading="lazy" /> : null),
+    img: ({ src, alt, title }) =>
+      src ? (
+        <BaseImage
+          src={src}
+          alt={alt ?? ''}
+          title={title}
+          radius="md"
+          w="auto"
+          maw="100%"
+          loading="lazy"
+        />
+      ) : null,
     table: ({ children }) => (
       <BaseTable.ScrollContainer minWidth={256} type="native">
-        <BaseTable withTableBorder withColumnBorders verticalSpacing="xs" fz={size}>
+        <BaseTable
+          withTableBorder
+          withColumnBorders
+          verticalSpacing="xs"
+          fz={size}
+        >
           {children}
         </BaseTable>
       </BaseTable.ScrollContainer>
@@ -120,14 +179,28 @@ export function markdownComponents({ size, highlight }: TexoMarkdownRenderOption
     thead: ({ children }) => <BaseTable.Thead>{children}</BaseTable.Thead>,
     tbody: ({ children }) => <BaseTable.Tbody>{children}</BaseTable.Tbody>,
     tr: ({ children }) => <BaseTable.Tr>{children}</BaseTable.Tr>,
-    th: ({ children, node }) => <BaseTable.Th ta={align(node)}>{children}</BaseTable.Th>,
-    td: ({ children, node }) => <BaseTable.Td ta={align(node)}>{children}</BaseTable.Td>,
-    code: ({ children }) => <BaseCode className={classes.inlineCode}>{children}</BaseCode>,
+    th: ({ children, node }) => (
+      <BaseTable.Th ta={align(node)}>{children}</BaseTable.Th>
+    ),
+    td: ({ children, node }) => (
+      <BaseTable.Td ta={align(node)}>{children}</BaseTable.Td>
+    ),
+    code: ({ children }) => (
+      <BaseCode className={classes.inlineCode}>{children}</BaseCode>
+    ),
     pre: ({ node }) => {
       const code = childElement(node, 'code');
-      const language = classList(code).find((c) => c.startsWith('language-'))?.slice('language-'.length);
+      const language = classList(code)
+        .find((c) => c.startsWith('language-'))
+        ?.slice('language-'.length);
       // The final newline of a fenced block is not part of the code.
-      return <TexoCodeBlock code={code ? hastText(code).replace(/\n$/, '') : ''} language={language} highlight={highlight} />;
+      return (
+        <TexoCodeBlock
+          code={code ? hastText(code).replace(/\n$/, '') : ''}
+          language={language}
+          highlight={highlight}
+        />
+      );
     },
   };
 }

@@ -13,7 +13,8 @@
 }
 
 .group {
-  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) calc(var(--mantine-spacing-xs) / 2);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm)
+    calc(var(--mantine-spacing-xs) / 2);
   font-size: calc(var(--mantine-font-size-xs) * 0.875);
   font-weight: 600;
   color: var(--mantine-color-dimmed);

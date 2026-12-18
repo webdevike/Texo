@@ -1,6 +1,14 @@
 // Adapted from shadcn/ui AI Elements Confirmation (https://ui.shadcn.com/docs/ai-elements/base/confirmation), MIT, Copyright (c) 2023 shadcn. See NOTICE.md.
 import { IconCheck, IconShieldQuestion, IconX } from '@tabler/icons-react';
-import { BaseBadge, BaseButton, BaseGroup, BaseStack, BaseText, BaseThemeIcon, useBaseUncontrolled } from '@texo/ui';
+import {
+  BaseBadge,
+  BaseButton,
+  BaseGroup,
+  BaseStack,
+  BaseText,
+  BaseThemeIcon,
+  useBaseUncontrolled,
+} from '@texo/ui';
 import type { ReactNode } from 'react';
 
 import { getTexoToolName, type TexoToolPart } from '../ui-message';
@@ -44,7 +52,8 @@ export interface TexoConfirmationProps {
 
 function partState(part: TexoToolPart): TexoConfirmationState {
   if (part.state === 'approval-requested') return 'requested';
-  if (part.state === 'output-denied' || part.approval?.approved === false) return 'denied';
+  if (part.state === 'output-denied' || part.approval?.approved === false)
+    return 'denied';
   return 'approved';
 }
 
@@ -73,15 +82,34 @@ export function TexoConfirmation({
     else onDeny?.();
     if (part?.approval) onRespond?.({ id: part.approval.id, approved });
   };
-  const question = title ?? (part ? `Run ${getTexoToolName(part)}?` : 'Run this tool?');
+  const question =
+    title ?? (part ? `Run ${getTexoToolName(part)}?` : 'Run this tool?');
   const why = reason ?? part?.approval?.reason;
 
   return (
-    <BaseGroup className={classes.confirmation} gap="sm" wrap="nowrap" align="flex-start" role="group" aria-label={typeof question === 'string' ? question : 'Approval'}>
-      <BaseThemeIcon variant="light" color="gray" size="md" radius="md" aria-hidden>
+    <BaseGroup
+      className={classes.confirmation}
+      gap="sm"
+      wrap="nowrap"
+      align="flex-start"
+      role="group"
+      aria-label={typeof question === 'string' ? question : 'Approval'}
+    >
+      <BaseThemeIcon
+        variant="light"
+        color="gray"
+        size="md"
+        radius="md"
+        aria-hidden
+      >
         {icon ?? <IconShieldQuestion size={18} />}
       </BaseThemeIcon>
-      <BaseGroup gap="sm" className={classes.confirmationBody} justify="space-between" align="center">
+      <BaseGroup
+        gap="sm"
+        className={classes.confirmationBody}
+        justify="space-between"
+        align="center"
+      >
         <BaseStack gap="2xs" className={classes.confirmationText}>
           <BaseText size="sm" fw={500}>
             {question}
@@ -99,7 +127,11 @@ export function TexoConfirmation({
         </BaseStack>
         {answer === 'requested' ? (
           <BaseGroup gap="xs" wrap="nowrap">
-            <BaseButton size="xs" variant="default" onClick={() => respond(false)}>
+            <BaseButton
+              size="xs"
+              variant="default"
+              onClick={() => respond(false)}
+            >
               {denyLabel}
             </BaseButton>
             <BaseButton size="xs" onClick={() => respond(true)}>
@@ -107,11 +139,21 @@ export function TexoConfirmation({
             </BaseButton>
           </BaseGroup>
         ) : answer === 'approved' ? (
-          <BaseBadge variant="light" color="teal" leftSection={<IconCheck size={14} />} role="status">
+          <BaseBadge
+            variant="light"
+            color="teal"
+            leftSection={<IconCheck size={14} />}
+            role="status"
+          >
             Approved
           </BaseBadge>
         ) : (
-          <BaseBadge variant="light" color="red" leftSection={<IconX size={14} />} role="status">
+          <BaseBadge
+            variant="light"
+            color="red"
+            leftSection={<IconX size={14} />}
+            role="status"
+          >
             Denied
           </BaseBadge>
         )}

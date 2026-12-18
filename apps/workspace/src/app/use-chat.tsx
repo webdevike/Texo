@@ -55,7 +55,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [states, setStates] = useState<Record<string, ThreadState>>({});
-  const [contextByThread, setContextByThread] = useState<Record<string, boolean>>({});
+  const [contextByThread, setContextByThread] = useState<
+    Record<string, boolean>
+  >({});
   const activeRef = useRef(activeId);
   activeRef.current = activeId;
 
@@ -151,7 +153,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       contextEnabled: activeId ? (contextByThread[activeId] ?? true) : true,
       setContextEnabled: (enabled) => {
         const id = activeRef.current;
-        if (id) setContextByThread((current) => ({ ...current, [id]: enabled }));
+        if (id)
+          setContextByThread((current) => ({ ...current, [id]: enabled }));
       },
       send: (text, context) => {
         const id = activeRef.current;

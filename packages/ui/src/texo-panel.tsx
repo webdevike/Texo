@@ -73,19 +73,29 @@ export function TexoPanel({
       bottom={0}
       component="section"
       h={height}
-      left={contained ? '50%' : `calc(var(--texo-navbar-width, 0px) + ${8 + gutter}px)`}
+      left={
+        contained
+          ? '50%'
+          : `calc(var(--texo-navbar-width, 0px) + ${8 + gutter}px)`
+      }
       pos={contained ? 'absolute' : 'fixed'}
       right={contained ? undefined : 8 + gutter}
       role="dialog"
       w={contained ? 'min(420px, calc(100% - 32px))' : undefined}
       style={{
-        border: contained ? '1px solid var(--mantine-color-default-border)' : undefined,
+        border: contained
+          ? '1px solid var(--mantine-color-default-border)'
+          : undefined,
         borderTop: '1px solid var(--mantine-color-default-border)',
-        borderRadius: contained ? 'var(--mantine-radius-default) var(--mantine-radius-default) 0 0' : undefined,
+        borderRadius: contained
+          ? 'var(--mantine-radius-default) var(--mantine-radius-default) 0 0'
+          : undefined,
         overflow: 'visible',
         pointerEvents: opened ? 'auto' : 'none',
         transform: opened
-          ? contained ? 'translate(-50%, 0)' : 'translateY(0)'
+          ? contained
+            ? 'translate(-50%, 0)'
+            : 'translateY(0)'
           : contained
             ? `translate(-50%, calc(100% + ${gutter}px))`
             : `translateY(calc(100% + ${gutter}px))`,

@@ -8,7 +8,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { recommended } from '@texo/eslint-plugin';
 import { TEXO_DEFAULT_TOKENS } from '@texo/tokens';
 
-export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.4.0';
+export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.5.0';
 
 const MANTINE = '9.9.1';
 
@@ -20,7 +20,19 @@ export interface InitOptions {
 }
 
 function packageJson(name: string, ui: string) {
-  const mantine = ['carousel', 'charts', 'code-highlight', 'core', 'dates', 'dropzone', 'form', 'hooks', 'modals', 'notifications', 'spotlight'];
+  const mantine = [
+    'carousel',
+    'charts',
+    'code-highlight',
+    'core',
+    'dates',
+    'dropzone',
+    'form',
+    'hooks',
+    'modals',
+    'notifications',
+    'spotlight',
+  ];
   return {
     name,
     private: true,
@@ -70,9 +82,15 @@ function oxlintConfig(): string {
     $schema: './node_modules/oxlint/configuration_schema.json',
     ignorePatterns: ['dist'],
     categories: { correctness: 'off' },
-    ...recommended({ api: [], files: ['src/**/*.{ts,tsx}'], ignores: ['src/main.tsx'], specifier: '@texo/ui/eslint' }),
+    ...recommended({
+      api: [],
+      files: ['src/**/*.{ts,tsx}'],
+      ignores: ['src/main.tsx'],
+      specifier: '@texo/ui/eslint',
+    }),
   };
-  return `// Texo guardrails (Oxlint): only @texo/ui, Mantine, Tabler icons and your API client may be imported;
+  return `// Texo guardrails (Oxlint): only @texo/ui, @texo/ai-elements, @texo/markdown, Mantine, Tabler icons and your
+// API client may be imported;
 // no raw colors or pixel values (use theme tokens); no raw HTML, scripts or foreign network calls.
 // Add your API client module to \`api\` (for example ["@acme/api"]).
 // They cover everything under src/ except the app's bootstrap (src/main.tsx).
@@ -94,6 +112,15 @@ const FILES: Record<string, string> = {
         skipLibCheck: true,
         resolveJsonModule: true,
         types: ['vite/client'],
+        // @texo/ui ships the AI packages as subpaths; pages import them by their own names (vite.config.ts too).
+        paths: {
+          '@texo/ai-elements': [
+            './node_modules/@texo/ui/dist/ai-elements/index.d.ts',
+          ],
+          '@texo/markdown': [
+            './node_modules/@texo/ui/dist/markdown/index.d.ts',
+          ],
+        },
       },
       include: ['src'],
     },
@@ -105,6 +132,13 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  // @texo/ui ships the AI packages as subpaths; pages import them by their own names (tsconfig.json too).
+  resolve: {
+    alias: [
+      { find: /^@texo\\/ai-elements$/, replacement: '@texo/ui/ai-elements' },
+      { find: /^@texo\\/markdown$/, replacement: '@texo/ui/markdown' },
+    ],
+  },
 });
 `,
   '.oxlintrc.json': oxlintConfig(),
@@ -144,7 +178,7 @@ createRoot(document.getElementById('root')!).render(
 import { BaseButton, TexoKpiRow, TexoPageShell, TexoSection, TexoTableView } from '@texo/ui';
 
 const orders = [
-  { id: 1, date: '2026-12-15', customer: 'Northwind Fleet', status: 'Paid', total: 1840 },
+  { id: 1, date: '2026-12-15', customer: 'Northwind Traders', status: 'Paid', total: 1840 },
   { id: 2, date: '2026-12-14', customer: 'Metro Express', status: 'Open', total: 920.5 },
   { id: 3, date: '2026-12-12', customer: 'Harbor Logistics', status: 'Paid', total: 2310 },
 ];
@@ -187,8 +221,9 @@ This app is built from Texo. Before writing or changing a page:
    every component with its purpose and key props. Then read
    \`node_modules/@texo/ui/components/<Name>.json\` for each component you use: full props, do/don't
    and a complete example. Use only what they list; do not guess props.
-2. Pages live in \`src/pages/\` and import only \`@texo/ui\`, \`@tabler/icons-react\` and the app's
-   API client. \`npm run lint\` enforces it (no raw colors or pixel values, no raw HTML, no fetch).
+2. Pages live in \`src/pages/\` and import only \`@texo/ui\`, \`@texo/ai-elements\` (chat and agent UI),
+   \`@texo/markdown\`, \`@tabler/icons-react\` and the app's API client. \`npm run lint\` enforces it
+   (no raw colors or pixel values, no raw HTML, no fetch).
 3. The look changes only through \`src/theme.json\` (tokens, schema in
    \`node_modules/@texo/ui/tokens.schema.json\`). "Make it fun" is \`{"preset": "fun"}\` plus copy.
 4. Check before you finish: \`npm run check\`, then \`npm run preview\` and \`npm run quality\`
@@ -201,15 +236,23 @@ This app is built from Texo. Before writing or changing a page:
 /** Writes the app into `dir` (must be empty or missing). Returns the files written. */
 export function initApp(dir: string, options: InitOptions = {}): string[] {
   const target = resolve(dir);
-  if (existsSync(target) && readdirSync(target).length) throw new Error(`${target} is not empty`);
-  const name = options.name ?? basename(target).toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+  if (existsSync(target) && readdirSync(target).length)
+    throw new Error(`${target} is not empty`);
+  const name =
+    options.name ??
+    basename(target)
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-');
   const files: Record<string, string> = {
     ...FILES,
     'package.json': `${JSON.stringify(packageJson(name, options.ui ?? DEFAULT_UI_SPEC), null, 2)}\n`,
   };
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(target, path)), { recursive: true });
-    writeFileSync(join(target, path), content.endsWith('\n') ? content : `${content}\n`);
+    writeFileSync(
+      join(target, path),
+      content.endsWith('\n') ? content : `${content}\n`,
+    );
   }
   return Object.keys(files).sort();
 }

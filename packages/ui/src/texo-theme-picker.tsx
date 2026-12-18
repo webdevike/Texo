@@ -55,7 +55,8 @@ export function TexoThemePicker({
   options,
   value,
 }: TexoThemePickerProps) {
-  const selected = options.find((option) => option.value === value) ?? options[0];
+  const selected =
+    options.find((option) => option.value === value) ?? options[0];
 
   return (
     <BaseComboboxPopover
@@ -143,7 +144,8 @@ export function TexoThemeSwatchMenu({
   options,
   value,
 }: TexoThemePickerProps) {
-  const selected = options.find((option) => option.value === value) ?? options[0];
+  const selected =
+    options.find((option) => option.value === value) ?? options[0];
 
   return (
     <BaseMenu position="bottom-start" shadow="md" width={240} withinPortal>
@@ -151,7 +153,10 @@ export function TexoThemeSwatchMenu({
         <BaseUnstyledButton
           aria-label={`Theme: ${selected.label}`}
           p={4}
-          style={{ borderRadius: 'var(--mantine-radius-default)', display: 'flex' }}
+          style={{
+            borderRadius: 'var(--mantine-radius-default)',
+            display: 'flex',
+          }}
           title={selected.label}
         >
           <ThemeSwatches config={selected.config} />
@@ -165,7 +170,12 @@ export function TexoThemeSwatchMenu({
             onClick={() => onChange(option.value)}
             rightSection={
               option.value === selected.value ? (
-                <IconCheck aria-hidden color="var(--mantine-color-dimmed)" size={15} stroke={1.75} />
+                <IconCheck
+                  aria-hidden
+                  color="var(--mantine-color-dimmed)"
+                  size={15}
+                  stroke={1.75}
+                />
               ) : null
             }
           >

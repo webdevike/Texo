@@ -14,41 +14,207 @@
         --mantine-spacing-lg: calc(1.25rem * var(--mantine-scale));
         --mantine-spacing-xl: calc(2rem * var(--mantine-scale));
       }
-      * { box-sizing: border-box; }
-      body { margin: 0; font: 16px/1.55 system-ui, sans-serif; color: #212529; background: #fff; }
-      h1, h2, p { margin: 0; }
-      main { max-width: 960px; margin: 0 auto; padding: var(--mantine-spacing-xl) var(--mantine-spacing-md); display: flex; flex-direction: column; gap: var(--mantine-spacing-lg); }
-      .stack-2xs { display: flex; flex-direction: column; gap: var(--mantine-spacing-2xs); }
-      .group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mantine-spacing-sm); }
-      .dimmed { color: #5c636a; }
-      button { font: inherit; height: 36px; padding: 0 18px; border-radius: 4px; border: 0; background: #1971c2; color: #fff; display: inline-flex; align-items: center; gap: var(--mantine-spacing-xs); cursor: pointer; }
-      button.subtle { background: #e7f5ff; color: #1864ab; }
-      button:disabled { background: #e9ecef; color: #adb5bd; }
-      .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; background: #fff; color: #1864ab; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        color: #212529;
+        background: #fff;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+        display: flex;
+        flex-direction: column;
+        gap: var(--mantine-spacing-lg);
+      }
+      .stack-2xs {
+        display: flex;
+        flex-direction: column;
+        gap: var(--mantine-spacing-2xs);
+      }
+      .group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--mantine-spacing-sm);
+      }
+      .dimmed {
+        color: #5c636a;
+      }
+      button {
+        font: inherit;
+        height: 36px;
+        padding: 0 18px;
+        border-radius: 4px;
+        border: 0;
+        background: #1971c2;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--mantine-spacing-xs);
+        cursor: pointer;
+      }
+      button.subtle {
+        background: #e7f5ff;
+        color: #1864ab;
+      }
+      button:disabled {
+        background: #e9ecef;
+        color: #adb5bd;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 8px;
+        border-radius: 10px;
+        background: #fff;
+        color: #1864ab;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
       /* Mantine-like input: label, description, wrapper with absolute left and right sections. */
-      .input-root { display: flex; flex-direction: column; gap: var(--mantine-spacing-2xs); max-width: 320px; }
-      .input-root label { font-size: 14px; font-weight: 500; }
-      .input-root .description { font-size: 12px; color: #5c636a; }
-      .input-wrapper { position: relative; }
-      .input-wrapper input { width: 100%; height: 36px; padding: 0 36px; font: inherit; border: 1px solid #ced4da; border-radius: 4px; color: #212529; }
-      .input-wrapper input::placeholder { color: #868e96; }
-      .section { position: absolute; top: 0; bottom: 0; width: 36px; display: flex; align-items: center; justify-content: center; color: #868e96; }
-      .section.left { left: 0; pointer-events: none; }
-      .section.right { right: 0; }
-      .section.right button { height: 28px; width: 28px; padding: 0; justify-content: center; background: transparent; color: #495057; }
-      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--mantine-spacing-md); }
-      .card { border: 1px solid #dee2e6; border-radius: 8px; padding: var(--mantine-spacing-md); display: flex; flex-direction: column; gap: var(--mantine-spacing-2xs); }
-      .truncate { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-      .avatars { display: flex; }
-      .avatars > * { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; background: #e5dbff; color: #5f3dc4; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
-      .avatars > * + * { margin-left: -8px; }
+      .input-root {
+        display: flex;
+        flex-direction: column;
+        gap: var(--mantine-spacing-2xs);
+        max-width: 320px;
+      }
+      .input-root label {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .input-root .description {
+        font-size: 12px;
+        color: #5c636a;
+      }
+      .input-wrapper {
+        position: relative;
+      }
+      .input-wrapper input {
+        width: 100%;
+        height: 36px;
+        padding: 0 36px;
+        font: inherit;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        color: #212529;
+      }
+      .input-wrapper input::placeholder {
+        color: #868e96;
+      }
+      .section {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #868e96;
+      }
+      .section.left {
+        left: 0;
+        pointer-events: none;
+      }
+      .section.right {
+        right: 0;
+      }
+      .section.right button {
+        height: 28px;
+        width: 28px;
+        padding: 0;
+        justify-content: center;
+        background: transparent;
+        color: #495057;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--mantine-spacing-md);
+      }
+      .card {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: var(--mantine-spacing-md);
+        display: flex;
+        flex-direction: column;
+        gap: var(--mantine-spacing-2xs);
+      }
+      .truncate {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .avatars {
+        display: flex;
+      }
+      .avatars > * {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        background: #e5dbff;
+        color: #5f3dc4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .avatars > * + * {
+        margin-left: -8px;
+      }
       /* Mantine Overlay and LoadingOverlay: absolute layers over a relative box. */
-      .overlay-host { position: relative; border: 1px solid #dee2e6; border-radius: 8px; padding: var(--mantine-spacing-md); }
-      .overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); }
-      .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.75); }
-      .loader { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #1c7ed6; border-right-color: transparent; }
-      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-      a { color: #1864ab; }
+      .overlay-host {
+        position: relative;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: var(--mantine-spacing-md);
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+      }
+      .loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.75);
+      }
+      .loader {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 3px solid #1c7ed6;
+        border-right-color: transparent;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      a {
+        color: #1864ab;
+      }
     </style>
   </head>
   <body>
@@ -69,10 +235,21 @@
         <span class="description">Name, email or invoice number.</span>
         <div class="input-wrapper">
           <span class="section left">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <circle
+                cx="7"
+                cy="7"
+                r="5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+            </svg>
           </span>
           <input id="search" placeholder="Search" />
-          <span class="section right"><button aria-label="Clear search">x</button></span>
+          <span class="section right"
+            ><button aria-label="Clear search">x</button></span
+          >
         </div>
       </div>
 
@@ -87,12 +264,20 @@
         </div>
         <div class="card">
           <h2 style="font-size: 14px" class="dimmed">Top customer</h2>
-          <p class="truncate" title="Northwind Traders International Holdings">Northwind Traders International Holdings</p>
+          <p class="truncate" title="Northwind Traders International Holdings">
+            Northwind Traders International Holdings
+          </p>
         </div>
       </div>
 
       <!-- Chart internals overlap on purpose: grid lines, bars and labels inside one svg. -->
-      <svg width="480" height="160" viewBox="0 0 480 160" role="img" aria-label="Bookings by week">
+      <svg
+        width="480"
+        height="160"
+        viewBox="0 0 480 160"
+        role="img"
+        aria-label="Bookings by week"
+      >
         <line x1="0" y1="40" x2="480" y2="40" stroke="#dee2e6" />
         <line x1="0" y1="80" x2="480" y2="80" stroke="#dee2e6" />
         <rect x="20" y="30" width="60" height="130" fill="#339af0" />
@@ -110,10 +295,17 @@
       <div class="overlay-host">
         <p>Payout schedule is recalculating.</p>
         <div class="overlay"></div>
-        <div class="loading"><div class="loader" role="status"><span class="sr-only">Loading</span></div></div>
+        <div class="loading">
+          <div class="loader" role="status">
+            <span class="sr-only">Loading</span>
+          </div>
+        </div>
       </div>
 
-      <p>Payouts settle in two business days. <a href="#terms">Read the terms</a> for details.</p>
+      <p>
+        Payouts settle in two business days.
+        <a href="#terms">Read the terms</a> for details.
+      </p>
       <p aria-hidden="true" style="color: #e9ecef">decorative watermark</p>
     </main>
   </body>

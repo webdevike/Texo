@@ -33,7 +33,12 @@
     "",
     "export default function Example() {",
     "  return (",
-    "    <BaseTimeInput label=\"Gate closes at\" description=\"Local time at the depot\" defaultValue=\"18:00\" leftSection={<IconClock size={16} />} />",
+    "    <BaseTimeInput",
+    "      label=\"Gate closes at\"",
+    "      description=\"Local time at the depot\"",
+    "      defaultValue=\"18:00\"",
+    "      leftSection={<IconClock size={16} />}",
+    "    />",
     "  );",
     "}"
    ]

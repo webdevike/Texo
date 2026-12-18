@@ -70,7 +70,7 @@
     "  return (",
     "    <BaseTimePicker",
     "      label=\"Shift start\"",
-    "      description=\"Fuel cards unlock 15 minutes before\"",
+    "      description=\"Support queues open 15 minutes before\"",
     "      format=\"12h\"",
     "      withDropdown",
     "      presets={['06:00', '06:30', '07:00', '07:30', '08:00']}",

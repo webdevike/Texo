@@ -61,9 +61,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   // its last answer so the sidebar lists pages on every route and after reload.
   const [pages, setPagesState] = useState<TexoPage[]>(() => {
     try {
-      return JSON.parse(
-        localStorage.getItem(PAGES_KEY) ?? '[]',
-      ) as TexoPage[];
+      return JSON.parse(localStorage.getItem(PAGES_KEY) ?? '[]') as TexoPage[];
     } catch {
       return [];
     }
@@ -101,7 +99,8 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
         event.origin !== window.location.origin ||
         !frameRef.current ||
         event.source !== frameRef.current.contentWindow
-      ) return;
+      )
+        return;
       const message = event.data;
       if (message?.type === 'texo:pages') {
         setPages(message.pages);
@@ -118,14 +117,20 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
       } else if (message?.type === 'texo:route') {
         try {
           const actual = frameRef.current.contentWindow?.location.pathname;
-          if (actual !== previewUrl(message.path === null ? null : { path: message.path })) return;
+          if (
+            actual !==
+            previewUrl(message.path === null ? null : { path: message.path })
+          )
+            return;
         } catch {
           return;
         }
         if (
-          pendingPage.current && pendingPage.current !== message.pageId &&
+          pendingPage.current &&
+          pendingPage.current !== message.pageId &&
           (!known.current || known.current.includes(pendingPage.current))
-        ) return;
+        )
+          return;
         pendingPage.current = null;
         reportedPage.current = message.pageId;
         setFramePage(message.pageId);
@@ -165,28 +170,40 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
       targets: { status: 'unavailable', reason },
     });
     const pageId = pageIdFromPath(pathname);
-    if (!pathname.startsWith('/pages')) return unavailable('No preview page is open.');
+    if (!pathname.startsWith('/pages'))
+      return unavailable('No preview page is open.');
     if (!frame) return waiting('Waiting for the preview frame.');
     try {
       const document = frame.contentDocument;
       const actualPath = frame.contentWindow?.location.pathname;
       if (!document || !document.body || document.readyState === 'loading')
         return waiting('The preview document is loading.');
-      if (!confirmedPages) return waiting('Waiting for page source metadata from the preview.');
+      if (!confirmedPages)
+        return waiting('Waiting for page source metadata from the preview.');
       if (!pageId) return unavailable('No preview page is selected.');
       const page = pages.find((item) => item.id === pageId);
-      if (!page) return unavailable('The selected preview page is unavailable.');
-      if (!page.sourcePath) return unavailable('The preview has not supplied a source path for this page.');
+      if (!page)
+        return unavailable('The selected preview page is unavailable.');
+      if (!page.sourcePath)
+        return unavailable(
+          'The preview has not supplied a source path for this page.',
+        );
       if (
         framePage !== pageId ||
         actualPath !== previewUrl(page) ||
         document.documentElement.dataset.texoPage !== pageId
-      ) return waiting('Waiting for the selected page to finish rendering.');
+      )
+        return waiting('Waiting for the selected page to finish rendering.');
       return {
-        page: { status: 'ready', value: {
-          id: page.id, label: page.label, sourcePath: page.sourcePath,
-          previewUrl: previewUrl(page),
-        } },
+        page: {
+          status: 'ready',
+          value: {
+            id: page.id,
+            label: page.label,
+            sourcePath: page.sourcePath,
+            previewUrl: previewUrl(page),
+          },
+        },
         targets: { status: 'ready', value: collectPreviewTargets(frame) },
       };
     } catch {
@@ -203,7 +220,8 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
       handle = 0;
       const next = capture();
       setLive((current) =>
-        current.capture === capture && JSON.stringify(current.value) === JSON.stringify(next)
+        current.capture === capture &&
+        JSON.stringify(current.value) === JSON.stringify(next)
           ? current
           : { capture, value: next },
       );
@@ -219,7 +237,10 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
         if (document?.documentElement && view) {
           const mutations = new MutationObserver(schedule);
           mutations.observe(document.documentElement, {
-            attributes: true, childList: true, subtree: true, characterData: true,
+            attributes: true,
+            childList: true,
+            subtree: true,
+            characterData: true,
           });
           const resize = new ResizeObserver(schedule);
           resize.observe(document.documentElement);
@@ -246,7 +267,11 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
       frame?.removeEventListener('load', attach);
     };
   }, [capture, frame]);
-  useAgentContextSource('preview', live.capture === capture ? live.value : initial, capture);
+  useAgentContextSource(
+    'preview',
+    live.capture === capture ? live.value : initial,
+    capture,
+  );
 
   const value = useMemo(
     () => ({ pages, framePage, frame, setFrame, show }),
