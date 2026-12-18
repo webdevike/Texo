@@ -42,6 +42,8 @@ allowBuilds:
   esbuild: true
   workerd: true
   sharp: false
+  # Git hooks install from the root `prepare` script (`lefthook install`), not lefthook's own postinstall.
+  lefthook: false
 
 minimumReleaseAgeExclude:
   - '@cloudflare/workers-utils@0.67.0'

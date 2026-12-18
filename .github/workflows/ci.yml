@@ -1,0 +1,56 @@
+# Every gate of `pnpm guard` (scripts/guard.mts) on every push and pull request. Hooks can be skipped
+# with --no-verify; this job cannot. Branch protection: README.md § Guardrails.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # range gates (commits, secrets, format) compare with the base
+
+      - uses: pnpm/action-setup@v4 # version from package.json `packageManager`
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Playwright Chromium (the quality gate's tests)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm --filter @texo/quality exec playwright install --with-deps chromium
+
+      - name: pnpm guard
+        run: pnpm guard
+        env:
+          # The commits a push or pull request adds: a pull request's base, else the commit before the push
+          # (all zeros on a new branch: the guard falls back to the merge-base with origin/main).
+          GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

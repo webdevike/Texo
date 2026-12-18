@@ -1,0 +1,57 @@
+// Unused files, exports and dependencies (`pnpm guard knip`). Every ignore below says why; a stale one
+// fails too (treatConfigHintsAsErrors), so this list only shrinks.
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "treatConfigHintsAsErrors": true,
+  // A system binary (brew install gitleaks; CI downloads it), not an npm dependency.
+  "ignoreBinaries": ["gitleaks"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mts"],
+    },
+    "apps/catalog": {
+      // Run by hand: the blind agent test and screenshots.
+      "entry": ["blind-check.mts", "shot.mjs", "proof/blind-test/*.mts"],
+    },
+    "apps/platform": {
+      // The shell and each user's layer module are Vite entries named in src/build.ts; alchemy.run.ts is
+      // loaded by `alchemy deploy` (src/deploy.ts).
+      "entry": [
+        "src/shell/main.tsx",
+        "src/shell/layer.tsx",
+        "src/alchemy.run.ts",
+      ],
+      // The deploy runs the wrangler binary by path (src/deploy.ts).
+      "ignoreDependencies": ["wrangler"],
+    },
+    "apps/workspace": {
+      // The preview app the workspace frames: its own Vite root, pages found by import.meta.glob.
+      "entry": [
+        "preview/vite.config.mts",
+        "preview/src/main.tsx",
+        "preview/src/pages/*.tsx",
+      ],
+    },
+    "examples/*": {
+      // A platform app: its config, seed and generated modules, and the layer pages (base/, users/<id>/).
+      "entry": [
+        "texo.app.ts",
+        "seed.ts",
+        "*.gen.ts",
+        "base/*.tsx",
+        "users/*/*.tsx",
+      ],
+      // Declared by examples/fuel but imported nowhere. Shrink: drop it from examples/fuel/package.json
+      // once eva/ask-ai-panel (which edits that file) has merged.
+      "ignoreDependencies": ["@texo/tokens"],
+    },
+    "packages/manifest": {
+      // manifest.test.ts runs `bun src/generate.ts` with cwd = this package; knip resolves it from the test's folder.
+      "ignoreUnresolved": ["src/generate.ts"],
+    },
+    "packages/ui": {
+      // Optional peers of the framework adapters (src/next, src/tanstack-start).
+      "ignoreDependencies": ["next", "vite"],
+    },
+  },
+}
