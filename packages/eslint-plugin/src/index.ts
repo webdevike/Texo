@@ -43,7 +43,7 @@ export interface RecommendedOptions extends TexoLintOptions {
  * configs register it under the alias `texo`.
  */
 const plugin = {
-  meta: { name: '@texo/eslint-plugin', version: '0.3.0' },
+  meta: { name: '@texo/eslint-plugin', version: '0.4.0' },
   rules,
   configs: {} as { recommended: OxlintConfig },
   recommended,

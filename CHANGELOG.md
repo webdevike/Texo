@@ -2,7 +2,7 @@
 
 `@texo/ui` releases, tagged `ui-v<version>` on the `ui-release` branch.
 
-## Unreleased
+## 0.4.0 (2026-12-18)
 
 ### Toolchain
 - Guardrails run under Oxlint: `texo init` writes `.oxlintrc.json` (the `@texo/ui/eslint` plugin through `jsPlugins`) and `npm run lint` is `oxlint`. ESLint and `@typescript-eslint/parser` are no longer needed; `oxlint` is the optional peer dependency instead. Existing apps: replace `eslint.config.js` with the `.oxlintrc.json` a fresh `texo init` writes.

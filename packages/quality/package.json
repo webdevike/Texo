@@ -1,6 +1,6 @@
 {
   "name": "@texo/quality",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "The Texo quality gate: measures a rendered page for overlaps, clipped text, contrast and spacing drift.",
   "license": "MIT",

@@ -10,7 +10,7 @@
  *   tokens.schema.json    the theme file JSON Schema
  *
  * The tree is committed to the orphan branch `ui-release` and tagged `ui-v<version>`. Consumers:
- *   "@texo/ui": "github:webdevike/Texo#ui-v0.3.0"
+ *   "@texo/ui": "github:webdevike/Texo#ui-v0.4.0"
  *
  * Usage: node packages/ui/release.mts [--dry-run]   (bump packages/ui/package.json first)
  */
