@@ -222,6 +222,30 @@ test('imports are allowlisted and active content is refused', () => {
   ).not.toThrow();
 });
 
+test('imports come from the syntax tree: import, from and require in copy are words', () => {
+  const copy = [
+    "import {BaseText} from '@texo/ui'",
+    "import type {Query} from '@demo/api'",
+    "export {BaseBadge} from '@texo/ui'",
+    "const statuses = [{label: 'Autopay or import', color: 'gray'}, {label: \"from\", color: 'blue'}]",
+    "const note = `Paid from 'checking'; import \"x\" later, require('x') or import('x') are words, so is import.meta`",
+    'export default function Overview(){return <BaseText title="import \'x\'">Pick a file to import from your bank, or require a review</BaseText>}',
+  ].join('\n');
+  expect(guard.checkSource('users/dana/Overview.tsx', copy)).toBe(copy);
+  for (const [bad, message] of [
+    ["export * from 'x'", 'import "x" is not allowed'],
+    ["export {a} from 'lodash'", 'import "lodash" is not allowed'],
+    ["type T = typeof import('x')", 'import "x" is not allowed'],
+    ["const m = import('@texo/ui')", 'dynamic import'],
+    ["const r = require('@texo/ui')", 'dynamic import'],
+    ['const u = import.meta.url', 'dynamic import'],
+    ["import fs = require('fs')", 'dynamic import'],
+  ])
+    expect(() =>
+      guard.checkSource('users/dana/Overview.tsx', copy + '\n' + bad),
+    ).toThrow(message);
+});
+
 test('theme files must be Texo tokens', () => {
   expect(
     guard.checkSource(
@@ -294,6 +318,8 @@ test('a page scoped with {mine: true} and described with scopeLabel is viewer-ne
       "const {data: orders = []} = useRows('orders', {mine: true})",
       "const {data: invoices = []} = useRows('invoices', {mine: true, from: '2026-12-01', order_id: orders[0]?.id})",
       "const {data: bySupplier = []} = useSum('invoices', 'supplier', {mine: true})",
+      "const {data: top = []} = useRows('invoices', {mine: true, sort: '-total', limit: 20, paid_from: '2026-09-01'})",
+      "const {data: byRepStatus = []} = useSum('orders', ['rep', 'status'], {mine: true, sort: '-count', limit: 5})",
       'const label = `${orders.length} ${me.scopeLabel}, hello ${me.name}`',
     ].join('\n'),
   );
