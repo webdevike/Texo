@@ -13,7 +13,7 @@ describe('texo init', () => {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
     expect(pkg.name).toBe('fleet-app');
     expect(pkg.dependencies['@texo/ui']).toBe('file:../ui.tgz');
-    expect(JSON.parse(readFileSync(join(dir, 'src/theme.json'), 'utf8'))).toEqual({ preset: 'calm' });
+    expect(JSON.parse(readFileSync(join(dir, 'src/theme.json'), 'utf8'))).toEqual({ preset: 'crisp' });
     expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toContain('@texo/ui/manifest.json');
   });
 

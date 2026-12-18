@@ -13,6 +13,8 @@ import {
   TEXO_DENSITIES,
   TEXO_FONT_STACKS,
   TEXO_FONTS,
+  TEXO_HEADING_WEIGHTS,
+  TEXO_NEUTRALS,
   TEXO_PRESET_DEFINITIONS,
   TEXO_RADII,
   TEXO_SHADOWS,
@@ -56,6 +58,8 @@ const TOKEN_LABELS: Record<TokenKey, string> = {
   shadow: 'Shadow',
   surface: 'Surface',
   border: 'Border',
+  neutral: 'Grays',
+  headingWeight: 'Heading weight',
 };
 
 const titleCase = (value: string) =>
@@ -208,7 +212,9 @@ function TokenRow({
 }
 
 /** One token edited by picking one of its allowed values. */
-function SegmentedToken<K extends 'colorScheme' | 'typeScale' | 'density' | 'radius' | 'shadow' | 'surface' | 'border'>({
+function SegmentedToken<
+  K extends 'colorScheme' | 'typeScale' | 'density' | 'radius' | 'shadow' | 'surface' | 'border' | 'neutral' | 'headingWeight',
+>({
   token,
   values,
 }: {
@@ -356,6 +362,7 @@ export function ThemeControls({ tab }: { tab: string | null }) {
           <PrimaryColorToken />
           <AccentColorsToken />
           <SegmentedToken token="surface" values={TEXO_SURFACES} />
+          <SegmentedToken token="neutral" values={TEXO_NEUTRALS} />
         </>
       )}
       {tab === 'type' && (
@@ -363,6 +370,7 @@ export function ThemeControls({ tab }: { tab: string | null }) {
           <FontToken token="font" />
           <FontToken token="headingFont" />
           <SegmentedToken token="typeScale" values={TEXO_TYPE_SCALES} />
+          <SegmentedToken token="headingWeight" values={TEXO_HEADING_WEIGHTS} />
         </>
       )}
       {tab === 'layout' && (

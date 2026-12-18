@@ -17,6 +17,7 @@ import {
   BaseText,
   BaseTextInput,
   BaseTitle,
+  TEXO_DEFAULT_TOKENS,
   TEXO_PRESETS,
   parseTokens,
   TEXO_PRESET_DEFINITIONS,
@@ -61,13 +62,13 @@ function readRoute(): Route {
   const params = new URLSearchParams(location.search);
   const preset = params.get('preset');
   const overrides = parseTokens({
-    preset: 'calm',
+    preset: TEXO_DEFAULT_TOKENS.preset,
     ...(params.get('primary') ? { primaryColor: params.get('primary') } : {}),
     ...(params.get('scheme') ? { colorScheme: params.get('scheme') } : {}),
   });
   return {
-    preset: (TEXO_PRESETS as readonly string[]).includes(preset ?? '') ? (preset as TexoPresetName) : 'calm',
-    overrides: overrides.ok ? overrides.tokens : { preset: 'calm' },
+    preset: (TEXO_PRESETS as readonly string[]).includes(preset ?? '') ? (preset as TexoPresetName) : TEXO_DEFAULT_TOKENS.preset,
+    overrides: overrides.ok ? overrides.tokens : TEXO_DEFAULT_TOKENS,
     component: params.get('c') ?? undefined,
     category: params.get('category') ?? undefined,
     all: params.get('view') === 'all' || !params.get('c'),

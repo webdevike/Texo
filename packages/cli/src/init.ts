@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { recommended } from '@texo/eslint-plugin';
+import { TEXO_DEFAULT_TOKENS } from '@texo/tokens';
 
 export const DEFAULT_UI_SPEC = 'github:webdevike/Texo#ui-v0.4.0';
 
@@ -120,7 +121,7 @@ export default defineConfig({
   </body>
 </html>
 `,
-  'src/theme.json': `${JSON.stringify({ preset: 'calm' }, null, 2)}\n`,
+  'src/theme.json': `${JSON.stringify(TEXO_DEFAULT_TOKENS, null, 2)}\n`,
   'src/main.tsx': `import { TexoThemeProvider, parseTokens, BaseContainer } from '@texo/ui';
 import { createRoot } from 'react-dom/client';
 

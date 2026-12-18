@@ -98,7 +98,7 @@ const TexoThemeContext = createContext<TexoThemeContextValue | null>(null);
  */
 export interface TexoThemeProviderProps {
   children: ReactNode;
-  /** Theme to start from (the app's theme file). Absent = `{ preset: 'calm' }`. */
+  /** Theme to start from (the app's theme file). Absent = `TEXO_DEFAULT_TOKENS` (`{ preset: 'crisp' }`). */
   tokens?: TexoTokens;
   /** Fires on every committed change (not the seed) so a host can persist it. */
   onChange?: (tokens: TexoTokens) => void;

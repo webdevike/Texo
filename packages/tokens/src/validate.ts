@@ -10,7 +10,7 @@ const list = (values: readonly string[]) => values.map((v) => `"${v}"`).join(', 
  */
 export function parseTokens(input: unknown): TexoTokensResult {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
-    return { ok: false, errors: ['Theme must be an object like {"preset": "calm"}.'] };
+    return { ok: false, errors: ['Theme must be an object like {"preset": "crisp"}.'] };
   }
   const errors: string[] = [];
   const record = input as Record<string, unknown>;

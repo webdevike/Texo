@@ -11,6 +11,7 @@
     "preset": {
       "description": "Starting point; every other token defaults to the preset's value.",
       "enum": [
+        "crisp",
         "calm",
         "bold",
         "fun",
@@ -133,6 +134,21 @@
       "enum": [
         "hairline",
         "strong"
+      ]
+    },
+    "neutral": {
+      "description": "Tint of the grays (surfaces, borders, secondary text): gray, cool (blue-gray) or warm (sand-gray).",
+      "enum": [
+        "gray",
+        "cool",
+        "warm"
+      ]
+    },
+    "headingWeight": {
+      "description": "Weight of titles: semibold (quieter) or bold.",
+      "enum": [
+        "semibold",
+        "bold"
       ]
     }
   }

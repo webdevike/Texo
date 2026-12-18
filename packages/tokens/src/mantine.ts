@@ -110,9 +110,9 @@ export function toVariantColorResolver(config: TexoThemeConfig): VariantColorsRe
     const { name, shade } = parsed;
     if (input.variant === 'filled') {
       if (shade !== undefined) {
-        const background = PALETTES[name][shade];
+        const background = config.palettes[name][shade];
         const color = contrast('#ffffff', background) >= AA_TEXT ? '#ffffff' : '#1a1b1e';
-        return { ...base, background, hover: PALETTES[name][Math.min(9, shade + 1)], color, hoverColor: color };
+        return { ...base, background, hover: config.palettes[name][Math.min(9, shade + 1)], color, hoverColor: color };
       }
       return {
         ...base,
@@ -148,7 +148,7 @@ export function toMantineTheme(config: TexoThemeConfig): MantineThemeOverride {
   return {
     autoContrast: false,
     colors: {
-      ...(Object.fromEntries(PALETTE_NAMES.map((name) => [name, [...PALETTES[name]] as unknown as MantineColorsTuple]))),
+      ...(Object.fromEntries(PALETTE_NAMES.map((name) => [name, [...config.palettes[name]] as unknown as MantineColorsTuple]))),
       primary: [...config.primaryPalette] as unknown as MantineColorsTuple,
     },
     primaryColor: config.primaryColor,

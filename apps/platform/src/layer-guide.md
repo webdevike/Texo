@@ -76,7 +76,7 @@ Note: `@mantine/hooks` has no `useState`/`useMemo`; plain `const` computations a
 Free layout and style props. The theme is Texo tokens in `theme.json`: a preset plus only the tokens that differ from it,
 every value a name from the lists below (no hex colors, pixel sizes or font stacks; anything else fails the build).
 The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`), so write only what this user changes.
-- `preset` (required): `"calm"` | `"bold"` | `"fun"` | `"compact"` | `"dark"`
+- `preset` (required): `"crisp"` (the default) | `"calm"` | `"bold"` | `"fun"` | `"compact"` | `"dark"`
 - `colorScheme`: `"light"` | `"dark"`
 - `primaryColor` (buttons, links, the first chart series) and `accentColors` (exactly 4, the next chart series):
   `"blue"` | `"indigo"` | `"violet"` | `"grape"` | `"pink"` | `"red"` | `"orange"` | `"yellow"` | `"lime"` | `"green"` | `"teal"` | `"cyan"`
@@ -86,7 +86,8 @@ The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`),
 - `radius` (corners): `"none"` | `"small"` | `"medium"` | `"large"` | `"round"`
 - `shadow` (menus, popovers, modals; cards stay flat): `"none"` | `"subtle"` | `"soft"` | `"lifted"`
 - `surface`: `"plain"` | `"tinted"` (tinted with the primary color); `border`: `"hairline"` | `"strong"`
-Example: `{"preset": "calm", "colorScheme": "dark", "primaryColor": "grape", "radius": "round", "typeScale": "large"}`.
+- `neutral` (tint of the grays): `"gray"` | `"cool"` | `"warm"`; `headingWeight`: `"semibold"` | `"bold"`
+Example: `{"preset": "crisp", "colorScheme": "dark", "primaryColor": "grape", "radius": "round", "typeScale": "large"}`.
 Spacing props take `2xs` | `xs` | `sm` | `md` | `lg` | `xl`; a title and its description are one unit (`BaseStack gap="2xs"`).
 The nav (the pages' tabs), the Ask AI button and panel frame, Current/New toggle and History are the platform's, not yours.
 

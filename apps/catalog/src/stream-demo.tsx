@@ -12,6 +12,7 @@ import {
   BaseStack,
   BaseText,
   BaseTitle,
+  TEXO_DEFAULT_TOKENS,
   TEXO_PRESET_DEFINITIONS,
   TEXO_PRESETS,
   TexoThemeProvider,
@@ -23,7 +24,7 @@ import { createRoot } from 'react-dom/client';
 import { messageAt, QUESTION, TOTAL_TICKS } from './stream-script';
 
 const params = new URLSearchParams(location.search);
-const preset = (TEXO_PRESETS as readonly string[]).includes(params.get('preset') ?? '') ? (params.get('preset') as TexoPresetName) : 'calm';
+const preset = (TEXO_PRESETS as readonly string[]).includes(params.get('preset') ?? '') ? (params.get('preset') as TexoPresetName) : TEXO_DEFAULT_TOKENS.preset;
 const SPEEDS = { '15': 'Slow', '40': 'Normal', '120': 'Fast' } as const;
 
 function StreamDemo() {

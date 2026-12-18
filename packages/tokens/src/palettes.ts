@@ -15,3 +15,20 @@ export const PALETTES = {
   yellow: ['#fff9db', '#fff3bf', '#ffec99', '#ffe066', '#ffd43b', '#fcc419', '#fab005', '#f59f00', '#f08c00', '#e67700'],
   orange: ['#fff4e6', '#ffe8cc', '#ffd8a8', '#ffc078', '#ffa94d', '#ff922b', '#fd7e14', '#f76707', '#e8590c', '#d9480f'],
 } as const satisfies Record<string, readonly string[]>;
+
+/**
+ * The `gray` (light scheme) and `dark` (dark scheme) palettes per `neutral` token. `gray` is Mantine's; `cool` and
+ * `warm` keep Mantine's lightness steps (OKLCH) with a faint blue-gray (hue 258) or sand-gray (hue 75) chroma, and a
+ * deeper dark scale for low-glare dark surfaces.
+ */
+export const NEUTRAL_PALETTES = {
+  gray: { gray: PALETTES.gray, dark: PALETTES.dark },
+  cool: {
+    gray: ['#f9fafc', '#f2f4f7', '#eaedf3', '#dfe4eb', '#ced4de', '#adb5c1', '#848e9c', '#47505e', '#323a46', '#1e242e'],
+    dark: ['#caced4', '#b7bbc1', '#82868e', '#656970', '#3e4349', '#2a2e34', '#1e2227', '#15191e', '#0f1217', '#090c11'],
+  },
+  warm: {
+    gray: ['#fbfaf9', '#f5f3f2', '#efedea', '#e6e3e0', '#d6d3cf', '#b7b4af', '#908c88', '#524f4b', '#3b3935', '#262421'],
+    dark: ['#cfcdcb', '#bcbab8', '#878683', '#6a6966', '#444240', '#2f2e2c', '#232120', '#191816', '#131210', '#0d0c0a'],
+  },
+} as const satisfies Record<string, { gray: readonly string[]; dark: readonly string[] }>;

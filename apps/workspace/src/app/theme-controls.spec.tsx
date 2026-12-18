@@ -17,7 +17,7 @@ describe('theme editor', () => {
     const changes: TexoTokens[] = [];
     renderEditor((tokens) => changes.push(tokens));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Preset: Calm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preset: Crisp' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: /Fun/ }));
     expect(changes.at(-1)).toEqual({ preset: 'fun' });
 
@@ -51,13 +51,13 @@ describe('bootTokens', () => {
 
   it('uses localStorage when the project has no theme file or there is no project', () => {
     expect(bootTokens(project(null), { preset: 'fun' })).toEqual({ preset: 'fun' });
-    expect(bootTokens(null, undefined)).toEqual({ preset: 'calm' });
+    expect(bootTokens(null, undefined)).toEqual({ preset: 'crisp' });
   });
 
-  it('ignores a legacy { config, preset } file with a warning and starts from Calm', () => {
+  it('ignores a legacy { config, preset } file with a warning and starts from the default preset', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(bootTokens(project({ config: { primaryColor: 'blue' }, preset: 'custom' }), { preset: 'fun' })).toEqual({
-      preset: 'calm',
+      preset: 'crisp',
     });
     expect(warn).toHaveBeenCalledOnce();
     warn.mockRestore();

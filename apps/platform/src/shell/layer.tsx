@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { Alert, Container, Tabs } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
 import { Notifications } from '@mantine/notifications'
-import type { TexoTokens } from '@texo/tokens'
+import { TEXO_DEFAULT_TOKENS, type TexoTokens } from '@texo/tokens'
 import { TexoThemeProvider } from '@texo/ui'
 import type { AssistantProps } from '../assistant'
 import { setSession } from '../client'
@@ -41,7 +41,7 @@ class ChatBoundary extends Component<{ onError(error: unknown): void, children: 
   render() { return this.state.failed ? null : this.props.children }
 }
 
-const mergeTokens = (themes: TexoTokens[]): TexoTokens => themes.reduce((merged, layer) => ({ ...merged, ...layer }), { preset: 'calm' })
+const mergeTokens = (themes: TexoTokens[]): TexoTokens => themes.reduce((merged, layer) => ({ ...merged, ...layer }), TEXO_DEFAULT_TOKENS)
 
 /** The nav and the page for the current URL; `/` opens the first nav page; an unknown path says so. */
 function Routes({ routes, router }: { routes: Route[], router: Router }) {
