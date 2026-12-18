@@ -1,6 +1,6 @@
 # @texo/eslint-plugin
 
-Guardrails for AI-written Texo app pages (`.ts`/`.tsx`). Each rule refuses something an agent tends to write that would escape the theme or the app's API client. All rules are `error` in the recommended config.
+Guardrails for AI-written Texo app pages (`.ts`/`.tsx`), run by [Oxlint](https://oxc.rs) as a JS plugin (ESLint v9 plugin API). Each rule refuses something an agent tends to write that would escape the theme or the app's API client. All rules are `error` in the recommended config.
 
 ## Rules
 
@@ -31,21 +31,38 @@ Refuses `fetch`, `new XMLHttpRequest`, `new WebSocket`, `new EventSource` (also 
 
 ## Config
 
-```js
-// eslint.config.mjs
-import texo from '@texo/eslint-plugin';
+`.oxlintrc.json` (what `texo init` writes; apps import the plugin as `@texo/ui/eslint`):
 
-export default [
-  ...texo.recommended({ api: ['@fuel/api'] }),
-  // or, without an API client: ...texo.configs.recommended
-];
+```jsonc
+{
+  "jsPlugins": [{ "name": "texo", "specifier": "@texo/ui/eslint" }],
+  "overrides": [
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "excludeFiles": ["src/main.tsx"],
+      "rules": {
+        "texo/allowed-imports": ["error", { "api": ["@fuel/api"] }],
+        "texo/no-raw-colors": "error",
+        "texo/no-raw-px": "error",
+        "texo/no-raw-html": "error",
+        "texo/no-foreign-network": "error"
+      }
+    },
+    {
+      "files": ["**/theme.{ts,tsx}", "**/*.theme.{ts,tsx}", "**/theme/**/*.{ts,tsx}", "**/tokens/**/*.{ts,tsx}"],
+      "rules": { "texo/no-raw-colors": "off", "texo/no-raw-px": "off" }
+    }
+  ]
+}
 ```
 
-`recommended()` applies to `**/*.{ts,tsx}` and turns `no-raw-colors` and `no-raw-px` off in theme files (`**/theme.{ts,tsx}`, `**/*.theme.{ts,tsx}`, `**/theme/**`, `**/tokens/**`), which define the raw values. Scope differently with your own `files` entries.
+`recommended({ api, files, ignores, specifier })` returns that config (defaults: `files` `**/*.{ts,tsx}`, `specifier` `@texo/eslint-plugin`); `texo.configs.recommended` is the same without an API client. The second override turns `no-raw-colors` and `no-raw-px` off in theme files, which define the raw values. The alias `texo` keeps the rule ids `texo/<rule>`.
+
+The rules are plain ESLint rules, so ESLint can load the plugin too; the rule tests run them with `@typescript-eslint/rule-tester`.
 
 ## lintSource
 
-For build pipelines that check one generated file:
+For build pipelines that check one generated file (runs the `oxlint` CLI with only the Texo rules; needs `oxlint` installed):
 
 ```ts
 import { lintSource } from '@texo/eslint-plugin';
@@ -54,4 +71,4 @@ const { ok, messages } = await lintSource(source, 'src/pages/fleet.tsx', { api: 
 // messages: { ruleId, line, column, message }[]; ruleId is null for a syntax error.
 ```
 
-`ok` is false on any rule error or parse error.
+`ok` is false on any rule error or parse error. `lintSources([{ source, filename }], options)` checks many files in one oxlint run and returns one result per file.

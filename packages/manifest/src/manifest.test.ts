@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
-import { lintSource } from '@texo/eslint-plugin';
+import { lintSources } from '@texo/eslint-plugin';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 interface Detail {
@@ -41,13 +41,14 @@ describe('manifest', () => {
   });
 
   it('every example passes the Texo guardrails, so agents copy compliant code', async () => {
-    const failures: string[] = [];
-    for (const d of details) {
-      for (const example of d.examples) {
-        const result = await lintSource(example.code.join('\n'), `${d.name}.tsx`, { api: [] });
-        if (!result.ok) failures.push(`${d.name} / ${example.title}: ${result.messages.map((m) => `${m.ruleId} ${m.message}`).join('; ')}`);
-      }
-    }
+    const examples = details.flatMap((d) => d.examples.map((example) => ({ name: d.name, example })));
+    const results = await lintSources(
+      examples.map(({ name, example }) => ({ source: example.code.join('\n'), filename: `${name}.tsx` })),
+      { api: [] },
+    );
+    const failures = examples.flatMap(({ name, example }, i) =>
+      results[i]!.ok ? [] : [`${name} / ${example.title}: ${results[i]!.messages.map((m) => `${m.ruleId} ${m.message}`).join('; ')}`],
+    );
     expect(failures).toEqual([]);
   }, 120_000);
 });

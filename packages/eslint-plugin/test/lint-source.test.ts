@@ -1,6 +1,5 @@
-import { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import texo, { lintSource, recommended } from '../src/index.ts';
+import { lintSource, lintSources } from '../src/index.ts';
 
 const options = { api: ['@fuel/api'] };
 
@@ -77,24 +76,21 @@ describe('lintSource', () => {
   });
 });
 
-describe('recommended config', () => {
-  const linter = new Linter({ configType: 'flat' });
-
-  it('enables every rule as an error with the API client', () => {
-    const errors = linter.verify("import { x } from '@fuel/api';\nimport y from 'lodash';", recommended(options), 'app/page.tsx');
-    expect(errors.map((e) => e.ruleId)).toEqual(['texo/allowed-imports']);
-    expect(errors[0]?.severity).toBe(2);
-    expect(Object.keys(texo.rules ?? {}).sort()).toEqual(
-      ['allowed-imports', 'no-foreign-network', 'no-raw-colors', 'no-raw-html', 'no-raw-px'].sort(),
+describe('lintSources', () => {
+  it('reports each file on its own result in one run, even with the same file name', async () => {
+    const results = await lintSources(
+      [
+        { source: leaky, filename: 'src/pages/Page.tsx' },
+        { source: dashboard, filename: 'src/other/Page.tsx' },
+        { source: 'export default function (', filename: 'Page.tsx' },
+      ],
+      options,
     );
-  });
-
-  it('leaves raw values alone in theme files', () => {
-    const code = "export const brand = { style: { color: '#7c3aed', padding: '12px' } };";
-    expect(linter.verify(code, texo.configs.recommended, 'app/theme.ts')).toEqual([]);
-    expect(linter.verify(code, texo.configs.recommended, 'app/page.ts').map((e) => e.ruleId)).toEqual([
-      'texo/no-raw-colors',
-      'texo/no-raw-px',
+    expect(results.map((r) => r.messages.map((m) => m.ruleId).sort())).toEqual([
+      ['texo/no-foreign-network', 'texo/no-raw-colors'],
+      [],
+      [null],
     ]);
+    expect(results.map((r) => r.ok)).toEqual([false, true, false]);
   });
 });
