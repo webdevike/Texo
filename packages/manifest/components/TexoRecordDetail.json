@@ -2,24 +2,113 @@
  "name": "TexoRecordDetail",
  "kind": "component",
  "category": "Business",
- "summary": "One record in a panel, drawer or modal: title, status, actions, then labeled values in sections.",
+ "summary": "One record in a panel, drawer or modal (`variant=\"panel\"`), or as a full record page (`variant=\"page\"`) with a strip of key facts and sections on bordered surfaces.",
  "props": {
   "sections": "readonly TexoRecordSection[] (required)",
   "title": "ReactNode (required)",
   "actions": "ReactNode - Buttons for what the user does with this record.",
   "children": "ReactNode - Extra content after the fields (a chart, a history list).",
   "columns": "2 | 1 | 3 - Field columns on wide screens (default 2).",
-  "status": "{ label: ReactNode; color?: string } - A quiet status pill ({ label: 'Overpaid', color: 'red' }).",
-  "subtitle": "ReactNode - One line under the title (id, date, owner)."
+  "facts": "readonly TexoRecordField[] - `page` only: the few numbers and dates that matter most, in one bordered strip under the title.",
+  "status": "{ label: ReactNode; color?: string } - A quiet status pill ({ label: 'Overdue', color: 'red' }).",
+  "subtitle": "ReactNode - One line under the title (id, date, owner).",
+  "variant": "\"panel\" | \"page\" - `panel` (default) for drawers, modals and side panels; `page` for a full record page: bigger title, a strip of key `facts`, and each section on its own bordered surface."
  },
  "do": [
   "Group fields into sections with short titles.",
-  "Use `format` on values; use `wide` for long text."
+  "Use `format` on values; use `wide` for long text.",
+  "Use `render` for a link or a pill instead of the formatted value.",
+  "Use `edit` for values the user fixes in place; `onSave` returns a promise and a rejection reverts the field (show your own toast).",
+  "On a record page, put the three to five numbers that matter most in `facts`."
  ],
  "dont": [
-  "Do not repeat the table row verbatim; show what the table hides."
+  "Do not repeat the table row verbatim; show what the table hides.",
+  "Do not make every field editable; only what the user actually changes."
  ],
  "examples": [
+  {
+   "title": "Page",
+   "code": [
+    "import { BaseAnchor, BaseButton, TexoActivity, TexoRecordDetail, TexoSection } from '@texo/ui';",
+    "import { IconCheck, IconMail } from '@tabler/icons-react';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoRecordDetail",
+    "      variant=\"page\"",
+    "      title=\"Invoice #1042\"",
+    "      subtitle=\"Acme Supply · Issued Dec 14, 2026\"",
+    "      status={{ label: 'Overdue', color: 'red' }}",
+    "      actions={",
+    "        <BaseButton variant=\"default\" leftSection={<IconMail size={16} />}>",
+    "          Send reminder",
+    "        </BaseButton>",
+    "      }",
+    "      facts={[",
+    "        { label: 'Amount', value: 1180.2, format: 'currency' },",
+    "        { label: 'Outstanding', value: 118.2, format: 'currency' },",
+    "        { label: 'Due', value: '2026-12-20', format: 'date' },",
+    "        { label: 'Terms', value: 'Net 30' },",
+    "      ]}",
+    "      sections={[",
+    "        {",
+    "          title: 'Details',",
+    "          fields: [",
+    "            {",
+    "              label: 'Owner',",
+    "              value: 'Dana Ortiz',",
+    "              edit: { type: 'text', onSave: () => Promise.resolve() },",
+    "            },",
+    "            {",
+    "              label: 'Region',",
+    "              value: 'West',",
+    "              edit: {",
+    "                type: 'select',",
+    "                options: ['North', 'South', 'East', 'West'],",
+    "                onSave: () => Promise.resolve(),",
+    "              },",
+    "            },",
+    "            {",
+    "              label: 'Purchase order',",
+    "              value: 'PO-2291',",
+    "              render: <BaseAnchor size=\"sm\">PO-2291</BaseAnchor>,",
+    "            },",
+    "            {",
+    "              label: 'Weight (kg)',",
+    "              value: 212.4,",
+    "              format: 'number',",
+    "              edit: { type: 'number', onSave: () => Promise.resolve() },",
+    "            },",
+    "          ],",
+    "        },",
+    "      ]}",
+    "    >",
+    "      <TexoSection title=\"Activity\">",
+    "        <TexoActivity",
+    "          items={[",
+    "            {",
+    "              id: 3,",
+    "              title: 'Reminder sent',",
+    "              description: 'To billing@acme.example',",
+    "              time: '2026-12-16T09:30:00',",
+    "              icon: <IconMail size={12} />,",
+    "            },",
+    "            {",
+    "              id: 2,",
+    "              title: 'Partial payment received',",
+    "              time: '2026-12-15',",
+    "              icon: <IconCheck size={12} />,",
+    "              color: 'teal',",
+    "            },",
+    "            { id: 1, title: 'Invoice issued', time: '2026-12-14' },",
+    "          ]}",
+    "        />",
+    "      </TexoSection>",
+    "    </TexoRecordDetail>",
+    "  );",
+    "}"
+   ]
+  },
   {
    "title": "Invoice",
    "code": [
@@ -68,22 +157,30 @@
   }
  ],
  "types": {
-  "TexoRecordSection": {
-   "title": "ReactNode",
-   "fields": "readonly TexoRecordField[] (required)"
-  },
   "TexoRecordField": {
    "label": "ReactNode (required)",
    "value": "unknown (required)",
    "format": "TexoFormat",
    "formatOptions": "TexoFormatOptions",
+   "render": "ReactNode - Custom value content (a link, a status pill); replaces the formatted value.",
+   "edit": "TexoRecordFieldEdit - Makes the value editable in place.",
    "wide": "boolean - Take the full row (long text, a chart)."
+  },
+  "TexoRecordFieldEdit": {
+   "type": "'text' | 'number' | 'select' (required)",
+   "options": "readonly string[] - Choices for `select`.",
+   "onSave": "(value: string) => Promise<unknown> | void (required) - Saves the new value.",
+   "label": "string - Accessible name of the input (defaults to the field label when it is text)."
   },
   "TexoFormatOptions": {
    "currency": "string - ISO 4217 code for `currency` (default USD).",
    "digits": "number - Fraction digits for `number`, `currency` and `percent`.",
    "compact": "boolean - Compact notation (12.3K, 4.5M) for big numbers in stats."
   },
-  "TexoFormat": "| 'text' | 'number' | 'integer' | 'currency' | 'percent' | 'date' | 'datetime'"
+  "TexoFormat": "| 'text' | 'number' | 'integer' | 'currency' | 'percent' | 'date' | 'datetime'",
+  "TexoRecordSection": {
+   "title": "ReactNode",
+   "fields": "readonly TexoRecordField[] (required)"
+  }
  }
 }

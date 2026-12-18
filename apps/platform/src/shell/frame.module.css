@@ -1,0 +1,216 @@
+/* The app frame: a sidebar on the tinted canvas and the content as one inset bordered surface (Linear's layout).
+   Only the content surface scrolls, under a fixed top bar. */
+.root {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--texo-color-surface, var(--mantine-color-default));
+}
+
+/* Sidebar (measured on Linear): 240px wide, rows inset 12px from its edges; the app mark, nav icons and the
+   account avatar share one left edge, and every label starts on one line. */
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  width: 15rem;
+  padding: var(--mantine-spacing-xs) 0.75rem 0.75rem;
+  overflow: hidden;
+  transition: width 150ms ease;
+}
+
+.sidebar[data-collapsed] {
+  width: calc(var(--texo-sidebar-row-height) + 1.5rem);
+}
+
+.brand {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  height: 2.25rem;
+  padding-inline: 0.5rem;
+}
+
+.sidebar[data-collapsed] .brand {
+  padding-inline: calc((var(--texo-sidebar-row-height) - 1.125rem) / 2);
+}
+
+/* The app's mark in ink, not a colored tile. */
+.mark {
+  flex: none;
+}
+
+/* Linear's workspace row: the app name at the medium weight, under the page titles. */
+.appName {
+  font-weight: var(--mantine-font-weight-medium);
+}
+
+.markInitials {
+  color: var(--mantine-color-body);
+  font-size: 0.5625rem;
+  letter-spacing: 0.02em;
+  background: var(--mantine-color-text);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.account {
+  margin-top: auto;
+}
+
+/* One quiet row like a nav item: avatar, name, a selector glyph. The role lives in the menu. The 18px mark and
+   avatar start on the 16px nav icons' left edge, 4px from their label, so every label starts on one line. */
+.accountButton {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  width: 100%;
+  height: var(--texo-sidebar-row-height);
+  padding-inline: 0.5rem;
+  border-radius: calc(var(--mantine-radius-default) * 0.75);
+  transition: background-color 100ms ease;
+}
+
+.accountButton[data-collapsed] {
+  justify-content: center;
+  width: var(--texo-sidebar-row-height);
+  padding-inline: 0;
+}
+
+.accountButton:hover {
+  background: var(--texo-sidebar-hover-background);
+}
+
+.accountName {
+  flex: 1;
+  min-width: 0;
+  color: var(--texo-sidebar-color);
+}
+
+.accountChevron {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.menuHeader {
+  padding: 0.375rem 0.5rem;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: var(--mantine-spacing-xs) var(--mantine-spacing-xs)
+    var(--mantine-spacing-xs) 0;
+  overflow: clip;
+  background: var(--mantine-color-body);
+  border: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+}
+
+.topbar {
+  display: flex;
+  flex: none;
+  gap: var(--mantine-spacing-xs);
+  align-items: center;
+  height: 3rem;
+  padding-inline: var(--mantine-spacing-sm);
+  border-bottom: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
+}
+
+.crumbs {
+  min-width: 0;
+}
+
+/* A 24px target (WCAG 2.5.8) without changing the line. */
+.crumbLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.search {
+  color: var(--mantine-color-dimmed);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Current | New and Restore float over the bottom of the content, centered on it. */
+.compare {
+  position: absolute;
+  bottom: var(--mantine-spacing-lg);
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+}
+
+.drawerContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+}
+
+@media (max-width: 48em) {
+  .sidebar {
+    display: none;
+  }
+
+  .panel {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .accountButton {
+    transition: none;
+  }
+}
+
+/* The ⌘K footer's arrow pair, set tight like one keycap. */
+.keyIcons {
+  display: inline-flex;
+}
+
+/* Shortcut hints: quiet, tabular, the glyphs spaced apart like keycaps, never wrapping; the spacing after the
+   last glyph is taken back so hints end on the same right edge as text hints. */
+.keys {
+  margin-inline-end: -0.12em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}

@@ -33,6 +33,133 @@
   border-color: var(--mantine-color-default-border);
 }
 
+/* Menus, select options and the ⌘K palette share one row (measured on Linear): 13px labels on 32px rows,
+   8px inside, 16px icons 6px from the label, the highlight's ink wash on hover and keyboard focus, corners
+   concentric with the 4px dropdown padding, 12px group labels in sentence case and secondary ink, full-bleed
+   dividers. A group shows by a divider or by its label, not both: a label after a row gets the space instead. */
+.menuItem {
+  --menu-item-hover: var(--texo-color-highlight);
+
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: max(0px, calc(var(--mantine-radius-default) - 0.25rem));
+}
+
+/* Icons in secondary ink so the labels lead; a colored item (`color="red"`) keeps its color. */
+.menuItemSection[data-position='left'] {
+  margin-inline-end: 0.375rem;
+  color: var(--menu-item-color, var(--mantine-color-dimmed));
+}
+
+.menuItemSection[data-position='right'] {
+  margin-inline-start: 0.75rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.menuLabel {
+  padding: 0.375rem 0.5rem 0.125rem;
+  font-weight: 500;
+}
+
+.menuItem + .menuLabel {
+  margin-top: 0.5rem;
+}
+
+.menuDivider {
+  margin: 0.25rem -0.25rem;
+  border-color: var(--mantine-color-default-border);
+}
+
+.comboboxOption {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: max(0px, calc(var(--mantine-radius-default) - 0.25rem));
+}
+
+.comboboxOption:hover:not([data-combobox-disabled]),
+.comboboxOption[data-combobox-selected] {
+  color: inherit;
+  background: var(--texo-color-highlight);
+}
+
+.comboboxGroupLabel {
+  padding: 0.5rem 0.5rem 0.25rem;
+  color: var(--mantine-color-dimmed);
+  font-weight: 500;
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* ⌘K: one bordered panel with a quiet shadow; the menus' 32px rows under a 48px search row. */
+.spotlightContent {
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  background: var(--texo-color-popover);
+}
+
+.spotlightSearch {
+  height: 3rem;
+  font-size: var(--mantine-font-size-md);
+}
+
+.spotlightActionsList {
+  border-color: var(--mantine-color-default-border);
+}
+
+.spotlightAction {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: max(0px, calc(var(--mantine-radius-default) - 0.25rem));
+  font-size: var(--mantine-font-size-sm);
+}
+
+.spotlightAction:hover:not([data-selected]),
+.spotlightAction[data-selected] {
+  --action-description-color: var(--mantine-color-dimmed);
+  --action-description-opacity: 1;
+
+  color: inherit;
+  background: var(--texo-color-highlight);
+}
+
+.spotlightActionSection[data-position='left'] {
+  margin-inline-end: 0.5rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.spotlightAction[data-selected] .spotlightActionSection[data-position='left'] {
+  color: var(--mantine-color-text);
+}
+
+.spotlightActionSection[data-position='right'] {
+  margin-inline-start: 0.75rem;
+}
+
+.spotlightActionsGroup {
+  margin-top: 0.25rem;
+}
+
+.spotlightActionsGroup::before {
+  padding: 0.5rem 0.5rem 0.25rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.spotlightEmpty {
+  padding: var(--mantine-spacing-lg) var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* The key hint line under the results: 12px secondary ink behind a hairline, on the rows' left edge. */
+.spotlightFooter {
+  padding: 0.5rem 0.75rem;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
+  border-top: var(--texo-border-width) solid var(--mantine-color-default-border);
+}
+
 /* Quiet pills: sentence case instead of Mantine's uppercase badges. */
 .badge {
   text-transform: none;

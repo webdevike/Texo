@@ -4,7 +4,14 @@
  * turns a token set into the full theme; `toMantineTheme` maps that onto Mantine.
  */
 
-export const TEXO_PRESETS = ['calm', 'bold', 'fun', 'compact', 'dark'] as const;
+export const TEXO_PRESETS = [
+  'crisp',
+  'calm',
+  'bold',
+  'fun',
+  'compact',
+  'dark',
+] as const;
 export const TEXO_COLOR_SCHEMES = ['light', 'dark'] as const;
 /** Mantine's palettes. Any of them can be the primary color; all of them are available to `color` props. */
 export const TEXO_COLORS = [
@@ -41,6 +48,11 @@ export const TEXO_RADII = [
 export const TEXO_SHADOWS = ['none', 'subtle', 'soft', 'lifted'] as const;
 export const TEXO_SURFACES = ['plain', 'tinted'] as const;
 export const TEXO_BORDERS = ['hairline', 'strong'] as const;
+/** The grays every surface, border and secondary text is drawn from: Mantine's own, or tinted cool or warm. */
+export const TEXO_NEUTRALS = ['gray', 'cool', 'warm'] as const;
+export const TEXO_HEADING_WEIGHTS = ['semibold', 'bold'] as const;
+/** How the current item shows (active nav item): a neutral fill with strong ink, the primary tint, or a solid primary fill. */
+export const TEXO_HIGHLIGHTS = ['neutral', 'tint', 'fill'] as const;
 
 export type TexoPresetName = (typeof TEXO_PRESETS)[number];
 export type TexoColorScheme = (typeof TEXO_COLOR_SCHEMES)[number];
@@ -52,6 +64,9 @@ export type TexoRadius = (typeof TEXO_RADII)[number];
 export type TexoShadow = (typeof TEXO_SHADOWS)[number];
 export type TexoSurface = (typeof TEXO_SURFACES)[number];
 export type TexoBorder = (typeof TEXO_BORDERS)[number];
+export type TexoNeutral = (typeof TEXO_NEUTRALS)[number];
+export type TexoHeadingWeight = (typeof TEXO_HEADING_WEIGHTS)[number];
+export type TexoHighlight = (typeof TEXO_HIGHLIGHTS)[number];
 
 /** Every token with a value: what a preset defines and what `resolveTokens` works from. */
 export interface TexoTokenValues {
@@ -77,6 +92,12 @@ export interface TexoTokenValues {
   surface: TexoSurface;
   /** Border weight of cards, inputs and tables. */
   border: TexoBorder;
+  /** Tint of the grays: surfaces, borders, secondary text, `gray` and `dark` palettes. */
+  neutral: TexoNeutral;
+  /** Weight of titles. */
+  headingWeight: TexoHeadingWeight;
+  /** How the current item shows: neutral (quiet fill, other items in secondary ink), the primary tint, or a solid primary fill. */
+  highlight: TexoHighlight;
 }
 
 /**
@@ -96,6 +117,28 @@ export const TEXO_PRESET_DEFINITIONS: Record<
   TexoPresetName,
   TexoPresetDefinition
 > = {
+  crisp: {
+    name: 'crisp',
+    label: 'Crisp',
+    description:
+      'The default. Precise, quiet work UI: warm grays, Inter at 14px with semibold titles, hairlines instead of shadows, short rows, one indigo accent kept off the navigation.',
+    tokens: {
+      colorScheme: 'light',
+      primaryColor: 'indigo',
+      accentColors: ['teal', 'orange', 'pink', 'cyan'],
+      font: 'inter',
+      headingFont: 'inter',
+      typeScale: 'small',
+      density: 'comfortable',
+      radius: 'medium',
+      shadow: 'subtle',
+      surface: 'plain',
+      border: 'hairline',
+      neutral: 'warm',
+      headingWeight: 'semibold',
+      highlight: 'neutral',
+    },
+  },
   calm: {
     name: 'calm',
     label: 'Calm',
@@ -113,6 +156,9 @@ export const TEXO_PRESET_DEFINITIONS: Record<
       shadow: 'subtle',
       surface: 'plain',
       border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
+      highlight: 'tint',
     },
   },
   bold: {
@@ -132,6 +178,9 @@ export const TEXO_PRESET_DEFINITIONS: Record<
       shadow: 'none',
       surface: 'plain',
       border: 'strong',
+      neutral: 'gray',
+      headingWeight: 'bold',
+      highlight: 'tint',
     },
   },
   fun: {
@@ -151,6 +200,9 @@ export const TEXO_PRESET_DEFINITIONS: Record<
       shadow: 'soft',
       surface: 'tinted',
       border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
+      highlight: 'fill',
     },
   },
   compact: {
@@ -170,6 +222,9 @@ export const TEXO_PRESET_DEFINITIONS: Record<
       shadow: 'subtle',
       surface: 'plain',
       border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
+      highlight: 'tint',
     },
   },
   dark: {
@@ -188,11 +243,15 @@ export const TEXO_PRESET_DEFINITIONS: Record<
       shadow: 'soft',
       surface: 'plain',
       border: 'hairline',
+      neutral: 'gray',
+      headingWeight: 'bold',
+      highlight: 'tint',
     },
   },
 };
 
-export const TEXO_DEFAULT_TOKENS: TexoTokens = { preset: 'calm' };
+/** What a new app starts from, and the theme of any app without a theme file. */
+export const TEXO_DEFAULT_TOKENS: TexoTokens = { preset: 'crisp' };
 
 /** Font stacks for each approved font. Webfonts are self-hosted by @texo/ui (Fontsource). */
 export const TEXO_FONT_STACKS: Record<
@@ -243,6 +302,9 @@ export const TEXO_TOKEN_VALUES = {
   shadow: TEXO_SHADOWS,
   surface: TEXO_SURFACES,
   border: TEXO_BORDERS,
+  neutral: TEXO_NEUTRALS,
+  headingWeight: TEXO_HEADING_WEIGHTS,
+  highlight: TEXO_HIGHLIGHTS,
 } as const;
 
 export const TEXO_TOKEN_DOCS: Record<keyof typeof TEXO_TOKEN_VALUES, string> = {
@@ -259,4 +321,10 @@ export const TEXO_TOKEN_DOCS: Record<keyof typeof TEXO_TOKEN_VALUES, string> = {
   shadow: 'Elevation of overlays and shadow props; cards stay flat.',
   surface: 'Plain neutral surfaces, or surfaces tinted with the primary color.',
   border: 'Border weight of cards, inputs and tables.',
+  neutral:
+    'Tint of the grays (surfaces, borders, secondary text): gray, cool (blue-gray) or warm (sand-gray).',
+  headingWeight:
+    'Weight of titles: semibold (quieter; button and field labels drop to 510 beneath them) or bold.',
+  highlight:
+    'How the current nav item shows: neutral (a quiet gray fill, other items in secondary ink), tint (the primary tint) or fill (solid primary).',
 };

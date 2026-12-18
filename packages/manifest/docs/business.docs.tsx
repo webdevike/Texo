@@ -1,19 +1,25 @@
 import {
+  IconCheck,
   IconDownload,
+  IconMail,
   IconPackage,
   IconPlus,
   IconUsers,
 } from '@tabler/icons-react';
 import {
+  BaseAnchor,
   BaseBadge,
   BaseBarChart,
   BaseButton,
+  BaseSegmentedControl,
   BaseText,
+  TexoActivity,
   TexoAsync,
   TexoDateRangePicker,
   TexoEmptyState,
   TexoErrorState,
   TexoFilterBar,
+  TexoItemList,
   TexoKpiRow,
   TexoListDetail,
   TexoLoadingState,
@@ -79,11 +85,12 @@ export default defineDocs([
     name: 'TexoPageShell',
     category: 'Page and layout',
     summary:
-      'The top of every page: title and one-line description as a unit, primary actions on the right, an optional toolbar, then the page sections.',
+      'The top of every page: title and one-line description as a unit, primary actions on the right, an optional toolbar, then the page sections with a calm, even gap.',
     do: [
       'Start every page with it, exactly once.',
       'Keep the description to one sentence about scope or period ("Last 90 days, 12 accounts").',
       'Put page-wide controls (date range, view switch) in `toolbar`.',
+      'Use `status` for a page-level state ("Draft", "Archived") as a quiet pill after the title.',
     ],
     dont: [
       'Do not add a second big title inside the page.',
@@ -119,10 +126,32 @@ export default defineDocs([
                 format: 'currency',
                 delta: -0.06,
                 goodDirection: 'down',
+                deltaLabel: 'vs previous 90 days',
               },
               { label: 'Units shipped', value: 48210, format: 'integer' },
             ]}
           />
+          <TexoSection title="Needs attention" flush>
+            <TexoItemList
+              withBorder={false}
+              items={[
+                {
+                  id: 1042,
+                  title: 'Invoice #1042',
+                  description: 'Acme Supply, due Dec 20',
+                  status: { label: 'Overdue', color: 'red' },
+                  meta: formatTexoValue(1180.2, 'currency'),
+                },
+                {
+                  id: 1038,
+                  title: 'Invoice #1038',
+                  description: 'Harbor Trading, due Dec 22',
+                  status: { label: 'Disputed', color: 'yellow' },
+                  meta: formatTexoValue(412, 'currency'),
+                },
+              ]}
+            />
+          </TexoSection>
         </TexoPageShell>
       ),
     },
@@ -136,6 +165,7 @@ export default defineDocs([
       'Give every chart or list its own section with a title that says what it shows.',
       'Use `description` for the unit or method ("USD outstanding across open invoices").',
       'Use `variant="plain"` around a TexoTableView or TexoKpiRow, which draw their own surface.',
+      'Use `flush` with a `TexoItemList withBorder={false}` for edge-to-edge rows under the title.',
     ],
     dont: [
       'Do not nest sections or put cards inside a section.',
@@ -176,6 +206,7 @@ export default defineDocs([
       'Put the number the user asked about first.',
       'Use `format` (`currency`, `integer`, `percent`) instead of formatting strings yourself.',
       'Set `goodDirection="down"` for costs, so a drop shows as good news.',
+      'Add `trend` (recent values, oldest first) for a small sparkline and `deltaLabel` for the comparison period.',
     ],
     dont: [
       'Do not build KPI rows from separate cards.',
@@ -192,25 +223,32 @@ export default defineDocs([
               format: 'currency',
               delta: -0.06,
               goodDirection: 'down',
-              description: 'vs previous 90 days',
+              deltaLabel: 'vs previous 90 days',
+              trend: [21400, 20900, 20100, 19800, 19950, 19100, 18240],
             },
             {
               label: 'Units shipped',
               value: 48210,
               format: 'integer',
-              icon: <IconPackage size={18} />,
+              icon: <IconPackage size={16} />,
+              delta: 0.123,
+              deltaLabel: 'vs previous 90 days',
+              trend: [39800, 41200, 40500, 43900, 45100, 46800, 48210],
             },
             {
               label: 'Accounts',
               value: 12,
               format: 'integer',
-              icon: <IconUsers size={18} />,
+              icon: <IconUsers size={16} />,
+              description: '2 added this quarter',
             },
             {
               label: 'On-time share',
               value: 0.64,
               format: 'percent',
-              delta: 0.03,
+              delta: 0,
+              deltaLabel: 'no change',
+              trend: [0.62, 0.65, 0.63, 0.64, 0.66, 0.63, 0.64],
             },
           ]}
         />
@@ -219,8 +257,8 @@ export default defineDocs([
         <TexoKpiRow
           loading
           items={[
-            { label: 'Total outstanding', value: null },
-            { label: 'Units shipped', value: null },
+            { label: 'Total outstanding', value: null, trend: [] },
+            { label: 'Units shipped', value: null, trend: [] },
           ]}
         />
       ),
@@ -233,7 +271,8 @@ export default defineDocs([
       'One key number with label, change and context, for use inside a TexoKpiRow, a section or a detail panel.',
     do: [
       'Pass raw numbers with a `format`; the stat formats and compacts big values.',
-      'Give `delta` as a ratio (0.12 = 12%).',
+      'Give `delta` as a ratio (0.12 = 12%); it shows as a quiet pill colored by `goodDirection`.',
+      'Pass `trend` (even empty) while loading so the sparkline space is reserved.',
     ],
     dont: [
       'Do not color the value yourself; the delta carries good or bad news.',
@@ -245,7 +284,8 @@ export default defineDocs([
           value={2140.5}
           format="currency"
           delta={0.12}
-          description="12 accounts"
+          deltaLabel="vs last month"
+          trend={[1420, 1610, 1580, 1790, 1850, 2010, 2140.5]}
         />
       ),
     },
@@ -254,12 +294,14 @@ export default defineDocs([
     name: 'TexoTableView',
     category: 'Business',
     summary:
-      'A complete table for a page: search, filter chips, a date range, sortable headers, formatted cells, pagination and loading, error and empty states.',
+      'A complete table for a page: search, filter chips, a date range, a Columns menu, sortable sticky headers, formatted cells, pagination and skeleton, error and empty states.',
     do: [
       'Use it for any list of records the user scans, sorts or filters.',
-      'Give rows an `id` and columns a `format`; numbers right-align on their own.',
-      'Pass `loading` and `error` straight from your data hook.',
+      'Give rows an `id` and columns a `format`; numbers right-align with tabular digits on their own.',
+      'Pass `loading` and `error` straight from your data hook; loading shows skeleton rows shaped like the table.',
       'Use `render` for a status badge or a link; sorting still uses the raw value.',
+      'Hide secondary columns with `defaultHiddenColumns`; users bring them back from the Columns menu.',
+      'Put a view switch (a segmented control) in `toolbarStart`.',
     ],
     dont: [
       'Do not build tables from BaseTable by hand on a page; reach for TexoTableView first.',
@@ -275,6 +317,14 @@ export default defineDocs([
           dateKey="date"
           today={new Date('2026-12-17')}
           defaultSort={{ key: 'date', direction: 'desc' }}
+          defaultHiddenColumns={['region']}
+          onRowClick={() => undefined}
+          toolbarStart={
+            <BaseSegmentedControl
+              data={['All', 'Open', 'Paid']}
+              defaultValue="All"
+            />
+          }
           columns={[
             { key: 'date', label: 'Date', format: 'date' },
             { key: 'region', label: 'Region' },
@@ -302,6 +352,19 @@ export default defineDocs([
           ]}
         />
       ),
+      Loading: () => (
+        <TexoTableView
+          loading
+          rows={invoices}
+          pageSize={5}
+          noun="invoice"
+          columns={[
+            { key: 'date', label: 'Date', format: 'date' },
+            { key: 'supplier', label: 'Supplier' },
+            { key: 'outstanding', label: 'Outstanding', format: 'currency' },
+          ]}
+        />
+      ),
       Empty: () => (
         <TexoTableView
           rows={[] as { id: number; supplier: string }[]}
@@ -316,13 +379,93 @@ export default defineDocs([
     name: 'TexoRecordDetail',
     category: 'Business',
     summary:
-      'One record in a panel, drawer or modal: title, status, actions, then labeled values in sections.',
+      'One record in a panel, drawer or modal (`variant="panel"`), or as a full record page (`variant="page"`) with a strip of key facts and sections on bordered surfaces.',
     do: [
       'Group fields into sections with short titles.',
       'Use `format` on values; use `wide` for long text.',
+      'Use `render` for a link or a pill instead of the formatted value.',
+      'Use `edit` for values the user fixes in place; `onSave` returns a promise and a rejection reverts the field (show your own toast).',
+      'On a record page, put the three to five numbers that matter most in `facts`.',
     ],
-    dont: ['Do not repeat the table row verbatim; show what the table hides.'],
+    dont: [
+      'Do not repeat the table row verbatim; show what the table hides.',
+      'Do not make every field editable; only what the user actually changes.',
+    ],
+    layout: 'block',
     examples: {
+      Page: () => (
+        <TexoRecordDetail
+          variant="page"
+          title="Invoice #1042"
+          subtitle="Acme Supply · Issued Dec 14, 2026"
+          status={{ label: 'Overdue', color: 'red' }}
+          actions={
+            <BaseButton variant="default" leftSection={<IconMail size={16} />}>
+              Send reminder
+            </BaseButton>
+          }
+          facts={[
+            { label: 'Amount', value: 1180.2, format: 'currency' },
+            { label: 'Outstanding', value: 118.2, format: 'currency' },
+            { label: 'Due', value: '2026-12-20', format: 'date' },
+            { label: 'Terms', value: 'Net 30' },
+          ]}
+          sections={[
+            {
+              title: 'Details',
+              fields: [
+                {
+                  label: 'Owner',
+                  value: 'Dana Ortiz',
+                  edit: { type: 'text', onSave: () => Promise.resolve() },
+                },
+                {
+                  label: 'Region',
+                  value: 'West',
+                  edit: {
+                    type: 'select',
+                    options: ['North', 'South', 'East', 'West'],
+                    onSave: () => Promise.resolve(),
+                  },
+                },
+                {
+                  label: 'Purchase order',
+                  value: 'PO-2291',
+                  render: <BaseAnchor size="sm">PO-2291</BaseAnchor>,
+                },
+                {
+                  label: 'Weight (kg)',
+                  value: 212.4,
+                  format: 'number',
+                  edit: { type: 'number', onSave: () => Promise.resolve() },
+                },
+              ],
+            },
+          ]}
+        >
+          <TexoSection title="Activity">
+            <TexoActivity
+              items={[
+                {
+                  id: 3,
+                  title: 'Reminder sent',
+                  description: 'To billing@acme.example',
+                  time: '2026-12-16T09:30:00',
+                  icon: <IconMail size={12} />,
+                },
+                {
+                  id: 2,
+                  title: 'Partial payment received',
+                  time: '2026-12-15',
+                  icon: <IconCheck size={12} />,
+                  color: 'teal',
+                },
+                { id: 1, title: 'Invoice issued', time: '2026-12-14' },
+              ]}
+            />
+          </TexoSection>
+        </TexoRecordDetail>
+      ),
       Invoice: () => (
         <TexoRecordDetail
           title="Invoice #1042"
@@ -359,6 +502,99 @@ export default defineDocs([
             },
           ]}
         />
+      ),
+    },
+  },
+  {
+    name: 'TexoActivity',
+    category: 'Business',
+    summary:
+      'A quiet timeline of what happened to a record (sent, paid, edited): small bullets on a hairline, a title, one line of detail and the time.',
+    do: [
+      'List events newest first with short past-tense titles ("Reminder sent").',
+      'Give `time` as `YYYY-MM-DD` or an ISO timestamp; it is formatted for you.',
+      'Use `icon` and `color` only for the events that matter (a payment, a failure).',
+    ],
+    dont: [
+      'Do not use it for a list the user acts on; use TexoItemList or TexoTableView.',
+    ],
+    examples: {
+      History: () => (
+        <TexoActivity
+          items={[
+            {
+              id: 4,
+              title: 'Marked as paid',
+              description: 'Bank transfer, reference 88213',
+              time: '2026-12-17T14:05:00',
+              icon: <IconCheck size={12} />,
+              color: 'teal',
+            },
+            {
+              id: 3,
+              title: 'Reminder sent',
+              description: 'To billing@northwind.example',
+              time: '2026-12-15',
+              icon: <IconMail size={12} />,
+            },
+            { id: 2, title: 'Amount corrected to $412.00', time: '2026-12-13' },
+            { id: 1, title: 'Invoice issued', time: '2026-12-10' },
+          ]}
+        />
+      ),
+      Loading: () => <TexoActivity loading items={[]} />,
+    },
+  },
+  {
+    name: 'TexoItemList',
+    category: 'Business',
+    summary:
+      'Flat rows separated by hairlines on one bordered surface, for short "needs attention" or "recent" lists on a dashboard.',
+    do: [
+      'Keep it short (five to eight rows) with `maxItems`, and link to the full table for more.',
+      'Put the amount or date in `meta` and the state in `status`.',
+      'Give rows `onClick` to open the record; they become buttons with a chevron on hover.',
+      'Inside a `TexoSection flush`, pass `withBorder={false}`.',
+    ],
+    dont: [
+      'Do not use it for long, sortable lists; use TexoTableView.',
+      'Do not stack it inside another bordered card.',
+    ],
+    layout: 'block',
+    examples: {
+      Attention: () => (
+        <TexoItemList
+          maxItems={5}
+          items={[
+            {
+              id: 1042,
+              title: 'Invoice #1042',
+              description: 'Acme Supply, due Dec 20',
+              status: { label: 'Overdue', color: 'red' },
+              meta: formatTexoValue(1180.2, 'currency'),
+              onClick: () => undefined,
+            },
+            {
+              id: 1038,
+              title: 'Invoice #1038',
+              description: 'Harbor Trading, due Dec 22',
+              status: { label: 'Disputed', color: 'yellow' },
+              meta: formatTexoValue(412, 'currency'),
+              onClick: () => undefined,
+            },
+            {
+              id: 1031,
+              title: 'Invoice #1031',
+              description: 'Bluebird Goods, due Dec 28',
+              status: { label: 'Draft', color: 'gray' },
+              meta: formatTexoValue(96.5, 'currency'),
+              onClick: () => undefined,
+            },
+          ]}
+        />
+      ),
+      Empty: () => (
+        <TexoItemList items={[]} emptyText="Nothing needs attention." />
       ),
     },
   },

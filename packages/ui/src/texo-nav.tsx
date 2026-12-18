@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
-import { BaseNavLink, BaseStack, BaseText } from './components';
+import { BaseNavLink, BaseStack, BaseText, BaseTooltip } from './components';
+import classes from './texo-nav.module.css';
 import { useTexoTheme } from './texo-theme-provider';
 
 /**
@@ -14,8 +15,11 @@ export interface TexoNavItemProps {
   active?: boolean;
   icon?: ReactNode;
   label: string;
-  onClick?: () => void;
+  /** Gets the click event, so a link can let modified clicks (open in a new tab) through. */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
   href?: string;
+  /** Icon only (a collapsed sidebar): the label moves to a tooltip and the accessible name. */
+  collapsed?: boolean;
 }
 
 export function TexoNavItem({
@@ -24,31 +28,34 @@ export function TexoNavItem({
   label,
   onClick,
   href,
+  collapsed = false,
 }: TexoNavItemProps) {
-  return (
+  const item = (
     <BaseNavLink
       active={active}
+      aria-current={active && href ? 'page' : undefined}
+      aria-label={collapsed ? label : undefined}
       component={href ? 'a' : 'button'}
       href={href}
-      label={label}
+      label={collapsed ? null : label}
       leftSection={icon}
       onClick={onClick}
-      styles={{
-        root: {
-          height: 'var(--texo-sidebar-row-height)',
-          minHeight: 'var(--texo-sidebar-row-height)',
-          paddingBlock: 0,
-          borderRadius: 'var(--mantine-radius-default)',
-          ...(active
-            ? {
-                background: 'var(--texo-sidebar-active-background)',
-                color: 'var(--texo-sidebar-active-color)',
-              }
-            : {}),
-        },
+      data-collapsed={collapsed || undefined}
+      classNames={{
+        root: classes.item,
+        section: classes.section,
+        body: classes.body,
+        label: classes.label,
       }}
       variant="subtle"
     />
+  );
+  return collapsed ? (
+    <BaseTooltip label={label} position="right" withinPortal>
+      {item}
+    </BaseTooltip>
+  ) : (
+    item
   );
 }
 
@@ -73,41 +80,24 @@ export function TexoNavSection({
         childrenOffset={hierarchy === 'tree' ? 'var(--texo-sidebar-indent)' : 0}
         defaultOpened={!defaultCollapsed}
         label={label}
-        styles={{
-          root: {
-            height: 'var(--texo-sidebar-row-height)',
-            minHeight: 'var(--texo-sidebar-row-height)',
-            paddingBlock: 0,
-          },
-          label: {
-            fontSize: 'calc(var(--mantine-font-size-xs) * 0.875)',
-            fontWeight: 600,
-            color: 'var(--mantine-color-dimmed)',
-          },
+        classNames={{
+          root: classes.item,
+          label: classes.sectionLabel,
         }}
         variant="subtle"
       >
-        <BaseStack gap={2}>{children}</BaseStack>
+        <BaseStack gap={0}>{children}</BaseStack>
       </BaseNavLink>
     );
   }
 
   return (
-    <BaseStack gap={2}>
-      <BaseText
-        c="dimmed"
-        fw={600}
-        px="sm"
-        style={{
-          display: 'var(--texo-sidebar-section-display)',
-          fontSize: 'calc(var(--mantine-font-size-xs) * 0.875)',
-          marginTop: 'var(--mantine-spacing-sm)',
-        }}
-      >
+    <BaseStack gap={0}>
+      <BaseText className={`${classes.sectionHeading} ${classes.sectionLabel}`}>
         {label}
       </BaseText>
       <BaseStack
-        gap={2}
+        gap={0}
         pl={hierarchy === 'tree' ? 'var(--texo-sidebar-indent)' : 0}
       >
         {children}

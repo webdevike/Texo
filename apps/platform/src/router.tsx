@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   type MouseEvent,
   type ReactNode,
 } from 'react';
@@ -10,11 +11,15 @@ import { BaseAnchor, type BaseAnchorProps } from '@texo/ui';
 import { fillPath } from './pages';
 
 export type NavigateOptions = { replace?: boolean };
-/** What the shell gives a layer: the current path, change notifications and navigation to a same-origin path. */
+/**
+ * What the shell gives a layer: the current path, change notifications, navigation to a same-origin path and, from
+ * shells that show breadcrumbs, `title` for the page's own name (a record's).
+ */
 export type Router = {
   path(): string;
   subscribe(listener: () => void): () => void;
   navigate(to: string, options?: NavigateOptions): void;
+  title?(title: string | null): void;
 };
 
 type ParamName<P extends string> =
@@ -64,6 +69,19 @@ export function useParams<P extends string = string>(): string extends P
   ? Record<string, string | undefined>
   : PathParams<P> {
   return useRoute().params as never;
+}
+
+/**
+ * Names the page on screen in the breadcrumbs and the browser tab, e.g. a record's name on its detail page:
+ * `usePageTitle(order ? 'Order ' + order.number : null)`. Null keeps the page's title from `pages.json`.
+ */
+export function usePageTitle(title: string | null | undefined) {
+  const { router } = useRoute();
+  useEffect(() => {
+    if (!title) return;
+    router.title?.(title);
+    return () => router.title?.(null);
+  }, [router, title]);
 }
 
 /** `const navigate = useNavigate()`, then `navigate('/orders')` or `navigate(href('/orders/:id', {id}))`. */

@@ -2,7 +2,7 @@
  "name": "TexoThemePicker",
  "kind": "component",
  "category": "Media and misc",
- "summary": "A select of named themes, each shown with its color swatches, for letting users pick the app's look (Calm, Bold, Fun, Compact, Dark).",
+ "summary": "A select of named themes, each shown with its color swatches, for letting users pick the app's look (Crisp, Calm, Bold, Fun, Compact, Dark).",
  "props": {
   "onChange": "(value: string) => void (required)",
   "options": "TexoThemePickerOption[] (required)",
@@ -50,7 +50,7 @@
    "colorScheme": "TexoColorScheme (required)",
    "primaryColor": "TexoColorName (required)",
    "primaryPalette": "Palette (required)",
-   "palettes": "Record<TexoPaletteName, Palette> (required)",
+   "palettes": "Record<TexoPaletteName, Palette> (required) - Mantine's palettes, with `gray` and `dark` from the `neutral` token.",
    "roles": "Record<TexoColorScheme, Record<TexoPaletteName, TexoColorRoles>> (required) - Per palette and scheme: contrast-safe text and filled colors.",
    "semantic": "Record<TexoColorScheme, TexoSemanticColors> (required)",
    "chartColors": "[string, string, string, string, string] (required) - Primary first, then the accent colors (hex, readable on the scheme's body).",
@@ -61,6 +61,7 @@
    "fontSizes": "Record<TexoSize, string> (required)",
    "lineHeights": "Record<TexoSize, string> (required)",
    "headingSizes": "Record< TexoHeading, { fontSize: string; lineHeight: string; fontWeight: string } > (required)",
+   "fontWeightMedium": "string (required) - Mantine's `medium` weight (button, tab and field labels, the app name): 510 under semibold titles (Linear's medium on Inter's variable cut), else Mantine's 600.",
    "spacing": "Record<TexoSpacingKey, string> (required)",
    "radius": "Record<TexoSize, string> (required)",
    "defaultRadius": "TexoSize (required)",
@@ -70,7 +71,7 @@
    "sidebar": "TexoSidebarConfig (required)"
   },
   "TexoSidebarConfig": {
-   "activeIndicator": "'fill' | 'subtle' | 'text' (required)",
+   "activeIndicator": "'fill' | 'subtle' | 'neutral' | 'text' (required)",
    "collapsible": "boolean (required)",
    "density": "'compact' | 'comfortable' (required)",
    "hierarchy": "'flat' | 'tree' (required)",
@@ -124,10 +125,16 @@
    "radius": "TexoRadius (required) - Corner rounding of cards, inputs and buttons.",
    "shadow": "TexoShadow (required) - Elevation of overlays (menus, popovers, modals) and `shadow` props.",
    "surface": "TexoSurface (required) - Plain neutral surfaces, or surfaces tinted with the primary color.",
-   "border": "TexoBorder (required) - Border weight of cards, inputs and tables."
+   "border": "TexoBorder (required) - Border weight of cards, inputs and tables.",
+   "neutral": "TexoNeutral (required) - Tint of the grays: surfaces, borders, secondary text, `gray` and `dark` palettes.",
+   "headingWeight": "TexoHeadingWeight (required) - Weight of titles.",
+   "highlight": "TexoHighlight (required) - How the current item shows: neutral (quiet fill, other items in secondary ink), the primary tint, or a solid primary fill."
   },
   "TexoTokens": "{ preset: TexoPresetName } & Partial<TexoTokenValues>",
   "TexoPresetName": "(typeof TEXO_PRESETS)[number]",
+  "TexoHighlight": "(typeof TEXO_HIGHLIGHTS)[number]",
+  "TexoHeadingWeight": "(typeof TEXO_HEADING_WEIGHTS)[number]",
+  "TexoNeutral": "(typeof TEXO_NEUTRALS)[number]",
   "TexoBorder": "(typeof TEXO_BORDERS)[number]",
   "TexoSurface": "(typeof TEXO_SURFACES)[number]",
   "TexoShadow": "(typeof TEXO_SHADOWS)[number]",

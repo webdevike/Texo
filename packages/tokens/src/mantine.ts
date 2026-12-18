@@ -66,6 +66,10 @@ function schemeVariables(
     '--texo-color-popover': semantic.popover,
     '--texo-color-input': semantic.input,
     '--texo-color-muted': semantic.muted,
+    // The neutral highlight (current sidebar item, hovered or selected menu and ⌘K rows): a 5% ink wash, measured on
+    // Linear, visible on any surface (a gray fill vanishes on the dark popover, which is the muted color).
+    '--texo-color-highlight':
+      scheme === 'light' ? 'rgba(0, 0, 0, 0.055)' : 'rgba(255, 255, 255, 0.05)',
     '--texo-chat-context-background': semantic.surface,
   };
   // `primary` is the stable alias consumers use (`c="primary"`), whatever the primary color is.
@@ -98,11 +102,24 @@ export function toMantineCssVariables(
         ? 'transparent'
         : sidebar.activeIndicator === 'fill'
           ? 'var(--mantine-primary-color-filled)'
-          : 'var(--mantine-primary-color-light)',
+          : sidebar.activeIndicator === 'neutral'
+            ? 'var(--texo-color-highlight)'
+            : 'var(--mantine-primary-color-light)',
     '--texo-sidebar-active-color':
       sidebar.activeIndicator === 'fill'
         ? 'var(--mantine-primary-color-contrast)'
-        : 'var(--mantine-primary-color-light-color)',
+        : sidebar.activeIndicator === 'neutral'
+          ? 'var(--mantine-color-text)'
+          : 'var(--mantine-primary-color-light-color)',
+    // Hover on sidebar rows: a lighter ink wash than the current item, readable on any surface the sidebar sits on.
+    '--texo-sidebar-hover-background':
+      'color-mix(in srgb, var(--texo-color-highlight) 65%, transparent)',
+    // With a neutral highlight the current item stands out by ink, so the others step back halfway to secondary ink
+    // (a mix of two readable inks stays readable).
+    '--texo-sidebar-color':
+      sidebar.activeIndicator === 'neutral'
+        ? 'color-mix(in srgb, var(--mantine-color-text), var(--mantine-color-dimmed))'
+        : 'var(--mantine-color-text)',
     '--texo-sidebar-indent':
       sidebar.hierarchy === 'flat'
         ? '0px'
@@ -152,13 +169,13 @@ export function toVariantColorResolver(
     const { name, shade } = parsed;
     if (input.variant === 'filled') {
       if (shade !== undefined) {
-        const background = PALETTES[name][shade];
+        const background = config.palettes[name][shade];
         const color =
           contrast('#ffffff', background) >= AA_TEXT ? '#ffffff' : '#1a1b1e';
         return {
           ...base,
           background,
-          hover: PALETTES[name][Math.min(9, shade + 1)],
+          hover: config.palettes[name][Math.min(9, shade + 1)],
           color,
           hoverColor: color,
         };
@@ -213,7 +230,7 @@ export function toMantineTheme(config: TexoThemeConfig): MantineThemeOverride {
       ...Object.fromEntries(
         PALETTE_NAMES.map((name) => [
           name,
-          [...PALETTES[name]] as unknown as MantineColorsTuple,
+          [...config.palettes[name]] as unknown as MantineColorsTuple,
         ]),
       ),
       primary: [...config.primaryPalette] as unknown as MantineColorsTuple,
@@ -232,6 +249,7 @@ export function toMantineTheme(config: TexoThemeConfig): MantineThemeOverride {
       sizes: config.headingSizes,
     },
     fontSizes: config.fontSizes,
+    fontWeights: { medium: config.fontWeightMedium },
     lineHeights: config.lineHeights,
     spacing: config.spacing,
     radius: config.radius,

@@ -25,10 +25,12 @@ import {
   BaseCard,
   BaseCheckbox,
   BaseColorInput,
+  BaseCombobox,
   BaseInputBase,
   BaseMenu,
   BasePaper,
   BaseSelect,
+  BaseSpotlight,
   BaseTextarea,
   BaseTextInput,
 } from './components';
@@ -100,10 +102,15 @@ const TexoThemeContext = createContext<TexoThemeContextValue | null>(null);
  */
 export interface TexoThemeProviderProps {
   children: ReactNode;
-  /** Theme to start from (the app's theme file). Absent = `{ preset: 'calm' }`. */
+  /** Theme to start from (the app's theme file). Absent = `TEXO_DEFAULT_TOKENS` (`{ preset: 'crisp' }`). */
   tokens?: TexoTokens;
   /** Fires on every committed change (not the seed) so a host can persist it. */
   onChange?: (tokens: TexoTokens) => void;
+  /**
+   * Renders the toast container (default true). Toasts share one store per page, so when several providers mount
+   * on one page (an app shell and the pages it hosts), only one of them should render it.
+   */
+  notifications?: boolean;
 }
 
 const componentThemes: MantineThemeOverride['components'] = {
@@ -122,7 +129,34 @@ const componentThemes: MantineThemeOverride['components'] = {
   InputBase: BaseInputBase.extend({
     classNames: { input: componentClasses.input },
   }),
-  Menu: BaseMenu.extend({ classNames: { dropdown: componentClasses.popover } }),
+  Menu: BaseMenu.extend({
+    classNames: {
+      dropdown: componentClasses.popover,
+      item: componentClasses.menuItem,
+      itemSection: componentClasses.menuItemSection,
+      label: componentClasses.menuLabel,
+      divider: componentClasses.menuDivider,
+    },
+  }),
+  Combobox: BaseCombobox.extend({
+    classNames: {
+      dropdown: componentClasses.popover,
+      option: componentClasses.comboboxOption,
+      groupLabel: componentClasses.comboboxGroupLabel,
+    },
+  }),
+  Spotlight: BaseSpotlight.extend({
+    classNames: {
+      content: componentClasses.spotlightContent,
+      search: componentClasses.spotlightSearch,
+      actionsList: componentClasses.spotlightActionsList,
+      action: componentClasses.spotlightAction,
+      actionSection: componentClasses.spotlightActionSection,
+      actionsGroup: componentClasses.spotlightActionsGroup,
+      empty: componentClasses.spotlightEmpty,
+      footer: componentClasses.spotlightFooter,
+    },
+  }),
   Select: BaseSelect.extend({ classNames: { input: componentClasses.input } }),
   Textarea: BaseTextarea.extend({
     classNames: { input: componentClasses.input },
@@ -179,6 +213,7 @@ export function TexoThemeProvider({
   children,
   tokens,
   onChange,
+  notifications = true,
 }: TexoThemeProviderProps) {
   const [history, setHistory] = useState<ThemeHistory>({
     future: [],
@@ -274,7 +309,7 @@ export function TexoThemeProvider({
       >
         <DatesProvider settings={{ locale: 'en' }}>
           <ModalsProvider>
-            <Notifications position="top-right" />
+            {notifications && <Notifications position="bottom-right" />}
             {children}
           </ModalsProvider>
         </DatesProvider>

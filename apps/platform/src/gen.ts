@@ -83,7 +83,7 @@ function apiSource(data: DataConfig) {
     "import app from './texo.app'",
     "export type { Me, Query, Sum } from '@texo/platform/client'",
     "export type { AssistantChange, AssistantMessage, AssistantProps, AssistantStep, ChangeState } from '@texo/platform/assistant'",
-    "export { href, Link, useNavigate, useParams, type LinkProps, type PathParams } from '@texo/platform/client'",
+    "export { href, Link, useNavigate, useParams, usePageTitle, type LinkProps, type PathParams } from '@texo/platform/client'",
     '',
     ...tables.map(
       ([name, t]) =>

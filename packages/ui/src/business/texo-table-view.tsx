@@ -1,20 +1,26 @@
 import {
   IconArrowDown,
   IconArrowUp,
+  IconColumns,
   IconSearch,
   IconSelector,
 } from '@tabler/icons-react';
 import { useMemo, useState, type ReactNode } from 'react';
 
 import {
+  BaseActionIcon,
   BaseBox,
+  BaseCheckbox,
   BaseCloseButton,
   BaseGroup,
+  BaseMenu,
   BasePagination,
+  BaseSkeleton,
   BaseStack,
   BaseTable,
   BaseText,
   BaseTextInput,
+  BaseTooltip,
   BaseUnstyledButton,
 } from '../components';
 import {
@@ -32,6 +38,7 @@ import {
   inTexoDateRange,
   type TexoDateRange,
 } from './texo-date-range';
+import classes from './texo-business.module.css';
 import { TexoAsync } from './texo-states';
 
 export type TexoTableRowId = string | number;
@@ -45,7 +52,7 @@ export interface TexoTableViewColumn<T> {
   formatOptions?: TexoFormatOptions;
   /** Custom cell content; sorting still uses the raw `key` value. */
   render?: (row: T) => ReactNode;
-  /** Default: first column left, numeric formats right, others left. */
+  /** Default: first column left, numeric formats right, others centered. */
   align?: 'left' | 'center' | 'right';
   /** Default true. */
   sortable?: boolean;
@@ -68,7 +75,7 @@ export interface TexoTableViewProps<T extends { id: TexoTableRowId }> {
   today?: Date;
   /** Initial sort. */
   defaultSort?: { key: Extract<keyof T, string>; direction: 'asc' | 'desc' };
-  /** Rows per page (default 10). */
+  /** Rows per page (default 25). */
   pageSize?: number;
   onRowClick?: (row: T) => void;
   /** Highlights the open row (e.g. the one shown in a detail panel). */
@@ -77,6 +84,12 @@ export interface TexoTableViewProps<T extends { id: TexoTableRowId }> {
   noun?: string;
   /** Right side of the toolbar (an Export or New button). */
   actions?: ReactNode;
+  /** Start of the toolbar, before search (a segmented control for saved views). */
+  toolbarStart?: ReactNode;
+  /** A Columns menu to show and hide columns (default: on with 4 or more columns). The first column always shows. */
+  hideableColumns?: boolean;
+  /** Column keys hidden at first; the user can show them from the Columns menu. */
+  defaultHiddenColumns?: readonly string[];
   loading?: boolean;
   error?: unknown;
   onRetry?: () => void;
@@ -142,8 +155,9 @@ export function applyTexoFilters<T>(
 }
 
 /**
- * A complete table for a page: search, filter chips, a date range, sortable headers, formatted
- * cells, pagination, and loading, error and empty states. Sits on its own bordered surface.
+ * A complete table for a page: search, filter chips, a date range, a Columns menu, sortable
+ * headers, formatted cells, pagination, and skeleton, error and empty states. Sits on its own
+ * bordered surface; the header sticks to the top of the scrolling page.
  */
 export function TexoTableView<T extends { id: TexoTableRowId }>({
   rows,
@@ -154,11 +168,14 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
   defaultDateRange = [null, null],
   today,
   defaultSort,
-  pageSize = 10,
+  pageSize = 25,
   onRowClick,
   activeId,
   noun = 'row',
   actions,
+  toolbarStart,
+  hideableColumns = columns.length >= 4,
+  defaultHiddenColumns,
   loading,
   error,
   onRetry,
@@ -171,6 +188,10 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
   const [range, setRange] = useState<TexoDateRange>(defaultDateRange);
   const [sort, setSort] = useState(defaultSort ?? null);
   const [page, setPage] = useState(1);
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(
+    () => new Set(defaultHiddenColumns),
+  );
+  const [columnsOpen, setColumnsOpen] = useState(false);
 
   const searchKeys = search === true ? columns.map((c) => c.key) : search || [];
   const visible = useMemo(() => {
@@ -201,11 +222,15 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
   const plural = visible.length === 1 ? noun : `${noun}s`;
   const reset = () => setPage(1);
 
-  const alignOf = (column: TexoTableViewColumn<T>, index: number) =>
+  // The first column names the row, so it always shows.
+  const shownColumns = columns.filter(
+    (column, i) => i === 0 || !hidden.has(column.key),
+  );
+  const isNumeric = (column: TexoTableViewColumn<T>) =>
+    !!column.format && NUMERIC.includes(column.format);
+  const alignOf = (column: TexoTableViewColumn<T>) =>
     column.align ??
-    (index > 0 && column.format && NUMERIC.includes(column.format)
-      ? 'right'
-      : 'left');
+    (column === columns[0] ? 'left' : isNumeric(column) ? 'right' : 'center');
   const toggleSort = (key: Extract<keyof T, string>) => {
     setSort((s) =>
       s?.key !== key
@@ -216,12 +241,62 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
     );
     reset();
   };
+  const toggleColumn = (key: string) =>
+    setHidden((h) => {
+      const next = new Set(h);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
 
-  const toolbar = (filterFields?.length ||
+  const columnsMenu = hideableColumns && (
+    <BaseMenu
+      position="bottom-end"
+      closeOnItemClick={false}
+      withinPortal
+      opened={columnsOpen}
+      onChange={setColumnsOpen}
+    >
+      <BaseTooltip label="Columns" openDelay={400} disabled={columnsOpen}>
+        <BaseMenu.Target>
+          <BaseActionIcon
+            variant="default"
+            size="input-xs"
+            aria-label="Columns"
+          >
+            <IconColumns size={16} stroke={1.75} />
+          </BaseActionIcon>
+        </BaseMenu.Target>
+      </BaseTooltip>
+      <BaseMenu.Dropdown miw="12rem">
+        <BaseMenu.Label>Columns</BaseMenu.Label>
+        {columns.map((column, i) => (
+          <BaseCheckbox
+            key={column.key}
+            size="xs"
+            label={column.label}
+            checked={i === 0 || !hidden.has(column.key)}
+            disabled={i === 0}
+            onChange={() => toggleColumn(column.key)}
+            classNames={{
+              root: classes.columnOption,
+              body: classes.columnOptionBody,
+              labelWrapper: classes.columnOptionLabelWrapper,
+              label: classes.columnOptionLabel,
+            }}
+          />
+        ))}
+      </BaseMenu.Dropdown>
+    </BaseMenu>
+  );
+
+  const toolbar = (toolbarStart ||
+    filterFields?.length ||
     searchKeys.length ||
     dateKey ||
+    columnsMenu ||
     actions) && (
     <BaseGroup gap="xs" align="flex-start" wrap="wrap">
+      {toolbarStart}
       {filterFields?.length ? (
         <BaseBox style={{ flex: 1, minWidth: '18rem' }}>
           <TexoFilterBar
@@ -244,6 +319,7 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
         <BaseTextInput
           aria-label="Search"
           placeholder="Search"
+          size="xs"
           leftSection={<IconSearch size={14} />}
           rightSection={
             query ? (
@@ -270,33 +346,30 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
             reset();
           }}
           today={today}
+          size="xs"
         />
       )}
-      {actions && (
-        <BaseGroup gap="xs" ml="auto">
+      {(columnsMenu || actions) && (
+        <BaseGroup gap="xs" ml="auto" wrap="nowrap">
+          {columnsMenu}
           {actions}
         </BaseGroup>
       )}
     </BaseGroup>
   );
 
+  const skeletonRows = Math.min(pageSize, 8);
+  const first = (current - 1) * pageSize + 1;
+  const last = Math.min(current * pageSize, visible.length);
+
   return (
     <BaseStack gap="sm" data-texo="table-view">
       {toolbar}
-      <BaseBox
-        bg="var(--texo-color-card)"
-        style={{
-          border:
-            'var(--texo-border-width) solid var(--mantine-color-default-border)',
-          borderRadius: 'var(--mantine-radius-default)',
-          overflow: 'hidden',
-        }}
-      >
+      <BaseBox className={classes.tableSurface}>
         <TexoAsync
-          loading={loading}
           error={error}
           onRetry={onRetry}
-          empty={visible.length === 0}
+          empty={!loading && visible.length === 0}
           emptyTitle={emptyTitle}
           emptyDescription={
             emptyDescription ??
@@ -305,18 +378,20 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
               : undefined)
           }
         >
-          <BaseTable.ScrollContainer minWidth="36rem" type="native">
+          <BaseBox className={classes.tableScroll}>
             <BaseTable
-              highlightOnHover={!!onRowClick}
-              verticalSpacing="sm"
+              highlightOnHover={!!onRowClick && !loading}
+              verticalSpacing={0}
               horizontalSpacing="md"
               stickyHeader
+              aria-label={caption}
+              aria-busy={loading || undefined}
             >
-              {caption && <BaseTable.Caption>{caption}</BaseTable.Caption>}
-              <BaseTable.Thead bg="var(--texo-table-header-background)">
+              <BaseTable.Thead>
                 <BaseTable.Tr>
-                  {columns.map((column, i) => {
-                    const sortable = column.sortable !== false;
+                  {shownColumns.map((column) => {
+                    const sortable = column.sortable !== false && !loading;
+                    const align = alignOf(column);
                     const direction =
                       sort?.key === column.key ? sort.direction : null;
                     const Icon =
@@ -329,7 +404,8 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
                       <BaseTable.Th
                         key={column.key}
                         w={column.width}
-                        ta={alignOf(column, i)}
+                        ta={align}
+                        className={classes.th}
                         aria-sort={
                           direction === 'asc'
                             ? 'ascending'
@@ -341,23 +417,27 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
                         {sortable ? (
                           <BaseUnstyledButton
                             onClick={() => toggleSort(column.key)}
-                            fz="sm"
-                            fw={600}
+                            fz="xs"
+                            fw={500}
+                            c="inherit"
                             mih="1.5rem"
+                            className={classes.sortButton}
+                            data-align={align}
                           >
                             <BaseGroup
                               gap="2xs"
                               wrap="nowrap"
                               justify={
-                                alignOf(column, i) === 'right'
-                                  ? 'flex-end'
-                                  : 'flex-start'
+                                align === 'right' ? 'flex-end' : 'flex-start'
                               }
+                              className={classes.sortLabel}
+                              data-align={align}
                             >
                               {column.label}
                               <Icon
-                                size={14}
-                                opacity={direction ? 1 : 0.4}
+                                size={12}
+                                className={classes.sortIcon}
+                                data-idle={direction ? undefined : true}
                                 aria-hidden
                               />
                             </BaseGroup>
@@ -371,63 +451,93 @@ export function TexoTableView<T extends { id: TexoTableRowId }>({
                 </BaseTable.Tr>
               </BaseTable.Thead>
               <BaseTable.Tbody>
-                {shown.map((row) => (
-                  <BaseTable.Tr
-                    key={row.id}
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    onKeyDown={
-                      onRowClick
-                        ? (e) => {
-                            if (e.key === 'Enter') onRowClick(row);
-                          }
-                        : undefined
-                    }
-                    tabIndex={onRowClick ? 0 : undefined}
-                    style={onRowClick ? { cursor: 'pointer' } : undefined}
-                    bg={
-                      activeId === row.id
-                        ? 'var(--mantine-primary-color-light)'
-                        : undefined
-                    }
-                  >
-                    {columns.map((column, i) => (
-                      <BaseTable.Td
-                        key={column.key}
-                        ta={alignOf(column, i)}
-                        style={
-                          column.format && NUMERIC.includes(column.format)
-                            ? { fontVariantNumeric: 'tabular-nums' }
+                {loading
+                  ? Array.from({ length: skeletonRows }, (_, r) => (
+                      <BaseTable.Tr key={r} data-texo="skeleton-row">
+                        {shownColumns.map((column, i) => (
+                          <BaseTable.Td key={column.key} className={classes.td}>
+                            <BaseBox
+                              className={classes.cellLine}
+                              data-align={alignOf(column)}
+                            >
+                              <BaseSkeleton
+                                h="0.625rem"
+                                w={
+                                  isNumeric(column)
+                                    ? '3.5rem'
+                                    : `${i === 0 ? 70 : 45 + ((r * 7 + i * 13) % 30)}%`
+                                }
+                              />
+                            </BaseBox>
+                          </BaseTable.Td>
+                        ))}
+                      </BaseTable.Tr>
+                    ))
+                  : shown.map((row) => (
+                      <BaseTable.Tr
+                        key={row.id}
+                        className={classes.row}
+                        data-clickable={onRowClick ? true : undefined}
+                        onClick={onRowClick ? () => onRowClick(row) : undefined}
+                        onKeyDown={
+                          onRowClick
+                            ? (e) => {
+                                if (e.key === 'Enter') onRowClick(row);
+                              }
+                            : undefined
+                        }
+                        tabIndex={onRowClick ? 0 : undefined}
+                        bg={
+                          activeId === row.id
+                            ? 'var(--mantine-primary-color-light)'
                             : undefined
                         }
                       >
-                        {column.render
-                          ? column.render(row)
-                          : formatTexoValue(
-                              row[column.key],
-                              column.format,
-                              column.formatOptions,
-                            )}
-                      </BaseTable.Td>
+                        {shownColumns.map((column) => (
+                          <BaseTable.Td
+                            key={column.key}
+                            ta={alignOf(column)}
+                            className={
+                              isNumeric(column)
+                                ? `${classes.td} ${classes.numeric}`
+                                : classes.td
+                            }
+                          >
+                            {column.render
+                              ? column.render(row)
+                              : formatTexoValue(
+                                  row[column.key],
+                                  column.format,
+                                  column.formatOptions,
+                                )}
+                          </BaseTable.Td>
+                        ))}
+                      </BaseTable.Tr>
                     ))}
-                  </BaseTable.Tr>
-                ))}
               </BaseTable.Tbody>
             </BaseTable>
-          </BaseTable.ScrollContainer>
+          </BaseBox>
           {(pages > 1 || !filterFields?.length) && (
             <BaseGroup
               justify="space-between"
               px="md"
               py="xs"
+              mih="2.75rem"
               style={{
                 borderTop:
                   'var(--texo-border-width) solid var(--mantine-color-default-border)',
               }}
             >
-              <BaseText size="sm" c="dimmed">
-                {visible.length.toLocaleString()} {plural}
-              </BaseText>
-              {pages > 1 && (
+              {loading ? (
+                <BaseSkeleton h="0.625rem" w="7rem" />
+              ) : (
+                <BaseText size="sm" c="dimmed" className={classes.numeric}>
+                  {pages > 1
+                    ? `${first.toLocaleString()}-${last.toLocaleString()} of ${visible.length.toLocaleString()} ${plural}`
+                    : `${visible.length.toLocaleString()} ${plural}`}
+                </BaseText>
+              )}
+              {pages > 1 && !loading && (
                 <BasePagination
                   size="sm"
                   total={pages}

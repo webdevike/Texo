@@ -4,19 +4,78 @@ import { assistantPage } from './assistant';
 
 /**
  * One page in a `pages.json`: `path` is its URL (`/orders`, `/orders/:id`), `file` its component (`<file>.tsx` in the
- * layer), `title` its nav label, `nav` whether the nav lists it (default: yes unless the path has a `:param`).
+ * layer), `title` its nav label, `nav` whether the nav lists it (default: yes unless the path has a `:param`), `icon`
+ * its nav icon (one of `navIcons`).
  */
 export type PageEntry = {
   path: string;
   file: string;
   title: string;
   nav?: boolean;
+  icon?: NavIcon;
 };
 /** In a user's `pages.json`: hides a base page for that user. */
 type PageRemoval = { file: string; remove: true };
 export type ManifestEntry = PageEntry | PageRemoval;
 /** A page after the merge, `nav` resolved. */
-export type Page = { path: string; file: string; title: string; nav: boolean };
+export type Page = {
+  path: string;
+  file: string;
+  title: string;
+  nav: boolean;
+  icon?: NavIcon;
+};
+
+/** The icons a page may name in `pages.json` (Tabler icons the shell bundles for the sidebar and the ⌘K palette). */
+const navIcons = [
+  'home',
+  'dashboard',
+  'chart-bar',
+  'chart-line',
+  'chart-pie',
+  'report',
+  'table',
+  'list',
+  'list-check',
+  'file',
+  'files',
+  'invoice',
+  'receipt',
+  'clipboard',
+  'inbox',
+  'mail',
+  'message',
+  'bell',
+  'calendar',
+  'clock',
+  'users',
+  'user',
+  'building',
+  'briefcase',
+  'truck',
+  'car',
+  'gas-station',
+  'map',
+  'map-pin',
+  'box',
+  'package',
+  'shopping-cart',
+  'credit-card',
+  'cash',
+  'coin',
+  'tag',
+  'tool',
+  'settings',
+  'database',
+  'folder',
+  'star',
+  'flag',
+  'bolt',
+  'world',
+] as const;
+export type NavIcon = (typeof navIcons)[number];
+const isNavIcon = (value: unknown): value is NavIcon =>
+  typeof value === 'string' && (navIcons as readonly string[]).includes(value);
 
 export const pagesFile = 'pages.json';
 const pageLimits = { pages: 24, segments: 4, path: 80, title: 40 };
@@ -99,10 +158,13 @@ export function parseManifest(
       return { file, remove: true };
     }
     const unknown = keys.find(
-      (k) => !['path', 'file', 'title', 'nav'].includes(k),
+      (k) => !['path', 'file', 'title', 'nav', 'icon'].includes(k),
     );
     if (unknown)
-      refuse(at, `unknown key "${unknown}" (allowed: path, file, title, nav)`);
+      refuse(
+        at,
+        `unknown key "${unknown}" (allowed: path, file, title, nav, icon)`,
+      );
     const problem = pathProblem(entry.path);
     if (problem) refuse(at, problem);
     const path = entry.path as string;
@@ -116,9 +178,18 @@ export function parseManifest(
         at,
         `${JSON.stringify(path)} has a parameter, so it cannot be in the nav`,
       );
-    return entry.nav === undefined
-      ? { path, file, title }
-      : { path, file, title, nav: entry.nav };
+    if (entry.icon !== undefined && !isNavIcon(entry.icon))
+      refuse(
+        at,
+        `"icon" must be one of ${navIcons.map((n) => JSON.stringify(n)).join(', ')}`,
+      );
+    return {
+      path,
+      file,
+      title,
+      ...(entry.nav === undefined ? {} : { nav: entry.nav }),
+      ...(entry.icon === undefined ? {} : { icon: entry.icon as NavIcon }),
+    };
   });
 }
 
@@ -136,6 +207,7 @@ export function mergePages(
     file: e.file,
     title: e.title,
     nav: e.nav ?? !hasParams(e.path),
+    ...(e.icon ? { icon: e.icon } : {}),
   });
   const own = new Map(layer.map((e) => [e.file, e]));
   const merged: Page[] = [];

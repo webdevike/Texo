@@ -28,7 +28,7 @@ import {
   type AssistantProps,
   type ChangeState,
 } from '../assistant';
-import type { AssistantCtx, AssistantHandle } from './layer';
+import type { Appearance, AssistantCtx, AssistantHandle } from './layer';
 import classes from './assistant.module.css';
 
 /** Panel width in px: drag between `min` and `max`; the page column keeps at least `page`. */
@@ -46,8 +46,10 @@ const clampWidth = (width: number, viewport: number) =>
 
 const title = (
   <Group gap="xs" wrap="nowrap">
-    <IconSparkles size={18} />
-    <Text fw={700}>Ask AI</Text>
+    <IconSparkles size={16} />
+    <Text fw={600} size="sm">
+      Ask AI
+    </Text>
   </Group>
 );
 
@@ -204,11 +206,13 @@ export function AssistantChat({
   user,
   load,
   chat,
+  appearance,
 }: {
   url: string;
   user: string;
   load(url: string): Promise<ChatLayer>;
   chat: AssistantProps;
+  appearance?: Appearance;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const handle = useRef<AssistantHandle | null>(null);
@@ -230,6 +234,7 @@ export function AssistantChat({
         }
         mounted = layer.assistant(box.current!, {
           user,
+          appearance,
           onError: (error) => {
             if (!stale) setFallback({ url, reason: reasonOf(error) });
           },

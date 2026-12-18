@@ -21,6 +21,7 @@ import {
   BaseStack,
   BaseText,
   BaseTitle,
+  TEXO_DEFAULT_TOKENS,
   TEXO_PRESET_DEFINITIONS,
   TEXO_PRESETS,
   TexoThemeProvider,
@@ -36,7 +37,7 @@ const preset = (TEXO_PRESETS as readonly string[]).includes(
   params.get('preset') ?? '',
 )
   ? (params.get('preset') as TexoPresetName)
-  : 'calm';
+  : TEXO_DEFAULT_TOKENS.preset;
 const SPEEDS = { '15': 'Slow', '40': 'Normal', '120': 'Fast' } as const;
 
 function StreamDemo() {

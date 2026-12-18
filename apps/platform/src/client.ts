@@ -1,13 +1,15 @@
 // The data client layer pages import (as the app's `apiModule`, through the generated api.gen.ts, which binds it to the
 // app's row types). It is the only data door for pages: raw fetch is banned there.
 // Reads are cached per URL for the page's lifetime, so flipping Current | New re-renders instantly.
-import { useEffect, useState } from 'react';
+// A write clears the cache and loads every read on the page again, so lists and details show the saved row.
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { TexoUser } from './app';
 export {
   href,
   Link,
   useNavigate,
   useParams,
+  usePageTitle,
   type LinkProps,
   type NavigateOptions,
   type PathParams,
@@ -70,12 +72,22 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   }
   return p as Promise<T>;
 }
+/** Bumped by every write, so each read on the page loads again (keeping its data on screen meanwhile). */
+let revision = 0;
+const revisionListeners = new Set<() => void>();
+const onRevision = (listener: () => void) => {
+  revisionListeners.add(listener);
+  return () => {
+    revisionListeners.delete(listener);
+  };
+};
 function useLoad<T>(load: () => Promise<T>, key: string): Loaded<T> {
   const [state, setState] = useState<Loaded<T>>({
     data: undefined,
     loading: true,
     error: null,
   });
+  const current = useSyncExternalStore(onRevision, () => revision);
   useEffect(() => {
     let live = true;
     setState((s) => ({ ...s, loading: true }));
@@ -88,7 +100,7 @@ function useLoad<T>(load: () => Promise<T>, key: string): Loaded<T> {
     return () => {
       live = false;
     };
-  }, [key]); // `key` identifies the request; `load` is a fresh closure every render
+  }, [key, current]); // `key` identifies the request; `load` is a fresh closure every render
   return state;
 }
 async function write(method: string, path: string, body?: object) {
@@ -100,6 +112,8 @@ async function write(method: string, path: string, body?: object) {
   const json = await res.json();
   if (!res.ok) throw Error(json.error);
   cache.clear();
+  revision++;
+  revisionListeners.forEach((l) => l());
   return json;
 }
 

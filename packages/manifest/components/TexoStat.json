@@ -7,16 +7,19 @@
   "label": "ReactNode (required) - What is measured (\"Total outstanding\").",
   "value": "number | string | null | undefined (required) - The number (formatted with `format`) or ready-made content.",
   "delta": "number | null - Change versus the comparison period as a ratio (0.12 = +12%).",
-  "description": "ReactNode - One short line of context (\"vs last 30 days\", \"12 accounts\").",
+  "deltaLabel": "ReactNode - Quiet text after the delta (\"vs previous 30 days\").",
+  "description": "ReactNode - One short line of context (\"12 accounts\").",
   "format": "TexoFormat",
   "formatOptions": "TexoFormatOptions",
   "goodDirection": "\"up\" | \"down\" - Which direction is good news; colors the delta.",
-  "icon": "ReactNode - A Tabler icon element, sized 18.",
-  "loading": "boolean"
+  "icon": "ReactNode - A Tabler icon element, sized 16.",
+  "loading": "boolean",
+  "trend": "readonly number[] - Recent values, oldest to newest: draws a compact sparkline under the value (hidden under two points)."
  },
  "do": [
   "Pass raw numbers with a `format`; the stat formats and compacts big values.",
-  "Give `delta` as a ratio (0.12 = 12%)."
+  "Give `delta` as a ratio (0.12 = 12%); it shows as a quiet pill colored by `goodDirection`.",
+  "Pass `trend` (even empty) while loading so the sparkline space is reserved."
  ],
  "dont": [
   "Do not color the value yourself; the delta carries good or bad news."
@@ -34,7 +37,8 @@
     "      value={2140.5}",
     "      format=\"currency\"",
     "      delta={0.12}",
-    "      description=\"12 accounts\"",
+    "      deltaLabel=\"vs last month\"",
+    "      trend={[1420, 1610, 1580, 1790, 1850, 2010, 2140.5]}",
     "    />",
     "  );",
     "}"

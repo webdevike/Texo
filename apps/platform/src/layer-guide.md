@@ -19,8 +19,13 @@ Every page has a real URL: back/forward, reload, bookmarks and shared links open
   (`/orders/:id`). The first segment is a fixed word (not `api`, `u`, `v`, `assets`). No two pages share a path shape.
 - `file`: the page file without `.tsx`, `[A-Z][A-Za-z0-9]*` (`OrderDetail` -> `OrderDetail.tsx` in this layer, or the
   team default's file of that name). Not `Assistant`.
-- `title`: the nav label (1 to 40 characters). `nav`: whether the nav lists it; default true, false for a path with a
-  parameter (such a page cannot be in the nav: you reach it by a link).
+- `title`: the sidebar label and breadcrumb (1 to 40 characters). `nav`: whether the sidebar lists it; default true,
+  false for a path with a parameter (such a page cannot be in the nav: you reach it by a link).
+- `icon` (optional): the sidebar and search icon, one of `home`, `dashboard`, `chart-bar`, `chart-line`, `chart-pie`,
+  `report`, `table`, `list`, `list-check`, `file`, `files`, `invoice`, `receipt`, `clipboard`, `inbox`, `mail`,
+  `message`, `bell`, `calendar`, `clock`, `users`, `user`, `building`, `briefcase`, `truck`, `car`, `gas-station`, `map`,
+  `map-pin`, `box`, `package`, `shopping-cart`, `credit-card`, `cash`, `coin`, `tag`, `tool`, `settings`, `database`,
+  `folder`, `star`, `flag`, `bolt`, `world`.
 - Merge: an entry with the same `file` as a team default page replaces it for this user (rename it, move its path, hide
   it from the nav); `{"file": "Orders", "remove": true}` hides a team default page for this user; other entries are
   this user's own pages, after the team's. At most 24 pages, at least one in the nav. `/` opens the first nav page.
@@ -28,7 +33,8 @@ Every page has a real URL: back/forward, reload, bookmarks and shared links open
 - Add a page: write its `<Name>.tsx` AND add its entry to this layer's `pages.json` (return the complete file). Rename
   or remove one: change or remove the entry; a page file of this layer that `pages.json` no longer names is deleted.
 - "Add a detail page for each row of X": a page at `/x/:id` (`nav: false`) that reads the row with `useRow`, and in
-  the list page a `Link` per row to it. Show a clear "not found" when `useRow` returns null.
+  the list page a `Link` per row to it (or `onRowClick` -> `navigate`). Show a clear "not found" when `useRow` returns
+  null, and name the record in the breadcrumbs with `usePageTitle` (below).
 
 ## Links, params and navigation (from `{apiModule}`)
 - `<Link to="/orders/:id" params={{id: order.id}}>{order.number}</Link>`: a real link (`<a href>`, Mantine `Anchor`
@@ -36,6 +42,8 @@ Every page has a real URL: back/forward, reload, bookmarks and shared links open
 - `const { id } = useParams<'/orders/:id'>()`: the page's route params, as strings.
 - `const navigate = useNavigate()`, then `navigate('/orders')` or `navigate(href('/orders/:id', {id}))` (e.g. after
   `createRow`). `href(pattern, params)` builds a URL. Use these only in pages, never in `Assistant.tsx`.
+- `usePageTitle(order ? 'Order ' + order.number : null)`: the record's name in the breadcrumbs and the browser tab
+  (null keeps the page's `title`). The breadcrumbs link back to the list, so a detail page needs no back link.
 
 ## Data (`{apiModule}`, the generated client; the only data door)
 - `useRows(table, query?)` -> `{data, loading, error}`: every row matching the query.
@@ -65,9 +73,12 @@ Any page can become the team default and is then seen by everyone, so a page mus
 `@texo/markdown`, `@tabler/icons-react`, `{apiModule}`.
 No `react` import: use `@mantine/hooks` (`useDisclosure`, `useState`-like `useSetState`, `useToggle`, `useInputState`, `useDebouncedValue`).
 Note: `@mantine/hooks` has no `useState`/`useMemo`; plain `const` computations are fine.
-- Prefer Texo composites: `Base*` (BaseCard, BaseStack, BaseGroup, BaseSimpleGrid, BaseText, BaseTitle, BaseBadge, BaseTable,
-  BaseButton, BaseModal, BaseSelect, BaseTabs, BasePaper, BaseAlert…) and `TexoDataTable` (`columns:[{key,label,align?,width?}]`,
-  `rows` with string `id`, `renderCell(column,value,row)`). Plain Mantine components are fine too.
+- Prefer Texo composites, which carry the app's look: a page is `TexoPageShell` (title, one-line description, actions)
+  around `TexoKpiRow` (stats with `delta` and `trend` sparklines), `TexoSection` (one chart or list), `TexoTableView`
+  (search, filters, date range, sort, columns, pagination, `onRowClick`), `TexoItemList` (flat rows: "needs attention"),
+  `TexoRecordDetail variant="page"` (a record: status, facts, sections, inline `edit`) and `TexoActivity` (a timeline);
+  `TexoAsync`/`TexoEmptyState` for loading, empty and error states. `Base*` (BaseCard, BaseStack, BaseGroup, BaseText,
+  BaseTitle, BaseBadge, BaseButton, BaseModal, BaseSelect, BaseTabs, BaseAlert…) for the rest. Plain Mantine is fine too.
 - Charts (`@mantine/charts`): BarChart, LineChart, AreaChart, DonutChart, PieChart… take `data`, `dataKey`, `series:[{name,label,color}]`, `h`, `valueFormatter`.
 - Dates (`@mantine/dates`): `DatePickerInput type="range"` value is `[string|null, string|null]` ('YYYY-MM-DD' strings in Mantine 9).
 - Modals: `modals.open({title, children})` from `@mantine/modals`, or `BaseModal` with `useDisclosure`. Notifications: `notifications.show({...})`.
@@ -76,7 +87,7 @@ Note: `@mantine/hooks` has no `useState`/`useMemo`; plain `const` computations a
 Free layout and style props. The theme is Texo tokens in `theme.json`: a preset plus only the tokens that differ from it,
 every value a name from the lists below (no hex colors, pixel sizes or font stacks; anything else fails the build).
 The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`), so write only what this user changes.
-- `preset` (required): `"calm"` | `"bold"` | `"fun"` | `"compact"` | `"dark"`
+- `preset` (required): `"crisp"` (the default) | `"calm"` | `"bold"` | `"fun"` | `"compact"` | `"dark"`
 - `colorScheme`: `"light"` | `"dark"`
 - `primaryColor` (buttons, links, the first chart series) and `accentColors` (exactly 4, the next chart series):
   `"blue"` | `"indigo"` | `"violet"` | `"grape"` | `"pink"` | `"red"` | `"orange"` | `"yellow"` | `"lime"` | `"green"` | `"teal"` | `"cyan"`
@@ -86,9 +97,12 @@ The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`),
 - `radius` (corners): `"none"` | `"small"` | `"medium"` | `"large"` | `"round"`
 - `shadow` (menus, popovers, modals; cards stay flat): `"none"` | `"subtle"` | `"soft"` | `"lifted"`
 - `surface`: `"plain"` | `"tinted"` (tinted with the primary color); `border`: `"hairline"` | `"strong"`
-Example: `{"preset": "calm", "colorScheme": "dark", "primaryColor": "grape", "radius": "round", "typeScale": "large"}`.
+- `neutral` (tint of the grays): `"gray"` | `"cool"` | `"warm"`; `headingWeight`: `"semibold"` | `"bold"`
+- `highlight` (the current nav item): `"neutral"` (gray fill, the others in secondary ink) | `"tint"` | `"fill"`
+Example: `{"preset": "crisp", "colorScheme": "dark", "primaryColor": "grape", "radius": "round", "typeScale": "large"}`.
 Spacing props take `2xs` | `xs` | `sm` | `md` | `lg` | `xl`; a title and its description are one unit (`BaseStack gap="2xs"`).
-The nav (the pages' tabs), the Ask AI button and panel frame, Current/New toggle and History are the platform's, not yours.
+The app frame is the platform's, not yours: the sidebar (pages, account, light/dark), the top bar (breadcrumbs, ⌘K
+search, History, Ask AI), the Ask AI panel, the Current/New toggle and toasts' position. A page draws only its content.
 
 ## The Ask AI chat (`Assistant.tsx`)
 The chat inside the Ask AI panel is a page too: `base/Assistant.tsx`, replaced for one user by `users/<id>/Assistant.tsx`

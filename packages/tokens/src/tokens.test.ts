@@ -11,13 +11,30 @@ import { resolveTokens } from './resolve';
 import { parseTokens } from './validate';
 
 const schemes = ['light', 'dark'] as const;
-// Every preset, in both schemes, with every primary color: the worst cases a user can pick.
+/** An `rgba(r, g, b, a)` tint composited over a hex background. */
+const over = (bg: string, rgba: string) => {
+  const [r, g, b, alpha] = rgba.match(/[\d.]+/g)!.map(Number);
+  return mix(
+    bg,
+    '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join(''),
+    alpha,
+  );
+};
+// Every preset, in both schemes, with every primary color, surface and neutral: the worst cases a user can pick.
 const variants: TexoTokens[] = TEXO_PRESETS.flatMap((preset) =>
   schemes.flatMap((colorScheme) =>
     TEXO_COLORS.flatMap((primaryColor) =>
-      TEXO_TOKEN_VALUES.surface.map(
-        (surface) =>
-          ({ preset, colorScheme, primaryColor, surface }) as TexoTokens,
+      TEXO_TOKEN_VALUES.surface.flatMap((surface) =>
+        TEXO_TOKEN_VALUES.neutral.map(
+          (neutral) =>
+            ({
+              preset,
+              colorScheme,
+              primaryColor,
+              surface,
+              neutral,
+            }) as TexoTokens,
+        ),
       ),
     ),
   ),
@@ -34,18 +51,18 @@ describe('resolved themes stay readable', () => {
         expect(contrast(s.dimmed, bg)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(s.placeholder, bg)).toBeGreaterThanOrEqual(4.5);
       }
+      const primaryTint =
+        config.roles[config.colorScheme][config.primaryColor].light;
+      const selected = [s.body, s.card].map((bg) => over(bg, primaryTint));
       for (const role of Object.values(config.roles[config.colorScheme])) {
-        for (const bg of [s.body, s.surface, s.card, s.muted])
+        for (const bg of [s.body, s.surface, s.card, s.muted, ...selected])
           expect(contrast(role.text, bg)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(role.onFilled, role.filled)).toBeGreaterThanOrEqual(
           4.5,
         );
-        const [r, g, b, alpha] = role.lightHover.match(/[\d.]+/g)!.map(Number);
-        const tint =
-          '#' + [r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('');
         for (const bg of [s.body, s.surface, s.card, s.muted])
           expect(
-            contrast(role.onLight, mix(bg, tint, alpha)),
+            contrast(role.onLight, over(bg, role.lightHover)),
           ).toBeGreaterThanOrEqual(4.5);
       }
     },

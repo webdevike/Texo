@@ -1,5 +1,17 @@
 [
-  { "path": "/overview", "file": "Overview", "title": "Overview" },
-  { "path": "/invoices", "file": "Invoices", "title": "Invoices" },
-  { "path": "/trucks", "file": "Trucks", "title": "Trucks" }
+  {
+    "path": "/overview",
+    "file": "Overview",
+    "title": "Overview",
+    "icon": "dashboard"
+  },
+  {
+    "path": "/invoices",
+    "file": "Invoices",
+    "title": "Invoices",
+    "icon": "invoice"
+  },
+  { "path": "/trucks", "file": "Trucks", "title": "Trucks", "icon": "truck" },
+  { "path": "/invoices/:id", "file": "InvoiceDetail", "title": "Invoice" },
+  { "path": "/trucks/:id", "file": "TruckDetail", "title": "Truck" }
 ]

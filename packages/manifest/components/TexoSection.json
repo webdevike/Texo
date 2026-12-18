@@ -7,14 +7,15 @@
   "children": "ReactNode (required)",
   "actions": "ReactNode - Small controls right of the title (a segmented control, a link).",
   "description": "ReactNode",
-  "flush": "boolean - Remove the surface padding, e.g.",
+  "flush": "boolean - Remove the surface padding for edge-to-edge content (a table, a `TexoItemList` with `withBorder={false}`); a hairline then separates the header from the content.",
   "title": "ReactNode",
   "variant": "\"bordered\" | \"plain\" - `bordered` (default) puts the content on one bordered surface; `plain` leaves it on the page (for a table or KPI row that already draws its own surface)."
  },
  "do": [
   "Give every chart or list its own section with a title that says what it shows.",
   "Use `description` for the unit or method (\"USD outstanding across open invoices\").",
-  "Use `variant=\"plain\"` around a TexoTableView or TexoKpiRow, which draw their own surface."
+  "Use `variant=\"plain\"` around a TexoTableView or TexoKpiRow, which draw their own surface.",
+  "Use `flush` with a `TexoItemList withBorder={false}` for edge-to-edge rows under the title."
  ],
  "dont": [
   "Do not nest sections or put cards inside a section.",

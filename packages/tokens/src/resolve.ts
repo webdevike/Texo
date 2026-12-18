@@ -3,13 +3,15 @@ import {
   TEXO_FONT_STACKS,
   TEXO_PRESET_DEFINITIONS,
   TEXO_COLORS,
+  TEXO_DEFAULT_TOKENS,
   type TexoColorName,
   type TexoColorScheme,
   type TexoDensity,
+  type TexoNeutral,
   type TexoTokenValues,
   type TexoTokens,
 } from './contract';
-import { PALETTES } from './palettes';
+import { NEUTRAL_PALETTES, PALETTES } from './palettes';
 
 export const TEXO_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 export type TexoSize = (typeof TEXO_SIZES)[number];
@@ -68,7 +70,7 @@ export interface TexoTableConfig {
 }
 
 export interface TexoSidebarConfig {
-  activeIndicator: 'fill' | 'subtle' | 'text';
+  activeIndicator: 'fill' | 'subtle' | 'neutral' | 'text';
   collapsible: boolean;
   density: 'compact' | 'comfortable';
   hierarchy: 'flat' | 'tree';
@@ -84,6 +86,7 @@ export interface TexoThemeConfig {
   colorScheme: TexoColorScheme;
   primaryColor: TexoColorName;
   primaryPalette: Palette;
+  /** Mantine's palettes, with `gray` and `dark` from the `neutral` token. */
   palettes: Record<TexoPaletteName, Palette>;
   /** Per palette and scheme: contrast-safe text and filled colors. */
   roles: Record<TexoColorScheme, Record<TexoPaletteName, TexoColorRoles>>;
@@ -101,6 +104,8 @@ export interface TexoThemeConfig {
     TexoHeading,
     { fontSize: string; lineHeight: string; fontWeight: string }
   >;
+  /** Mantine's `medium` weight (button, tab and field labels, the app name): 510 under semibold titles (Linear's medium on Inter's variable cut), else Mantine's 600. */
+  fontWeightMedium: string;
   spacing: Record<TexoSpacingKey, string>;
   radius: Record<TexoSize, string>;
   defaultRadius: TexoSize;
@@ -114,7 +119,8 @@ const FONT_SIZES: Record<
   TexoTokenValues['typeScale'],
   Record<TexoSize, number>
 > = {
-  small: { xs: 0.6875, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 },
+  // Small (Crisp, Compact): 12px labels, 13px UI text, 14px body, Linear's steps.
+  small: { xs: 0.75, sm: 0.8125, md: 0.875, lg: 1, xl: 1.125 },
   default: { xs: 0.75, sm: 0.875, md: 1, lg: 1.125, xl: 1.25 },
   large: { xs: 0.8125, sm: 0.9375, md: 1.0625, lg: 1.25, xl: 1.5 },
 };
@@ -187,31 +193,81 @@ const map = <K extends string, V, R>(
     Object.entries(record).map(([k, v]) => [k, fn(v as V, k as K)]),
   ) as Record<K, R>;
 
-const NEUTRAL: Record<TexoColorScheme, TexoSemanticColors> = {
-  light: {
-    body: '#ffffff',
-    surface: '#f8f9fa',
-    card: '#ffffff',
-    popover: '#ffffff',
-    input: '#ffffff',
-    muted: '#f1f3f5',
-    border: '#dee2e6',
-    text: '#1f2328',
-    dimmed: '#5f666d',
-    placeholder: '#868e96',
+/**
+ * Light surfaces: white body, cards and fields on the neutral's lightest steps. Dark: its deepest steps. In both
+ * schemes the surface (the canvas behind the page: the app frame's sidebar, board lanes) sits a visible step below
+ * the body (light: the neutral's second step, like Linear's grey sidebar beside its white content), so navigation
+ * recedes and the content leads.
+ */
+function neutralSurfaces(
+  { gray, dark }: { gray: readonly string[]; dark: readonly string[] },
+  text: Record<TexoColorScheme, { text: string; dimmed: string }>,
+): Record<TexoColorScheme, TexoSemanticColors> {
+  return {
+    light: {
+      body: '#ffffff',
+      surface: gray[1],
+      card: '#ffffff',
+      popover: '#ffffff',
+      input: '#ffffff',
+      muted: gray[1],
+      border: gray[3],
+      ...text.light,
+      placeholder: gray[6],
+    },
+    dark: {
+      body: dark[8],
+      surface: dark[9],
+      card: dark[7],
+      popover: dark[6],
+      input: dark[6],
+      muted: dark[6],
+      border: dark[5],
+      ...text.dark,
+      placeholder: dark[2],
+    },
+  };
+}
+
+const NEUTRAL: Record<
+  TexoNeutral,
+  Record<TexoColorScheme, TexoSemanticColors>
+> = {
+  gray: {
+    light: {
+      body: '#ffffff',
+      surface: '#f8f9fa',
+      card: '#ffffff',
+      popover: '#ffffff',
+      input: '#ffffff',
+      muted: '#f1f3f5',
+      border: '#dee2e6',
+      text: '#1f2328',
+      dimmed: '#5f666d',
+      placeholder: '#868e96',
+    },
+    dark: {
+      body: '#1f1f1f',
+      surface: '#242424',
+      card: '#242424',
+      popover: '#2e2e2e',
+      input: '#2e2e2e',
+      muted: '#2e2e2e',
+      border: '#3b3b3b',
+      text: '#e9ecef',
+      dimmed: '#a6a7ab',
+      placeholder: '#828282',
+    },
   },
-  dark: {
-    body: '#1f1f1f',
-    surface: '#242424',
-    card: '#242424',
-    popover: '#2e2e2e',
-    input: '#2e2e2e',
-    muted: '#2e2e2e',
-    border: '#3b3b3b',
-    text: '#e9ecef',
-    dimmed: '#a6a7ab',
-    placeholder: '#828282',
-  },
+  // Text at OKLCH L 0.24 / 0.935, dimmed at L 0.50 / 0.68, in the neutral's own hue.
+  cool: neutralSurfaces(NEUTRAL_PALETTES.cool, {
+    light: { text: '#18202c', dimmed: '#5b6471' },
+    dark: { text: '#e5eaf0', dimmed: '#94999f' },
+  }),
+  warm: neutralSurfaces(NEUTRAL_PALETTES.warm, {
+    light: { text: '#221f1b', dimmed: '#66635e' },
+    dark: { text: '#ebe9e7', dimmed: '#9a9896' },
+  }),
 };
 
 /** Surfaces (tinted ones especially) can pull secondary text under 4.5:1; move it toward the body text until it reads. */
@@ -236,8 +292,9 @@ function semanticColors(
   scheme: TexoColorScheme,
   primary: Palette,
   tinted: boolean,
+  neutral: TexoNeutral,
 ): TexoSemanticColors {
-  const base = NEUTRAL[scheme];
+  const base = NEUTRAL[neutral][scheme];
   if (!tinted) return withReadableDimmed(base);
   if (scheme === 'light') {
     return withReadableDimmed({
@@ -245,8 +302,8 @@ function semanticColors(
       body: mix('#ffffff', primary[0], 0.55),
       surface: mix(primary[0], primary[1], 0.35),
       muted: primary[1],
-      border: mix(primary[2], '#dee2e6', 0.35),
-      text: mix(primary[9], '#1f2328', 0.6),
+      border: mix(primary[2], base.border, 0.35),
+      text: mix(primary[9], base.text, 0.6),
     });
   }
   return withReadableDimmed({
@@ -256,7 +313,7 @@ function semanticColors(
     card: mix('#25262b', primary[9], 0.18),
     popover: mix('#2c2e33', primary[9], 0.2),
     muted: mix('#2c2e33', primary[9], 0.25),
-    border: mix('#3b3b3b', primary[7], 0.3),
+    border: mix(base.border, primary[7], 0.3),
   });
 }
 
@@ -281,6 +338,8 @@ function readableOnAll(
 function colorRoles(
   scheme: TexoColorScheme,
   semantic: TexoSemanticColors,
+  palettes: Record<TexoPaletteName, Palette>,
+  primary: Palette,
 ): Record<TexoPaletteName, TexoColorRoles> {
   const backgrounds = [
     semantic.body,
@@ -288,18 +347,22 @@ function colorRoles(
     semantic.card,
     semantic.muted,
   ];
-  return map(PALETTES as Record<TexoPaletteName, Palette>, (palette) => {
+  // Light tint: Mantine's translucent shade (6 at 10% light, 8 at 15% dark).
+  const tintShade = scheme === 'light' ? 6 : 8;
+  const [alpha, hoverAlpha] = scheme === 'light' ? [0.1, 0.14] : [0.15, 0.2];
+  // Selected rows, active nav items and tree nodes sit on the primary tint and carry colored text (+12, -3).
+  const selected = [semantic.body, semantic.card].map((bg) =>
+    mix(bg, primary[tintShade], alpha),
+  );
+  return map(palettes, (palette) => {
     const textShades = scheme === 'light' ? [6, 7, 8, 9] : [4, 3, 2, 1, 0];
     const fallback = scheme === 'light' ? '#000000' : '#ffffff';
     const text = readableOnAll(
       textShades.map((s) => palette[s]),
-      backgrounds,
+      [...backgrounds, ...selected],
       fallback,
     );
-    // Light tint: Mantine's translucent shade (6 at 10% light, 8 at 15% dark); its text is checked
-    // on the tint composited over every background, since the tint sits on whatever is below.
-    const tintShade = scheme === 'light' ? 6 : 8;
-    const [alpha, hoverAlpha] = scheme === 'light' ? [0.1, 0.14] : [0.15, 0.2];
+    // The palette's own tint is checked composited over every background, since it sits on whatever is below.
     const tinted = backgrounds.flatMap((bg) => [
       mix(bg, palette[tintShade], alpha),
       mix(bg, palette[tintShade], hoverAlpha),
@@ -338,7 +401,8 @@ export function tokenValues(
   tokens: TexoTokens,
 ): TexoTokenValues & { preset: TexoTokens['preset'] } {
   const preset =
-    TEXO_PRESET_DEFINITIONS[tokens.preset] ?? TEXO_PRESET_DEFINITIONS.calm;
+    TEXO_PRESET_DEFINITIONS[tokens.preset] ??
+    TEXO_PRESET_DEFINITIONS[TEXO_DEFAULT_TOKENS.preset];
   const overrides = Object.fromEntries(
     Object.entries(tokens).filter(([, v]) => v !== undefined),
   );
@@ -351,16 +415,19 @@ export function tokenValues(
 
 export function resolveTokens(tokens: TexoTokens): TexoThemeConfig {
   const values = tokenValues(tokens);
-  const palettes = PALETTES as Record<TexoPaletteName, Palette>;
+  const palettes = {
+    ...PALETTES,
+    ...NEUTRAL_PALETTES[values.neutral],
+  } as Record<TexoPaletteName, Palette>;
   const primaryPalette = palettes[values.primaryColor];
   const tinted = values.surface === 'tinted';
   const semantic = {
-    light: semanticColors('light', primaryPalette, tinted),
-    dark: semanticColors('dark', primaryPalette, tinted),
+    light: semanticColors('light', primaryPalette, tinted, values.neutral),
+    dark: semanticColors('dark', primaryPalette, tinted, values.neutral),
   };
   const roles = {
-    light: colorRoles('light', semantic.light),
-    dark: colorRoles('dark', semantic.dark),
+    light: colorRoles('light', semantic.light, palettes, primaryPalette),
+    dark: colorRoles('dark', semantic.dark, palettes, primaryPalette),
   };
   const series = [
     values.primaryColor,
@@ -370,6 +437,8 @@ export function resolveTokens(tokens: TexoTokens): TexoThemeConfig {
   const radius = RADII[values.radius];
   const fontSizes = FONT_SIZES[values.typeScale];
   const compact = values.density === 'compact';
+  // Small type reads best in short rows (36px tables, 28px sidebar items), whatever the spacing.
+  const shortRows = compact || values.typeScale === 'small';
 
   return {
     tokens: values,
@@ -394,11 +463,14 @@ export function resolveTokens(tokens: TexoTokens): TexoThemeConfig {
       fontSize: rem(size),
       lineHeight: size >= 2 ? '1.2' : size >= 1.375 ? '1.3' : '1.45',
       fontWeight:
-        values.headingFont === 'space-grotesk' ||
-        values.headingFont === 'fraunces'
-          ? '650'
-          : '700',
+        values.headingWeight === 'semibold'
+          ? '600'
+          : values.headingFont === 'space-grotesk' ||
+              values.headingFont === 'fraunces'
+            ? '650'
+            : '700',
     })),
+    fontWeightMedium: values.headingWeight === 'semibold' ? '510' : '600',
     spacing: map(SPACING[values.density], rem),
     radius: map(radius.scale, rem),
     defaultRadius: radius.default,
@@ -406,16 +478,21 @@ export function resolveTokens(tokens: TexoTokens): TexoThemeConfig {
     borderWidth: values.border === 'strong' ? '2px' : '1px',
     table: {
       borders: values.border === 'strong' ? 'grid' : 'horizontal',
-      density: compact ? 'compact' : 'comfortable',
+      density: shortRows ? 'compact' : 'comfortable',
       header: values.surface === 'tinted' ? 'primary' : 'muted',
       hover: true,
       stickyHeader: true,
       striped: false,
     },
     sidebar: {
-      activeIndicator: values.surface === 'tinted' ? 'fill' : 'subtle',
+      activeIndicator:
+        values.highlight === 'fill'
+          ? 'fill'
+          : values.highlight === 'tint'
+            ? 'subtle'
+            : 'neutral',
       collapsible: true,
-      density: compact ? 'compact' : 'comfortable',
+      density: shortRows ? 'compact' : 'comfortable',
       hierarchy: 'flat',
       nestedIndent: compact ? 'tight' : 'default',
       sections: 'labeled',

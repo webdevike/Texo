@@ -318,7 +318,7 @@ export default defineDocs([
     name: 'TexoThemePicker',
     category: 'Media and misc',
     summary:
-      "A select of named themes, each shown with its color swatches, for letting users pick the app's look (Calm, Bold, Fun, Compact, Dark).",
+      "A select of named themes, each shown with its color swatches, for letting users pick the app's look (Crisp, Calm, Bold, Fun, Compact, Dark).",
     do: [
       'Pass `TEXO_THEME_PRESETS` as `options`; each option already carries its label and resolved config.',
       'In an app, wire `onChange` to `useTexoTheme().applyPreset` so the choice restyles the whole app.',

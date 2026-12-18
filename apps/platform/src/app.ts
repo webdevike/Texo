@@ -34,7 +34,37 @@ export type TexoAppConfig = {
   apiModule: string;
   /** Demo identities (no real auth: the sign-in picker sends X-User). */
   users: Record<string, TexoUser>;
+  /** Records the ⌘K palette finds, each kind opening its detail page. */
+  search?: readonly TexoRecordSearch[];
 };
+
+/**
+ * One kind of record in the ⌘K palette: the viewer's rows of `table` (their scope, like `{mine: true}`), each opening
+ * `path` with the row's id. `title` and `description` are templates over the row's fields: `Invoice {id}`, `{name}`.
+ * A calendar date field (`YYYY-MM-DD`) reads as `Dec 14, 2026`.
+ */
+export type TexoRecordSearch = {
+  table: string;
+  /** Group label in the palette ("Invoices"). */
+  label: string;
+  /** The record page's route, with one `:id` parameter (`/invoices/:id`). */
+  path: string;
+  title: string;
+  description?: string;
+};
+
+/** `Invoice {id}` with `{id: 7}` -> `Invoice 7`; `show` turns each field's value into text. */
+export const fillTemplate = (
+  template: string,
+  row: Record<string, unknown>,
+  show: (value: unknown) => string,
+) =>
+  template.replace(/\{([a-z_][a-z0-9_]*)\}/g, (_, field: string) =>
+    show(row[field]),
+  );
+/** The `{field}` names a template uses. */
+export const templateFields = (template: string) =>
+  [...template.matchAll(/\{([a-z_][a-z0-9_]*)\}/g)].map((m) => m[1]!);
 
 export type Stage = 'prod' | 'preview';
 

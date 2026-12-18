@@ -1,0 +1,88 @@
+{
+ "name": "TexoItemList",
+ "kind": "component",
+ "category": "Business",
+ "summary": "Flat rows separated by hairlines on one bordered surface, for short \"needs attention\" or \"recent\" lists on a dashboard.",
+ "props": {
+  "items": "readonly TexoItemListItem[] (required)",
+  "emptyText": "ReactNode",
+  "loading": "boolean",
+  "maxItems": "number - Show at most this many rows.",
+  "withBorder": "boolean - Draw its own bordered surface (default true); false inside a `TexoSection flush`."
+ },
+ "do": [
+  "Keep it short (five to eight rows) with `maxItems`, and link to the full table for more.",
+  "Put the amount or date in `meta` and the state in `status`.",
+  "Give rows `onClick` to open the record; they become buttons with a chevron on hover.",
+  "Inside a `TexoSection flush`, pass `withBorder={false}`."
+ ],
+ "dont": [
+  "Do not use it for long, sortable lists; use TexoTableView.",
+  "Do not stack it inside another bordered card."
+ ],
+ "examples": [
+  {
+   "title": "Attention",
+   "code": [
+    "import { TexoItemList, formatTexoValue } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoItemList",
+    "      maxItems={5}",
+    "      items={[",
+    "        {",
+    "          id: 1042,",
+    "          title: 'Invoice #1042',",
+    "          description: 'Acme Supply, due Dec 20',",
+    "          status: { label: 'Overdue', color: 'red' },",
+    "          meta: formatTexoValue(1180.2, 'currency'),",
+    "          onClick: () => undefined,",
+    "        },",
+    "        {",
+    "          id: 1038,",
+    "          title: 'Invoice #1038',",
+    "          description: 'Harbor Trading, due Dec 22',",
+    "          status: { label: 'Disputed', color: 'yellow' },",
+    "          meta: formatTexoValue(412, 'currency'),",
+    "          onClick: () => undefined,",
+    "        },",
+    "        {",
+    "          id: 1031,",
+    "          title: 'Invoice #1031',",
+    "          description: 'Bluebird Goods, due Dec 28',",
+    "          status: { label: 'Draft', color: 'gray' },",
+    "          meta: formatTexoValue(96.5, 'currency'),",
+    "          onClick: () => undefined,",
+    "        },",
+    "      ]}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "Empty",
+   "code": [
+    "import { TexoItemList } from '@texo/ui';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoItemList items={[]} emptyText=\"Nothing needs attention.\" />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoItemListItem": {
+   "id": "string | number (required)",
+   "title": "ReactNode (required)",
+   "description": "ReactNode - One quiet line under the title.",
+   "meta": "ReactNode - Right side, e.g.",
+   "status": "{ label: ReactNode; color?: string } - A quiet status pill before the meta.",
+   "icon": "ReactNode - A Tabler icon element, sized 16.",
+   "onClick": "() => void - Makes the row a button that opens the item."
+  }
+ }
+}

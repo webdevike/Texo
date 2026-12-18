@@ -1,0 +1,290 @@
+/* Shared styles for the business composites. Tokens only; quiet 150ms color shifts. */
+
+/* A KPI value takes the page title's size at a lighter weight, so the title still leads. */
+.value {
+  font-size: var(--mantine-h2-font-size);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.valueSkeleton {
+  height: calc(var(--mantine-h2-font-size) * 1.1);
+}
+
+.sparkline {
+  height: 2rem;
+}
+
+/* Table view */
+
+.tableSurface {
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--texo-color-card);
+  /* clip, not hidden: rounds the corners without becoming a scroll container, so the header stays sticky. */
+  overflow: clip;
+  container-type: inline-size;
+}
+
+/* A narrow table (a phone, or a page beside an open side panel) scrolls sideways instead of squeezing its columns;
+   the header then scrolls with it. */
+@container (max-width: 64rem) {
+  .tableScroll {
+    overflow-x: auto;
+  }
+
+  .tableScroll > table {
+    min-width: 40rem;
+  }
+
+  .td {
+    white-space: nowrap;
+  }
+}
+
+.th {
+  /* The header token can be translucent; layer it on the card so scrolled rows never show through. */
+  background-color: var(--texo-color-card);
+  background-image: linear-gradient(
+    var(--texo-table-header-background),
+    var(--texo-table-header-background)
+  );
+  height: 2.25rem;
+  color: var(--texo-table-header-color);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.td {
+  height: var(--texo-table-row-height);
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.cellLine {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}
+
+.cellLine[data-align='right'] {
+  justify-content: flex-end;
+}
+
+.cellLine[data-align='center'] {
+  justify-content: center;
+}
+
+/* Sort glyphs: the active one in full ink; the others only while the header is hovered or focused. A centered
+   column's glyph hangs after its label and a right-aligned one's before it, so the label lines up with the cells. */
+.sortIcon {
+  flex: none;
+  transition: opacity 100ms ease;
+}
+
+.sortIcon[data-idle] {
+  opacity: 0;
+}
+
+.th:hover .sortIcon[data-idle],
+.th:focus-within .sortIcon[data-idle] {
+  opacity: 0.4;
+}
+
+.sortLabel:not([data-align='left']) {
+  position: relative;
+}
+
+/* The hanging glyph stays inside the button's target: room on both sides keeps a centered label centered. */
+.sortButton[data-align='center'] {
+  padding-inline: calc(0.75rem + var(--mantine-spacing-2xs));
+}
+
+.sortButton[data-align='right'] {
+  padding-inline-start: calc(0.75rem + var(--mantine-spacing-2xs));
+}
+
+.sortLabel[data-align='center'] .sortIcon {
+  position: absolute;
+  left: calc(100% + var(--mantine-spacing-2xs));
+}
+
+.sortLabel[data-align='right'] .sortIcon {
+  position: absolute;
+  right: calc(100% + var(--mantine-spacing-2xs));
+}
+
+.row {
+  transition: background-color 150ms ease;
+}
+
+/* Columns menu: each checkbox is a menu row (32px, 8px inside, a quiet fill on hover), the whole row clickable. */
+.columnOption {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-inline: 0.5rem;
+  border-radius: max(0px, calc(var(--mantine-radius-default) - 0.25rem));
+}
+
+.columnOption:hover:not(:has(input:disabled)) {
+  background: var(--texo-color-highlight);
+}
+
+.columnOptionBody {
+  flex: 1;
+  align-items: center;
+}
+
+.columnOptionLabelWrapper {
+  flex: 1;
+}
+
+.columnOptionLabel {
+  display: block;
+  padding-inline-start: 0.5rem;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.row[data-clickable] {
+  cursor: pointer;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+/* Inline editable record value */
+
+.editable {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  gap: var(--mantine-spacing-2xs);
+  max-width: 100%;
+  margin-inline: calc(var(--mantine-spacing-2xs) * -1);
+  padding-inline: var(--mantine-spacing-2xs);
+  border-radius: var(--mantine-radius-sm);
+  transition: background-color 150ms ease;
+}
+
+.editable:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.editIcon {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.editable:hover .editIcon,
+.editable:focus-visible .editIcon {
+  opacity: 1;
+}
+
+/* Record detail: key facts strip */
+
+.facts {
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--texo-color-card);
+  overflow: clip;
+}
+
+/* Each fact draws its top and left hairline; the negative margin hides the outer ones. */
+.factsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: calc(var(--texo-border-width) * -1);
+  margin-left: calc(var(--texo-border-width) * -1);
+}
+
+.fact {
+  flex: 1 1 10rem;
+  min-width: 0;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-top: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-left: var(--texo-border-width) solid
+    var(--mantine-color-default-border);
+}
+
+/* Item list */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list[data-with-border] {
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--texo-color-card);
+  overflow: clip;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  transition: background-color 150ms ease;
+}
+
+.item + .item {
+  border-top: var(--texo-border-width) solid var(--mantine-color-default-border);
+}
+
+.item[data-clickable]:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.item[data-clickable]:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.chevron {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.item:hover .chevron,
+.item:focus-visible .chevron {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .editable,
+  .editIcon,
+  .item,
+  .chevron {
+    transition: none;
+  }
+}
+
+/* Date range clear button: a 24px target (WCAG 2.5.8). */
+.clearButton {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+
+/* Record values share the editable value's 24px line, so a grid of mixed fields stays aligned. */
+.fieldValue {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+}

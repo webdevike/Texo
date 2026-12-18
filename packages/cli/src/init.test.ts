@@ -23,7 +23,7 @@ describe('texo init', () => {
     expect(pkg.dependencies['@texo/ui']).toBe('file:../ui.tgz');
     expect(
       JSON.parse(readFileSync(join(dir, 'src/theme.json'), 'utf8')),
-    ).toEqual({ preset: 'calm' });
+    ).toEqual({ preset: 'crisp' });
     expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toContain(
       '@texo/ui/manifest.json',
     );

@@ -23,7 +23,7 @@ type Loaded = { document: unknown; revision: string };
 /**
  * The theme the admin boots with: the project's texo.theme.json wins over the
  * session's localStorage. A legacy (`{ config, preset }`) or otherwise invalid
- * file is ignored with a warning and the admin starts from Calm; the next save
+ * file is ignored with a warning and the admin starts from the default preset; the next save
  * replaces the file with tokens.
  */
 export function bootTokens(
@@ -34,7 +34,7 @@ export function bootTokens(
   const parsed = parseTokens(project.document);
   if (parsed.ok) return parsed.tokens;
   console.warn(
-    `${themeFile.label} is not a valid token set and was ignored (${parsed.errors.join('; ')}). Starting from the Calm preset; the next theme change rewrites the file.`,
+    `${themeFile.label} is not a valid token set and was ignored (${parsed.errors.join('; ')}). Starting from the default preset; the next theme change rewrites the file.`,
   );
   return TEXO_DEFAULT_TOKENS;
 }

@@ -1,23 +1,18 @@
-/* The page and the Ask AI panel side by side: the page column shrinks while the panel is open. */
-.row {
-  display: flex;
-  align-items: flex-start;
-}
-
-.main {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* Integrated, not an overlay: sticky beside the page, full viewport height, slides by its width. */
+/* Integrated, not an overlay: beside the page inside the content surface, its full height, slides by its width
+   (the page column shrinks while it is open). */
 .aside {
-  position: sticky;
-  top: 0;
+  position: relative;
   flex: none;
-  height: 100dvh;
+  height: 100%;
   overflow: hidden;
   background: var(--mantine-color-body);
-  transition: width 200ms ease;
+  transition: width 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aside {
+    transition: none;
+  }
 }
 
 .aside[data-open] {
@@ -68,10 +63,11 @@
   outline: none;
 }
 
+/* 48px, like the top bar beside it. */
 .header {
   flex: none;
-  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
-    var(--mantine-spacing-sm) max(var(--mantine-spacing-md), 1.5rem);
+  min-height: 3rem;
+  padding: 0 var(--mantine-spacing-sm) 0 max(var(--mantine-spacing-md), 1.5rem);
   border-bottom: var(--texo-border-width, 1px) solid
     var(--mantine-color-default-border);
 }
