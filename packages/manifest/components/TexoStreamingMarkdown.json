@@ -10,7 +10,7 @@
   "allowedLinkPrefixes": "string[] - URL prefixes links may point to, e.g.",
   "c": "BaseBoxProps['c'] - Text color (theme name), e.g.",
   "defaultOrigin": "string - Origin that relative URLs resolve against before they are checked, e.g.",
-  "highlight": "boolean - Highlight code blocks with `@mantine/code-highlight`, loaded on first use.",
+  "highlight": "boolean - Highlight code blocks with `BaseCodeHighlight` (the app's code highlight adapter).",
   "repair": "TexoMarkdownRepairOptions - Which incomplete constructs to complete while streaming (remend options).",
   "size": "TexoSize - Body text size; headings scale from it.",
   "streaming": "boolean - The text is still arriving: complete half-written markdown so it never renders broken."

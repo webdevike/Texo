@@ -46,15 +46,9 @@
     "remend": "^1.5.2"
   },
   "peerDependencies": {
-    "@mantine/code-highlight": "catalog:",
     "@tabler/icons-react": "catalog:",
     "@texo/ui": ">=0.3.0",
     "react": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "@mantine/code-highlight": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@mantine/code-highlight": "catalog:",

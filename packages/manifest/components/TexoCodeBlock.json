@@ -7,7 +7,7 @@
  "props": {
   "code": "string (required) - The code, shown verbatim.",
   "actions": "ReactNode - Extra controls in the header, before the copy button.",
-  "highlight": "boolean - Highlight with `@mantine/code-highlight`, loaded lazily on first use.",
+  "highlight": "boolean - Highlight with `BaseCodeHighlight`, through the app's `BaseCodeHighlightAdapterProvider` adapter (plain text without one).",
   "language": "string - Language name shown in the header (`ts`, `bash`); also picks the highlighter grammar."
  },
  "do": [
