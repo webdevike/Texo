@@ -1,0 +1,86 @@
+{
+ "name": "TexoActionCard",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A record change the assistant proposes, shown field by field with Confirm and Cancel.",
+ "props": {
+  "changes": "TexoActionChange[] (required) - Exactly what will be written.",
+  "onCancel": "() => void (required)",
+  "onConfirm": "() => void (required)",
+  "state": "\"done\" | \"failed\" | \"proposed\" | \"cancelled\" (required)",
+  "title": "string (required) - What will happen, in a few words (\"Set truck T-12's dispatcher to Lee\").",
+  "disabled": "boolean - Off while the answer is on its way.",
+  "error": "string | null",
+  "record": "ReactNode - The record it changes (\"Truck 12\"); a new record shows \"New record\"."
+ },
+ "do": [
+  "Show `changes` as exactly what will be written: `from` is the value now, `to` the value after.",
+  "Drive `state` from the outcome: `proposed`, then `done`, `cancelled` or `failed` (with `error`).",
+  "Name the record in `record`; leave it out for a new record."
+ ],
+ "dont": [
+  "Do not write the change before `onConfirm`; the card only proposes it."
+ ],
+ "examples": [
+  {
+   "title": "'Update an order'",
+   "code": [
+    "import { TexoActionCard } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "export default function Example() {",
+    "  const [state, setState] = useState<",
+    "    'proposed' | 'done' | 'cancelled' | 'failed'",
+    "  >('proposed');",
+    "  return (",
+    "    <TexoActionCard",
+    "      title=\"Mark order PO-1042 as received\"",
+    "      record=\"Order PO-1042\"",
+    "      changes={[",
+    "        { field: 'status', from: 'Shipped', to: 'Received' },",
+    "        {",
+    "          field: 'received_units',",
+    "          label: 'Units received',",
+    "          from: 0,",
+    "          to: 120,",
+    "        },",
+    "      ]}",
+    "      state={state}",
+    "      onConfirm={() => setState('done')}",
+    "      onCancel={() => setState('cancelled')}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Failed change'",
+   "code": [
+    "import { TexoActionCard } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoActionCard",
+    "      title=\"Raise Northwind Traders' credit limit\"",
+    "      record=\"Northwind Traders\"",
+    "      changes={[{ field: 'credit_limit', from: 5000, to: 8000 }]}",
+    "      state=\"failed\"",
+    "      error=\"The account is on hold.\"",
+    "      onConfirm={() => {}}",
+    "      onCancel={() => {}}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoActionChange": {
+   "field": "string (required)",
+   "label": "string - A label for the field; default the field name, readable.",
+   "from": "string | number | null (required)",
+   "to": "string | number | null (required)"
+  }
+ }
+}

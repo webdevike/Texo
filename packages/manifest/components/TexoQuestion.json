@@ -1,0 +1,78 @@
+{
+ "name": "TexoQuestion",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A clarifying question with tap-to-answer options and a field for another answer, pinned above the input until answered.",
+ "props": {
+  "onAnswer": "(answer: string) => void (required) - Called with the picked option's label or the typed answer.",
+  "options": "TexoQuestionOption[] (required) - Two to four answers; keys 1 to 4 pick them.",
+  "question": "string (required) - The question, one short sentence.",
+  "disabled": "boolean - Off while an answer is on its way.",
+  "header": "ReactNode - The quiet line above the question."
+ },
+ "do": [
+  "Put it above the prompt input while it is open; remove it once answered.",
+  "Give two to four options; keys 1 to 4 pick them. Add a one-line `description` when options are close.",
+  "`onAnswer` receives the option label or the typed text; pass `disabled` while it is sent."
+ ],
+ "dont": [
+  "Do not ask more than one question at a time."
+ ],
+ "examples": [
+  {
+   "title": "'Which supplier'",
+   "code": [
+    "import { BaseText } from '@texo/ui';",
+    "import { TexoQuestion } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "export default function Example() {",
+    "  const [answer, setAnswer] = useState<string | null>(null);",
+    "  return answer ? (",
+    "    <BaseText size=\"sm\">You answered: {answer}</BaseText>",
+    "  ) : (",
+    "    <TexoQuestion",
+    "      question=\"Which supplier should I reorder from?\"",
+    "      options={[",
+    "        {",
+    "          label: 'Acme Supply',",
+    "          description: 'Cheapest, delivers in 5 days',",
+    "        },",
+    "        {",
+    "          label: 'Northwind Traders',",
+    "          description: 'Delivers in 2 days',",
+    "        },",
+    "        { label: 'Northline' },",
+    "      ]}",
+    "      onAnswer={setAnswer}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Custom header'",
+   "code": [
+    "import { TexoQuestion } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoQuestion",
+    "      header=\"Before I send it\"",
+    "      question=\"Who should get the payment reminder?\"",
+    "      options={[{ label: 'All suppliers' }, { label: 'Overdue only' }]}",
+    "      onAnswer={() => {}}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoQuestionOption": {
+   "label": "string (required)",
+   "description": "string - One quiet line under the label."
+  }
+ }
+}

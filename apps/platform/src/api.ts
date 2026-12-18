@@ -443,10 +443,14 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
       const need = req.method === 'DELETE' ? 'delete' : 'write';
       if (!can.includes(need))
         return fail('Forbidden: ' + user.role + ' cannot ' + need, 403);
-      if (req.method === 'DELETE' && id) {
+      // A row outside the user's scope is not found, as on GET.
+      const target = id
+        ? where(data, table, new URLSearchParams({ mine: '1', id }), user.scope)
+        : undefined;
+      if (req.method === 'DELETE' && target) {
         const r = await db
-          .prepare(`DELETE FROM ${table} WHERE id=?`)
-          .bind(Number(id))
+          .prepare(`DELETE FROM ${table}${target.sql}`)
+          .bind(...target.binds)
           .run();
         return r.meta.changes
           ? Response.json({ ok: true })
@@ -474,12 +478,12 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
           .first<{ id: number }>();
         return Response.json(created, { status: 201 });
       }
-      if (req.method === 'PATCH' && id) {
+      if (req.method === 'PATCH' && target) {
         const r = await db
           .prepare(
-            `UPDATE ${table} SET ${keys.map((k) => k + '=?').join(',')} WHERE id=?`,
+            `UPDATE ${table} SET ${keys.map((k) => k + '=?').join(',')}${target.sql}`,
           )
-          .bind(...keys.map((k) => row[k] ?? null), Number(id))
+          .bind(...keys.map((k) => row[k] ?? null), ...target.binds)
           .run();
         return r.meta.changes
           ? Response.json({ ok: true })

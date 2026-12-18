@@ -1,0 +1,61 @@
+{
+ "name": "useTexoEntrances",
+ "import": "@texo/ai-elements",
+ "kind": "hook",
+ "category": "AI chat",
+ "summary": "Which message ids arrived after the chat first showed messages, so only live messages play an entrance and loaded history does not.",
+ "signature": "(ids: string[]) => Set<string>",
+ "do": [
+  "Pass every message id in order on each render; give `TexoBubbles` `entering` when its id is in the returned set."
+ ],
+ "dont": [
+  "Do not build the id list from only the newest message."
+ ],
+ "examples": [
+  {
+   "title": "'Entrance for new messages'",
+   "code": [
+    "import { BaseButton, BaseStack } from '@texo/ui';",
+    "import { TexoBubbles, TexoThread, useTexoEntrances } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "export default function Example() {",
+    "  const [texts, setTexts] = useState([",
+    "    'Is the Northline invoice paid?',",
+    "    'Yes, it was paid on December 3.',",
+    "  ]);",
+    "  const ids = texts.map((_, i) => `m${i}`);",
+    "  const entering = useTexoEntrances(ids);",
+    "  return (",
+    "    <BaseStack gap=\"sm\" align=\"flex-start\">",
+    "      <TexoThread>",
+    "        {texts.map((text, i) => (",
+    "          <TexoBubbles",
+    "            key={ids[i]}",
+    "            from={i % 2 === 0 ? 'user' : 'assistant'}",
+    "            bubbles={[text]}",
+    "            entering={entering.has(ids[i])}",
+    "          />",
+    "        ))}",
+    "      </TexoThread>",
+    "      <BaseButton",
+    "        size=\"xs\"",
+    "        variant=\"light\"",
+    "        onClick={() =>",
+    "          setTexts([",
+    "            ...texts,",
+    "            texts.length % 2 === 0",
+    "              ? 'And the Acme Supply one?'",
+    "              : 'Not yet, it is due Friday.',",
+    "          ])",
+    "        }",
+    "      >",
+    "        Add a message",
+    "      </BaseButton>",
+    "    </BaseStack>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "name": "TexoDataView",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A small view of real rows inside a chat reply: a compact table, one number, or a bar or line chart.",
+ "props": {
+  "data": "TexoDataViewData (required)"
+ },
+ "do": [
+  "Pick the `kind` that answers the question: `stat` for one number, `table` for rows, `chart` for a trend or comparison.",
+  "Set a `format` per column (`currency`, `number`, `percent`, `date`, `text`); for a table that is cut short pass `total` so it says how many matched.",
+  "Put it in the `children` of a `TexoBubbles` message."
+ ],
+ "dont": [
+  "Do not use it for full pages of data; link to the page instead."
+ ],
+ "examples": [
+  {
+   "title": "'Table of invoices'",
+   "code": [
+    "import { TexoDataView } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoDataView",
+    "      data={{",
+    "        kind: 'table',",
+    "        columns: [",
+    "          { key: 'supplier', label: 'Supplier' },",
+    "          { key: 'due', label: 'Due', format: 'date' },",
+    "          { key: 'amount', label: 'Amount', format: 'currency' },",
+    "        ],",
+    "        rows: [",
+    "          { supplier: 'Acme Supply', due: '2026-12-01', amount: 1240.5 },",
+    "          {",
+    "            supplier: 'Northwind Traders',",
+    "            due: '2026-12-05',",
+    "            amount: 880,",
+    "          },",
+    "          { supplier: 'Northline', due: '2026-12-09', amount: 230 },",
+    "        ],",
+    "        total: 11,",
+    "      }}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "title": "'Spend by month'",
+   "code": [
+    "import { TexoDataView } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoDataView",
+    "      data={{",
+    "        kind: 'chart',",
+    "        type: 'bar',",
+    "        x: { key: 'month', label: 'Month' },",
+    "        series: [{ key: 'spend', label: 'Spend', format: 'currency' }],",
+    "        rows: [",
+    "          { month: 'Oct', spend: 6200 },",
+    "          { month: 'Nov', spend: 6900 },",
+    "          { month: 'Dec', spend: 8140 },",
+    "        ],",
+    "      }}",
+    "    />",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoDataViewData": "| { kind: 'table'; columns: TexoDataColumn[]; rows: Record<string, Value>[]; /** How many rows matched when more than `rows` shows. */ total?: number; } | { kind: 'stat'; label: string; value: Value; format?: TexoDataFormat } | { kind: 'chart'; type: 'bar' | 'line'; x: TexoDataColumn; series: TexoDataColumn[]; rows: Record<string, Value>[]; }",
+  "TexoDataColumn": {
+   "key": "string (required)",
+   "label": "string (required)",
+   "format": "TexoDataFormat"
+  },
+  "TexoDataFormat": "| 'number' | 'currency' | 'percent' | 'date' | 'text'"
+ }
+}

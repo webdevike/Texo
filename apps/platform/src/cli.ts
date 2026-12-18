@@ -101,7 +101,9 @@ if (command === 'gen') {
     throw Error('texo watch --local needs TEXO_WATCHER_TOKEN');
   await startWatcher(app, {
     onAgentInput: dev.onAgentInput,
-    ...(local && token ? { target: localTarget(app, local, token) } : {}),
+    ...(local && token
+      ? { target: localTarget(app, local, token), idle: 1000 }
+      : {}),
   });
 } else if (command === 'deploy') {
   const stage = option('stage');

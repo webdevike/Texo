@@ -486,9 +486,12 @@ function Shell({
         const next = await api<Job>(user, jobId);
         if (stop) return;
         setJob(next);
-        conversation.track(next);
         if (next.state === 'preview') {
-          const url = `${next.url || previewOrigin}/u/${user}.js?v=${next.id}`;
+          // Each round of a draft is a new build (the cloud preview stage keeps one URL).
+          const round =
+            conversation.messages.findLast((m) => m.change?.id === next.id)
+              ?.change?.rounds.length ?? 0;
+          const url = `${next.url || previewOrigin}/u/${user}.js?v=${next.id}${round > 1 ? '.' + round : ''}`;
           await load(url);
           if (!stop)
             setCompare((c) => (c?.url === url ? c : { label: 'New', url }));
@@ -540,14 +543,27 @@ function Shell({
   }
   const act = (path: string, body: object) =>
     start(path, body).catch((e) => setNote((e as Error).message));
+  // A change the assistant started (or one started on another device): follow it for Current | New.
+  const asking = conversation.change;
+  useEffect(() => {
+    if (!asking || asking.id === jobId || preview) return;
+    localStorage.setItem(key, asking.id);
+    setJobId(asking.id);
+    setPoke((p) => p + 1);
+  }, [asking?.id]);
+  // A draft refined in the chat leaves preview and comes back with a new round: follow it again.
+  useEffect(() => {
+    if (asking && asking.id === jobId) setPoke((p) => p + 1);
+  }, [asking?.state]);
   const active = job && jobId === job.id ? job : null;
   const publishing =
     !!active && ['approved', 'publishing'].includes(active.state);
   const asked = new Set(conversation.messages.map((m) => m.change?.id));
   // Changes asked in the chat report there; a toast covers Restore, Team default and refusals.
-  const failed = !!note || job?.state === 'failed';
+  const failed = !!note || !!conversation.error || job?.state === 'failed';
   const message =
     note ||
+    conversation.error ||
     (job &&
       !asked.has(job.id) &&
       (job.state === 'failed'
@@ -572,31 +588,47 @@ function Shell({
     (layers[u] ?? []).map((page) => ({ u, page })),
   );
   const nav = pages.filter((p) => p.nav);
+  const publish = () => {
+    if (active?.state === 'preview' && !busy)
+      act(active.id, { action: 'approve' });
+  };
+  const discard = () => {
+    if (active?.state === 'preview' && !busy)
+      act(active.id, { action: 'discard' });
+  };
+  const send = (text: string) => {
+    if (text.trim() && !conversation.thinking) conversation.send(text.trim());
+  };
   const chat: AssistantProps = {
+    name: app.assistant?.name ?? 'Assistant',
     messages: conversation.messages,
+    thinking: conversation.thinking,
+    question: conversation.question,
     job: active && { id: active.id, state: active.state, error: active.error },
     suggestions: [
       ...(users[user]!.suggestions ??
         app.suggestions ??
         defaultSuggestions(nav)),
     ],
-    send(text) {
-      const prompt = text.trim();
-      if (!prompt || jobId || busy) return;
-      const turn = conversation.ask(prompt);
-      start('new', { prompt }).then(
-        (id) => conversation.started(turn, id),
-        (e) => conversation.refused(turn, (e as Error).message),
-      );
+    send,
+    reply(reply) {
+      if (reply.act === 'publish') publish();
+      else if (reply.act === 'discard') discard();
+      else if (reply.act === 'refine')
+        document
+          .querySelector<HTMLTextAreaElement>(
+            'aside[aria-label="Ask AI"] textarea, .mantine-Drawer-content textarea',
+          )
+          ?.focus();
+      else if (reply.send) send(reply.send);
     },
-    publish() {
-      if (active?.state === 'preview' && !busy)
-        act(active.id, { action: 'approve' });
+    publish,
+    discard,
+    back(round) {
+      if (active?.state === 'preview') conversation.back(active.id, round);
     },
-    discard() {
-      if (active?.state === 'preview' && !busy)
-        act(active.id, { action: 'discard' });
-    },
+    confirm: conversation.confirm,
+    cancel: conversation.cancel,
   };
   const closeAssistant = () => {
     setAssistantOpen(false);
@@ -866,7 +898,7 @@ function Shell({
                           <Button
                             radius="xl"
                             leftSection={<IconCheck size={16} />}
-                            loading={busy}
+                            loading={busy || job?.state === 'revising'}
                             onClick={() => act(job!.id, { action: 'approve' })}
                           >
                             Publish
@@ -874,7 +906,7 @@ function Shell({
                           <Button
                             radius="xl"
                             variant="default"
-                            disabled={busy}
+                            disabled={busy || job?.state === 'revising'}
                             onClick={() => act(job!.id, { action: 'discard' })}
                           >
                             Discard

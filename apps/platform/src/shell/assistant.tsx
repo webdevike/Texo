@@ -1,12 +1,11 @@
 // The Ask AI panel. The shell owns the frame: an integrated side panel beside the page (the page column shrinks and
 // stays interactive), sliding in and out, a drag handle to resize it (the width is kept in localStorage), a close
-// button and Esc, and a drawer on narrow screens. It also owns the conversation (per user, in localStorage).
+// button and Esc, and a drawer on narrow screens. It also owns the conversation (per user, kept by the Worker).
 // The chat itself is the Assistant page of the layer on screen (users/<id>/Assistant.tsx, else base/Assistant.tsx),
 // mounted by that layer module with AssistantProps. When it cannot load or throws, the base chat bundled with the
 // shell takes over, so nobody is locked out of asking.
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -21,12 +20,10 @@ import {
 } from '@mantine/hooks';
 import { IconSparkles } from '@tabler/icons-react';
 import BaseAssistant from 'texo:assistant';
-import {
-  changeReply,
-  changeSteps,
-  type AssistantMessage,
-  type AssistantProps,
-  type ChangeState,
+import type {
+  AssistantMessage,
+  AssistantProps,
+  AssistantQuestion,
 } from '../assistant';
 import type { Appearance, AssistantCtx, AssistantHandle } from './layer';
 import classes from './assistant.module.css';
@@ -275,99 +272,96 @@ export function AssistantChat({
   );
 }
 
-/** One ask and the change it started (`last`: the last state seen before the change ended). */
-type Turn = {
-  id: string;
-  prompt: string;
-  change?: {
-    id: string;
-    state: ChangeState;
-    error: string | null;
-    last: ChangeState;
-  };
-  error?: string;
+/** What `GET /api/chat` answers: the conversation, the open turn and question, the user's change in progress. */
+export type Conversation = {
+  messages: AssistantMessage[];
+  turn: { id: string; state: string } | null;
+  question: AssistantQuestion | null;
+  change: { id: string; state: string } | null;
 };
-const ended: ChangeState[] = ['live', 'failed', 'discarded'];
-const keep = 50;
+const empty: Conversation = {
+  messages: [],
+  turn: null,
+  question: null,
+  change: null,
+};
+const ended = ['live', 'failed', 'discarded'];
 
-function toMessages(turns: Turn[]): AssistantMessage[] {
-  return turns.flatMap(({ id, prompt, change, error }): AssistantMessage[] => {
-    const ask: AssistantMessage = {
-      id: id + ':ask',
-      role: 'user',
-      text: prompt,
-    };
-    if (error)
-      return [
-        ask,
-        {
-          id: id + ':reply',
-          role: 'assistant',
-          text: `I could not start that change: ${error}`,
-        },
-      ];
-    if (!change) return [ask];
-    const { state, last } = change;
-    return [
-      ask,
-      {
-        id: id + ':reply',
-        role: 'assistant',
-        text: changeReply(prompt, state, change.error, last),
-        change: {
-          id: change.id,
-          state,
-          error: change.error,
-          steps: changeSteps(state, change.error, last),
-        },
-      },
-    ];
-  });
-}
-
-/** The conversation of `user`, kept in localStorage: each ask, the change it started and where that change got. */
+/**
+ * The user's conversation with their assistant, kept by the Worker: fetched on sign-in and after each send, and polled
+ * every second while the assistant answers or a change it follows runs. `error` is the last refusal (a send while the
+ * assistant is still answering, a confirm that failed).
+ */
 export function useConversation(user: string) {
-  const [turns, setTurns] = useLocalStorage<Turn[]>({
-    key: 'assistant:' + user,
-    defaultValue: [],
-    getInitialValueInEffect: false,
-  });
-  const messages = useMemo(() => toMessages(turns), [turns]);
-  const update = (id: string, patch: (turn: Turn) => Turn) =>
-    setTurns((all) => all.map((t) => (t.id === id ? patch(t) : t)));
-  return {
-    messages,
-    /** Adds the ask; returns its id for `started` / `refused`. */
-    ask(prompt: string) {
-      const id = crypto.randomUUID();
-      setTurns((all) => [...all, { id, prompt }].slice(-keep));
-      return id;
-    },
-    started: (turn: string, change: string) =>
-      update(turn, (t) => ({
-        ...t,
-        change: { id: change, state: 'queued', error: null, last: 'queued' },
-      })),
-    refused: (turn: string, error: string) =>
-      update(turn, (t) => ({ ...t, error })),
-    /** Moves the turn whose change this is. */
-    track(job: { id: string; state: string; error: string | null }) {
-      const state = job.state as ChangeState;
-      setTurns((all) =>
-        all.map((t) =>
-          t.change?.id !== job.id || t.change.state === state
-            ? t
-            : {
-                ...t,
-                change: {
-                  id: job.id,
-                  state,
-                  error: job.error,
-                  last: ended.includes(state) ? t.change.last : state,
-                },
-              },
-        ),
+  const [state, setState] = useState<Conversation>(empty);
+  const [error, setError] = useState('');
+  const [poke, setPoke] = useState(0);
+  const call = async <T,>(path: string, body?: object): Promise<T> => {
+    const res = await fetch('/api/' + path, {
+      method: body ? 'POST' : 'GET',
+      body: body && JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', 'X-User': user },
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      let message = text;
+      try {
+        const parsed: unknown = JSON.parse(text);
+        if (parsed && typeof parsed === 'object' && 'error' in parsed)
+          message = String(parsed.error);
+      } catch {
+        // plain text
+      }
+      throw Error(message);
+    }
+    return JSON.parse(text) as T;
+  };
+  const live =
+    !!state.turn || (!!state.change && !ended.includes(state.change.state));
+  useEffect(() => {
+    let stop = false,
+      timer = 0;
+    const tick = () =>
+      call<Conversation>('chat').then(
+        (next) => {
+          if (stop) return;
+          setState((s) =>
+            JSON.stringify(s) === JSON.stringify(next) ? s : next,
+          );
+          if (next.turn || (next.change && !ended.includes(next.change.state)))
+            timer = window.setTimeout(tick, 1000);
+        },
+        (e: Error) => {
+          if (stop) return;
+          setError(e.message);
+          timer = window.setTimeout(tick, 5000);
+        },
       );
-    },
+    tick();
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [user, poke, live]);
+  const refresh = () => setPoke((p) => p + 1);
+  /** Runs `path` and refreshes; a refusal shows in `error`. */
+  const run = (path: string, body: object) => {
+    setError('');
+    call(path, body).then(refresh, (e: Error) => {
+      setError(e.message);
+      refresh();
+    });
+  };
+  return {
+    ...state,
+    thinking: !!state.turn,
+    error,
+    send: (text: string) => run('chat', { text }),
+    confirm: (action: string) =>
+      run('actions/' + action, { action: 'confirm' }),
+    cancel: (action: string) => run('actions/' + action, { action: 'cancel' }),
+    back: (change: string, round: number) =>
+      run(change, { action: 'revise', n: round }),
+    refresh,
   };
 }

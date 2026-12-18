@@ -1,0 +1,324 @@
+/* A texting-style thread (after Relay's chat): spacing alone groups a sender's run, no corner changes. */
+.thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-2xs, 0.25rem);
+  min-width: 0;
+}
+
+.message[data-from='user'] {
+  align-items: flex-end;
+}
+
+.message + .message {
+  margin-top: var(--mantine-spacing-2xs, 0.25rem);
+}
+
+.message[data-from='user'] + .message[data-from='assistant'],
+.message[data-from='assistant'] + .message[data-from='user'] {
+  margin-top: var(--mantine-spacing-md);
+}
+
+.bubble {
+  max-width: 88%;
+  min-width: 0;
+  padding: calc(var(--mantine-spacing-xs) * 0.8) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--texo-color-muted);
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bubble[data-from='user'] {
+  max-width: 80%;
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+}
+
+.userText {
+  color: inherit;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* Markdown inside a bubble: no outer margins, paragraphs close together. */
+.bubble [data-markdown] > :first-child {
+  margin-top: 0;
+}
+
+.bubble [data-markdown] > :last-child {
+  margin-bottom: 0;
+}
+
+.footer {
+  padding-inline: var(--mantine-spacing-xs);
+}
+
+.message[data-entering][data-from='user'] {
+  animation: texo-fade-in 160ms ease-out both;
+}
+
+.message[data-entering][data-from='assistant'] {
+  animation: texo-fade-up 200ms ease-out both;
+}
+
+@keyframes texo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes texo-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+/* Three dots, each lifting a third of a loop after the one before. */
+.typing {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  height: calc(
+    var(--mantine-font-size-sm) * 1.5 + var(--mantine-spacing-xs) * 1.6
+  );
+  padding-inline: var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-xl);
+  background: var(--texo-color-muted);
+}
+
+.typing span {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--mantine-color-dimmed);
+  animation: texo-typing 1.2s ease-in-out infinite;
+}
+
+.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes texo-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.125rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message[data-entering] {
+    animation: none;
+  }
+  .typing span {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.chips {
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.chip {
+  transition: border-color 120ms ease;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+/* Cards in the thread take the width a bubble may. */
+.question,
+.work,
+.action,
+.data {
+  width: 88%;
+  min-width: 0;
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--texo-color-card, var(--mantine-color-body));
+}
+
+.question {
+  width: 100%;
+  padding: var(--mantine-spacing-md);
+  margin-bottom: var(--mantine-spacing-xs);
+  animation: texo-fade-up 200ms ease-out both;
+}
+
+.option {
+  width: 100%;
+  padding: calc(var(--mantine-spacing-xs) * 0.8) var(--mantine-spacing-sm);
+  border: var(--texo-border-width) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.option:hover:not(:disabled),
+.option:focus-visible {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.work {
+  overflow: hidden;
+}
+
+.workHead {
+  display: block;
+  width: 100%;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+.workHead[aria-expanded]:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.workIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--texo-color-muted);
+  color: var(--mantine-color-dimmed);
+}
+
+.workIcon[data-state='waiting'] {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+}
+
+.workIcon[data-state='done'] {
+  background: var(--mantine-color-green-light);
+  color: var(--mantine-color-green-light-color);
+}
+
+.workIcon[data-state='failed'] {
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-light-color);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+  transition: transform 120ms ease;
+}
+
+.chevron[data-open] {
+  transform: rotate(180deg);
+}
+
+.workDetail {
+  padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-xs)
+    calc(var(--mantine-spacing-sm) * 2 + 1.75rem);
+}
+
+.workBody {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm)
+    var(--mantine-spacing-sm);
+  border-top: var(--texo-border-width) solid var(--mantine-color-default-border);
+}
+
+.stepDot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--mantine-color-default-border);
+}
+
+.stepDot[data-status='done'] {
+  background: var(--mantine-color-green-filled);
+}
+
+.stepDot[data-status='running'] {
+  background: var(--mantine-primary-color-filled);
+  animation: texo-pulse 1.2s ease-in-out infinite;
+}
+
+.stepDot[data-status='error'] {
+  background: var(--mantine-color-red-filled);
+}
+
+@keyframes texo-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.rounds {
+  padding-top: var(--mantine-spacing-xs);
+}
+
+.roundN {
+  flex-shrink: 0;
+  width: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.action {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
+
+.diff {
+  min-width: 0;
+}
+
+.diffField {
+  flex: 0 0 34%;
+  min-width: 0;
+}
+
+.diffArrow {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.data {
+  overflow: hidden;
+}
+
+.data:not([data-kind='table']) {
+  padding: var(--mantine-spacing-sm);
+}
+
+.cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.more {
+  padding: var(--mantine-spacing-2xs, 0.25rem) var(--mantine-spacing-xs);
+  border-top: var(--texo-border-width) solid var(--mantine-color-default-border);
+}
