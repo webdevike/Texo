@@ -15,6 +15,7 @@ import { z } from 'zod';
 import {
   dataToModel,
   isUser,
+  templateFields,
   type TexoAppConfig,
   type TexoScope,
   type TexoScopeValue,
@@ -403,6 +404,8 @@ export function createChatApi(
   /** The values `list` stands for, of the rows `user` may see; a placeholder of any other row is left out. */
   async function valuesOf(db: D1Database, user: string, list: Placeholder[]) {
     const out = new Map<string, Bind>();
+    // As on the table API: a role that cannot read sees no values.
+    if (!can(user, 'read')) return out;
     const rows = new Map<string, Row | null>();
     for (const p of list) {
       const t = data.tables[p.table];
@@ -442,6 +445,36 @@ export function createChatApi(
     const { table } = q;
     if (!Object.hasOwn(data.tables, table))
       throw Error(`Unknown table ${table}`);
+    if (mode !== 'full') {
+      // Ranges, word search and sort would let the model work out a personal value it never sees; equality (with a
+      // placeholder, say) and grouping stay.
+      const pii = piiFields(data, table);
+      const { fields } = data.tables[table]!;
+      const firstDate = Object.keys(fields).find(
+        (k) => fields[k]!.type === 'date',
+      );
+      const search = app.search?.find((s) => s.table === table);
+      for (const key of Object.keys(q.filters ?? {})) {
+        const range =
+          /^(.+)_(from|to)$/.exec(key)?.[1] ??
+          (key === 'from' || key === 'to' ? firstDate : undefined);
+        if (range && pii.has(range))
+          throw Error(`${range} is private: filter it by equality only`);
+        if (
+          key === 'q' &&
+          search &&
+          [search.title, search.description ?? '']
+            .flatMap(templateFields)
+            .some((f) => pii.has(f))
+        )
+          throw Error(`A word search of ${table} reads private fields`);
+      }
+      const sorted = (q.sort ?? '')
+        .split(',')
+        .map((s) => s.replace(/^-/, ''))
+        .find((s) => pii.has(s));
+      if (sorted) throw Error(`${sorted} is private: it cannot be sorted on`);
+    }
     const params = new URLSearchParams({ mine: '1' });
     for (const [k, v] of Object.entries(q.filters ?? {})) {
       if (k === 'mine') continue;
@@ -496,6 +529,9 @@ export function createChatApi(
   ): Promise<Mention[]> {
     const all = texts.join('\n');
     if (mode === 'full' || !all.trim()) return [];
+    // SQLite's lower() folds ASCII only: values with other letters are all read and matched here, in any case.
+    const lowered = all.toLowerCase();
+    const nonAscii = /[^\p{ASCII}]/u.test(all) ? 1 : 0;
     const reads = Object.keys(data.tables).flatMap((table) => {
       const w = where(data, table, new URLSearchParams({ mine: '1' }), scope);
       return [...piiFields(data, table)]
@@ -505,9 +541,9 @@ export function createChatApi(
           f,
           stmt: db
             .prepare(
-              `SELECT id, ${f} AS v, id IN (SELECT id FROM ${table}${w.sql}) AS mine FROM ${table} WHERE length(${f}) >= 3 AND instr(lower(?), lower(${f})) > 0 ORDER BY mine DESC, id`,
+              `SELECT id, ${f} AS v, id IN (SELECT id FROM ${table}${w.sql}) AS mine FROM ${table} WHERE length(${f}) >= 3 AND (instr(lower(?), lower(${f})) > 0 OR (? AND ${f} GLOB '*[^ -~]*')) ORDER BY mine DESC, id`,
             )
-            .bind(...w.binds, all),
+            .bind(...w.binds, all, nonAscii),
         }));
     });
     if (!reads.length) return [];
@@ -518,6 +554,7 @@ export function createChatApi(
     reads.forEach(({ table, f }, i) => {
       for (const row of results[i]!.results) {
         const key = row.v.toLowerCase();
+        if (!lowered.includes(key)) continue;
         const had = found.get(key);
         if (had && had.placeholder !== unseen) continue;
         found.set(key, {

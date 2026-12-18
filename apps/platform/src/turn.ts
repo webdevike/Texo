@@ -266,12 +266,14 @@ const privacy: Record<DataToModel, string> = {
 conversation each one is a placeholder like «customers_17.name» (the name field of customers row 17), or «private» for a
 record outside their scope; sums leave out totals of private numbers. The user sees the real value wherever you write a
 placeholder, so copy placeholders exactly as given into \`say\`, query filters or \`action\` values; never guess the
-value behind one. In \`change\` titles and instructions name records by table and id ("customer 17"), not placeholders.`,
+value behind one. Private fields filter by equality only (no _from/_to, q or sort on them); group by them freely.
+In \`change\` titles and instructions name records by table and id ("customer 17"), not placeholders.`,
   aggregates: `Privacy: you never see row values. A query gives you row ids, counts, and sums and averages of numeric
 fields that are not private (a \`list\`: {rows, total, ids, sum, average}; a \`row\`: its id; a \`sum\`: each group's
 count and totals, its group value a placeholder like «invoices_12.region», enum values and referenced ids as they
 are). The user sees the real values: \`show\` them the rows (a table, stat or chart is built from the real rows), and
 copy placeholders exactly as given into \`say\`, query filters or \`action\` values; never guess the value behind one.
+Private fields filter by equality only (no _from/_to, q or sort on them); group by them freely.
 In \`change\` titles and instructions name records by table and id ("customer 17"), not placeholders.`,
 };
 

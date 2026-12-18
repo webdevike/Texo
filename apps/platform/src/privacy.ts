@@ -43,16 +43,27 @@ export function placeholderOf(value: unknown): Placeholder | null {
     : null;
 }
 
+/** The marked personal fields of `table`: those marked `pii`, every field of a `pii` table. A `ref` is an id. */
+const markedFields = (data: DataConfig, table: string) => {
+  const t = data.tables[table]!;
+  return Object.entries(t.fields)
+    .filter(([, f]) => f.type !== 'ref' && (t.pii || f.pii))
+    .map(([k]) => k);
+};
+
 /**
- * The personal fields of `table`: those marked `pii` (every field of a `pii` table), and each computed field whose SQL
- * names one of them. A `ref` is an id, never personal.
+ * The personal fields of `table`: those marked (`markedFields`), and each computed field whose SQL names a personal
+ * field of any table (a subquery into another table counts), a `pii` table, or another personal computed field. Erring
+ * on the safe side, a computed field that merely shares a word with a personal field's name is personal too.
  */
 export function piiFields(data: DataConfig, table: string) {
   const t = data.tables[table]!;
-  const out = new Set(
-    Object.entries(t.fields)
-      .filter(([, f]) => f.type !== 'ref' && (t.pii || f.pii))
-      .map(([k]) => k),
+  const out = new Set(markedFields(data, table));
+  const names = new Set(
+    Object.entries(data.tables).flatMap(([name, other]) => [
+      ...markedFields(data, name),
+      ...(other.pii ? [name] : []),
+    ]),
   );
   const computed = Object.entries(t.computed ?? {});
   for (let grew = true; grew; ) {
@@ -60,7 +71,8 @@ export function piiFields(data: DataConfig, table: string) {
     for (const [k, sql] of computed)
       if (
         !out.has(k) &&
-        (t.pii || [...out].some((f) => new RegExp(`\\b${f}\\b`).test(sql)))
+        (t.pii ||
+          [...names, ...out].some((f) => new RegExp(`\\b${f}\\b`).test(sql)))
       ) {
         out.add(k);
         grew = true;
