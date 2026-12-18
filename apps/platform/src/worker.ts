@@ -28,7 +28,7 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
         // /assets and /v/<build> are content-addressed; everything else must be fresh after a deploy.
         res.headers.set('Cache-Control', /^\/(assets|v)\//.test(path) ? 'public, max-age=31536000, immutable' : 'no-store')
         if (env.STAGE === 'preview') res.headers.set('Access-Control-Allow-Origin', prod)
-        res.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'self' ${previewOrigin}; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`)
+        res.headers.set('Content-Security-Policy', `default-src 'none'; script-src 'self' ${previewOrigin}; style-src 'self' 'unsafe-inline' ${previewOrigin}; font-src 'self' data: ${previewOrigin}; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`)
         return res
       }
       if (env.STAGE !== 'prod') return error('Read-only preview', 403)

@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
+    "./assistant": "./src/assistant.ts",
     "./worker": "./src/worker.ts",
     "./api": "./src/api.ts",
     "./gen": "./src/gen.ts",

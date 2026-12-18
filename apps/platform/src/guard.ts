@@ -3,6 +3,7 @@
 import ts from 'typescript'
 import { parseTokens, type TexoTokens } from '@texo/tokens'
 import { isUser, type TexoAppConfig } from './app'
+import { assistantPage } from './assistant'
 
 export const mantineImports = [
   '@mantine/core', '@mantine/hooks', '@mantine/charts', '@mantine/dates', '@mantine/notifications', '@mantine/modals',
@@ -48,13 +49,13 @@ export interface Guard {
 }
 
 export function createGuard(app: TexoAppConfig): Guard {
-  const allowedImports = [...mantineImports, '@texo/ui', '@tabler/icons-react', app.apiModule]
+  const allowedImports = [...mantineImports, '@texo/ui', '@texo/ai-elements', '@texo/markdown', '@tabler/icons-react', app.apiModule]
   const layerDir = (layer: string) => layer === 'base' ? 'base' : 'users/' + layer
-  /** Every file a layer may contain. */
+  /** Every file a layer may contain: the pages, the Ask AI chat page, the theme and notes. */
   function layerFiles(layer: string) {
     if (layer !== 'base' && !isUser(app, layer)) throw Error('Unknown layer ' + layer)
     const dir = layerDir(layer)
-    return [...app.pages.map(p => `${dir}/${p}.tsx`), `${dir}/theme.json`, `${dir}/CONTEXT.md`]
+    return [...app.pages, assistantPage].map(p => `${dir}/${p}.tsx`).concat(`${dir}/theme.json`, `${dir}/CONTEXT.md`)
   }
   function checkPaths(paths: string[], layer: string) {
     const allowed = layerFiles(layer)

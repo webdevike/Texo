@@ -51,6 +51,7 @@ function apiSource(data: DataConfig) {
     "import { createClient } from '@texo/platform/client'",
     "import app from './texo.app'",
     "export type { Me, Query, Sum } from '@texo/platform/client'",
+    "export type { AssistantChange, AssistantMessage, AssistantProps, AssistantStep, ChangeState } from '@texo/platform/assistant'",
     '',
     ...tables.map(([name, t]) => `export type ${rowType(name)} = {id: number, ${[
       ...Object.entries(t.fields).map(([col, f]) => `${col}: ${tsType(f)}`),

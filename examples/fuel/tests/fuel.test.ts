@@ -1,11 +1,12 @@
 // The fleet fuel app on the platform, no network: the generated API on bun:sqlite (migrations + seed), the shipped
 // pages and themes through the guard, and the Promote rewrite step with a stand-in agent.
 import { test, expect } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { lintSources } from '@texo/eslint-plugin'
 import { createTableApi } from '@texo/platform/api'
 import { createGuard } from '@texo/platform/guard'
 import { memoryD1 } from '@texo/platform/testing'
-import { promoteCandidate, type Agent } from '@texo/platform/watch'
+import { changeFiles, promoteCandidate, type Agent } from '@texo/platform/watch'
 import app from '../texo.app'
 import { config } from '../config/tables.gen'
 
@@ -96,3 +97,24 @@ test('Promote copies a viewer-neutral page as written and sends any other page t
   const stubborn: Agent = (_input, allowed) => [{ path: allowed[0]!, source: promotedAtHead }]
   expect(() => promoteCandidate(guard, 'sam', 'Invoices', promotedAtHead, stubborn)).toThrow('still filters on its author')
 })
+
+test("the Ask AI chat is a layer page: an ask for it returns the user's own Assistant.tsx, through the guard", () => {
+  process.chdir(appDir) // changeFiles reads the layer files relative to the app, like the watcher
+  const compact = read('base/Assistant.tsx').replace('<TexoSuggestion wrap', '<TexoSuggestion')
+  let input = '', paths: string[] = []
+  const agent: Agent = (text, allowed) => { input = text; paths = allowed; return [{ path: 'users/dana/Assistant.tsx', source: compact }] }
+  expect(changeFiles(app, guard, 'make my assistant compact', 'dana', agent)).toEqual({ 'users/dana/Assistant.tsx': compact })
+  expect(paths).toContain('users/dana/Assistant.tsx')
+  expect(input).toContain('--- base/Assistant.tsx (team default; to change it for this user write users/dana/Assistant.tsx)\n' + read('base/Assistant.tsx'))
+
+  const reactImport: Agent = () => [{ path: 'users/dana/Assistant.tsx', source: "import { useState } from 'react'\n" + compact }]
+  expect(() => changeFiles(app, guard, 'remember the draft', 'dana', reactImport)).toThrow('Layer guard: import "react" is not allowed')
+  const otherLayer: Agent = () => [{ path: 'users/sam/Assistant.tsx', source: compact }]
+  expect(() => changeFiles(app, guard, 'change Sam too', 'dana', otherLayer)).toThrow('Layer guard: refused diff outside users/dana/')
+})
+
+test('every chat page passes the Texo guardrails (Oxlint)', async () => {
+  const pages = ['base', ...Object.keys(app.users)].map(layer => `${guard.layerDir(layer)}/Assistant.tsx`).filter(p => existsSync(appDir + p))
+  const results = await lintSources(pages.map(p => ({ source: read(p), filename: p.replaceAll('/', '-') })), { api: [app.apiModule] })
+  expect(results.flatMap((r, i) => r.messages.map(m => `${pages[i]}:${m.line} ${m.ruleId} ${m.message}`))).toEqual([])
+}, 60_000)

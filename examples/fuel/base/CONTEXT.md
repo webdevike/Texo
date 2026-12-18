@@ -5,8 +5,8 @@ diesel/gas price for its region. Fictional data, USD and US gallons, 90 days end
 ## Layers
 - `base/`: the team's default app (Overview, Invoices, Trucks pages + `theme.json`). Changed only by devs or an admin's Promote.
 - `users/<id>/`: one user's layer. A file there replaces the same file in `base/` for that user only.
-  Writable: `Overview.tsx`, `Invoices.tsx`, `Trucks.tsx`, `theme.json`, `CONTEXT.md` (notes about this user). Nothing else.
-- Each page is one file: `export default function <Name>()`, no props. Pages cannot import each other.
+  Writable: `Overview.tsx`, `Invoices.tsx`, `Trucks.tsx`, `Assistant.tsx` (the Ask AI chat), `theme.json`, `CONTEXT.md` (notes about this user). Nothing else.
+- Each page is one file: `export default function <Name>()`, no props (only `Assistant` takes props, below). Pages cannot import each other.
 
 ## Data (`@fuel/api`, the generated client; the only data door)
 - `useRows(table, query?)` -> `{data, loading, error}`: every row matching the query (fetched 100 per page).
@@ -34,7 +34,8 @@ Never type numbers in; compute from the API. Hooks must be called unconditionall
 
 ## Imports (anything else fails the build)
 `@mantine/core`, `@mantine/hooks`, `@mantine/charts`, `@mantine/dates`, `@mantine/notifications`, `@mantine/modals`,
-`@mantine/spotlight`, `@mantine/dropzone`, `@mantine/carousel`, `@mantine/form`, `@texo/ui`, `@tabler/icons-react`, `@fuel/api`.
+`@mantine/spotlight`, `@mantine/dropzone`, `@mantine/carousel`, `@mantine/form`, `@texo/ui`, `@texo/ai-elements`, `@texo/markdown`,
+`@tabler/icons-react`, `@fuel/api`.
 No `react` import: use `@mantine/hooks` (`useDisclosure`, `useState`-like `useSetState`, `useToggle`, `useInputState`, `useDebouncedValue`).
 Note: `@mantine/hooks` has no `useState`/`useMemo`; plain `const` computations are fine.
 - Prefer Texo composites: `Base*` (BaseCard, BaseStack, BaseGroup, BaseSimpleGrid, BaseText, BaseTitle, BaseBadge, BaseTable,
@@ -60,7 +61,23 @@ The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`),
 - `surface`: `"plain"` | `"tinted"` (tinted with the primary color); `border`: `"hairline"` | `"strong"`
 Example: `{"preset": "calm", "colorScheme": "dark", "primaryColor": "grape", "radius": "round", "typeScale": "large"}`.
 Spacing props take `2xs` | `xs` | `sm` | `md` | `lg` | `xl`; a title and its description are one unit (`BaseStack gap="2xs"`).
-The page tabs, ask box, Current/New toggle and History are the platform's, not yours.
+The page tabs, the Ask AI button and panel frame, Current/New toggle and History are the platform's, not yours.
+
+## The Ask AI chat (`Assistant.tsx`)
+The chat inside the Ask AI panel is a page too: `base/Assistant.tsx`, replaced for one user by `users/<id>/Assistant.tsx`
+("make my assistant compact", "bigger suggestions", "show the steps as a checklist" change this file). The platform owns
+the panel (button, width, close) and the conversation; the page only draws it from its props, typed `AssistantProps`
+(`import type { AssistantProps } from '@fuel/api'`): `export default function Assistant({ messages, job, suggestions, send, publish, discard }: AssistantProps)`.
+- `messages`: the conversation, oldest first. `{id, role: 'user' | 'assistant', text, change?}`. A user turn's `text` is the
+  ask; an assistant turn's `text` is markdown saying what happened ('' while working) and `change` is
+  `{id, state, error, steps}`, `steps` = `{id, title, status: 'pending' | 'running' | 'done' | 'error', detail?}` ready for `TexoPlan`.
+- `job`: the change in progress `{id, state, error}` or null. `state`: `queued`, `editing` (making and checking it), `preview`
+  (ready to compare), `approved`, `publishing`, then `live`, `failed`, `discarded`. One change at a time: no sending while `job` is set.
+- `suggestions`: short asks for an empty chat. `send(text)`: sends an ask. `publish()`, `discard()`: answer a change in `preview`
+  (the same as Publish and Discard in the compare bar).
+Build it from `@texo/ai-elements` (`TexoChat` with `TexoMessage` turns, `TexoPromptInput`, `TexoSuggestion`, `TexoPlan`,
+`TexoConfirmation`) and `@texo/ui`, in theme tokens like any page. It fills the panel's height (`TexoChat` default `h="100%"`).
+If it fails to build the change fails; if it throws while rendering, the panel shows the base chat instead.
 
 ## Forbidden (the build refuses)
 Browser globals and network (window, document, fetch, storage, location), `eval`/`Function`, `constructor`/`prototype`,

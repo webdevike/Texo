@@ -1,6 +1,7 @@
 // `texo build`, run with cwd = the app: Vite build of the platform shell plus one entry per user,
-// /u/<id>.js = base/ pages overlaid with users/<id>/ pages and theme tokens. Layer modules (base/, users/) may import
-// only the allowlist and pass the guard and an AST scan of the compiled code, or the build fails.
+// /u/<id>.js = base/ pages (and the Assistant chat page) overlaid with users/<id>/ pages and theme tokens. The shell
+// bundles base/Assistant.tsx as the fallback chat. Layer modules (base/, users/) may import only the allowlist and
+// pass the guard and an AST scan of the compiled code, or the build fails.
 // Every build is kept in builds/<id>/ (local, content-addressed) and shipped under dist/v/<id>/ for History.
 import { build, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -10,6 +11,7 @@ import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'no
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { TexoAppConfig } from './app'
+import { assistantPage } from './assistant'
 import { createGuard, type Guard } from './guard'
 
 const shellDir = fileURLToPath(new URL('./shell', import.meta.url))
@@ -56,24 +58,32 @@ function entrySource(app: TexoAppConfig, guard: Guard, user: string) {
   const pick = (file: string) => existsSync(`${guard.layerDir(user)}/${file}`) ? resolve(guard.layerDir(user), file) : resolve('base', file)
   const themes = ['base/theme.json', `${guard.layerDir(user)}/theme.json`].filter(existsSync).map(f => resolve(f))
   const ids = app.pages.map((_, i) => 'page' + i)
+  const themeList = `[${themes.map((_, i) => 'theme' + i).join(', ')}]`
   return [
-    `import { mountLayer } from ${JSON.stringify(resolve(shellDir, 'layer.tsx'))}`,
+    `import { mountAssistant, mountLayer } from ${JSON.stringify(resolve(shellDir, 'layer.tsx'))}`,
     ...app.pages.map((p, i) => `import ${ids[i]} from ${JSON.stringify(pick(p + '.tsx'))}`),
+    `import Assistant from ${JSON.stringify(pick(assistantPage + '.tsx'))}`,
     ...themes.map((t, i) => `import theme${i} from ${JSON.stringify(t)}`),
-    `export const mount = (el, ctx) => mountLayer(el, ctx, {${app.pages.map((p, i) => `${JSON.stringify(p)}: ${ids[i]}`).join(', ')}}, [${themes.map((_, i) => 'theme' + i).join(', ')}])`
+    `export const mount = (el, ctx) => mountLayer(el, ctx, {${app.pages.map((p, i) => `${JSON.stringify(p)}: ${ids[i]}`).join(', ')}}, ${themeList})`,
+    `export const assistant = (el, ctx) => mountAssistant(el, ctx, Assistant, ${themeList})`,
+    `const stylesheet = ${JSON.stringify(stylesheetMark)}`,
+    'export const styles = new URL(stylesheet, import.meta.url).href'
   ].join('\n')
 }
+/** Replaced after the build by the path of the build's one stylesheet, relative to /u/. */
+const stylesheetMark = '__TEXO_STYLESHEET__'
 
 function layerGuard(app: TexoAppConfig, guard: Guard): Plugin {
   const layerRoots = [resolve('base') + '/', resolve('users') + '/']
   const inLayer = (file: string) => layerRoots.some(r => file.startsWith(r))
-  const pageFile = new RegExp(`/(${app.pages.join('|')})\\.tsx$`)
+  const pageFile = new RegExp(`/(${[...app.pages, assistantPage].join('|')})\\.tsx$`)
   return {
     name: 'texo-layer-guard',
     resolveId: {
       order: 'pre', handler(source, importer) {
         if (source.startsWith('layer:')) return '\0' + source
         if (source === 'texo:app') return resolve('texo.app.ts')
+        if (source === 'texo:assistant') return resolve('base', assistantPage + '.tsx') // the shell's fallback chat
         if (source === app.apiModule) return resolve('api.gen.ts') // the generated client
         if (importer && inLayer(strip(importer)) && !guard.allowedImports.includes(source) && !runtime.includes(source))
           fail(strip(importer), `import "${source}" is not allowed`)
@@ -105,7 +115,7 @@ export async function buildLayers(app: TexoAppConfig) {
     configFile: false, root: shellDir, logLevel: 'warn', plugins: [react(), layerGuard(app, guard)],
     resolve: { dedupe: ['react', 'react-dom', '@mantine/core', '@mantine/hooks'] },
     build: {
-      outDir: resolve('dist'), emptyOutDir: true, modulePreload: { polyfill: false }, chunkSizeWarningLimit: 5000,
+      outDir: resolve('dist'), emptyOutDir: true, modulePreload: { polyfill: false }, chunkSizeWarningLimit: 5000, cssCodeSplit: false,
       rolldownOptions: {
         input: { index: resolve(shellDir, 'index.html'), ...Object.fromEntries(Object.keys(app.users).map(u => ['u/' + u, 'layer:' + u])) },
         preserveEntrySignatures: 'exports-only',
@@ -113,6 +123,13 @@ export async function buildLayers(app: TexoAppConfig) {
       }
     }
   })
+  // All CSS is one stylesheet, linked by the shell's index.html. Each layer module exports the URL of its own build's
+  // stylesheet, so the shell can style a preview or a kept build that uses components the current build does not.
+  const stylesheet = '../assets/' + readdirSync('dist/assets').find(f => f.endsWith('.css'))! // the shell's Mantine CSS at least
+  for (const user of Object.keys(app.users)) {
+    const file = `dist/u/${user}.js`
+    writeFileSync(file, readFileSync(file, 'utf8').replace(stylesheetMark, stylesheet))
+  }
   const id = buildId(app), keep = 'builds/' + id
   if (!existsSync(keep)) {
     cpSync('dist/u', keep + '/u', { recursive: true })

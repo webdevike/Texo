@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync
 import { dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { isUser, origin, type Stage, type TexoAppConfig } from './app'
+import { assistantPage } from './assistant'
 import { buildId, buildLayers } from './build'
 import { deployStage, secret } from './deploy'
 import { createGuard, type Guard } from './guard'
@@ -48,10 +49,10 @@ const meOf = (app: TexoAppConfig, id: string) => {
   return { id, name, title, role, scopeLabel }
 }
 
-/** A user's request: Claude edits that user's layer files. */
+/** A user's request: Claude edits that user's layer files (the pages, the Assistant chat page, theme and notes). */
 export function changeFiles(app: TexoAppConfig, guard: Guard, prompt: string, user: string, agent: Agent = claude): Files {
   const dir = guard.layerDir(user)
-  const effective = app.pages.map(p => {
+  const effective = [...app.pages, assistantPage].map(p => {
     const own = `${dir}/${p}.tsx`
     return existsSync(own) ? `--- ${own} (this user's override)\n${read(own)}` : `--- base/${p}.tsx (team default; to change it for this user write ${own})\n${read('base/' + p + '.tsx')}`
   }).join('\n')

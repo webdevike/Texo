@@ -1,0 +1,106 @@
+/* The page and the Ask AI panel side by side: the page column shrinks while the panel is open. */
+.row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.main {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Integrated, not an overlay: sticky beside the page, full viewport height, slides by its width. */
+.aside {
+  position: sticky;
+  top: 0;
+  flex: none;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--mantine-color-body);
+  transition: width 200ms ease;
+}
+
+.aside[data-open] {
+  border-left: var(--texo-border-width, 1px) solid var(--mantine-color-default-border);
+}
+
+.aside[data-resizing] {
+  transition: none;
+  user-select: none;
+}
+
+/* Fixed to the right edge at the panel's width, so the slide reveals it instead of squeezing it. */
+.inner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 1.5rem: the WCAG 2.5.8 minimum target; the header and body keep their content clear of it. */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 1.5rem;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.handle:hover::after,
+.handle:focus-visible::after,
+.aside[data-resizing] .handle::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--texo-border-width, 1px) * 2);
+  background: var(--mantine-primary-color-filled);
+  content: '';
+}
+
+.handle:focus-visible {
+  outline: none;
+}
+
+.header {
+  flex: none;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md) var(--mantine-spacing-sm) max(var(--mantine-spacing-md), 1.5rem);
+  border-bottom: var(--texo-border-width, 1px) solid var(--mantine-color-default-border);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  min-height: 0;
+  padding: var(--mantine-spacing-md);
+}
+
+.aside .body {
+  padding-left: max(var(--mantine-spacing-md), 1.5rem);
+}
+
+/* The chat page's root: its TexoChat fills it. */
+.host {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.drawerContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerBody {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
