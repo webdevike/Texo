@@ -7,7 +7,7 @@ Guardrails for AI-written Texo app pages (`.ts`/`.tsx`), run by [Oxlint](https:/
 ### allowed-imports
 Only these modules may be imported: `@texo/ui`, `@tabler/icons-react`, `@mantine/core`, `@mantine/hooks`, `@mantine/charts`, `@mantine/dates`, `@mantine/notifications`, `@mantine/modals`, `@mantine/spotlight`, `@mantine/dropzone`, `@mantine/carousel`, `@mantine/form`, `react`, relative files, and the app's API client.
 Subpaths (`@mantine/core/styles.css`) are refused unless listed in `extra`. Dynamic `import()`, `require()` and `import x = require()` are always refused.
-Options: `api: string[]` (the API client, e.g. `['@fuel/api']`), `allowRelative` (default `true`), `extra: string[]`.
+Options: `api: string[]` (the API client, e.g. `['@app/api']`), `allowRelative` (default `true`), `extra: string[]`.
 
 ### no-raw-colors
 Refuses hex (`#abc`, `#aabbcc`, `#aabbccdd`) and `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color()`:
@@ -41,7 +41,7 @@ Refuses `fetch`, `new XMLHttpRequest`, `new WebSocket`, `new EventSource` (also 
       "files": ["src/**/*.{ts,tsx}"],
       "excludeFiles": ["src/main.tsx"],
       "rules": {
-        "texo/allowed-imports": ["error", { "api": ["@fuel/api"] }],
+        "texo/allowed-imports": ["error", { "api": ["@app/api"] }],
         "texo/no-raw-colors": "error",
         "texo/no-raw-px": "error",
         "texo/no-raw-html": "error",
@@ -67,7 +67,7 @@ For build pipelines that check one generated file (runs the `oxlint` CLI with on
 ```ts
 import { lintSource } from '@texo/eslint-plugin';
 
-const { ok, messages } = await lintSource(source, 'src/pages/fleet.tsx', { api: ['@fuel/api'] });
+const { ok, messages } = await lintSource(source, 'src/pages/fleet.tsx', { api: ['@app/api'] });
 // messages: { ruleId, line, column, message }[]; ruleId is null for a syntax error.
 ```
 

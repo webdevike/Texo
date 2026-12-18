@@ -17,7 +17,7 @@ const dirs: string[] = [];
 afterAll(() => dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
 /** Lints `files` in a fresh app directory; returns `file: rule` for every diagnostic. */
-function lint(files: Record<string, string>, options: Omit<RecommendedOptions, 'specifier'> = { api: ['@fuel/api'] }): string[] {
+function lint(files: Record<string, string>, options: Omit<RecommendedOptions, 'specifier'> = { api: ['@app/api'] }): string[] {
   const dir = mkdtempSync(join(tmpdir(), 'texo-oxlint-'));
   dirs.push(dir);
   writeFileSync(join(dir, '.oxlintrc.json'), JSON.stringify({ categories: { correctness: 'off' }, ...recommended({ ...options, specifier }) }));
@@ -41,7 +41,7 @@ const ui = "import { BaseBox, BaseStack, BaseText } from '@texo/ui';";
 const fixtures: Record<string, { bad: string; good: string }> = {
   'allowed-imports': {
     bad: page(`${ui}\nimport { orderBy } from 'lodash';`, '  return <BaseText>{orderBy([1], [])}</BaseText>;'),
-    good: page(`${ui}\nimport { useShipments } from '@fuel/api';`, '  return <BaseText>{useShipments().length}</BaseText>;'),
+    good: page(`${ui}\nimport { useShipments } from '@app/api';`, '  return <BaseText>{useShipments().length}</BaseText>;'),
   },
   'no-raw-colors': {
     bad: page(ui, "  return <BaseText style={{ color: '#ff0000' }}>Late</BaseText>;"),
@@ -93,7 +93,7 @@ describe('recommended()', () => {
   });
 
   it('allows the API client only when named', () => {
-    const code = "import { useShipments } from '@fuel/api';\nexport const x = useShipments;\n";
+    const code = "import { useShipments } from '@app/api';\nexport const x = useShipments;\n";
     expect(lint({ 'page.ts': code })).toEqual([]);
     expect(lint({ 'page.ts': code }, { api: [] })).toEqual(['page.ts: texo(allowed-imports)']);
   });

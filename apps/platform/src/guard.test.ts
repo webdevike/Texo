@@ -25,7 +25,7 @@ test('a user may only touch their own layer', () => {
 test('imports are allowlisted and active content is refused', () => {
   const ok = "import {BaseText} from '@texo/ui'\nimport {useDisclosure} from '@mantine/hooks'\nimport {useRows} from '@demo/api'\nexport default function Overview(){return <BaseText>{1}</BaseText>}"
   expect(guard.checkSource('users/dana/Overview.tsx', ok)).toBe(ok)
-  for (const bad of ["import x from 'react'", "import '../../worker'", "import x from 'lodash'", "import x from '@fuel/api'", "const m=import('x')", '<div dangerouslySetInnerHTML={{__html:""}}/>', '<script src="x"/>'])
+  for (const bad of ["import x from 'react'", "import '../../worker'", "import x from 'lodash'", "import x from '@other/api'", "const m=import('x')", '<div dangerouslySetInnerHTML={{__html:""}}/>', '<script src="x"/>'])
     expect(() => guard.checkSource('users/dana/Overview.tsx', ok + '\n' + bad)).toThrow('Layer guard')
   const file = process.cwd() + '/users/dana/Overview.tsx'
   for (const js of ['window.fetch("/api")', 'const f=fetch', 'const c=({}).constructor', 'const c=({})["constructor"]',

@@ -35,7 +35,7 @@ export const TEXO_ALLOWED_IMPORTS = {
     'react',
   ],
   preferred: '@texo/ui',
-  api: 'The app\'s generated API client (for example `@fuel/api`) is the only data source.',
+  api: 'The app\'s generated API client (for example `@app/api`) is the only data source.',
 };
 
 /** Exports that are workspace plumbing or app-root setup, not page building blocks. */

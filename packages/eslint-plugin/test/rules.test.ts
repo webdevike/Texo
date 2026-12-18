@@ -5,7 +5,7 @@ import { noRawHtml } from '../src/rules/no-raw-html.ts';
 import { noRawPx } from '../src/rules/no-raw-px.ts';
 import { ruleTester } from './rule-tester.ts';
 
-const api: [{ api: string[] }] = [{ api: ['@fuel/api'] }];
+const api: [{ api: string[] }] = [{ api: ['@app/api'] }];
 
 ruleTester.run('allowed-imports', allowedImports, {
   valid: [
@@ -13,7 +13,7 @@ ruleTester.run('allowed-imports', allowedImports, {
     { code: "import { IconTruck } from '@tabler/icons-react';", options: api },
     { code: "import { BarChart } from '@mantine/charts';\nimport { useDisclosure } from '@mantine/hooks';", options: api },
     { code: "import { useMemo, type ReactNode } from 'react';", options: api },
-    { code: "import { useShipments } from '@fuel/api';", options: api },
+    { code: "import { useShipments } from '@app/api';", options: api },
     { code: "import { Row } from './row';\nimport { fmt } from '../lib/format';", options: api },
     { code: "export { Row } from './row';", options: api },
     { code: "import '@mantine/core/styles.css';", options: [{ api: [], extra: ['@mantine/core/styles.css'] }] },
@@ -25,7 +25,7 @@ ruleTester.run('allowed-imports', allowedImports, {
       errors: [{ messageId: 'notAllowed', line: 1, column: 15 }],
     },
     // The API client is only allowed when named.
-    { code: "import { useShipments } from '@fuel/api';", errors: [{ messageId: 'notAllowed' }] },
+    { code: "import { useShipments } from '@app/api';", errors: [{ messageId: 'notAllowed' }] },
     { code: "import '@mantine/core/styles.css';", options: api, errors: [{ messageId: 'notAllowed' }] },
     { code: "import { IconX } from '@tabler/icons-react/dist/esm/icons/IconX';", options: api, errors: [{ messageId: 'notAllowed' }] },
     { code: "import { Row } from './row';", options: [{ api: [], allowRelative: false }], errors: [{ messageId: 'notAllowed' }] },

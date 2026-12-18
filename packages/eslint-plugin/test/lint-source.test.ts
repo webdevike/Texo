@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { lintSource, lintSources } from '../src/index.ts';
 
-const options = { api: ['@fuel/api'] };
+const options = { api: ['@app/api'] };
 
 const dashboard = `
 import { BaseBadge, BaseCard, BaseGroup, BaseSimpleGrid, BaseStack, BaseText, BaseTitle } from '@texo/ui';
 import { BarChart } from '@mantine/charts';
 import { useMemo } from 'react';
 import { IconAlertTriangle, IconTruck } from '@tabler/icons-react';
-import { useFleetSummary, useDeliveries } from '@fuel/api';
+import { useFleetSummary, useDeliveries } from '@app/api';
 
 const series = [{ name: 'delivered', color: 'teal.6' }, { name: 'late', color: 'red.6' }];
 

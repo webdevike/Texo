@@ -25,7 +25,7 @@ export const rules = {
 };
 
 export interface TexoLintOptions {
-  /** Module specifiers of the app's API client, e.g. `['@fuel/api']`. */
+  /** Module specifiers of the app's API client, e.g. `['@app/api']`. */
   api: string[];
 }
 
