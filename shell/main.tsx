@@ -39,9 +39,12 @@ async function api<T>(path:string, body?:object):Promise<T>{
   return res.json()
 }
 
-/** Mounts one tenant build; a new url swaps the page in place at the same scroll position. */
-function TenantPage({url}:{url:string}){
+/** Mounts one tenant build; a new url swaps the page in place. While `hold` (comparing), the box keeps the
+ *  tallest height seen so a shorter version cannot clamp the scroll position. */
+function TenantPage({url,hold}:{url:string,hold:boolean}){
   const box=useRef<HTMLDivElement>(null)
+  const holding=useRef(hold)
+  holding.current=hold
   const unmount=useRef<(()=>void)|null>(null)
   const [error,setError]=useState('')
   useEffect(()=>{
@@ -53,11 +56,12 @@ function TenantPage({url}:{url:string}){
       unmount.current?.()
       unmount.current=mod.mount(el)
       scrollTo(0,y)
-      requestAnimationFrame(()=>{el.style.minHeight=''})
+      if(!holding.current) requestAnimationFrame(()=>{el.style.minHeight=''})
       setError('')
     },e=>{ if(!stale) setError(String(e)) })
     return ()=>{stale=true}
   },[url])
+  useEffect(()=>{ if(!hold) box.current!.style.minHeight='' },[hold])
   useEffect(()=>()=>unmount.current?.(),[])
   return <>
     {error && <Container size="md" py="md"><Alert color="red" title="Could not load this version">{error}</Alert></Container>}
@@ -151,7 +155,7 @@ function Shell(){
         </Group>
       </Group>
     </Container>
-    <TenantPage url={showOther && compare ? compare.url : current}/>
+    <TenantPage url={showOther && compare ? compare.url : current} hold={!!compare}/>
     {!preview && <Container size="md" pb={120}>
       <Paper withBorder radius="md" p="md">
         <form onSubmit={e=>{e.preventDefault(); act('new',{prompt:idea})}}>
