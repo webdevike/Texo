@@ -31,7 +31,10 @@ export type DataConfig = {
 
 const fieldTypes: FieldType[] = ['text', 'number', 'date', 'enum', 'ref'];
 
-/** Refuses a config the API could not serve; scopes and roles in the app config must name real tables and fields. */
+/**
+ * Refuses a config the API could not serve; scopes and roles in the app config must name real tables and fields, and
+ * a scope value is a non-empty string, a number or a list of them (`IN`; an empty list matches nothing).
+ */
 export function validateData(data: DataConfig, app: TexoAppConfig) {
   const errors: string[] = [];
   for (const [name, table] of Object.entries(data.tables)) {
@@ -57,11 +60,25 @@ export function validateData(data: DataConfig, app: TexoAppConfig) {
         errors.push(`user ${id}: scope names unknown table "${table}"`);
         continue;
       }
-      for (const field of Object.keys(filters))
+      for (const [field, value] of Object.entries(filters)) {
         if (!Object.hasOwn(fields, field))
           errors.push(
             `user ${id}: scope names unknown field ${table}.${field}`,
           );
+        const values: readonly unknown[] = Array.isArray(value)
+          ? value
+          : [value];
+        if (
+          !values.every((v) =>
+            typeof v === 'number'
+              ? Number.isFinite(v)
+              : typeof v === 'string' && v.trim() !== '',
+          )
+        )
+          errors.push(
+            `user ${id}: scope ${table}.${field} must be a non-empty string, a number or a list of them`,
+          );
+      }
     }
   }
   for (const { table, path, title, description } of app.search ?? []) {

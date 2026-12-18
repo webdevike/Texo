@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { TexoAppConfig } from './app';
+import type { TexoAppConfig, TexoScope, TexoScopeValue } from './app';
 import { validateData, type DataConfig } from './data';
 
 const data: DataConfig = {
@@ -13,15 +13,47 @@ const data: DataConfig = {
     },
   },
 };
-const app = (search: TexoAppConfig['search']): TexoAppConfig => ({
+const app = (
+  search: TexoAppConfig['search'],
+  users: TexoAppConfig['users'] = {},
+): TexoAppConfig => ({
   name: 'shop',
   title: 'Shop',
   description: '',
   workersSubdomain: 'x',
   secrets: '',
   apiModule: '@app/api',
-  users: {},
+  users,
   search,
+});
+const scoped = (scope: TexoScope) =>
+  app([], {
+    rep: {
+      name: 'Rae',
+      title: 'rep',
+      role: 'viewer',
+      scope,
+      scopeLabel: 'orders you handle',
+    },
+  });
+
+test('a scope value is a non-empty string, a number or a list of them (an empty list is allowed: it matches nothing)', () => {
+  for (const number of ['A-1', 7, ['A-1', 'A-2'], [3, 4], []])
+    expect(() =>
+      validateData(data, scoped({ orders: { number } })),
+    ).not.toThrow();
+  for (const number of ['', ' ', ['A-1', ''], [Number.NaN], [null], [['A-1']]])
+    expect(() =>
+      validateData(
+        data,
+        scoped({ orders: { number: number as TexoScopeValue } }),
+      ),
+    ).toThrow(
+      'user rep: scope orders.number must be a non-empty string, a number or a list of them',
+    );
+  expect(() =>
+    validateData(data, scoped({ orders: { numbr: 'A-1' } })),
+  ).toThrow('scope names unknown field orders.numbr');
 });
 
 test('the ⌘K record search must name a real table, a record route and real fields', () => {

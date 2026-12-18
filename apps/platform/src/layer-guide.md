@@ -46,15 +46,26 @@ Every page has a real URL: back/forward, reload, bookmarks and shared links open
   (null keeps the page's `title`). The breadcrumbs link back to the list, so a detail page needs no back link.
 
 ## Data (`{apiModule}`, the generated client; the only data door)
-- `useRows(table, query?)` -> `{data, loading, error}`: every row matching the query.
+- `useRows(table, query?)` -> `{data, loading, error, total, truncated}`: every row matching the query. `total` is how
+  many rows match; `truncated` is true when the read stopped short of them (very large lists: the platform shows a
+  notice above the page). Narrow such a list with filters or `limit` rather than reading everything.
 - `useRow(table, id)` -> `{data, loading, error}`: one row by id (a route param is fine), in the viewer's scope: `data`
   is null when the row does not exist or the viewer may not see it.
-- `useSum(table, by, query?)` -> `{data, loading, error}`: rows `{key, count, <numeric field sums>}` grouped by field `by`.
-- `query`: `{mine: true}` = only the viewer's own rows; `{from:'YYYY-MM-DD', to:'YYYY-MM-DD'}` bounds the date; any
-  other field is equality on data values (`{order_id: 3}`).
+- `useSum(table, by, query?)` -> `{data, loading, error}`: one row per group, `{key, count, <group fields>, <numeric
+  and computed field sums>}`. `by` is a field (`'supplier'`) or several (`['office', 'status']`); each group field is
+  on the row by name, and `key` is the group's value (one field) or its values joined with ` · ` (several).
+- `query` (lists and sums):
+  - `{mine: true}` = only the viewer's own rows.
+  - Dates (YYYY-MM-DD, inclusive): `{<date field>_from, <date field>_to}` bounds that date field
+    (`{closed_from: '2026-09-01'}`); plain `{from, to}` bounds the table's first date field.
+  - Any other field is equality on data values (`{order_id: 3}`).
+  - `sort`: field names (computed fields and `id` too), comma separated, `-` first for descending:
+    `{sort: '-past_due', limit: 20}` is the top 20 by past due. On a sum, sort by a group field, `count` or a total.
+  - `limit`: at most this many rows (lists) or groups (sums). A list without `sort` is newest first by its first date (else by id).
 - `useMe()` -> `{id, name, title, role, scopeLabel}` of the signed-in user.
 - `createRow(table,row)`, `updateRow(table,id,patch)`, `deleteRow(table,id)` (async; the app's roles decide who may).
-- Hooks must be called unconditionally at the top of the page. Never type numbers in; compute from the API.
+- Hooks must be called unconditionally at the top of the page. Never type numbers in; compute from the API. Prefer a
+  query (`sort`, `limit`, date ranges, `useSum` with two fields) over reading every row and filtering in the page.
 
 ## "My" data: always `{mine: true}`
 Any page can become the team default and is then seen by everyone, so a page must work for whoever is signed in.

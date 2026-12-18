@@ -1,14 +1,23 @@
 // The table API generated from an app's config/tables.yaml: validation, capped pages, per-role permissions,
 // a per-isolate rate limit and viewer scopes. Same routes for every table:
-//   GET    /api/t/<table>?page=1&limit=100&from=&to=&mine=1&<field>=<value>   list (reads <table>_view, computed fields included)
-//   GET    /api/t/<table>/sum?by=<field>&from=&to=&mine=1&<field>=<value>     group-by totals of numeric + computed fields
-//   GET    /api/t/<table>/<id>                                                one row, in the viewer's scope (else 404)
-//   POST   /api/t/<table>            write                                    create
-//   PATCH  /api/t/<table>/<id>       write                                    update
-//   DELETE /api/t/<table>/<id>       delete                                   delete
+//   GET    /api/t/<table>?page=1&limit=100&sort=&<filters>          list (reads <table>_view, computed fields included)
+//   GET    /api/t/<table>/sum?by=<field>[,<field>]&sort=&limit=&<filters>  group-by totals of numeric + computed fields
+//   GET    /api/t/<table>/<id>                                    one row in the viewer's scope; `null` (200) when
+//                                                                 missing, outside the scope or not an id
+//   POST   /api/t/<table>            write                        create
+//   PATCH  /api/t/<table>/<id>       write                        update
+//   DELETE /api/t/<table>/<id>       delete                       delete
+// Filters (lists and sums): `mine=1`; `<date field>_from=` / `<date field>_to=` (YYYY-MM-DD, inclusive) bound any
+// date field, plain `from`/`to` the table's first date field; `<field>=<value>` is equality.
+// `sort` names fields, computed fields or `id` (on sums: the group fields, `count` or a total), comma separated,
+// `-` first for descending: `sort=-past_due,name`. A list's `limit` is its page size (capped at page_limit); a sum's
+// `limit` keeps the first groups. A sum row carries `key`, `count`, each group field by name and the totals; `key` is
+// the group value for one field and the values joined with ' · ' for several.
 // `mine=1` limits the rows to the requesting user's scope (app config `users.<id>.scope`), on the table itself and
 // through its `ref` fields: with Sam's scope {orders: {rep: 'Sam'}}, invoices?mine=1 returns his orders' invoices.
-// A read by id always applies the scope: ids come from URLs (detail pages), which anyone can type.
+// A scope value that is a list is `IN` (an empty list matches nothing). A read by id always applies the scope: ids
+// come from URLs (detail pages), which anyone can type. It answers 200 null rather than 404 so a scoped detail page
+// that opens someone else's row leaves no error in the browser console.
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import { isUser, type TexoAppConfig, type TexoScope } from './app';
@@ -18,6 +27,30 @@ type Bind = string | number;
 const fail = (msg: string, status = 400) =>
   Response.json({ error: msg }, { status });
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** Query keys that are not row filters. */
+const options = ['page', 'limit', 'by', 'sort'];
+/** One equality or IN clause; an empty list is `0` (matches nothing). */
+function equals(field: string, value: Bind | readonly Bind[]) {
+  if (typeof value !== 'object') return { sql: `${field} = ?`, binds: [value] };
+  return {
+    sql: value.length
+      ? `${field} IN (${value.map(() => '?').join(', ')})`
+      : '0',
+    binds: [...value],
+  };
+}
+/**
+ * ORDER BY terms from `sort` (`-past_due,name`): each name must be one of `allowed` (known columns), so nothing from
+ * the request but `?` binds reaches the SQL.
+ */
+function orderBy(sort: string, allowed: readonly string[]) {
+  return sort.split(',').map((part) => {
+    const desc = part.startsWith('-'),
+      name = desc ? part.slice(1) : part;
+    if (!allowed.includes(name)) throw Error('Bad sort: unknown field ' + name);
+    return desc ? name + ' DESC' : name;
+  });
+}
 
 function fieldSchema(f: FieldConfig) {
   if (f.type === 'number') {
@@ -53,8 +86,9 @@ function scopeClauses(
   const clauses: string[] = [],
     binds: Bind[] = [];
   for (const [field, value] of Object.entries(scope[table] ?? {})) {
-    clauses.push(`${field} = ?`);
-    binds.push(value);
+    const clause = equals(field, value);
+    clauses.push(clause.sql);
+    binds.push(...clause.binds);
   }
   for (const [field, f] of Object.entries(data.tables[table]!.fields)) {
     if (f.type !== 'ref' || !f.table || seen.has(f.table)) continue;
@@ -74,8 +108,8 @@ function scopeClauses(
 }
 
 /**
- * WHERE clause from the query string: from/to bound the table's date field, `mine=1` applies `scope`, any other
- * field is equality. Throws on unknown filters and bad values.
+ * WHERE clause from the query string: `<date field>_from`/`_to` bound that date field (plain `from`/`to` the first
+ * one), `mine=1` applies `scope`, any other field is equality. Throws on unknown filters and bad values.
  */
 export function where(
   data: DataConfig,
@@ -88,7 +122,7 @@ export function where(
   const clauses: string[] = [],
     binds: Bind[] = [];
   for (const [key, value] of params) {
-    if (['page', 'limit', 'by'].includes(key)) continue;
+    if (options.includes(key)) continue;
     if (key === 'mine') {
       if (value !== '1') throw Error('Bad mine: use mine=1');
       const scoped = scopeClauses(data, table, scope, new Set([table]));
@@ -96,9 +130,19 @@ export function where(
       binds.push(...scoped.binds);
       continue;
     }
-    if ((key === 'from' || key === 'to') && dateCol) {
+    const range = /^(.+)_(from|to)$/.exec(key);
+    const rangeCol =
+      (key === 'from' || key === 'to') && !Object.hasOwn(fields, key)
+        ? dateCol
+        : range &&
+            !Object.hasOwn(fields, key) &&
+            Object.hasOwn(fields, range[1]!) &&
+            fields[range[1]!]!.type === 'date'
+          ? range[1]
+          : undefined;
+    if (rangeCol) {
       if (!date.safeParse(value).success) throw Error('Bad ' + key);
-      clauses.push(`${dateCol} ${key === 'from' ? '>=' : '<='} ?`);
+      clauses.push(`${rangeCol} ${key.endsWith('from') ? '>=' : '<='} ?`);
       binds.push(value);
       continue;
     }
@@ -152,24 +196,44 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
     try {
       if (req.method === 'GET') {
         if (!can.includes('read')) return fail('Forbidden', 403);
+        const sort = url.searchParams.get('sort');
         if (id === 'sum') {
-          const by = url.searchParams.get('by') ?? '';
-          if (!Object.hasOwn(fields, by)) return fail('Unknown group field');
-          const numeric = [
+          const by = (url.searchParams.get('by') ?? '').split(',');
+          const unknown = by.find((f) => !Object.hasOwn(fields, f));
+          if (unknown !== undefined)
+            return fail(`Unknown group field "${unknown}"`);
+          if (new Set(by).size < by.length) return fail('Repeated group field');
+          // A group field is reported as its value, not summed.
+          const totals = [
             ...Object.keys(fields).filter((k) => fields[k]!.type === 'number'),
             ...Object.keys(computed),
-          ];
+          ].filter((k) => !by.includes(k));
+          const limit = url.searchParams.get('limit');
+          if (limit !== null && !/^[1-9]\d*$/.test(limit))
+            return fail('Bad limit');
+          const order =
+            sort === null
+              ? by
+              : orderBy(sort, [...by, 'count', ...totals]).concat(by);
           const w = where(data, table, url.searchParams, user.scope);
           const rows = await db
             .prepare(
-              `SELECT ${by} AS key, COUNT(*) AS count${numeric.map((k) => `, ROUND(SUM(${k}),2) AS ${k}`).join('')} FROM ${view}${w.sql} GROUP BY ${by} ORDER BY ${by}`,
+              `SELECT ${by.join(', ')}, COUNT(*) AS count${totals.map((k) => `, ROUND(SUM(${k}),2) AS ${k}`).join('')} FROM ${view}${w.sql} GROUP BY ${by.join(', ')} ORDER BY ${order.join(', ')}${limit === null ? '' : ' LIMIT ?'}`,
             )
-            .bind(...w.binds)
-            .all();
-          return Response.json(rows.results);
+            .bind(...w.binds, ...(limit === null ? [] : [Number(limit)]))
+            .all<Record<string, Bind | null>>();
+          return Response.json(
+            rows.results.map((row) => ({
+              key:
+                by.length === 1
+                  ? row[by[0]!]
+                  : by.map((f) => row[f] ?? '').join(' · '),
+              ...row,
+            })),
+          );
         }
         if (id) {
-          if (!/^[1-9]\d*$/.test(id)) return fail('Not found', 404);
+          if (!/^[1-9]\d*$/.test(id)) return Response.json(null);
           const w = where(
             data,
             table,
@@ -180,7 +244,7 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
             .prepare(`SELECT * FROM ${view}${w.sql}`)
             .bind(...w.binds)
             .first();
-          return row ? Response.json(row) : fail('Not found', 404);
+          return Response.json(row ?? null);
         }
         const limit = Math.min(
           data.page_limit,
@@ -198,7 +262,22 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
         const dateCol = Object.keys(fields).find(
           (k) => fields[k]!.type === 'date',
         );
-        const order = dateCol ? `${dateCol} DESC, id DESC` : 'id';
+        const sorted =
+          sort === null
+            ? null
+            : orderBy(sort, [
+                'id',
+                ...Object.keys(fields),
+                ...Object.keys(computed),
+              ]);
+        // `id` last keeps pages stable when sort values repeat.
+        const order = sorted
+          ? sorted
+              .concat(sorted.some((t) => /^id( DESC)?$/.test(t)) ? [] : ['id'])
+              .join(', ')
+          : dateCol
+            ? `${dateCol} DESC, id DESC`
+            : 'id';
         const [rows, total] = await db.batch([
           db
             .prepare(
