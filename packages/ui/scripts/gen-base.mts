@@ -67,6 +67,11 @@ for (const pkg of PACKAGES) {
 
 const hooksModule = (await import('@mantine/hooks')) as Record<string, unknown>;
 const hooks = Object.keys(hooksModule).filter((name) => /^use[A-Z]/.test(name) && typeof hooksModule[name] === 'function');
+/** Public hooks of @mantine/core (the rest are styling internals). */
+const CORE_HOOKS = [
+  'useCombobox', 'useComboboxTargetProps', 'useComputedColorScheme', 'useMantineColorScheme', 'useMantineTheme', 'useMatches',
+  'useTree', 'useDirection',
+];
 
 const byPackage = new Map<string, Entry[]>();
 for (const entry of entries) byPackage.set(entry.pkg, [...(byPackage.get(entry.pkg) ?? []), entry]);
@@ -81,6 +86,7 @@ for (const [pkg, list] of byPackage) {
   lines.push(`import {\n  ${names.join(',\n  ')},\n} from '@mantine/${pkg}';`);
 }
 lines.push(`import {\n  ${hooks.join(',\n  ')},\n} from '@mantine/hooks';`);
+lines.push(`import {\n  ${CORE_HOOKS.join(',\n  ')},\n} from '@mantine/core';`);
 lines.push(
   "import { notifications } from '@mantine/notifications';",
   "import { modals } from '@mantine/modals';",
@@ -97,7 +103,7 @@ for (const [pkg, list] of byPackage) {
   lines.push('');
 }
 lines.push('// @mantine/hooks');
-for (const hook of hooks) lines.push(`export const ${hook.replace(/^use/, 'useBase')}: typeof ${hook} = ${hook};`);
+for (const hook of [...hooks, ...CORE_HOOKS]) lines.push(`export const ${hook.replace(/^use/, 'useBase')}: typeof ${hook} = ${hook};`);
 lines.push(
   '',
   '// Imperative APIs and forms',

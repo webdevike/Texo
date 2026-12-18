@@ -467,6 +467,16 @@ import {
   useWindowEvent,
   useWindowScroll,
 } from '@mantine/hooks';
+import {
+  useCombobox,
+  useComboboxTargetProps,
+  useComputedColorScheme,
+  useMantineColorScheme,
+  useMantineTheme,
+  useMatches,
+  useTree,
+  useDirection,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { modals } from '@mantine/modals';
 import { spotlight } from '@mantine/spotlight';
@@ -937,6 +947,14 @@ export const useBaseValidatedState: typeof useValidatedState = useValidatedState
 export const useBaseViewportSize: typeof useViewportSize = useViewportSize;
 export const useBaseWindowEvent: typeof useWindowEvent = useWindowEvent;
 export const useBaseWindowScroll: typeof useWindowScroll = useWindowScroll;
+export const useBaseCombobox: typeof useCombobox = useCombobox;
+export const useBaseComboboxTargetProps: typeof useComboboxTargetProps = useComboboxTargetProps;
+export const useBaseComputedColorScheme: typeof useComputedColorScheme = useComputedColorScheme;
+export const useBaseMantineColorScheme: typeof useMantineColorScheme = useMantineColorScheme;
+export const useBaseMantineTheme: typeof useMantineTheme = useMantineTheme;
+export const useBaseMatches: typeof useMatches = useMatches;
+export const useBaseTree: typeof useTree = useTree;
+export const useBaseDirection: typeof useDirection = useDirection;
 
 // Imperative APIs and forms
 /** `baseNotifications.show({ title, message, color })`; rendered by TexoThemeProvider. */
