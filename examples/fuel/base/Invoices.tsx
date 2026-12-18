@@ -5,7 +5,14 @@ import {
   formatTexoValue,
 } from '@texo/ui';
 import type { TexoTableViewColumn } from '@texo/ui';
-import { fairMargin, href, useMe, useNavigate, useRows } from '@fuel/api';
+import {
+  fairMargin,
+  href,
+  useMe,
+  useNavigate,
+  useRows,
+  useSearchParam,
+} from '@fuel/api';
 import type { Invoice } from '@fuel/api';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -51,11 +58,13 @@ const columns: TexoTableViewColumn<Row>[] = [
 export default function Invoices() {
   const me = useMe();
   const navigate = useNavigate();
+  // `?q=` from the ⌘K palette's "See all": only the invoices its search matches.
+  const q = useSearchParam('q') ?? undefined;
   const {
     data: invoices = [],
     loading,
     error,
-  } = useRows('invoices', { mine: true });
+  } = useRows('invoices', { mine: true, q });
   const { data: trucks = [] } = useRows('trucks', { mine: true });
 
   const names = new Map(trucks.map((t) => [t.id, t.name]));
@@ -73,7 +82,7 @@ export default function Invoices() {
   return (
     <TexoPageShell
       title="Invoices"
-      description={`Every fill-up for ${me.scopeLabel}, checked against that day's wholesale price.`}
+      description={`${q ? `Fill-ups matching '${q}'` : 'Every fill-up'} for ${me.scopeLabel}, checked against that day's wholesale price.`}
     >
       <TexoTableView
         key={latest}

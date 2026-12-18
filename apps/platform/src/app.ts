@@ -50,7 +50,9 @@ export type TexoAppConfig = {
 /**
  * One kind of record in the ⌘K palette: the viewer's rows of `table` (their scope, like `{mine: true}`), each opening
  * `path` with the row's id. `title` and `description` are templates over the row's fields: `Invoice {id}`, `{name}`.
- * A calendar date field (`YYYY-MM-DD`) reads as `Dec 14, 2026`.
+ * A calendar date field (`YYYY-MM-DD`) reads as `Dec 14, 2026`. The description is the row's second line: name the
+ * fields that tell same-named rows apart (city, status, a date); the palette leads it with `#<id>` when neither
+ * template shows the id.
  */
 export type TexoRecordSearch = {
   table: string;
@@ -58,6 +60,11 @@ export type TexoRecordSearch = {
   label: string;
   /** The record page's route, with one `:id` parameter (`/invoices/:id`). */
   path: string;
+  /**
+   * The kind's list page, which filters its rows by the URL's `?q=` (`useSearchParam('q')` into `useRows`), where the
+   * palette's "See all" row leads when more rows match than it shows. Default: `path` before `/:id` (`/invoices`).
+   */
+  list?: string;
   title: string;
   description?: string;
 };

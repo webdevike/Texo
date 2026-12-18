@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { createTableApi, where } from './api';
 import type { TexoAppConfig, TexoScope } from './app';
 import { createClient, queryString, setSession } from './client';
+import { recordGroups, type SearchFound } from './search';
 import { validateData, type DataConfig } from './data';
 import { tablesSql } from './gen';
 import { memoryD1 } from './testing';
@@ -416,9 +417,15 @@ const search = (user: string, query: string) =>
 async function found(user: string, query: string) {
   const res = await search(user, query);
   expect(res.status).toBe(200);
-  const body = (await res.json()) as Record<string, { name: string }[]>;
+  const body = (await res.json()) as Record<
+    string,
+    { rows: { name: string }[] }
+  >;
   return Object.fromEntries(
-    Object.entries(body).map(([kind, rows]) => [kind, rows.map((r) => r.name)]),
+    Object.entries(body).map(([kind, { rows }]) => [
+      kind,
+      rows.map((r) => r.name),
+    ]),
   );
 }
 
@@ -432,10 +439,14 @@ test('search finds records in the database by their template fields, in the view
     accounts: ['Bo'],
     offices: [],
   });
-  // A whole number is the id when a template shows it (accounts do, offices do not).
+  // A whole number (or #number) is the id, whether or not a template shows it.
   expect(await found('owner', 'q=5')).toEqual({
     accounts: ['Ed'],
     offices: [],
+  });
+  expect(await found('owner', 'q=%232')).toEqual({
+    accounts: ['Bo'],
+    offices: ['East'],
   });
   // The scope always applies, directly and through refs; an empty list sees nothing.
   expect((await found('two', 'q=a')).accounts).toEqual(['Ada']);
@@ -482,8 +493,10 @@ test('search ranks an exact title match first, then title prefixes, then the res
       harbor,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { accounts: { name: string }[] };
-    return body.accounts.map((a) => a.name);
+    const body = (await res.json()) as {
+      accounts: { rows: { name: string }[]; total: number };
+    };
+    return body.accounts.rows.map((a) => a.name);
   }
   expect(await ranked('q=harbor')).toEqual([
     'Harbor',
@@ -499,6 +512,122 @@ test('search ranks an exact title match first, then title prefixes, then the res
     'New Harbor',
     'Old Harbor',
   ]);
+  // An id leads, ahead of newer rows that merely contain the number (account 1 is "Harbor").
+  expect(await ranked('q=1')).toEqual(['Harbor', 'Harbor Dock 1']);
+  expect(await ranked('q=%234')).toEqual(['Harbor Dock 0']);
+
+  // 10 accounts share "harbor": the palette shows 5 and a "See all" row to the list filtered by the query.
+  const res = await tableApi.search(
+    new Request('https://app.test/api/search?q=harbor', {
+      headers: { 'X-User': 'owner' },
+    }),
+    harbor,
+  );
+  const body = (await res.json()) as SearchFound;
+  expect(body.accounts!.total).toBe(10);
+  expect(body.accounts!.rows).toHaveLength(5);
+  const [palette, offices] = recordGroups(
+    ledgerApp.search!,
+    body,
+    'harbor',
+    String,
+  );
+  expect(palette!.items.map((i) => [i.label, i.description, i.to])).toEqual([
+    ['Harbor', 'open · account 1', '/accounts/1'],
+    ...[5, 4, 3, 2].map((i) => [
+      `Harbor Dock ${i}`,
+      `open · account ${i + 4}`,
+      `/accounts/${i + 4}`,
+    ]),
+    ["See all 10 accounts matching 'harbor'", undefined, '/accounts?q=harbor'],
+  ]);
+  expect(offices!.items).toEqual([]);
+  // That list reads `q` through the same matching, every one of the 10 on its pages.
+  const list = await tableApi(
+    new Request('https://app.test/api/t/accounts?q=harbor&mine=1&limit=20', {
+      headers: { 'X-User': 'owner' },
+    }),
+    harbor,
+    'accounts',
+  );
+  expect(((await list.json()) as { total: number }).total).toBe(10);
+});
+
+test('a palette row without the id in its templates leads its second line with #id; See all only past the rows shown', () => {
+  const kinds = [
+    {
+      table: 'offices',
+      label: 'Offices',
+      path: '/offices/:id/overview',
+      list: '/all-offices',
+      title: '{name}',
+      description: '{city}',
+    },
+  ];
+  const groups = recordGroups(
+    kinds,
+    {
+      offices: {
+        rows: [
+          { id: 9, name: 'North', city: 'Oslo' },
+          { id: 4, name: 'North', city: 'Bergen' },
+        ],
+        total: 3,
+      },
+    },
+    'north',
+    String,
+  );
+  expect(groups[0]!.items.map((i) => [i.description, i.to])).toEqual([
+    ['#9 · Oslo', '/offices/9/overview'],
+    ['#4 · Bergen', '/offices/4/overview'],
+    [undefined, '/all-offices?q=north'],
+  ]);
+  const all = recordGroups(
+    [{ ...kinds[0]!, description: undefined }],
+    { offices: { rows: [{ id: 9, name: 'North' }], total: 1 } },
+    'north',
+    String,
+  );
+  expect(all[0]!.items.map((i) => [i.description, i.to])).toEqual([
+    ['#9', '/offices/9/overview'],
+  ]);
+});
+
+test('a list filtered by q matches as the search does, within the viewer scope', async () => {
+  const list = (user: string, query: string) =>
+    get<List<Account>>(user, 'accounts?' + query);
+  expect(names(await list('owner', 'q=closed&sort=name'))).toEqual([
+    'Bo',
+    'Di',
+    'Fay',
+  ]);
+  // mine=1 keeps the viewer's scope, directly and through refs.
+  expect(names(await list('two', 'q=closed&mine=1&sort=name'))).toEqual([
+    'Bo',
+    'Di',
+  ]);
+  expect(names(await list('west', 'q=closed&mine=1'))).toEqual(['Fay']);
+  expect(names(await list('regional', 'q=closed&mine=1&sort=name'))).toEqual([
+    'Bo',
+    'Di',
+  ]);
+  expect((await list('none', 'q=a&mine=1')).total).toBe(0);
+  // Every word must match; an id (or #id) matches too; the total counts every match past the page.
+  expect(names(await list('owner', 'q=open+a'))).toEqual(['Ada']);
+  expect(names(await list('owner', 'q=%235'))).toEqual(['Ed']);
+  const open = await list('owner', 'q=open&sort=name');
+  expect([names(open), open.total]).toEqual([['Ada', 'Cy', 'Ed'], 4]);
+  // Only tables the palette searches; sums filter the same way.
+  expect(await refused('owner', 'payments?q=1')).toBe(
+    'Unknown filter q: payments has no search entry',
+  );
+  expect(
+    await get<{ key: string; count: number }[]>(
+      'two',
+      'accounts/sum?by=status&q=a&mine=1',
+    ),
+  ).toEqual([expect.objectContaining({ key: 'open', count: 1 })]);
 });
 
 test('search refuses unknown kinds, bad limits and unknown users', async () => {

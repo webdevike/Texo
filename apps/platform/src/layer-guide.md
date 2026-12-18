@@ -40,6 +40,9 @@ Every page has a real URL: back/forward, reload, bookmarks and shared links open
 - `<Link to="/orders/:id" params={{id: order.id}}>{order.number}</Link>`: a real link (`<a href>`, Mantine `Anchor`
   props); `<Link to="/orders">All orders</Link>` for a page without parameters.
 - `const { id } = useParams<'/orders/:id'>()`: the page's route params, as strings.
+- `const q = useSearchParam('q')`: one parameter of the URL's query string (`/orders?q=acme` -> `'acme'`), null when
+  absent. A list page of a table the ⌘K palette searches keeps reading `?q=` into its rows
+  (`useRows('orders', {mine: true, q: q ?? undefined})`): the palette's "See all" row opens it that way.
 - `const navigate = useNavigate()`, then `navigate('/orders')` or `navigate(href('/orders/:id', {id}))` (e.g. after
   `createRow`). `href(pattern, params)` builds a URL. Use these only in pages, never in `Assistant.tsx`.
 - `usePageTitle(order ? 'Order ' + order.number : null)`: the record's name in the breadcrumbs and the browser tab
@@ -58,6 +61,8 @@ Every page has a real URL: back/forward, reload, bookmarks and shared links open
   - `{mine: true}` = only the viewer's own rows.
   - Dates (YYYY-MM-DD, inclusive): `{<date field>_from, <date field>_to}` bounds that date field
     (`{closed_from: '2026-09-01'}`); plain `{from, to}` bounds the table's first date field.
+  - `q`: rows matching these words as the ⌘K palette's search does (each word in a field its templates show, or the
+    id; `#1008` too). Only tables the palette searches.
   - Any other field is equality on data values (`{order_id: 3}`).
   - `sort`: field names (computed fields and `id` too), comma separated, `-` first for descending:
     `{sort: '-past_due', limit: 20}` is the top 20 by past due. On a sum, sort by a group field, `count` or a total.

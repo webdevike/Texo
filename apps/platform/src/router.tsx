@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useSyncExternalStore,
   type MouseEvent,
   type ReactNode,
 } from 'react';
@@ -12,11 +13,12 @@ import { fillPath } from './pages';
 
 export type NavigateOptions = { replace?: boolean };
 /**
- * What the shell gives a layer: the current path, change notifications, navigation to a same-origin path and, from
- * shells that show breadcrumbs, `title` for the page's own name (a record's).
+ * What the shell gives a layer: the current path and query string (`?q=acme`, '' for none), change notifications,
+ * navigation to a same-origin path and, from shells that show breadcrumbs, `title` for the page's own name (a record's).
  */
 export type Router = {
   path(): string;
+  search(): string;
   subscribe(listener: () => void): () => void;
   navigate(to: string, options?: NavigateOptions): void;
   title?(title: string | null): void;
@@ -82,6 +84,16 @@ export function usePageTitle(title: string | null | undefined) {
     router.title?.(title);
     return () => router.title?.(null);
   }, [router, title]);
+}
+
+/**
+ * One parameter of the page URL's query string, null when absent: on `/accounts?q=acme`, `useSearchParam('q')` is
+ * `'acme'`. Re-renders when the URL changes.
+ */
+export function useSearchParam(name: string): string | null {
+  const { router } = useRoute();
+  const search = useSyncExternalStore(router.subscribe, router.search);
+  return new URLSearchParams(search).get(name);
 }
 
 /** `const navigate = useNavigate()`, then `navigate('/orders')` or `navigate(href('/orders/:id', {id}))`. */
