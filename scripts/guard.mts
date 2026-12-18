@@ -128,12 +128,19 @@ const REPO_WIDE = new Set([
   'tsconfig.base.json',
 ]);
 
+const TYPED = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json)$/;
+
 function typecheck(scope: Scope): boolean {
   if (!scope || scope.some((f) => REPO_WIDE.has(f)))
     return run('pnpm', ['typecheck']);
+  // A deleted file can break its importers: count staged deletions too.
+  const deleted = lines(
+    git(['diff', '--cached', '--name-only', '--diff-filter=D']),
+  );
+  const touched = [...scope, ...deleted].filter((f) => TYPED.test(f));
   const packages = workspacePackages();
   const owners = new Set(
-    scope
+    touched
       .map((f) => ownerOf(packages, f)?.name)
       .filter((n): n is string => !!n),
   );
@@ -146,7 +153,7 @@ function typecheck(scope: Scope): boolean {
       ...[...owners].flatMap((n) => ['--filter', `...${n}`]),
       'typecheck',
     ]);
-  if (scope.some((f) => f.startsWith('scripts/')))
+  if (touched.some((f) => f.startsWith('scripts/')))
     ok = run(bin('tsc'), ['-p', 'scripts']) && ok;
   return ok;
 }

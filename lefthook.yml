@@ -9,8 +9,8 @@ pre-commit:
       run: node scripts/guard.mts lint --staged
     format:
       run: node scripts/guard.mts format --staged
+    # No glob: a staged deletion (which lefthook does not match) can break importers too.
     typecheck:
-      glob: '*.{ts,tsx,mts,cts,json}'
       run: node scripts/guard.mts typecheck --staged
     boundaries:
       glob: '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json}'
@@ -26,8 +26,8 @@ pre-commit:
     catalog:
       glob: '{**/package.json,package.json,pnpm-workspace.yaml}'
       run: node scripts/guard.mts catalog
+    # No glob: fast, and a deleted CONTEXT.md must fail too.
     icm:
-      glob: '{*.md,**/*.md,**/package.json,pnpm-workspace.yaml}'
       run: node scripts/guard.mts icm
 
 commit-msg:

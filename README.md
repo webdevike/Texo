@@ -85,11 +85,11 @@ Agents and people cannot commit or merge what the rules forbid. Every gate is pa
 |---|---|---|
 | `lockfile` | `pnpm-lock.yaml` out of date with a `package.json` | when a manifest changes |
 | `catalog` | a package pinning its own version of a catalog dependency; one dependency at different ranges | when a manifest changes |
-| `icm` | `AGENTS.md` over 60 lines or missing a package; `CLAUDE.md` not `@AGENTS.md`; a package without `CONTEXT.md` or over ~600 tokens; a doc without an H1; a backticked path that does not resolve | when a `.md` or manifest changes |
+| `icm` | `AGENTS.md` over 60 lines or missing a package; `CLAUDE.md` not `@AGENTS.md`; a package without `CONTEXT.md` or over ~600 tokens; a doc without an H1; a backticked path that does not resolve | yes |
 | `commits` | a commit on the branch that is not a Conventional Commit | commit-msg hook |
 | `format` | a file Prettier would change; `scripts/format-baseline.txt` lists older files and only shrinks | yes |
 | `lint` | Oxlint errors (`.oxlintrc.json`) | yes |
-| `typecheck` | TypeScript 7.1 errors | the touched packages and their dependents |
+| `typecheck` | TypeScript 7.1 errors | the touched packages (deletions too) and their dependents |
 | `boundaries` | `packages/*` importing `apps/*`; anything outside `examples/` importing it; `@mantine/*` outside `packages/ui`; relative imports into another package; unresolvable imports (`.dependency-cruiser.cjs`); workspace package cycles | yes |
 | `knip` | unused files, exports and dependencies (`knip.jsonc`) | CI only |
 | `generated` | `manifest.json`, `components/`, the tokens `schema.json` or `mantine-base.ts` out of date with their generators | when ui, tokens or manifest change |
