@@ -1,4 +1,4 @@
 {
-  "type":"object","additionalProperties":false,"required":["path","main"],
-  "properties":{"path":{"type":"string"},"main":{"type":"string"}}
+  "type":"object","additionalProperties":false,"required":["path","source"],
+  "properties":{"path":{"type":"string"},"source":{"type":"string"}}
 }

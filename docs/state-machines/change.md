@@ -1,6 +1,6 @@
 # Change request
 
-D1 stores the current state. Only the watcher claims jobs and deploys them. A browser approval unlocks publication.
+D1 stores the current state. Only the watcher claims jobs and deploys them. A browser approval unlocks publication. A History restore of an already published version is inserted as approved.
 
 ```mermaid
 stateDiagram-v2
