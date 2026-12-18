@@ -38,6 +38,7 @@ import {
 import { useLocalStorage, useMediaQuery } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import {
+  formatTexoValue,
   parseTokens,
   TexoThemeProvider,
   useHotkeys,
@@ -127,6 +128,11 @@ const status: Record<string, string> = {
   failed: 'Change failed',
   discarded: 'Discarded.',
 };
+/** A palette record's field as text: calendar dates (`YYYY-MM-DD`) read as `Dec 14, 2026`. */
+const showField = (value: unknown) =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? formatTexoValue(value, 'date')
+    : String(value ?? '');
 /** Below this width the sidebar is a drawer; below `compactQuery` it starts as icons. */
 const drawerQuery = '(max-width: 48em)';
 const compactQuery = '(max-width: 75em)';
@@ -656,8 +662,9 @@ function Shell({
           items: r.rows
             .map((row) => ({
               row,
-              label: fillTemplate(r.title, row),
-              description: r.description && fillTemplate(r.description, row),
+              label: fillTemplate(r.title, row, showField),
+              description:
+                r.description && fillTemplate(r.description, row, showField),
             }))
             .filter((x) => matches(query, `${x.label} ${x.description ?? ''}`))
             .slice(0, 5)

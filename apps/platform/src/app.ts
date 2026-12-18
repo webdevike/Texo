@@ -41,6 +41,7 @@ export type TexoAppConfig = {
 /**
  * One kind of record in the ⌘K palette: the viewer's rows of `table` (their scope, like `{mine: true}`), each opening
  * `path` with the row's id. `title` and `description` are templates over the row's fields: `Invoice {id}`, `{name}`.
+ * A calendar date field (`YYYY-MM-DD`) reads as `Dec 14, 2026`.
  */
 export type TexoRecordSearch = {
   table: string;
@@ -52,10 +53,14 @@ export type TexoRecordSearch = {
   description?: string;
 };
 
-/** `Invoice {id}` with `{id: 7}` -> `Invoice 7`; a missing field reads as empty. */
-export const fillTemplate = (template: string, row: Record<string, unknown>) =>
+/** `Invoice {id}` with `{id: 7}` -> `Invoice 7`; `show` turns each field's value into text. */
+export const fillTemplate = (
+  template: string,
+  row: Record<string, unknown>,
+  show: (value: unknown) => string,
+) =>
   template.replace(/\{([a-z_][a-z0-9_]*)\}/g, (_, field: string) =>
-    String(row[field] ?? ''),
+    show(row[field]),
   );
 /** The `{field}` names a template uses. */
 export const templateFields = (template: string) =>
