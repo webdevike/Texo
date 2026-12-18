@@ -98,6 +98,8 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
         return error('Read-only preview', 403);
       const db = env.DB;
       if (path.startsWith('/api/t/')) return tableApi(req, db, path.slice(7));
+      if (path === '/api/search' && req.method === 'GET')
+        return tableApi.search(req, db);
       const watcher =
         req.headers.get('Authorization') === 'Bearer ' + env.WATCHER;
       const who = req.headers.get('X-User');

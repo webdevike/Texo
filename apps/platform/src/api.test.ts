@@ -175,6 +175,21 @@ const ledgerApp: TexoAppConfig = {
   title: 'Ledger',
   description: '',
   apiModule: '@ledger/api',
+  search: [
+    {
+      table: 'accounts',
+      label: 'Accounts',
+      path: '/accounts/:id',
+      title: '{name}',
+      description: '{status} · account {id}',
+    },
+    {
+      table: 'offices',
+      label: 'Offices',
+      path: '/offices/:id',
+      title: '{name}',
+    },
+  ],
   users: {
     owner: viewer({}),
     two: viewer({ accounts: { office_id: [1, 2] } }),
@@ -389,6 +404,57 @@ test('a read by id answers 200 null for a missing row and a bad id', async () =>
   expect((await get<Account>('owner', 'accounts/5')).name).toBe('Ed');
   for (const path of ['accounts/99', 'accounts/0', 'accounts/abc'])
     expect(await get('owner', path)).toBeNull();
+});
+
+const search = (user: string, query: string) =>
+  tableApi.search(
+    new Request('https://app.test/api/search?' + query, {
+      headers: { 'X-User': user },
+    }),
+    db,
+  );
+async function found(user: string, query: string) {
+  const res = await search(user, query);
+  expect(res.status).toBe(200);
+  const body = (await res.json()) as Record<string, { name: string }[]>;
+  return Object.fromEntries(
+    Object.entries(body).map(([kind, rows]) => [kind, rows.map((r) => r.name)]),
+  );
+}
+
+test('search finds records in the database by their template fields, in the viewer scope', async () => {
+  // Every word in a title or description field; title-prefix matches first, then newest.
+  expect(await found('owner', 'q=a')).toEqual({
+    accounts: ['Ada', 'Fay'],
+    offices: ['East'],
+  });
+  expect(await found('owner', 'q=bo+closed')).toEqual({
+    accounts: ['Bo'],
+    offices: [],
+  });
+  // A whole number is the id when a template shows it (accounts do, offices do not).
+  expect(await found('owner', 'q=5')).toEqual({
+    accounts: ['Ed'],
+    offices: [],
+  });
+  // The scope always applies, directly and through refs; an empty list sees nothing.
+  expect((await found('two', 'q=a')).accounts).toEqual(['Ada']);
+  expect((await found('west', 'q=closed')).accounts).toEqual(['Fay']);
+  expect((await found('regional', 'q=closed')).accounts).toEqual(['Di', 'Bo']);
+  expect((await found('none', 'q=a')).accounts).toEqual([]);
+  // limit per kind, kinds, and LIKE wildcards in the query match literally.
+  expect(await found('owner', 'q=a&limit=1&kinds=accounts')).toEqual({
+    accounts: ['Ada'],
+  });
+  expect(await found('owner', 'q=%25')).toEqual({ accounts: [], offices: [] });
+  expect(await found('owner', 'q=_')).toEqual({ accounts: [], offices: [] });
+  expect(await found('owner', 'q=+')).toEqual({});
+});
+
+test('search refuses unknown kinds, bad limits and unknown users', async () => {
+  expect((await search('owner', 'q=a&kinds=payments')).status).toBe(400);
+  expect((await search('owner', 'q=a&limit=21')).status).toBe(400);
+  expect((await search('nobody', 'q=a')).status).toBe(401);
 });
 
 /** The client against the routes: fetch goes to the table API, each request recorded. */

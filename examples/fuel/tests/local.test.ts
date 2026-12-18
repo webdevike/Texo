@@ -1,7 +1,8 @@
 // The local stage end to end, all on 127.0.0.1: `texo dev`'s server (the app's Worker, file database) and the change
 // loop with the local target. An Ask AI change by a stand-in agent goes request -> agent -> build -> preview (a kept
 // build on the same origin) -> publish (dist/ rebuilt, a formatted Conventional Commit); the shell shows the Local
-// badge and the app's own suggestions; `texo load` puts rows from a gitignored data directory into the same database.
+// badge and the app's own suggestions; `texo load` puts rows from a gitignored data directory into the same database,
+// and ⌘K finds them through the server search.
 // Everything runs in a throwaway Git checkout of the app inside this folder (so its imports resolve).
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
@@ -190,6 +191,41 @@ test('texo load: rows from a gitignored data directory go into the local databas
   await expect(runLoad(copy, 'exports')).rejects.toThrow('not gitignored');
   rmSync(copy + 'exports', { recursive: true });
 });
+
+type Found = Record<string, { name: string }[]>;
+test('⌘K finds records through the server search, in the viewer scope', async () => {
+  expect(
+    (await call<Found>('/api/search?q=loaded', 'sam')).trucks!.map(
+      (t) => t.name,
+    ),
+  ).toEqual(['Loaded truck']);
+  // A truck Sam does not dispatch is not found for him by its exact name.
+  const { rows } = await call<{ rows: { name: string; dispatcher: string }[] }>(
+    '/api/t/trucks?limit=100',
+    'dana',
+  );
+  const other = rows.find((t) => t.dispatcher !== 'Sam')!;
+  const forSam = await call<Found>(
+    '/api/search?' + new URLSearchParams({ q: other.name, kinds: 'trucks' }),
+    'sam',
+  );
+  expect(forSam.trucks!.map((t) => t.name)).not.toContain(other.name);
+
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.addInitScript(() => localStorage.setItem('user', 'sam'));
+    await page.goto(server.origin + '/overview');
+    await page.getByText('Local', { exact: true }).waitFor();
+    await page.keyboard.press('ControlOrMeta+k');
+    await page
+      .getByPlaceholder('Search pages, records and actions')
+      .fill('loaded');
+    await page.getByText('Loaded truck').waitFor();
+  } finally {
+    await browser.close();
+  }
+}, 60_000);
 
 test('a publish commit a hook refuses leaves nothing staged', () => {
   const hook = copy + '.git/hooks/commit-msg';

@@ -18,9 +18,15 @@
 // A scope value that is a list is `IN` (an empty list matches nothing). A read by id always applies the scope: ids
 // come from URLs (detail pages), which anyone can type. It answers 200 null rather than 404 so a scoped detail page
 // that opens someone else's row leaves no error in the browser console.
+//   GET    /api/search?q=<words>&kinds=<table>[,<table>]&limit=5   the ⌘K palette's records (`search` below)
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
-import { isUser, type TexoAppConfig, type TexoScope } from './app';
+import {
+  isUser,
+  templateFields,
+  type TexoAppConfig,
+  type TexoScope,
+} from './app';
 import type { DataConfig, FieldConfig } from './data';
 
 type Bind = string | number;
@@ -177,7 +183,77 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
     return ++hit.n > data.rate_limit_per_minute;
   }
 
-  return async function tableApi(
+  /**
+   * `GET /api/search`: the records the ⌘K palette finds, read in the database (not a capped client-side list). Each
+   * kind is one of the app config's `search` entries (`kinds` = their tables, default all). A row matches when every
+   * word of `q` is in one of the fields its title and description templates name (LIKE: case-insensitive for ASCII;
+   * a whole number also matches the id when a template shows it). Always in the viewer's scope; the role needs read.
+   * Answers `{<table>: rows}`, at most `limit` (1-20, default 5) rows per kind, title-prefix matches first.
+   */
+  async function search(req: Request, db: D1Database): Promise<Response> {
+    if (limited(req.headers.get('CF-Connecting-IP') ?? 'local'))
+      return fail('Rate limited', 429);
+    const who = req.headers.get('X-User');
+    if (!isUser(app, who)) return fail('Pick a user', 401);
+    const user = app.users[who]!;
+    if (!(data.roles[user.role] ?? []).includes('read'))
+      return fail('Forbidden', 403);
+    const url = new URL(req.url);
+    const q = (url.searchParams.get('q') ?? '').trim();
+    if (q.length > 100) return fail('Search for at most 100 characters');
+    const words = q.split(/\s+/).filter(Boolean);
+    const limit = url.searchParams.get('limit') ?? '5';
+    if (!/^([1-9]|1\d|20)$/.test(limit)) return fail('Bad limit: 1 to 20');
+    const kinds = url.searchParams.get('kinds')?.split(',');
+    const searchable = app.search ?? [];
+    const unknown = kinds?.find((k) => !searchable.some((s) => s.table === k));
+    if (unknown !== undefined) return fail(`Unknown search kind "${unknown}"`);
+    const found: Record<string, unknown[]> = {};
+    if (!words.length) return Response.json(found);
+    /** `text` as a LIKE pattern part: its own `%`, `_` and `\` match literally (`ESCAPE '\'`). */
+    const literal = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+    for (const kind of searchable) {
+      if (kinds && !kinds.includes(kind.table)) continue;
+      const { fields, computed = {} } = data.tables[kind.table]!;
+      const named = [
+        ...new Set(
+          [kind.title, kind.description ?? ''].flatMap(templateFields),
+        ),
+      ];
+      const columns = named.filter(
+        (c) => Object.hasOwn(fields, c) || Object.hasOwn(computed, c),
+      );
+      const scoped = scopeClauses(
+        data,
+        kind.table,
+        user.scope,
+        new Set([kind.table]),
+      );
+      const clauses = [...scoped.clauses],
+        binds: Bind[] = [...scoped.binds];
+      for (const word of words) {
+        const any = columns.map((c) => `${c} LIKE ? ESCAPE '\\'`);
+        binds.push(...columns.map(() => `%${literal(word)}%`));
+        if (named.includes('id') && /^[1-9]\d{0,15}$/.test(word)) {
+          any.push('id = ?');
+          binds.push(Number(word));
+        }
+        clauses.push(any.length ? `(${any.join(' OR ')})` : '0');
+      }
+      const lead = templateFields(kind.title).find((c) => columns.includes(c));
+      if (lead) binds.push(`${literal(q)}%`);
+      const rows = await db
+        .prepare(
+          `SELECT * FROM ${kind.table}_view WHERE ${clauses.join(' AND ')} ORDER BY ${lead ? `CASE WHEN ${lead} LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END, ` : ''}id DESC LIMIT ?`,
+        )
+        .bind(...binds, Number(limit))
+        .all();
+      found[kind.table] = rows.results;
+    }
+    return Response.json(found);
+  }
+
+  async function tableApi(
     req: Request,
     db: D1Database,
     path: string,
@@ -344,5 +420,6 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
     } catch (e) {
       return fail(e instanceof Error ? e.message : 'Bad request');
     }
-  };
+  }
+  return Object.assign(tableApi, { search });
 }

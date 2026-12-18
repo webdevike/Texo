@@ -221,19 +221,8 @@ async function api<T>(user: UserId, path: string, body?: object): Promise<T> {
   if (!res.ok) throw Error(await res.text());
   return res.json();
 }
-/** The viewer's rows of a table (their scope), for the palette; at most 10 pages. */
-async function scopedRows(user: UserId, table: string): Promise<Row[]> {
-  const rows: Row[] = [];
-  for (let page = 1; page <= 10; page++) {
-    const res = await api<{ rows: Row[]; total: number }>(
-      user,
-      `t/${table}?mine=1&limit=100&page=${page}`,
-    );
-    rows.push(...res.rows);
-    if (rows.length >= res.total || !res.rows.length) break;
-  }
-  return rows;
-}
+/** Typing pause before the palette asks the server for records. */
+const searchDelay = 150;
 
 /** The last theme the shell showed for a user (with their light/dark choice), so a reload paints in it before the
  *  layer loads. */
@@ -442,16 +431,11 @@ function Shell({
   const path = useSyncExternalStore(router.subscribe, router.path);
   const [pageTitle, setPageTitle] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [records, setRecords] = useState<
-    | {
-        label: string;
-        path: string;
-        title: string;
-        description?: string;
-        rows: Row[];
-      }[]
-    | null
-  >(null);
+  /** The palette's records for `q`, found by the server in the viewer's scope (`GET /api/search`). */
+  const [found, setFound] = useState<{
+    q: string;
+    rows: Record<string, Row[]>;
+  } | null>(null);
   const toast = useRef<string | null>(null);
   const [stage, setStage] = useState(preview ? stageLabel.preview : null);
 
@@ -650,15 +634,31 @@ function Shell({
     );
   });
 
-  const loadRecords = () => {
-    if (records || !app.search?.length) return;
-    Promise.all(
-      app.search.map(async (s) => ({
-        ...s,
-        rows: await scopedRows(user, s.table),
-      })),
-    ).then(setRecords, (e) => setNote((e as Error).message));
-  };
+  const searchText = query.trim();
+  useEffect(() => {
+    if (!searchText || !app.search?.length) return;
+    let live = true;
+    const timer = setTimeout(
+      () =>
+        api<Record<string, Row[]>>(
+          user,
+          'search?' + new URLSearchParams({ q: searchText }),
+        ).then(
+          (rows) => live && setFound({ q: searchText, rows }),
+          (e) => {
+            if (!live) return;
+            setNote((e as Error).message);
+            setFound({ q: searchText, rows: {} });
+          },
+        ),
+      searchDelay,
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [searchText]);
+  const records = found?.q === searchText ? found.rows : null;
   const go = (to: string) => router.navigate(to);
   const others = Object.keys(users).filter((id) => id !== user);
   const palette: PaletteGroup[] = [
@@ -673,24 +673,16 @@ function Shell({
           run: () => go(p.path),
         })),
     },
-    ...(query.trim()
-      ? (records ?? []).map((r) => ({
+    ...(searchText && records
+      ? (app.search ?? []).map((r) => ({
           label: r.label,
-          items: r.rows
-            .map((row) => ({
-              row,
-              label: fillTemplate(r.title, row, showField),
-              description:
-                r.description && fillTemplate(r.description, row, showField),
-            }))
-            .filter((x) => matches(query, `${x.label} ${x.description ?? ''}`))
-            .slice(0, 5)
-            .map(({ row, label, description }) => ({
-              id: r.path + row.id,
-              label,
-              description,
-              run: () => go(fillPath(r.path, { id: row.id })),
-            })),
+          items: (records[r.table] ?? []).map((row) => ({
+            id: r.path + row.id,
+            label: fillTemplate(r.title, row, showField),
+            description:
+              r.description && fillTemplate(r.description, row, showField),
+            run: () => go(fillPath(r.path, { id: row.id })),
+          })),
         }))
       : []),
     {
@@ -938,8 +930,7 @@ function Shell({
         query={query}
         onQuery={setQuery}
         groups={palette}
-        onOpen={loadRecords}
-        loading={!!app.search?.length && !records}
+        loading={!!searchText && !!app.search?.length && !records}
       />
 
       <Drawer

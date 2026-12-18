@@ -16,6 +16,7 @@
 - `useRows` returns `total` and `truncated`; a list cut at the read limit shows a quiet notice instead of wrong totals.
 - `GET /api/t/<table>/<id>` answers `200 null` for a missing or out-of-scope row (no console 404 on a scoped detail page).
 - Publish commits `feat(<layer>): publish <id>` with Prettier-formatted layer files, and leaves nothing staged when a hook refuses the commit. The watcher takes a target (workers.dev or local) and an `onAgentInput` hook that sees the exact input sent to the model.
+- ⌘K finds records in the database: the palette queries `GET /api/search` as you type (the `search` template fields, LIKE, the viewer's scope, 5 per kind) instead of filtering the first 1,000 rows of each kind in the browser.
 - Ask AI's empty-state suggestions come from `suggestions` in `TexoAppConfig` (or per user).
 - The layer guard reads imports from the AST: copy like "Autopay or import" no longer fails a page.
 - `memoryD1(appDir, path?)` persists to a file, and its `batch` reports `meta.changes` in one transaction, like D1.
