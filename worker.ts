@@ -43,7 +43,9 @@ export default {
     }
     if(key==='restore'){ // an already published version: picking Restore is the approval, so it starts approved
       const id=crypto.randomUUID()
-      const result=await db.prepare("INSERT OR IGNORE INTO changes(id,prompt,state,who,restore) SELECT ?,'Restore version '||n||': '||prompt,'approved','Acme web app (restore)',commit_sha FROM versions WHERE n=? AND n<(SELECT max(n) FROM versions)")
+      const result=await db.prepare(`INSERT OR IGNORE INTO changes(id,prompt,state,who,restore)
+        SELECT ?,'Restore version '||n||': '||iif(prompt LIKE 'Restore version %',substr(prompt,instr(prompt,': ')+2),prompt),'approved','Acme web app (restore)',commit_sha
+        FROM versions WHERE n=? AND n<(SELECT max(n) FROM versions)`)
         .bind(id,Number(body.n)).run()
       return result.meta.changes ? Response.json({id}) : error('Another change is in progress or that version is live.',409)
     }
