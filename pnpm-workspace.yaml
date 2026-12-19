@@ -29,6 +29,7 @@ catalog:
   vite: ^8.4.4
   '@vitejs/plugin-react': ^6.3.1
   playwright: ^1.66.1
+  zod: ^4.6.7
 
 # TypeScript 7 ships `tsc` only; its new API (typescript/sync) is not the 6.x JS API. Packages that load
 # the 6.x API in-process get it under the `typescript` name: @texo/manifest (generator reads @texo/ui's
@@ -44,6 +45,8 @@ allowBuilds:
   sharp: false
   # Git hooks install from the root `prepare` script (`lefthook install`), not lefthook's own postinstall.
   lefthook: false
+  # Its postinstall sends install telemetry; the page spec only needs the parser (packages/ui/src/spec).
+  '@openuidev/lang-core': false
 
 minimumReleaseAgeExclude:
   - '@cloudflare/workers-utils@0.67.0'
