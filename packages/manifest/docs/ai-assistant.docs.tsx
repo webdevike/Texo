@@ -210,13 +210,17 @@ export default defineDocs([
     name: 'TexoQuestion',
     category: 'AI chat',
     summary:
-      'A clarifying question with tap-to-answer options and a field for another answer, pinned above the input until answered.',
+      'A clarifying question with tap-to-answer options, pinned above the input until answered; another answer is typed in that input.',
     do: [
-      'Put it above the prompt input while it is open; remove it once answered.',
+      'Put it directly above the prompt input while it is open; remove it once answered.',
       'Give two to four options; keys 1 to 4 pick them. Add a one-line `description` when options are close.',
-      '`onAnswer` receives the option label or the typed text; pass `disabled` while it is sent.',
+      '`onAnswer` receives the option label; a typed message answers it too, so the prompt input is the one text field.',
+      'Pass `disabled` while the answer is sent.',
     ],
-    dont: ['Do not ask more than one question at a time.'],
+    dont: [
+      'Do not ask more than one question at a time.',
+      'Do not add a second text field for the answer.',
+    ],
     layout: 'block',
     examples: {
       'Which supplier': () => {

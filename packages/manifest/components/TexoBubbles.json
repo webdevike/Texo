@@ -10,7 +10,7 @@
   "children": "ReactNode - Cards that go with the message, under its bubbles: a data view, a question, a proposed change, a work card.",
   "entering": "boolean - Plays the entrance (a message that just arrived; see `useTexoEntrances`).",
   "footer": "ReactNode - A quiet line under the message (\"Seen\", a time).",
-  "streaming": "boolean - The last bubble is still arriving."
+  "streaming": "boolean - The bubbles are still being written: pass the whole text so far on every update."
  },
  "do": [
   "Give one string per bubble; assistant bubbles render markdown, user bubbles plain text.",

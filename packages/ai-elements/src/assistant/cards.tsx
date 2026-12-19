@@ -4,14 +4,12 @@ import {
   IconAlertTriangle,
   IconArrowBackUp,
   IconArrowRight,
-  IconArrowUp,
   IconCheck,
   IconChevronDown,
   IconHandStop,
   IconX,
 } from '@tabler/icons-react';
 import {
-  BaseActionIcon,
   BaseBadge,
   BaseBox,
   BaseButton,
@@ -21,7 +19,6 @@ import {
   BaseLoader,
   BaseStack,
   BaseText,
-  BaseTextInput,
   BaseUnstyledButton,
   formatTexoValue,
 } from '@texo/ui';
@@ -40,17 +37,19 @@ export interface TexoQuestionProps {
   question: string;
   /** Two to four answers; keys 1 to 4 pick them. */
   options: TexoQuestionOption[];
-  /** Called with the picked option's label or the typed answer. */
+  /** Called with the picked option's label. */
   onAnswer: (answer: string) => void;
   /** Off while an answer is on its way. */
   disabled?: boolean;
   /** The quiet line above the question. Default "Quick question". */
   header?: ReactNode;
+  /** The quiet line under the options. Default "Or type your own answer below". */
+  footer?: ReactNode;
 }
 
 /**
- * A clarifying question: tap an option (or press its number) or type another answer. Put it above the prompt input
- * while it is open, so it stays in view until answered.
+ * A clarifying question: tap an option (or press its number). Put it above the prompt input while it is open, so it
+ * stays in view until answered; another answer is typed in that input (one text field, not two).
  */
 export function TexoQuestion({
   question,
@@ -58,10 +57,10 @@ export function TexoQuestion({
   onAnswer,
   disabled = false,
   header = 'Quick question',
+  footer = 'Or type your own answer below',
 }: TexoQuestionProps) {
-  const [typed, setTyped] = useState('');
   const send = (answer: string) => {
-    if (!disabled && answer.trim()) onAnswer(answer.trim());
+    if (!disabled) onAnswer(answer);
   };
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest('input, textarea')) return;
@@ -111,33 +110,11 @@ export function TexoQuestion({
             </BaseUnstyledButton>
           ))}
         </BaseStack>
-        <BaseTextInput
-          size="sm"
-          radius="xl"
-          placeholder="Or type your own answer"
-          aria-label="Your own answer"
-          value={typed}
-          disabled={disabled}
-          onChange={(e) => setTyped(e.currentTarget.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              send(typed);
-            }
-          }}
-          rightSection={
-            <BaseActionIcon
-              variant="filled"
-              radius="xl"
-              size="sm"
-              aria-label="Send answer"
-              disabled={disabled || !typed.trim()}
-              onClick={() => send(typed)}
-            >
-              <IconArrowUp size={14} />
-            </BaseActionIcon>
-          }
-        />
+        {footer && (
+          <BaseText size="xs" c="dimmed">
+            {footer}
+          </BaseText>
+        )}
       </BaseStack>
     </BaseBox>
   );

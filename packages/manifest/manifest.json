@@ -256,7 +256,7 @@
 "TexoTyping: Three dots in a bubble while the assistant works on a reply",
 "TexoReplyChips: Tappable answers under the newest assistant message; a tap is sent like a typed message [onSelect, replies]",
 "useTexoEntrances: Which message ids arrived after the chat first showed messages,",
-"TexoQuestion: A clarifying question with tap-to-answer options [onAnswer, options, question, header]",
+"TexoQuestion: A clarifying question with tap-to-answer options, pinned above the input until answered [onAnswer, options, question, header]",
 "TexoWorkCard: A compact live card for work the assistant started [state, status, title, steps]",
 "TexoActionCard: A record change the assistant proposes, shown field by field with Confirm and Cancel [changes, onCancel, onConfirm, state]",
 "TexoDataView: A small view of real rows inside a chat reply [data]",
