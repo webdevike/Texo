@@ -3,6 +3,7 @@
 import { IconSparkles } from '@tabler/icons-react';
 import {
   TexoActionCard,
+  TexoActivityTree,
   TexoBubbles,
   TexoChat,
   TexoDataView,
@@ -11,14 +12,17 @@ import {
   TexoReplyChips,
   TexoSuggestion,
   TexoThread,
-  TexoTyping,
   TexoWorkCard,
   useTexoEntrances,
   type TexoWorkState,
 } from '@texo/ai-elements';
 import { BaseStack, BaseText, BaseThemeIcon, TexoSpec } from '@texo/ui';
 import { useNavigate, useRows, useSum } from '@fuel/api';
-import type { AssistantChange, AssistantProps } from '@fuel/api';
+import type {
+  AssistantActivity,
+  AssistantChange,
+  AssistantProps,
+} from '@fuel/api';
 
 /** The data a page spec drawing on a work card reads (the viewer's scope, as on the page). */
 const specData = { useRows, useSum, useNavigate };
@@ -34,6 +38,16 @@ const workState = (change: AssistantChange): TexoWorkState =>
         ? 'done'
         : 'working';
 
+/** What the assistant or the builder did (its thinking, queries, checks), live while it works. */
+const activityTree = (activity: AssistantActivity | null | undefined) =>
+  activity && (
+    <TexoActivityTree
+      parts={activity.parts}
+      live={activity.live}
+      seconds={activity.seconds}
+    />
+  );
+
 export default function Assistant({
   name,
   messages,
@@ -48,6 +62,8 @@ export default function Assistant({
 }: AssistantProps) {
   const entering = useTexoEntrances(messages.map((m) => m.id));
   const last = messages.at(-1);
+  // A reply shows its live activity once the turn started; before that, a live row stands in for it.
+  const working = messages.some((m) => m.activity?.live);
   // A change's card shows once, on the newest message about it.
   const cardOn = new Map(
     messages.flatMap((m) => (m.change ? [[m.change.id, m.id]] : [])),
@@ -109,6 +125,7 @@ export default function Assistant({
                 bubbles={message.role === 'user' ? [message.text] : bubbles}
                 entering={entering.has(message.id)}
                 streaming={message.streaming}
+                activity={activityTree(message.activity)}
               >
                 {message.data && <TexoDataView data={message.data} />}
                 {action && (
@@ -131,7 +148,7 @@ export default function Assistant({
                     title={change.prompt}
                     status={change.status}
                     state={workState(change)}
-                    steps={change.steps}
+                    activity={activityTree(change.activity)}
                     rounds={change.rounds}
                     onBack={back}
                     details={change.details ?? undefined}
@@ -153,8 +170,12 @@ export default function Assistant({
               </TexoBubbles>
             );
           })}
-          {thinking && !last?.streaming && (
-            <TexoTyping label={`${name} is typing`} />
+          {thinking && !working && !last?.streaming && (
+            <TexoBubbles
+              from="assistant"
+              bubbles={[]}
+              activity={<TexoActivityTree parts={[]} live />}
+            />
           )}
         </TexoThread>
       )}

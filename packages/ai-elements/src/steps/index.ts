@@ -21,3 +21,5 @@ export {
   type TexoChainOfThoughtStep,
 } from './chain-of-thought';
 export { TexoSubagent, type TexoSubagentProps } from './subagent';
+export { TexoActivityTree, type TexoActivityTreeProps } from './activity-tree';
+export { TexoSpinner, type TexoSpinnerProps } from './spinner';

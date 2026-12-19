@@ -50,6 +50,7 @@ function Assistant() {
 | Task | `TexoTask` | The steps of one task as they happen. |
 | Chain of Thought | `TexoChainOfThought` | A summary that expands into the steps taken. |
 | Subagent | `TexoSubagent` | A subagent run, its tool calls and result. |
+| Activity tree (after Relay) | `TexoActivityTree`, `TexoSpinner` | One run from its parts: a summary line over a tree of steps, live with a dot-grid spinner and timer, folded when done. |
 | Sources | `TexoSources` | "Used N sources", one link per source. |
 | Inline Citation | `TexoInlineCitation` | A source pill in a sentence that opens on hover. |
 | Terminal | `TexoTerminal` | A command and its streaming output. |

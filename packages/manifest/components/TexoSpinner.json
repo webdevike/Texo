@@ -1,0 +1,37 @@
+{
+ "name": "TexoSpinner",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI agent steps",
+ "summary": "Nine dots brightening in a diagonal wave: the working sign of an activity row, in the text color around it.",
+ "props": {
+  "label": "string - What is working, read by screen readers (\"Working\", \"Running the query\")."
+ },
+ "do": [
+  "Put it beside the words that say what is working (\"Thinking…\", \"Querying…\").",
+  "Give it a `label` when nothing beside it says what is working."
+ ],
+ "dont": [
+  "Do not use it as a page loader; use `BaseLoader`."
+ ],
+ "examples": [
+  {
+   "title": "'Beside a status'",
+   "code": [
+    "import { BaseGroup, BaseText } from '@texo/ui';",
+    "import { TexoSpinner } from '@texo/ai-elements';",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <BaseGroup gap=\"xs\">",
+    "      <TexoSpinner label=\"Working\" />",
+    "      <BaseText size=\"sm\" c=\"dimmed\">",
+    "        Thinking…",
+    "      </BaseText>",
+    "    </BaseGroup>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

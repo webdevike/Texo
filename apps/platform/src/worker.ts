@@ -14,7 +14,7 @@ import {
 import { createTableApi } from './api';
 import type { LoopStatus } from './assistant';
 import { next } from './change.machine';
-import { createChatApi } from './chat';
+import { Activity, createChatApi } from './chat';
 import type { DataConfig } from './data';
 import { pageName } from './pages';
 
@@ -67,6 +67,8 @@ const Body = z
     activity: z.string().max(200),
     /** `step`: the page spec the builder is writing, as far as it has come ('' clears it). */
     spec: z.string().max(20000),
+    /** `step`, `ready`, `fail` (watcher): what the builder did for this round so far, its activity tree. */
+    parts: Activity,
   })
   .partial();
 
@@ -278,9 +280,15 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
       // Progress while a round is made; not a transition.
       await db
         .prepare(
-          "UPDATE changes SET step=?, activity=?, spec=coalesce(?, spec) WHERE id=? AND state IN ('editing','revising')",
+          "UPDATE changes SET step=?, activity=?, spec=coalesce(?, spec), parts=coalesce(?, parts) WHERE id=? AND state IN ('editing','revising')",
         )
-        .bind(body.step, body.activity ?? null, body.spec ?? null, key)
+        .bind(
+          body.step,
+          body.activity ?? null,
+          body.spec ?? null,
+          body.parts ? JSON.stringify(body.parts) : null,
+          key,
+        )
         .run();
       return Response.json({ id: key, step: body.step });
     }
@@ -313,7 +321,8 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
       return error('Bad version');
     const update = db
       .prepare(
-        'UPDATE changes SET state=?,url=?,error=?,step=?,activity=NULL,spec=NULL,revision=? WHERE id=? AND state=?',
+        // A new round starts its activity afresh; the round's last one stays with the draft until then.
+        'UPDATE changes SET state=?,url=?,error=?,step=?,activity=NULL,spec=NULL,revision=?,parts=CASE WHEN ? IS NOT NULL THEN ? WHEN ? THEN NULL ELSE parts END WHERE id=? AND state=?',
       )
       .bind(
         state,
@@ -322,6 +331,9 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
         action === 'fail' ? (body.error ?? '').slice(0, 2000) : null,
         action === 'claim' ? 'planning' : null,
         action === 'revise' ? `back:${body.n}` : job.revision,
+        body.parts ? JSON.stringify(body.parts) : null,
+        body.parts ? JSON.stringify(body.parts) : null,
+        action === 'claim' || action === 'revise' ? 1 : 0,
         key,
         job.state,
       );

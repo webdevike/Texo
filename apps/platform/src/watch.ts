@@ -14,6 +14,8 @@
 // Spec first: a builder round first asks for a page spec (spec.ts: the spec language, the app's CONTEXT.md, the tables
 // and slots; a short program instead of TSX). A spec the spec gate accepts ships without the TSX checks; a refused spec
 // or a NEEDS_CODE answer falls back to the code path above, unchanged.
+// Each round's steps also go to the change as message parts (`trailOf`, the card's activity tree): the builder's
+// thinking summary, the spec or each file it wrote, every check with its result or failing message, the build.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -29,6 +31,7 @@ import { isUser, origin, type Stage, type TexoAppConfig } from './app';
 import {
   assistantPage,
   failureText,
+  type AssistantPart,
   type ChangeStep,
   type LoopStatus,
 } from './assistant';
@@ -81,12 +84,14 @@ export type AgentResult = {
 export type AgentPaths = { dir: string; pattern: string };
 /**
  * Sends `input` to the agent; it may only return paths matching `paths.pattern`. `onPartial` gets the answer's JSON
- * text so far while the agent writes it (the watcher shows progress from it).
+ * text so far while the agent writes it, `onThinking` its thinking summary so far (the watcher shows progress from
+ * them).
  */
 export type Agent = (
   input: string,
   paths: AgentPaths,
   onPartial?: (json: string) => void,
+  onThinking?: (text: string) => void,
 ) => AgentFile[] | AgentResult | Promise<AgentFile[] | AgentResult>;
 const filesOf = (out: AgentFile[] | AgentResult) =>
   Array.isArray(out) ? out : out.files;
@@ -94,6 +99,7 @@ const filesOf = (out: AgentFile[] | AgentResult) =>
 export type SpecAgent = (
   input: string,
   onPartial?: (text: string) => void,
+  onThinking?: (text: string) => void,
 ) => Promise<string>;
 /**
  * The spec path's model when the app names none. Measured on the 10 fuel asks (work/texo-spec, 2026-12-18): Sonnet
@@ -103,10 +109,11 @@ const defaultSpecModel = 'sonnet';
 /** Claude for the spec path, on the app's `builder.specModel` (default `defaultSpecModel`). */
 export const claudeSpec =
   (app: TexoAppConfig): SpecAgent =>
-  (input, onPartial) =>
+  (input, onPartial, onThinking) =>
     claudeText(input, {
       timeout: 120000,
       onPartial,
+      onThinking,
       model: app.builder?.specModel ?? defaultSpecModel,
     });
 
@@ -116,7 +123,7 @@ const git = (...args: string[]) =>
 const log = (msg: string) => console.log(new Date().toISOString(), msg);
 
 /** Claude with no tools, MCP or workspace (claude.ts): it sees only `input` and returns files as data, streamed. */
-export const claude: Agent = async (input, paths, onPartial) => {
+export const claude: Agent = async (input, paths, onPartial, onThinking) => {
   const schema = {
     type: 'object',
     additionalProperties: false,
@@ -141,6 +148,7 @@ export const claude: Agent = async (input, paths, onPartial) => {
   return (await claudeJson(input, schema, {
     timeout: 300000,
     onPartial,
+    onThinking,
   })) as AgentResult;
 };
 
@@ -465,6 +473,111 @@ export function commitLayer(dir: string, subject: string, body: string) {
 export const commitSubject = (layer: string, kind: string, id: string) =>
   `feat(${layer}): ${kind === 'change' ? 'publish' : kind} ${id}`;
 
+type ToolPart = Extract<AssistantPart, { type: `tool-${string}` }>;
+/** What each quality gate check is as a step of the activity tree ("Checked the guardrails"). */
+const checkTitles: Record<GateCheck, string> = {
+  guard: "the app's rules",
+  lint: 'the guardrails',
+  types: 'types',
+  build: 'the build',
+  render: 'the page in a browser',
+};
+/** How much of a file or spec a step keeps to show (the card is not a code viewer). */
+const shownChars = 12000;
+
+/**
+ * What the builder does for one round, as message parts (the change card's activity tree): its thinking summary, the
+ * spec or files it writes, each check with its result or failing message. `changed` posts them (`often`: a streamed
+ * update, which may wait for the next).
+ */
+function trailOf() {
+  const started = Date.now();
+  const parts: AssistantPart[] = [];
+  let n = 0;
+  let thought: Extract<AssistantPart, { type: 'reasoning' }> | undefined;
+  const trail = {
+    parts,
+    changed: (_often?: boolean): void => undefined,
+    /** A step that runs now: `end` finishes it, `stop` fails it. */
+    start(kind: string, title: string): ToolPart {
+      const part: ToolPart = {
+        type: `tool-${kind}`,
+        toolCallId: `${kind}-${++n}`,
+        state: 'input-available',
+        title,
+      };
+      parts.push(part);
+      trail.changed();
+      return part;
+    },
+    end(part: ToolPart, output: string, input?: unknown) {
+      Object.assign(part, {
+        state: 'output-available',
+        output,
+        ...(input === undefined ? {} : { input }),
+      });
+      trail.changed();
+    },
+    /**
+     * An attempt that failed: each step still running failed with the error (a check's own errors); with none
+     * running (the layer guard refused the files as they came back), the check that failed is a step of its own.
+     */
+    stop(e: unknown) {
+      const errorText = (
+        e instanceof GateFailure
+          ? e.errors.slice(0, 12).join('\n')
+          : sanitize(e instanceof Error ? e.message : String(e))
+      ).slice(0, 4000);
+      const running = parts.filter(
+        (p): p is ToolPart =>
+          p.type !== 'reasoning' && p.state === 'input-available',
+      );
+      if (!running.length)
+        running.push(
+          trail.start(
+            'check',
+            e instanceof GateFailure ? checkTitles[e.check] : 'the round',
+          ),
+        );
+      for (const p of running)
+        Object.assign(p, { state: 'output-error', errorText });
+      trail.thought();
+    },
+    /** Ends every step of `kind` still running with `output` (the build once the preview serves it). */
+    finish(kind: string, output: string) {
+      for (const p of parts)
+        if (p.type === `tool-${kind}` && p.state === 'input-available')
+          trail.end(p, output);
+    },
+    /** The agent's thinking summary so far; without `text`, its thinking is over. */
+    thought(text?: string) {
+      if (text === undefined) {
+        if (thought) thought.state = 'done';
+        thought = undefined;
+        trail.changed();
+      } else if (text.trim()) {
+        if (thought) thought.text = text;
+        else {
+          // The model thinks before it writes: the thought goes ahead of the step its answer is (the spec it streams).
+          const writing = parts.findIndex(
+            (p) => p.type !== 'reasoning' && p.state === 'input-available',
+          );
+          thought = { type: 'reasoning', text, state: 'streaming' };
+          parts.splice(writing < 0 ? parts.length : writing, 0, thought);
+        }
+        trail.changed(true);
+      }
+    },
+    /** The round as the change keeps it once done: its steps and how long it took. */
+    done: () => ({
+      parts,
+      seconds: Math.round((Date.now() - started) / 1000),
+    }),
+  };
+  return trail;
+}
+type Trail = ReturnType<typeof trailOf>;
+
 /**
  * The change loop for one app: `start` says it runs (and registers the baseline from a clean checkout); each `poll`
  * answers one turn or moves one change. Turns never need a clean checkout; a change waits for one, `paused`.
@@ -506,19 +619,52 @@ export function createWatcher(
     });
   /** What the agent said about each change's latest round (summary, next ask), sent with `ready`. */
   const notes = new Map<string, { summary?: string; next?: string }>();
+  /** The steps of the round being made (`poll` handles one change at a time), null while none is. */
+  let round: Trail | null = null;
   /**
    * The agent for change `id`: its input goes to `onAgentInput`, what it is writing to the change's live activity
-   * (`writing`, prefixed while it fixes a failed check), and its summary to `notes` (not a fix's: the round's summary
-   * stays about the change).
+   * (`writing`, prefixed while it fixes a failed check) and its round's `trail` (its thinking, each file it wrote),
+   * and its summary to `notes` (not a fix's: the round's summary stays about the change).
    */
   const agentFor =
     (id: string, report: Progress, fixing = ''): Agent =>
     async (input, paths) => {
       onAgentInput(id, input);
-      const out = await agent(input, paths, (json) => {
-        const now = writing(json, paths.dir);
-        if (now) report('planning', fixing + now, true);
-      });
+      const trail = round;
+      const writes = new Map<string, ToolPart>();
+      const title = (what: string) =>
+        fixing ? `${what}, ${fixing.slice(0, -2).toLowerCase()}` : what;
+      const out = await agent(
+        input,
+        paths,
+        (json) => {
+          const now = writing(json, paths.dir);
+          if (!now) return;
+          void report(
+            'planning',
+            `${fixing}Writing ${now.what} (${now.lines} lines)`,
+            true,
+          );
+          if (trail && !writes.has(now.path))
+            writes.set(now.path, trail.start('write', title(now.what)));
+        },
+        trail ? (text) => trail.thought(text) : undefined,
+      );
+      if (trail) {
+        trail.thought();
+        for (const f of filesOf(out))
+          trail.end(
+            writes.get(f.path) ??
+              trail.start('write', title(fileWords(f.path, paths.dir))),
+            f.source
+              ? `${f.source.split('\n').length} lines`
+              : 'Removed the file',
+            f.source ? f.source.slice(0, shownChars) : undefined,
+          );
+        // A file it started on but did not return in the end.
+        for (const part of writes.values())
+          if (part.state === 'input-available') trail.end(part, 'Not changed');
+      }
       if (!Array.isArray(out) && !fixing)
         notes.set(id, { summary: out.summary, next: out.next });
       return out;
@@ -540,8 +686,11 @@ export function createWatcher(
     const paths = [...json.matchAll(/"path"\s*:\s*"([^"\\]+)"/g)];
     const last = paths.at(-1);
     if (!last) return null;
-    const lines = json.slice(last.index).split('\\n').length;
-    return `Writing ${fileWords(last[1]!, dir)} (${lines} lines)`;
+    return {
+      path: last[1]!,
+      what: fileWords(last[1]!, dir),
+      lines: json.slice(last.index).split('\\n').length,
+    };
   }
   type Progress = (
     step: ChangeStep,
@@ -550,27 +699,41 @@ export function createWatcher(
     spec?: string,
   ) => Promise<unknown>;
   /**
-   * Reports where change `id`'s round is and what the builder does now, in order (one post at a time). `often` (the
-   * line count while it writes) goes out at most every `activityEvery` ms. `spec`: the page spec so far, for the card
-   * to draw ('' clears it).
+   * Reports where change `id`'s round is and what the builder does now, with the round's `trail` so far, in order (one
+   * post at a time). `often` (the line count while it writes, the thinking as it streams) goes out at most every
+   * `activityEvery` ms. `spec`: the page spec so far, for the card to draw ('' clears it). A change of the trail
+   * reports again with the last step and activity.
    */
-  function progressOf(id: string): Progress {
+  function progressOf(id: string, trail: Trail | null): Progress {
     let chain: Promise<unknown> = Promise.resolve(),
       sent = '',
-      wrote = 0;
-    return (step, activity, often = false, spec) => {
-      const key = step + ' ' + activity + ' ' + (spec ?? '');
+      wrote = 0,
+      last: [ChangeStep, string] = ['planning', ''];
+    const progress: Progress = (step, activity, often = false, spec) => {
+      last = [step, activity];
+      const parts = trail ? JSON.stringify(trail.parts) : '';
+      const key = [step, activity, spec ?? '', parts].join('\n');
       if (key === sent || (often && Date.now() - wrote < activityEvery))
         return chain;
       sent = key;
       wrote = often ? Date.now() : 0;
       chain = chain.then(() =>
-        api(id, { action: 'step', step, activity, spec }).catch((e: unknown) =>
+        api(id, {
+          action: 'step',
+          step,
+          activity,
+          spec,
+          ...(trail
+            ? { parts: { parts: JSON.parse(parts) as AssistantPart[] } }
+            : {}),
+        }).catch((e: unknown) =>
           log(`progress: ${e instanceof Error ? e.message : String(e)}`),
         ),
       );
       return chain;
     };
+    if (trail) trail.changed = (often) => void progress(...last, often);
+    return progress;
   }
   async function api<T>(key: string, body?: object): Promise<T> {
     const response = await fetch(target.origin + '/api/' + key, {
@@ -811,6 +974,8 @@ export function createWatcher(
     report: Progress,
   ) {
     await report('building', 'Checking types');
+    const trail = round;
+    const types = trail?.start('check', checkTitles.types);
     const errors = typeErrors(
       Object.keys(files).filter((p) => files[p] !== null && /\.tsx?$/.test(p)),
     );
@@ -820,7 +985,10 @@ export function createWatcher(
       const file = /^(.+?)\(\d+,\d+\)/.exec(errors[0]!)?.[1] ?? '';
       throw new GateFailure('types', errors, subjectOf(layer)(file));
     }
+    if (trail && types)
+      trail.end(types, errors ? 'Passed' : 'Skipped (no type check here)');
     await report('building', 'Building it');
+    trail?.start('build', 'the preview');
     // A page the build's layer guard refuses is a guard failure about that page; anything else a build failure.
     await guarded(subjectOf(layer), () => deploy(stage, layer)).catch(
       (e: unknown) => {
@@ -836,6 +1004,8 @@ export function createWatcher(
    * that breaks one. Every round runs them, a publish too, so no page that fails them ships.
    */
   async function guardrails(layer: string, files: Files) {
+    const trail = round;
+    const check = trail?.start('check', checkTitles.lint);
     const errors = await guardrailErrors(
       Object.entries(files).flatMap(([path, source]) =>
         source !== null && /\.tsx?$/.test(path) ? [{ path, source }] : [],
@@ -848,6 +1018,7 @@ export function createWatcher(
         errors,
         subjectOf(layer)(errors[0]!.slice(0, errors[0]!.indexOf(':'))),
       );
+    if (trail && check) trail.end(check, 'Passed');
   }
   /** What a file of `layer` is, in the user's words ("the Techs page"), for a failure about it. */
   const subjectOf = (layer: string) => (file: string) => {
@@ -881,27 +1052,47 @@ export function createWatcher(
     onAgentInput(job.id, input);
     const started = Date.now();
     let first = 0;
+    const trail = round;
+    const step = trail?.start('spec', 'the page spec');
+    let answer = '';
+    /** The spec as the step shows it: its programs and how many lines. */
+    const wrote = () => {
+      const programs = specPrograms(answer).join('\n\n');
+      const lines = programs.split('\n').length;
+      return [`${lines} line${lines === 1 ? '' : 's'}`, programs] as const;
+    };
     try {
-      const answer = await specAgent!(input, (text) => {
-        first ||= Date.now();
-        const programs = specPrograms(text);
-        const lines = programs.join('\n').split('\n').length;
-        // The card draws the first program (an answer for several slots holds one per slot).
-        void report(
-          'planning',
-          `Writing the page spec (${lines} line${lines === 1 ? '' : 's'})`,
-          true,
-          programs[0] ?? '',
-        );
-      });
+      answer = await specAgent!(
+        input,
+        (text) => {
+          first ||= Date.now();
+          const programs = specPrograms(text);
+          const lines = programs.join('\n').split('\n').length;
+          // The card draws the first program (an answer for several slots holds one per slot).
+          void report(
+            'planning',
+            `Writing the page spec (${lines} line${lines === 1 ? '' : 's'})`,
+            true,
+            programs[0] ?? '',
+          );
+        },
+        trail ? (text) => trail.thought(text) : undefined,
+      );
+      trail?.thought();
       const done = Date.now();
       const files = specFiles(app, guard, data, job.user, answer, on);
       log(
         `spec: accepted, first token ${first ? first - started : '-'} ms, answer ${done - started} ms, gate ${Date.now() - done} ms, ${answer.length} chars`,
       );
+      const made = specMade(files);
+      if (trail && step) {
+        step.title = `the ${made.page} page spec`;
+        trail.end(step, ...wrote());
+        trail.end(trail.start('check', 'the page spec'), 'Passed');
+      }
       // The card draws the accepted program (the first, for several slots) while the preview builds.
       await report('building', 'Building it', false, specPrograms(answer)[0]!);
-      notes.set(job.id, { summary: specSummary(files) });
+      notes.set(job.id, { summary: specSummary(made) });
       return { ...on, ...files };
     } catch (e) {
       if (!(e instanceof SpecRefused)) log(`spec: agent failed: ${String(e)}`);
@@ -909,24 +1100,40 @@ export function createWatcher(
         log(
           `spec: fallback to code after ${Date.now() - started} ms: ${e.message.slice(0, 300)}`,
         );
+      if (trail && step) {
+        // NEEDS_CODE is the builder's own call; a refused spec is a failed check, then code.
+        if (!(e instanceof SpecRefused)) trail.stop(e);
+        else if (!e.issues.length)
+          trail.end(step, 'Needs code instead', e.message);
+        else {
+          trail.end(step, ...wrote());
+          trail.start('check', 'the page spec');
+          trail.stop(e);
+        }
+      }
       await report('planning', 'Writing it as code', false, '');
       return null;
     }
   }
-  /** One sentence on what a spec round made, from its files. */
-  function specSummary(files: Files) {
+  /** What a spec round made: the page it made or changed, and the sections it added to one. */
+  function specMade(files: Files) {
     const path = Object.keys(files).find((p) => p.endsWith('.spec'))!;
     const name = path.slice(path.lastIndexOf('/') + 1);
-    const titles = [
+    const sections = [
       ...(files[path] ?? '').matchAll(/Section\(\s*"([^"]+)"/g),
-    ].map((m) => m[1]);
+    ].map((m) => m[1]!);
     const page = /^\s*root\s*=\s*Page\(\s*"([^"]+)"/m.exec(files[path] ?? '');
-    if (page) return `Made the ${page[1]} page.`;
+    if (page) return { page: page[1]!, made: true, sections };
     const on = name.split('.')[0]!;
     const title = guard.pages('base').find((p) => p.file === on)?.title ?? on;
-    return titles.length
-      ? `Added ${titles.map((t) => `"${t}"`).join(' and ')} to the ${title} page.`
-      : `Changed the ${title} page.`;
+    return { page: title, made: false, sections };
+  }
+  /** One sentence on what a spec round made. */
+  function specSummary({ page, made, sections }: ReturnType<typeof specMade>) {
+    if (made) return `Made the ${page} page.`;
+    return sections.length
+      ? `Added ${sections.map((t) => `"${t}"`).join(' and ')} to the ${page} page.`
+      : `Changed the ${page} page.`;
   }
   /** Answers the oldest queued assistant turn; false when there is none. */
   async function answerTurn() {
@@ -970,7 +1177,11 @@ export function createWatcher(
     const reviewing = job.state === 'queued' || revising;
     // A round the builder made passes the quality gate (gate.ts) before it is ready; a failed check goes back to it.
     const gated = reviewing && fromBuilder(job);
-    const report = progressOf(id);
+    // A round the builder makes shows its steps on the change's card; a publish keeps the last round's.
+    round = reviewing ? trailOf() : null;
+    /** Errors already on the round's steps (a failed attempt), so the end does not add them again. */
+    const recorded = new Set<unknown>();
+    const report = progressOf(id, round);
     const before = snapshot(guard.layerFiles(layer));
     if (revising) await report('planning', 'Planning the change');
     else await api(id, { action: reviewing ? 'claim' : 'publish' });
@@ -1036,6 +1247,7 @@ export function createWatcher(
           if (spec) {
             // The spec gate passed already; the build embeds the spec (and runs the gate again).
             await report('building', 'Building it');
+            round?.start('build', 'the preview');
             await deploy(stage, layer);
           } else {
             if (reviewing) await report('building', 'Checking the guardrails');
@@ -1043,11 +1255,13 @@ export function createWatcher(
             if (gated) await typesAndBuild(stage, layer, files, report);
             else {
               if (reviewing) await report('building', 'Building it');
+              round?.start('build', 'the preview');
               await deploy(stage, layer);
             }
           }
           if (reviewing) await report('checking', 'Starting the preview');
           const served = await target.verify(stage);
+          round?.finish('build', 'Ready');
           // A spec draws only checked Texo components: no render smoke.
           const failure =
             gated &&
@@ -1057,15 +1271,24 @@ export function createWatcher(
               build: served.url,
               user: layer,
               pages: smokePages(layer, files),
-              onPage: (p) =>
-                report(
+              onPage: (p) => {
+                round?.finish('check', 'Passed');
+                round?.start(
+                  'check',
+                  p.chat
+                    ? 'your chat in a browser'
+                    : `the ${p.title} page in a browser`,
+                );
+                return report(
                   'checking',
                   p.chat
                     ? 'Opening your chat in a browser'
                     : `Opening the ${p.title} page in a browser`,
-                ),
+                );
+              },
             }));
           if (failure) throw failure;
+          round?.finish('check', 'Passed');
           if (gated)
             log(`gate: passed (attempt ${fixes + 1} of ${maxFixes + 1})`);
           if (!reviewing)
@@ -1078,6 +1301,7 @@ export function createWatcher(
         } catch (e) {
           if (spec) {
             log(`spec: build failed, falling back to code: ${String(e)}`);
+            round?.stop(e);
             notes.delete(id);
             files = undefined;
             fixes--;
@@ -1095,9 +1319,17 @@ export function createWatcher(
        * it. Anything else (or any failure of a round the builder did not make) fails the round as it is.
        */
       async function fail(e: unknown, fixes: number): Promise<undefined> {
-        if (!(e instanceof GateFailure) || !gated) throw e;
+        round?.stop(e);
+        if (!(e instanceof GateFailure) || !gated) {
+          recorded.add(e);
+          throw e;
+        }
         log(`gate: ${e.message}: ${e.errors[0]?.slice(0, 300) ?? ''}`);
-        if (fixes === maxFixes) throw e.after(maxFixes);
+        if (fixes === maxFixes) {
+          const last = e.after(maxFixes);
+          recorded.add(last);
+          throw last;
+        }
         failed = e;
         return undefined;
       }
@@ -1129,6 +1361,7 @@ export function createWatcher(
           ? {
               action: 'ready',
               url: shipped.url,
+              parts: round?.done(),
               summary: summary.slice(0, 500) || undefined,
               next:
                 said?.next && said.next.trim().length <= 60
@@ -1145,11 +1378,13 @@ export function createWatcher(
       log(reviewing ? 'Preview ready' : 'Live');
     } catch (e) {
       notes.delete(id);
+      if (!recorded.has(e)) round?.stop(e);
       // One plain sentence for the user, the technical error (no stack, no absolute paths) behind Details.
       const plain = explain(e, subjectOf(layer));
       await api(id, {
         action: 'fail',
         error: failureText(plain.text, plain.details),
+        parts: round?.done(),
       });
       throw e;
     }

@@ -11,6 +11,8 @@ export interface TexoBubblesProps {
   from: 'user' | 'assistant';
   /** One string per bubble, in order. */
   bubbles: string[];
+  /** What the assistant did before it wrote, above the bubbles: a `TexoActivityTree` of its thinking and steps. */
+  activity?: ReactNode;
   /** Cards that go with the message, under its bubbles: a data view, a question, a proposed change, a work card. */
   children?: ReactNode;
   /** A quiet line under the message ("Seen", a time). */
@@ -28,6 +30,7 @@ export interface TexoBubblesProps {
 export function TexoBubbles({
   from,
   bubbles,
+  activity,
   children,
   footer,
   entering = false,
@@ -43,6 +46,7 @@ export function TexoBubbles({
       data-entering={entering || undefined}
       data-streaming={writing || undefined}
     >
+      {activity}
       {shown.map((text, i) => (
         <BaseBox key={i} className={classes.bubble} data-from={from}>
           {from === 'user' ? (

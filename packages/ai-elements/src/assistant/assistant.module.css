@@ -262,37 +262,6 @@
   border-top: var(--texo-border-width) solid var(--mantine-color-default-border);
 }
 
-.stepDot {
-  flex-shrink: 0;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--mantine-color-default-border);
-}
-
-.stepDot[data-status='done'] {
-  background: var(--mantine-color-green-filled);
-}
-
-.stepDot[data-status='running'] {
-  background: var(--mantine-primary-color-filled);
-  animation: texo-pulse 1.2s ease-in-out infinite;
-}
-
-.stepDot[data-status='error'] {
-  background: var(--mantine-color-red-filled);
-}
-
-@keyframes texo-pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-
-.rounds {
-  padding-top: var(--mantine-spacing-xs);
-}
-
 .roundN {
   flex-shrink: 0;
   width: 1rem;

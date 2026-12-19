@@ -89,6 +89,10 @@ for (const [file, sql] of [
     '0006_spec.sql',
     readFileSync(new URL('./spec.sql', import.meta.url), 'utf8'),
   ],
+  [
+    '0007_parts.sql',
+    readFileSync(new URL('./parts.sql', import.meta.url), 'utf8'),
+  ],
 ])
   writeFileSync(join(dir, 'migrations', file!), sql!);
 const env: Env = {
@@ -206,4 +210,58 @@ test('placeholders are filled in only for a role that reads', async () => {
     messages: AssistantMessage[];
   };
   expect(owner.messages.at(-1)!.text).toBe('What is 73123?');
+});
+
+test("a turn's steps show live, filled in for its user, and stay once it is done", async () => {
+  const t = await turn('owner', 'How much credit has José?');
+  const activity = async () =>
+    (
+      (await call('chat', 'owner')).json as { messages: AssistantMessage[] }
+    ).messages.at(-1)!.activity!;
+  // Claimed: the reply shows at once as live activity, before any step.
+  expect(await activity()).toMatchObject({ parts: [], live: true });
+  const query = {
+    type: 'tool-query',
+    toolCallId: 'query-1',
+    state: 'output-available',
+    title: 'Query customers: «customers_1.credit»',
+    input: { table: 'customers', filters: { name: '«customers_1.name»' } },
+    output: '1 row',
+  };
+  await call('turns/' + t.id, 'watcher', {
+    action: 'partial',
+    // A thought cut off inside a placeholder waits for the rest.
+    parts: [
+      {
+        type: 'reasoning',
+        text: 'Their credit is «customers_1.cr',
+        state: 'streaming',
+      },
+      query,
+    ],
+  });
+  const live = await activity();
+  expect(live.live).toBe(true);
+  expect(live.parts[0]).toMatchObject({ text: 'Their credit is ' });
+  expect(live.parts[1]).toMatchObject({
+    title: 'Query customers: 73123',
+    input: { filters: { name: 'José Ñúñez' } },
+  });
+  await call('turns/' + t.id, 'watcher', {
+    action: 'done',
+    parts: [
+      {
+        type: 'reasoning',
+        text: 'Their credit is «customers_1.credit».',
+        state: 'done',
+      },
+      query,
+    ],
+  });
+  // Done with nothing said after the steps: they stay, folded with how long the turn worked.
+  const after = await activity();
+  expect(after.live).toBe(false);
+  expect(after.seconds).toBeNumber();
+  expect(after.parts[0]).toMatchObject({ text: 'Their credit is 73123.' });
+  expect(after.parts).toHaveLength(2);
 });

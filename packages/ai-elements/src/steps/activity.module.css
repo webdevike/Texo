@@ -1,0 +1,260 @@
+/* An agent's run as a tree (activity-tree.tsx) and the dot-grid spinner (spinner.tsx), after Relay desktop's
+   chat/activity.css, on Texo tokens. */
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  /* The width of the column it sits in, never its longest line's (a chat run aligns its items to the start). */
+  align-self: stretch;
+  min-width: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.45;
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-2xs);
+  align-self: flex-start;
+  max-width: 100%;
+  /* WCAG 2.5.8: a 24px target in every density. */
+  min-height: 1.5rem;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+  font-size: inherit;
+  transition: color 120ms ease;
+}
+
+.head:hover {
+  color: var(--mantine-color-text);
+}
+
+.head:focus-visible,
+.row:focus-visible {
+  outline: var(--texo-border-width) solid var(--mantine-primary-color-filled);
+  outline-offset: var(--mantine-spacing-2xs);
+}
+
+.summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.failed {
+  flex: none;
+  color: var(--mantine-color-red-text);
+}
+
+.chevron {
+  flex: none;
+  transition: transform 150ms ease;
+}
+
+.chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-2xs);
+  margin: 0;
+  padding: var(--mantine-spacing-2xs) 0 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: var(--mantine-spacing-md);
+}
+
+/* Connector lines: a hairline trunk down the left with a short branch into each step. */
+.step::before,
+.step::after {
+  content: '';
+  position: absolute;
+  left: 0.375rem;
+  background: var(--mantine-color-default-border);
+  pointer-events: none;
+}
+
+.step::before {
+  top: calc(var(--mantine-spacing-2xs) * -1);
+  bottom: 0;
+  width: var(--texo-border-width);
+}
+
+.step:last-child::before {
+  bottom: auto;
+  height: calc(0.625rem + var(--mantine-spacing-2xs));
+}
+
+.step::after {
+  top: 0.625rem;
+  width: 0.4375rem;
+  height: var(--texo-border-width);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-xs);
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+  font-size: inherit;
+  text-align: start;
+}
+
+.icon {
+  flex: none;
+  margin-top: 0.1875rem;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  color: var(--mantine-color-text);
+}
+
+.step[data-status='error'] .label {
+  color: var(--mantine-color-red-text);
+}
+
+.row .chevron {
+  margin-top: 0.1875rem;
+}
+
+/* Where there is hover, a step's chevron shows when the pointer or focus is on it (and while it is open). */
+@media (hover: hover) {
+  .row .chevron:not([data-open]) {
+    opacity: 0;
+  }
+
+  .row:hover .chevron,
+  .row:focus-visible .chevron {
+    opacity: 1;
+  }
+}
+
+.detail {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What a step did, under its text (past the icon). */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  padding: var(--mantine-spacing-2xs) 0 var(--mantine-spacing-xs);
+  padding-inline-start: calc(0.875rem + var(--mantine-spacing-xs));
+  overflow-wrap: anywhere;
+}
+
+.code {
+  max-height: 18rem;
+  overflow: auto;
+}
+
+.error {
+  white-space: pre-wrap;
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  min-height: 1.5rem;
+}
+
+.verb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seconds {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dot-grid spinner: nine dots brightening in a diagonal wave. */
+.dots {
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(3, 0.25rem);
+  grid-auto-rows: 0.25rem;
+  vertical-align: middle;
+}
+
+.dots > span {
+  width: 0.1875rem;
+  height: 0.1875rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
+  animation: texo-dot 1s ease-in-out infinite;
+}
+
+/* Each dot's place in the wave is its diagonal (column + row), a sixth of a turn apart. */
+.dots > span:nth-child(2),
+.dots > span:nth-child(4) {
+  animation-delay: calc(1s / 6);
+}
+
+.dots > span:nth-child(3),
+.dots > span:nth-child(5),
+.dots > span:nth-child(7) {
+  animation-delay: calc(2s / 6);
+}
+
+.dots > span:nth-child(6),
+.dots > span:nth-child(8) {
+  animation-delay: calc(3s / 6);
+}
+
+.dots > span:nth-child(9) {
+  animation-delay: calc(4s / 6);
+}
+
+@keyframes texo-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots > span {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .head,
+  .chevron {
+    transition: none;
+  }
+}

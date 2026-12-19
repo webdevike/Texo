@@ -124,13 +124,6 @@ export function TexoQuestion({
 /** Where a piece of work stands: running, waiting on the person, finished, or failed. */
 export type TexoWorkState = 'working' | 'waiting' | 'done' | 'failed';
 
-export interface TexoWorkStep {
-  id: string;
-  title: string;
-  status: 'pending' | 'running' | 'done' | 'error';
-  detail?: string;
-}
-
 export interface TexoWorkRound {
   n: number;
   prompt: string;
@@ -143,8 +136,8 @@ export interface TexoWorkCardProps {
   /** Where it is now, in one line ("Building it", "Ready to compare"). */
   status: string;
   state: TexoWorkState;
-  /** The steps, shown when the card opens. */
-  steps?: TexoWorkStep[];
+  /** What the work did and is doing, under the status line: a `TexoActivityTree` of its real steps. */
+  activity?: ReactNode;
   /** A draft's rounds, newest last; each earlier one can be made the draft again with `onBack`. */
   rounds?: TexoWorkRound[];
   /** Makes round `n` the draft again. Shown only while `state` is `waiting`. */
@@ -170,7 +163,7 @@ export function TexoWorkCard({
   title,
   status,
   state,
-  steps = [],
+  activity,
   rounds = [],
   onBack,
   details,
@@ -178,7 +171,7 @@ export function TexoWorkCard({
 }: TexoWorkCardProps) {
   const [open, setOpen] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const hasMore = steps.length > 0 || rounds.length > 1;
+  const hasMore = rounds.length > 1;
   return (
     <BaseBox className={classes.work} data-state={state}>
       <BaseUnstyledButton
@@ -212,6 +205,7 @@ export function TexoWorkCard({
           )}
         </BaseGroup>
       </BaseUnstyledButton>
+      {activity && <BaseBox className={classes.workDetail}>{activity}</BaseBox>}
       {preview && <BaseBox className={classes.workDetail}>{preview}</BaseBox>}
       {details && (
         <BaseStack gap="2xs" className={classes.workDetail}>
@@ -238,63 +232,50 @@ export function TexoWorkCard({
           </BaseCollapse>
         </BaseStack>
       )}
-      <BaseCollapse expanded={open}>
-        <BaseStack gap="xs" className={classes.workBody}>
-          {steps.map((step) => (
-            <BaseGroup key={step.id} gap="xs" wrap="nowrap">
-              <BaseBox className={classes.stepDot} data-status={step.status} />
-              <BaseText
-                size="xs"
-                c={step.status === 'pending' ? 'dimmed' : undefined}
-              >
-                {step.title}
-              </BaseText>
-            </BaseGroup>
-          ))}
-          {rounds.length > 1 && (
-            <BaseStack gap="2xs" className={classes.rounds}>
-              <BaseText size="xs" fw={600} c="dimmed">
-                Rounds
-              </BaseText>
-              {rounds.map((round) => {
-                const current = round.n === rounds.length;
-                return (
-                  <BaseGroup key={round.n} gap="xs" wrap="nowrap">
-                    <BaseText size="xs" c="dimmed" className={classes.roundN}>
-                      {round.n}
-                    </BaseText>
-                    <BaseText
-                      size="xs"
-                      className={classes.grow}
-                      truncate="end"
-                      title={round.summary || round.prompt}
-                    >
-                      {round.summary || round.prompt}
-                    </BaseText>
-                    {current ? (
-                      <BaseBadge size="xs" variant="light">
-                        Draft
-                      </BaseBadge>
-                    ) : (
-                      onBack &&
-                      state === 'waiting' && (
-                        <BaseButton
-                          size="compact-xs"
-                          variant="subtle"
-                          leftSection={<IconArrowBackUp size={12} />}
-                          onClick={() => onBack(round.n)}
-                        >
-                          Back to this
-                        </BaseButton>
-                      )
-                    )}
-                  </BaseGroup>
-                );
-              })}
-            </BaseStack>
-          )}
-        </BaseStack>
-      </BaseCollapse>
+      {hasMore && (
+        <BaseCollapse expanded={open}>
+          <BaseStack gap="2xs" className={classes.workBody}>
+            <BaseText size="xs" fw={600} c="dimmed">
+              Rounds
+            </BaseText>
+            {rounds.map((round) => {
+              const current = round.n === rounds.length;
+              return (
+                <BaseGroup key={round.n} gap="xs" wrap="nowrap">
+                  <BaseText size="xs" c="dimmed" className={classes.roundN}>
+                    {round.n}
+                  </BaseText>
+                  <BaseText
+                    size="xs"
+                    className={classes.grow}
+                    truncate="end"
+                    title={round.summary || round.prompt}
+                  >
+                    {round.summary || round.prompt}
+                  </BaseText>
+                  {current ? (
+                    <BaseBadge size="xs" variant="light">
+                      Draft
+                    </BaseBadge>
+                  ) : (
+                    onBack &&
+                    state === 'waiting' && (
+                      <BaseButton
+                        size="compact-xs"
+                        variant="subtle"
+                        leftSection={<IconArrowBackUp size={12} />}
+                        onClick={() => onBack(round.n)}
+                      >
+                        Back to this
+                      </BaseButton>
+                    )
+                  )}
+                </BaseGroup>
+              );
+            })}
+          </BaseStack>
+        </BaseCollapse>
+      )}
     </BaseBox>
   );
 }

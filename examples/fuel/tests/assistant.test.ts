@@ -50,10 +50,16 @@ const agentInputs: string[] = [];
 const scripts = new Map<string, TurnStep[]>();
 const lastMessage = (input: string) =>
   [...input.matchAll(/^Sam: (.*)$/gm)].at(-1)?.[1] ?? '';
-const model: TurnModel = (input) => {
+/** The chat model's thinking summary, by the message it answers: sent once, on its first step. */
+const thoughts = new Map<string, string>();
+const model: TurnModel = (input, _onPartial, onThinking) => {
   inputs.push(input);
-  const step = scripts.get(lastMessage(input))?.shift();
-  if (!step) throw Error('No scripted step for: ' + lastMessage(input));
+  const message = lastMessage(input);
+  const step = scripts.get(message)?.shift();
+  if (!step) throw Error('No scripted step for: ' + message);
+  const thought = thoughts.get(message);
+  if (thought) onThinking?.(thought);
+  thoughts.delete(message);
   return step;
 };
 const base = readFileSync(appDir + 'base/Trucks.tsx', 'utf8');
@@ -125,6 +131,10 @@ async function ask(text: string, steps: TurnStep[]) {
 }
 
 test("a data question is answered from Sam's own rows, with a chart built from them", async () => {
+  thoughts.set(
+    'Which of my trucks overspent this month?',
+    'Sum the savings per truck since the 1st.',
+  );
   const after = await ask('Which of my trucks overspent this month?', [
     {
       say: ['Let me check.'],
@@ -171,6 +181,24 @@ test("a data question is answered from Sam's own rows, with a chart built from t
     await call<{ rows: { name: string }[] }>('t/trucks?mine=1&limit=100', 'sam')
   ).rows.map((t) => t.name);
   for (const truck of trucks) expect(sams).toContain(String(truck));
+  // What it did shows on the turn's first reply, folded once done: its thought, then the query with its row count.
+  const worked = after.messages.find((m) => m.activity)!.activity!;
+  expect(worked.live).toBe(false);
+  expect(worked.seconds).toBeNumber();
+  expect(worked.parts).toMatchObject([
+    {
+      type: 'reasoning',
+      text: 'Sum the savings per truck since the 1st.',
+      state: 'done',
+    },
+    {
+      type: 'tool-query',
+      state: 'output-available',
+      title:
+        'invoices: totals by truck_id, date from 2026-12-01, sorted by -savings',
+      output: `${trucks.length} row${trucks.length === 1 ? '' : 's'}`,
+    },
+  ]);
 });
 
 test('a draft is refined over three rounds, then published on his word', async () => {
@@ -325,7 +353,7 @@ test('a clarifying question stays above the input until Sam taps an answer', asy
     const card = panel.getByRole('group', { name: 'Compare them on what?' });
     await card.waitFor();
     await card.getByRole('radio', { name: /Overpaid/ }).click();
-    await panel.getByRole('status', { name: /is typing/ }).waitFor();
+    await panel.getByRole('status').filter({ hasText: 'Thinking…' }).waitFor();
     expect(await watcher.poll()).toBe(true);
     await panel.getByText('T-05 overpaid the most.').waitFor();
     expect(await card.count()).toBe(0);
