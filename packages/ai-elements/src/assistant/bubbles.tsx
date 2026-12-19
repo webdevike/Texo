@@ -1,8 +1,15 @@
 // A personal assistant's chat, texting style: short bubbles, a typing indicator, tappable next steps, and an entrance
 // for messages that arrive while the chat is open (not for history). Interaction patterns follow Relay's chat.
+import { IconArrowRight } from '@tabler/icons-react';
 import { BaseBox, BaseButton, BaseGroup, BaseText } from '@texo/ui';
 import { TexoStreamingMarkdown } from '@texo/markdown';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 
 import classes from './assistant.module.css';
 
@@ -154,6 +161,50 @@ export function TexoReplyChips<T extends TexoReplyChip>({
         </BaseButton>
       ))}
     </BaseGroup>
+  );
+}
+
+export interface TexoPageLinkProps {
+  /** Where it goes, in the person's words: "Open Top techs". */
+  label: string;
+  /** The page's URL in the app (`/top-techs`): a real link, so a new tab or a copied link works too. */
+  href: string;
+  /**
+   * Opens the page in place on a plain click (an app that routes on the client); a modified click (new tab, new
+   * window) is left to the browser. Without it the link navigates as any link.
+   */
+  onOpen?: (href: string) => void;
+}
+
+/** A link to a page of the app under a message, e.g. the page a change just made: "Open Top techs →". */
+export function TexoPageLink({ label, href, onOpen }: TexoPageLinkProps) {
+  function click(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      !onOpen ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    onOpen(href);
+  }
+  return (
+    <BaseButton
+      component="a"
+      href={href}
+      onClick={click}
+      variant="light"
+      radius="xl"
+      size="compact-sm"
+      fw={500}
+      rightSection={<IconArrowRight size={14} aria-hidden />}
+      className={classes.pageLink}
+    >
+      {label}
+    </BaseButton>
   );
 }
 

@@ -3,6 +3,7 @@ import {
   TexoActivityTree,
   TexoBubbles,
   TexoDataView,
+  TexoPageLink,
   TexoQuestion,
   TexoReplyChips,
   TexoThread,
@@ -155,6 +156,44 @@ export default defineDocs([
               />
             )}
           </BaseStack>
+        );
+      },
+    },
+  },
+  {
+    name: 'TexoPageLink',
+    category: 'AI chat',
+    summary: 'A page link under an assistant reply.',
+    do: [
+      "Label it with the page's title: `Open <title>`.",
+      'Pass `onOpen` in an app that routes on the client, so a plain click opens the page in place; a modified click still opens a new tab.',
+      'Put it inside the message it belongs to, after its bubbles and cards.',
+    ],
+    dont: [
+      'Do not use it for actions (publish, retry); use `TexoReplyChips` or a card button.',
+    ],
+    layout: 'block',
+    examples: {
+      'After a change': () => {
+        const [opened, setOpened] = useState<string | null>(null);
+        return (
+          <TexoThread>
+            <TexoBubbles
+              from="assistant"
+              bubbles={['Made the Top suppliers page.']}
+            >
+              <TexoPageLink
+                label="Open Top suppliers"
+                href="/top-suppliers"
+                onOpen={setOpened}
+              />
+            </TexoBubbles>
+            {opened && (
+              <BaseText size="xs" c="dimmed">
+                Opened {opened}
+              </BaseText>
+            )}
+          </TexoThread>
         );
       },
     },

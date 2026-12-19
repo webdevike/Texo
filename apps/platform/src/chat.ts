@@ -9,8 +9,9 @@
 //   POST /api/actions/<id> {action}    the user: confirm or cancel a proposed record change
 // A reply streams: `partial` keeps the bubbles the model has written so far in one message row of the turn
 // (`streaming`), polled by the page like any message, and the step's final post replaces that row in place. What the
-// turn did (its thinking, each query) comes with `partial` as message `parts` and stays on the turn's first message
-// (`activity`), which `done` stamps with how long the turn worked.
+// turn did (its thinking, each query) comes with `partial` as the turn's message `parts` and is kept in order with its
+// messages, as a chat shows it: each message holds the steps that ran before its bubbles (`activity`, stamped with how
+// long they took once it is posted), and steps after the last one wait on a reply still being written.
 // What the model may see of the rows is the app's `assistant.dataToModel` (privacy.ts): the watcher gets each query's
 // result, the history and the draft as `forModel` and `scrubText` make them, and only the user's own views (data,
 // placeholders filled in) carry real values.
@@ -34,6 +35,7 @@ import {
   type AssistantChange,
   type AssistantColumn,
   type AssistantData,
+  type AssistantLink,
   type AssistantMessage,
   type AssistantPart,
   type AssistantQuestion,
@@ -80,8 +82,18 @@ type Body = {
   action?: string;
   /** The bubbles are still being written (`partial`). */
   streaming?: boolean;
-  /** What the turn did (on its first message): its steps, when it started, and once done how long it worked. */
-  activity?: { parts: AssistantPart[]; at: string; seconds?: number };
+  /**
+   * The turn's steps that ran before these bubbles: when they started, once posted how long they took, and `from`,
+   * where they start in the turn's steps (the watcher posts all of them; 0 when absent).
+   */
+  activity?: {
+    parts: AssistantPart[];
+    at: string;
+    seconds?: number;
+    from?: number;
+  };
+  /** The page a change's round made or changed (or the one it published). */
+  link?: AssistantLink;
 };
 type ChangeRow = {
   id: string;
@@ -236,6 +248,12 @@ const TurnBody = Query.partial().extend({
 });
 
 const parseBody = (row: { body: string }) => JSON.parse(row.body) as Body;
+/** Stamps how long a message's steps took, once (when it is posted, or its turn ends). */
+const stamp = (activity: NonNullable<Body['activity']>) => {
+  activity.seconds ??= Math.round(
+    (Date.now() - Date.parse(activity.at)) / 1000,
+  );
+};
 
 /** The view a reply asked for, built from the real rows of its query; null when it names nothing that exists. */
 function buildShow(
@@ -383,7 +401,7 @@ export function createChatApi(
 
   /**
    * Adds a message; an assistant message of a turn takes the place of that turn's reply being written (same `n`),
-   * keeping the turn's activity when that row holds it.
+   * keeping the steps that row holds, stamped with how long they took once the message is posted.
    */
   async function insert(
     db: D1Database,
@@ -395,6 +413,7 @@ export function createChatApi(
     const open = role === 'assistant' && turn && (await streamingOf(db, turn));
     if (open) {
       const { activity } = parseBody(open);
+      if (activity && !body.streaming) stamp(activity);
       await db
         .prepare('UPDATE assistant_messages SET at=?, body=? WHERE n=?')
         .bind(
@@ -413,9 +432,10 @@ export function createChatApi(
   }
 
   /**
-   * Keeps a turn's steps so far (`parts`; none: as they are) on its first message: the one holding them already,
-   * else the reply being written, else a new empty reply being written, so the steps show before any words. `done`
-   * stamps how long the turn worked.
+   * Keeps a turn's steps so far (`parts`, all of them; none: as they are) in order with its messages: the newest
+   * message holding steps keeps its share (all from its start while it is still being written), and steps after a
+   * posted message go on the reply being written, else on a new empty one, so they show before any words. `done`
+   * stamps how long the last steps took.
    */
   async function keepActivity(
     db: D1Database,
@@ -424,47 +444,60 @@ export function createChatApi(
     parts: AssistantPart[] | undefined,
     done = false,
   ) {
-    const holder =
-      (await db
-        .prepare(
-          "SELECT n,body FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.activity') IS NOT NULL ORDER BY n LIMIT 1",
-        )
-        .bind(turn)
-        .first<{ n: number; body: string }>()) ??
-      (parts ? await streamingOf(db, turn) : null);
-    if (!holder && !parts) return;
-    const body: Body = holder ? parseBody(holder) : { streaming: true };
-    const at = body.activity?.at ?? now();
     // Model output like the bubbles: a thought cut off inside a placeholder waits for the rest (see `partial`).
-    const kept = (parts ?? body.activity?.parts ?? []).map((p) =>
-      p.type === 'reasoning' && p.state === 'streaming'
-        ? { ...p, text: p.text.replace(/«[^»]*$/, '') }
-        : p,
-    );
-    // A turn that ends with its steps on a reply still being written (it said nothing after them): the steps stay,
-    // the words it streamed but never posted go with the other unposted bubbles. With no steps the row goes too.
-    if (done && body.streaming && kept.length) {
-      delete body.streaming;
-      body.bubbles = [];
-    }
-    body.activity = {
-      parts: kept,
-      at,
-      ...(done
-        ? { seconds: Math.round((Date.now() - Date.parse(at)) / 1000) }
-        : {}),
-    };
-    if (holder)
-      await db
+    const clean = (list: AssistantPart[]) =>
+      list.map((p) =>
+        p.type === 'reasoning' && p.state === 'streaming'
+          ? { ...p, text: p.text.replace(/«[^»]*$/, '') }
+          : p,
+      );
+    const save = (n: number, body: Body) =>
+      db
         .prepare('UPDATE assistant_messages SET body=? WHERE n=?')
-        .bind(JSON.stringify(body), holder.n)
+        .bind(JSON.stringify(body), n)
         .run();
+    const settle = (body: Body) => {
+      if (!done || !body.activity) return;
+      stamp(body.activity);
+      // A turn that ends with steps on a reply still being written (it said nothing after them): the steps stay, the
+      // words it streamed but never posted go with the other unposted bubbles. With no steps the row goes too.
+      if (body.streaming && body.activity.parts.length) {
+        delete body.streaming;
+        body.bubbles = [];
+      }
+    };
+    const holder = await db
+      .prepare(
+        "SELECT n,body FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.activity') IS NOT NULL ORDER BY n DESC LIMIT 1",
+      )
+      .bind(turn)
+      .first<{ n: number; body: string }>();
+    /** Where the steps after the holder's start; open-ended while it is still being written. */
+    let end = 0;
+    if (holder) {
+      const body = parseBody(holder);
+      const share = body.activity!;
+      const from = share.from ?? 0;
+      end = body.streaming ? Infinity : from + share.parts.length;
+      if (parts) share.parts = clean(parts.slice(from, end));
+      settle(body);
+      await save(holder.n, body);
+    }
+    const rest = parts?.slice(end) ?? [];
+    if (holder ? !rest.length : !parts) return;
+    const open = await streamingOf(db, turn);
+    const body: Body = open
+      ? parseBody(open)
+      : { bubbles: [], streaming: true };
+    body.activity = { parts: clean(rest), at: now(), from: end };
+    settle(body);
+    if (open) await save(open.n, body);
     else
       await db
         .prepare(
           "INSERT INTO assistant_messages(user,role,turn,at,body) VALUES(?,'assistant',?,?,?)",
         )
-        .bind(user, turn, now(), JSON.stringify({ bubbles: [], ...body }))
+        .bind(user, turn, now(), JSON.stringify(body))
         .run();
   }
 
@@ -955,6 +988,7 @@ export function createChatApi(
         ...(body.action && actions.has(body.action)
           ? { action: actions.get(body.action)! }
           : {}),
+        ...(body.link ? { link: body.link } : {}),
         ...(body.replies?.length ? { replies: body.replies } : {}),
       };
     });
@@ -1298,7 +1332,12 @@ export function createChatApi(
   async function noteChange(
     db: D1Database,
     changeId: string,
-    ready?: { summary: string | null; next: string | null },
+    ready?: {
+      summary: string | null;
+      next: string | null;
+      /** The page the round made or changed, if any. */
+      opens: { path: string; title: string } | null;
+    },
   ) {
     const row = await db
       .prepare('SELECT * FROM changes WHERE id=?')
@@ -1336,6 +1375,14 @@ export function createChatApi(
         ],
         change: changeId,
         round: n,
+        ...(ready.opens
+          ? {
+              link: {
+                label: `Open ${ready.opens.title}`,
+                to: ready.opens.path,
+              },
+            }
+          : {}),
         replies: draftReplies(ready.next),
       });
       return;
@@ -1348,11 +1395,23 @@ export function createChatApi(
       return;
     }
     const note = changeNote(row.state);
-    if (note)
-      await insert(db, row.user, 'assistant', null, {
-        ...note,
-        change: changeId,
-      });
+    if (!note) return;
+    // Published: the page its last round made or changed goes with the note.
+    const link =
+      row.state === 'live'
+        ? await db
+            .prepare(
+              "SELECT body FROM assistant_messages WHERE user=? AND json_extract(body,'$.change')=? AND json_extract(body,'$.link') IS NOT NULL ORDER BY n DESC LIMIT 1",
+            )
+            .bind(row.user, changeId)
+            .first<{ body: string }>()
+            .then((found) => found && parseBody(found).link)
+        : null;
+    await insert(db, row.user, 'assistant', null, {
+      ...note,
+      change: changeId,
+      ...(link ? { link } : {}),
+    });
   }
 
   /** A revision that failed: the last good round stays the draft. */

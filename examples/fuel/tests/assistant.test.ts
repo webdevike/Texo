@@ -181,16 +181,23 @@ test("a data question is answered from Sam's own rows, with a chart built from t
     await call<{ rows: { name: string }[] }>('t/trucks?mine=1&limit=100', 'sam')
   ).rows.map((t) => t.name);
   for (const truck of trucks) expect(sams).toContain(String(truck));
-  // What it did shows on the turn's first reply, folded once done: its thought, then the query with its row count.
-  const worked = after.messages.find((m) => m.activity)!.activity!;
-  expect(worked.live).toBe(false);
-  expect(worked.seconds).toBeNumber();
-  expect(worked.parts).toMatchObject([
+  // What it did goes with the bubbles it came before, folded once done: its thought above "Let me check.", the query
+  // with its row count above the answer.
+  const [check, answer] = after.messages.filter((m) => m.activity);
+  expect(check!.bubbles).toEqual(['Let me check.']);
+  expect(answer).toBe(reply);
+  for (const m of [check!, answer!]) {
+    expect(m.activity!.live).toBe(false);
+    expect(m.activity!.seconds).toBeNumber();
+  }
+  expect(check!.activity!.parts).toMatchObject([
     {
       type: 'reasoning',
       text: 'Sum the savings per truck since the 1st.',
       state: 'done',
     },
+  ]);
+  expect(answer!.activity!.parts).toMatchObject([
     {
       type: 'tool-query',
       state: 'output-available',
@@ -219,11 +226,14 @@ test('a draft is refined over three rounds, then published on his word', async (
   expect(agentInputs[0]).toContain(
     'Requested: "Retitle the Trucks page for this user"',
   );
+  // The round links the page it changed.
+  const trucks = { label: 'Open Trucks', to: '/trucks' };
   expect(after.messages.at(-1)).toMatchObject({
     round: 1,
     bubbles: [
       'Retitled your Trucks page to "Trucks: round 1". Flip **Current | New** below to compare.',
     ],
+    link: trucks,
   });
 
   for (const [n, ask_] of [
@@ -255,9 +265,10 @@ test('a draft is refined over three rounds, then published on his word', async (
   await watcher.poll(); // publish
   after = await chat();
   expect(after.change).toBeNull();
-  expect(after.messages.at(-1)!.bubbles).toEqual([
-    'Published. It is part of your app now.',
-  ]);
+  expect(after.messages.at(-1)).toMatchObject({
+    bubbles: ['Published. It is part of your app now.'],
+    link: trucks,
+  });
   expect(git('log', '-1', '--format=%s')).toBe(`feat(sam): publish ${id}\n`);
   expect(git('show', 'HEAD:users/sam/Trucks.tsx')).toContain(titles[2]);
   expect(git('log', '-1', '--format=%b')).toContain('Request: Retitle Trucks');

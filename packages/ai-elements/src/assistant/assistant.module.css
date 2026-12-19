@@ -148,6 +148,12 @@
   border-color: var(--mantine-primary-color-filled);
 }
 
+/* Under the message's bubbles and cards, at the start of the line (a link, not a full-width bar). */
+.pageLink {
+  align-self: flex-start;
+  margin-top: var(--mantine-spacing-xs);
+}
+
 /* Cards in the thread take the width a bubble may. */
 .question,
 .work,

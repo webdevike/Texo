@@ -66,9 +66,11 @@ import type { Overrides } from '../build';
 import { activeNav, matchRoute } from '../pages';
 import { recordGroups, type SearchFound } from '../search';
 import type { Router } from '../router';
+import { changeToFollow, openable, peekLine } from './ask';
 import {
   AssistantChat,
   AssistantFrame,
+  AssistantSheet,
   narrowQuery,
   useConversation,
   usePanelWidth,
@@ -87,6 +89,7 @@ import {
 } from './frame';
 import classes from './frame.module.css';
 import type { Appearance, Ctx } from './layer';
+import { nextSheet, type SheetEvent, type SheetState } from './sheet.machine';
 
 /** `url`: where the watcher deployed the preview (the preview stage). */
 type Job = {
@@ -159,7 +162,15 @@ let scroller: HTMLElement | null = null;
 let titleListener: (title: string | null) => void = () => {};
 /** The page URL every layer routes on; pages navigate to same-origin paths only. */
 const routeListeners = new Set<() => void>();
-const routeChanged = () => routeListeners.forEach((l) => l());
+/** The paths opened since the page loaded, newest first: a link to a detail page opens the record last seen there. */
+const visited = [location.pathname];
+const routeChanged = () => {
+  const seen = visited.indexOf(location.pathname);
+  if (seen >= 0) visited.splice(seen, 1);
+  visited.unshift(location.pathname);
+  visited.length = Math.min(visited.length, 20);
+  routeListeners.forEach((l) => l());
+};
 addEventListener('popstate', routeChanged);
 const router: Router = {
   path: () => location.pathname,
@@ -399,7 +410,12 @@ function Shell({
   const [poke, setPoke] = useState(0);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [assistantOpen, setAssistantOpen] = useState(false);
+  // Ask AI: a side panel when wide (open in any state but `closed`), a bottom sheet with snaps when narrow.
+  const [sheet, setSheet] = useState<SheetState>('closed');
+  const toSheet = (event: SheetEvent) => setSheet((s) => nextSheet(s, event));
+  const assistantOpen = sheet !== 'closed';
+  /** The peek bar's height: the page keeps its end clear of it. */
+  const [barHeight, setBarHeight] = useState(0);
   const narrow = useMediaQuery(narrowQuery, false, {
     getInitialValueInEffect: false,
   });
@@ -599,9 +615,15 @@ function Shell({
   const send = (text: string) => {
     if (text.trim() && !conversation.thinking) conversation.send(text.trim());
   };
+  // A link to a detail page opens the record the user is on or last saw there, else its list.
+  const messages = conversation.messages.map((m) =>
+    m.link
+      ? { ...m, link: openable(m.link, path, visited, pages) ?? undefined }
+      : m,
+  );
   const chat: AssistantProps = {
     name: app.assistant?.name ?? 'Assistant',
-    messages: conversation.messages,
+    messages,
     thinking: conversation.thinking,
     question: conversation.question,
     job: active && { id: active.id, state: active.state, error: active.error },
@@ -616,9 +638,7 @@ function Shell({
       else if (reply.act === 'discard') discard();
       else if (reply.act === 'refine')
         document
-          .querySelector<HTMLTextAreaElement>(
-            'aside[aria-label="Ask AI"] textarea, .mantine-Drawer-content textarea',
-          )
+          .querySelector<HTMLTextAreaElement>('[aria-label="Ask AI"] textarea')
           ?.focus();
       else if (reply.send) send(reply.send);
     },
@@ -627,15 +647,47 @@ function Shell({
     back(round) {
       if (active?.state === 'preview') conversation.back(active.id, round);
     },
+    open(to) {
+      router.navigate(to);
+      toSheet('page.opened');
+    },
     confirm: conversation.confirm,
     cancel: conversation.cancel,
   };
   const closeAssistant = () => {
-    setAssistantOpen(false);
+    toSheet('sheet.close');
     toggle.current?.focus();
   };
   const toggleAssistant = () =>
-    assistantOpen ? closeAssistant() : setAssistantOpen(true);
+    assistantOpen ? closeAssistant() : toSheet('sheet.open');
+
+  // While a change runs (a round, a publish) and once its preview is ready, the sheet drops to peek so the page shows.
+  const changeRunning =
+    !!asking && !['preview', ...finished].includes(asking.state);
+  useEffect(() => {
+    if (changeRunning) toSheet('change.started');
+  }, [changeRunning, asking?.id]);
+  useEffect(() => {
+    if (compare?.label === 'New') toSheet('change.ready');
+  }, [compare?.url]);
+  // A change takes the user to its page: a ready round's preview opens there as New, a publish lands there. History
+  // from before this page load never moves the page.
+  const handled = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!conversation.loaded) return;
+    handled.current ??= new Set(conversation.messages.map((m) => m.id));
+    const follow = changeToFollow(conversation.messages, handled.current);
+    // Once the build it shows in is on screen: the round's preview, or the published version.
+    if (
+      !follow ||
+      !(follow.preview ? compare?.url : current)?.endsWith(follow.build)
+    )
+      return;
+    handled.current.add(follow.id);
+    const link = openable(follow.link, router.path(), visited, pages);
+    if (link) router.navigate(link.to);
+    if (follow.preview) setShowOther(true);
+  }, [conversation.messages, compare?.url, current]);
   const toggleSidebar = () =>
     drawer ? setMenuOpen((o) => !o) : setCollapsedChoice(!collapsed);
   const toggleScheme = () =>
@@ -729,7 +781,7 @@ function Shell({
                 label: 'Ask AI for a change',
                 icon: <IconSparkles size={16} stroke={1.75} />,
                 keys: 'mod+j',
-                run: () => setAssistantOpen(true),
+                run: () => toSheet('sheet.open'),
               },
               {
                 id: 'history',
@@ -806,6 +858,66 @@ function Shell({
       }
     />
   );
+  // On a narrow screen the open sheet's peek bar holds Current | New and Publish, so they stay reachable at peek.
+  const sheetShown = narrow && assistantOpen && !preview;
+  const compareControls = compare && (
+    <Group gap="xs" wrap={sheetShown ? 'wrap' : 'nowrap'}>
+      <SegmentedControl
+        radius="xl"
+        data={['Current', compare.label]}
+        value={showOther ? compare.label : 'Current'}
+        onChange={(value) => setShowOther(value !== 'Current')}
+      />
+      {compare.label === 'New' ? (
+        <>
+          <Button
+            radius="xl"
+            leftSection={<IconCheck size={16} />}
+            loading={busy || job?.state === 'revising'}
+            onClick={() => act(job!.id, { action: 'approve' })}
+          >
+            Publish
+          </Button>
+          <Button
+            radius="xl"
+            variant="default"
+            disabled={busy || job?.state === 'revising'}
+            onClick={() => act(job!.id, { action: 'discard' })}
+          >
+            Discard
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button
+            radius="xl"
+            leftSection={<IconArrowBackUp size={16} />}
+            loading={busy}
+            onClick={() => act('restore', { n: compare.version!.n })}
+          >
+            Restore
+          </Button>
+          <CloseButton
+            radius="xl"
+            aria-label="Close comparison"
+            onClick={() => {
+              setCompare(null);
+              setShowOther(false);
+            }}
+          />
+        </>
+      )}
+    </Group>
+  );
+  const assistantChat = (
+    <AssistantChat
+      url={shown}
+      user={user}
+      load={load}
+      chat={chat}
+      appearance={appearance}
+    />
+  );
   const sidebar = (inDrawer: boolean) => (
     <Sidebar
       title={app.title}
@@ -864,6 +976,11 @@ function Shell({
               ref={(el) => {
                 scroller = el;
               }}
+              style={
+                sheetShown
+                  ? { paddingBottom: barHeight || undefined }
+                  : undefined
+              }
             >
               <LayerPage
                 url={shown}
@@ -871,7 +988,7 @@ function Shell({
                 ctx={{ user, router, tab: '', onTab() {}, appearance }}
               />
             </main>
-            {(compare || publishing) && (
+            {(compare || publishing) && !sheetShown && (
               <Paper
                 className={classes.compare}
                 withBorder
@@ -885,78 +1002,39 @@ function Shell({
                     <Text size="sm">Publishing…</Text>
                   </Group>
                 ) : (
-                  compare && (
-                    <Group gap="xs" wrap="nowrap">
-                      <SegmentedControl
-                        radius="xl"
-                        data={['Current', compare.label]}
-                        value={showOther ? compare.label : 'Current'}
-                        onChange={(value) => setShowOther(value !== 'Current')}
-                      />
-                      {compare.label === 'New' ? (
-                        <>
-                          <Button
-                            radius="xl"
-                            leftSection={<IconCheck size={16} />}
-                            loading={busy || job?.state === 'revising'}
-                            onClick={() => act(job!.id, { action: 'approve' })}
-                          >
-                            Publish
-                          </Button>
-                          <Button
-                            radius="xl"
-                            variant="default"
-                            disabled={busy || job?.state === 'revising'}
-                            onClick={() => act(job!.id, { action: 'discard' })}
-                          >
-                            Discard
-                          </Button>
-                        </>
-                      ) : (
-                        <>
-                          <Button
-                            radius="xl"
-                            leftSection={<IconArrowBackUp size={16} />}
-                            loading={busy}
-                            onClick={() =>
-                              act('restore', { n: compare.version!.n })
-                            }
-                          >
-                            Restore
-                          </Button>
-                          <CloseButton
-                            radius="xl"
-                            aria-label="Close comparison"
-                            onClick={() => {
-                              setCompare(null);
-                              setShowOther(false);
-                            }}
-                          />
-                        </>
-                      )}
-                    </Group>
-                  )
+                  compareControls
                 )}
               </Paper>
             )}
           </div>
-          {!preview && (
-            <AssistantFrame
-              opened={assistantOpen}
-              narrow={narrow}
-              width={panelWidth}
-              onWidth={setPanelWidth}
-              onClose={closeAssistant}
-            >
-              <AssistantChat
-                url={shown}
-                user={user}
-                load={load}
-                chat={chat}
-                appearance={appearance}
-              />
-            </AssistantFrame>
-          )}
+          {!preview &&
+            (narrow ? (
+              <AssistantSheet
+                snap={sheet}
+                onSnap={(event) =>
+                  event === 'sheet.close' ? closeAssistant() : toSheet(event)
+                }
+                line={peekLine({
+                  name: chat.name,
+                  messages: conversation.messages,
+                  thinking: conversation.thinking,
+                  change: conversation.change,
+                })}
+                controls={!publishing && compareControls}
+                onBarHeight={setBarHeight}
+              >
+                {assistantChat}
+              </AssistantSheet>
+            ) : (
+              <AssistantFrame
+                opened={assistantOpen}
+                width={panelWidth}
+                onWidth={setPanelWidth}
+                onClose={closeAssistant}
+              >
+                {assistantChat}
+              </AssistantFrame>
+            ))}
         </div>
       </div>
 

@@ -337,6 +337,55 @@ test('a clarifying question stays open until the next message answers it', async
   await done(answered);
 });
 
+test("a change's ready round and its publish link to the page it made", async () => {
+  const id = await turn('owner', 'Add a top crews page');
+  const change = (
+    await call('turns/' + id, 'watcher', {
+      action: 'change',
+      title: 'Top crews page',
+      prompt: 'Add a page ranking crews by hours',
+      message: { bubbles: ['On it.'] },
+    })
+  ).json.id as string;
+  await done(id);
+  const watch = (body: object) => call(change, 'watcher', body);
+  await watch({ action: 'claim' });
+  // A path that is not a page path is refused.
+  expect(
+    (
+      await watch({
+        action: 'ready',
+        url: '/v/dddddddddddd',
+        opens: { path: '/api/x', title: 'Top crews' },
+      })
+    ).status,
+  ).toBe(400);
+  await watch({
+    action: 'ready',
+    url: '/v/dddddddddddd',
+    summary: 'Made the Top crews page.',
+    opens: { path: '/top-crews', title: 'Top crews' },
+  });
+  const link = { label: 'Open Top crews', to: '/top-crews' };
+  expect((await chat('owner')).messages.at(-1)).toMatchObject({
+    round: 1,
+    link,
+  });
+  expect((await call(change, 'owner', { action: 'approve' })).status).toBe(200);
+  await watch({ action: 'publish' });
+  await watch({
+    action: 'done',
+    commit: 'a'.repeat(40),
+    build: 'e'.repeat(12),
+  });
+  const note = (await chat('owner')).messages.at(-1)!;
+  expect(note).toMatchObject({
+    bubbles: ['Published. It is part of your app now.'],
+    change: { id: change, state: 'live' },
+    link,
+  });
+});
+
 test('a chat change is a draft refined over rounds, stepped back, then published', async () => {
   const id = await turn('sam', 'Add an hours chart');
   const started = await call('turns/' + id, 'watcher', {
@@ -453,6 +502,80 @@ test('a chat change is a draft refined over rounds, stepped back, then published
     ).status,
   ).toBe(409);
   await done(other);
+});
+
+test("a turn's steps go with the bubbles they came before, live and once done", async () => {
+  const id = await turn('owner', 'Which crew logged the most hours?');
+  const post = (body: object) => call('turns/' + id, 'watcher', body);
+  const thought = (text: string, state = 'done') => ({
+    type: 'reasoning',
+    text,
+    state,
+  });
+  const query = {
+    type: 'tool-query',
+    toolCallId: 'query-1',
+    state: 'output-available',
+    title: 'jobs: totals by crew_id',
+    output: '2 rows',
+  };
+  /** This turn's replies: the messages after the question. */
+  const replies = async () => {
+    const { messages } = await chat('owner');
+    return messages.slice(messages.findLastIndex((m) => m.role === 'user') + 1);
+  };
+  // Step 1 thinks, says it will look, then queries.
+  await post({ action: 'partial', parts: [thought('Sum hours per crew.')] });
+  await post({ action: 'say', message: { bubbles: ['Let me pull that.'] } });
+  await post({
+    action: 'partial',
+    parts: [thought('Sum hours per crew.'), query],
+  });
+  // While step 2 thinks, the query shows live under the first reply, which is done with its own thought.
+  await post({
+    action: 'partial',
+    parts: [
+      thought('Sum hours per crew.'),
+      query,
+      thought('North', 'streaming'),
+    ],
+    message: { bubbles: ['North logged'] },
+  });
+  const [first, second] = await replies();
+  expect(first).toMatchObject({ bubbles: ['Let me pull that.'] });
+  expect(first!.activity).toMatchObject({
+    parts: [{ text: 'Sum hours per crew.' }],
+    live: false,
+  });
+  expect(first!.activity!.seconds).toBeNumber();
+  expect(second).toMatchObject({ bubbles: ['North logged'], streaming: true });
+  expect(second!.activity).toMatchObject({
+    parts: [query, { text: 'North', state: 'streaming' }],
+    live: true,
+  });
+  // The final answer replaces the reply being written and keeps its steps; the turn ends.
+  const all = [
+    thought('Sum hours per crew.'),
+    query,
+    thought('North has the most.'),
+  ];
+  await post({
+    action: 'say',
+    message: { bubbles: ['North logged the most: **14 hours**.'] },
+  });
+  await post({ action: 'done', parts: all });
+  const after = await replies();
+  expect(after.map((m) => m.bubbles)).toEqual([
+    ['Let me pull that.'],
+    ['North logged the most: **14 hours**.'],
+  ]);
+  expect(after[0]!.activity!.parts).toMatchObject([
+    { text: 'Sum hours per crew.' },
+  ]);
+  expect(after[1]!.activity).toMatchObject({
+    parts: [query, { text: 'North has the most.', state: 'done' }],
+    live: false,
+  });
 });
 
 test('while the change loop is stopped, open turns fail in their chat and new ones are refused, until it runs', async () => {

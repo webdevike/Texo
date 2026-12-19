@@ -1,0 +1,53 @@
+{
+ "name": "TexoPageLink",
+ "import": "@texo/ai-elements",
+ "kind": "component",
+ "category": "AI chat",
+ "summary": "A page link under an assistant reply.",
+ "props": {
+  "href": "string (required) - The page's URL in the app (`/top-techs`): a real link, so a new tab or a copied link works too.",
+  "label": "string (required) - Where it goes, in the person's words: \"Open Top techs\".",
+  "onOpen": "(href: string) => void - Opens the page in place on a plain click (an app that routes on the client); a modified click (new tab, new window) is left to the browser."
+ },
+ "do": [
+  "Label it with the page's title: `Open <title>`.",
+  "Pass `onOpen` in an app that routes on the client, so a plain click opens the page in place; a modified click still opens a new tab.",
+  "Put it inside the message it belongs to, after its bubbles and cards."
+ ],
+ "dont": [
+  "Do not use it for actions (publish, retry); use `TexoReplyChips` or a card button."
+ ],
+ "examples": [
+  {
+   "title": "'After a change'",
+   "code": [
+    "import { BaseText } from '@texo/ui';",
+    "import { TexoBubbles, TexoPageLink, TexoThread } from '@texo/ai-elements';",
+    "import { useState } from 'react';",
+    "",
+    "export default function Example() {",
+    "  const [opened, setOpened] = useState<string | null>(null);",
+    "  return (",
+    "    <TexoThread>",
+    "      <TexoBubbles",
+    "        from=\"assistant\"",
+    "        bubbles={['Made the Top suppliers page.']}",
+    "      >",
+    "        <TexoPageLink",
+    "          label=\"Open Top suppliers\"",
+    "          href=\"/top-suppliers\"",
+    "          onOpen={setOpened}",
+    "        />",
+    "      </TexoBubbles>",
+    "      {opened && (",
+    "        <BaseText size=\"xs\" c=\"dimmed\">",
+    "          Opened {opened}",
+    "        </BaseText>",
+    "      )}",
+    "    </TexoThread>",
+    "  );",
+    "}"
+   ]
+  }
+ ]
+}

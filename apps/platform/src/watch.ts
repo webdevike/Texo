@@ -56,7 +56,13 @@ import {
 } from './gate';
 import { createGuard, type Files, type Guard } from './guard';
 import { hasParams, pagesFile, type PageEntry } from './pages';
-import { SpecRefused, specFiles, specInput, specPrograms } from './spec';
+import {
+  SpecRefused,
+  specFile,
+  specFiles,
+  specInput,
+  specPrograms,
+} from './spec';
 import { claudeTurn, runTurn, type PendingTurn, type TurnModel } from './turn';
 
 type Pending = {
@@ -941,6 +947,23 @@ export function createWatcher(
   const fromBuilder = (job: Pending) =>
     (job.state === 'queued' && job.kind !== 'promote') ||
     (job.state === 'revising' && !/^back:/.test(job.revision ?? ''));
+  /**
+   * The page a round made or changed, for the chat to link to: a page new to `user` first, else the first (in nav
+   * order) whose file or spec the round wrote. None for a round that changed no page (the theme, the chat, notes).
+   */
+  function roundPage(user: string, files: Files) {
+    const dir = guard.layerDir(user);
+    const had = new Set(guard.pages(user).map((p) => p.file));
+    const wrote = new Set(
+      Object.keys(files)
+        .filter((p) => files[p] !== null && p.startsWith(dir + '/'))
+        .map((p) => p.slice(dir.length + 1))
+        .map((name) => specFile(name)?.page ?? /^(\w+)\.tsx$/.exec(name)?.[1]),
+    );
+    const pages = guard.pages(user, files).filter((p) => wrote.has(p.file));
+    const page = pages.find((p) => !had.has(p.file)) ?? pages[0];
+    return page ? { path: page.path, title: page.title } : undefined;
+  }
   /** The pages of `user` a round changed, to open in the render smoke (pages with URL params are left out). */
   function smokePages(user: string, files: Files): SmokePage[] {
     const dir = guard.layerDir(user);
@@ -1361,6 +1384,7 @@ export function createWatcher(
           ? {
               action: 'ready',
               url: shipped.url,
+              opens: roundPage(layer, files),
               parts: round?.done(),
               summary: summary.slice(0, 500) || undefined,
               next:
