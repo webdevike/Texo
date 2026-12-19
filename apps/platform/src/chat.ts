@@ -27,6 +27,7 @@ import {
   changeStatus,
   changeSteps,
   draftReplies,
+  failureOf,
   type AssistantAction,
   type AssistantChange,
   type AssistantColumn,
@@ -267,16 +268,32 @@ function changeView(row: ChangeRow, rounds: RoundRow[]): AssistantChange {
         ? 'preview'
         : row.state;
   const making = ['editing', 'revising'].includes(row.state) && row.activity;
-  const steps = changeSteps(row.state, row.error, last, row.step).map((s) =>
+  // A failed change, or a draft whose last round failed (it stays in preview with the error), says why once.
+  const failure =
+    row.error && ['failed', 'preview'].includes(row.state)
+      ? failureOf(row.error)
+      : null;
+  const steps = changeSteps(
+    row.state,
+    failure?.text ?? null,
+    last,
+    row.step,
+  ).map((s) =>
     making && s.status === 'running' ? { ...s, detail: making } : s,
   );
+  const status = !failure
+    ? making || changeStatus(steps, row.state)
+    : row.state === 'preview'
+      ? `I couldn't make round ${rounds.length + 1}: ${failure.text}. Round ${rounds.length} is still your draft.`
+      : `${last === 'publishing' ? 'Publishing failed' : "I couldn't make that change"}: ${failure.text}.`;
   return {
     id: row.id,
     prompt: row.prompt,
     state: row.state,
-    error: row.error,
+    error: failure?.text ?? null,
+    details: failure?.details ?? null,
     steps,
-    status: making || changeStatus(steps, row.state),
+    status,
     rounds: rounds.map((r) => ({
       n: r.n,
       prompt: r.prompt,
@@ -1197,7 +1214,7 @@ export function createChatApi(
       });
       return;
     }
-    const note = changeNote(row.state, row.error, rounds.length);
+    const note = changeNote(row.state);
     if (note)
       await insert(db, row.user, 'assistant', null, {
         ...note,
@@ -1206,11 +1223,7 @@ export function createChatApi(
   }
 
   /** A revision that failed: the last good round stays the draft. */
-  async function noteRevisionFailed(
-    db: D1Database,
-    changeId: string,
-    error: string,
-  ) {
+  async function noteRevisionFailed(db: D1Database, changeId: string) {
     const row = await db
       .prepare('SELECT user,chat FROM changes WHERE id=?')
       .bind(changeId)
@@ -1220,18 +1233,9 @@ export function createChatApi(
       .bind(changeId)
       .run();
     if (!row?.chat) return;
-    const n =
-      (
-        await db
-          .prepare('SELECT max(n) AS n FROM assistant_rounds WHERE change_id=?')
-          .bind(changeId)
-          .first<{ n: number }>()
-      )?.n ?? 1;
+    // Why it failed is on the card, once (its status and Details).
     await insert(db, row.user, 'assistant', null, {
-      bubbles: [
-        `I could not make that round: ${error}.`,
-        `Round ${n} is still your draft.`,
-      ],
+      bubbles: ['Your draft is unchanged.'],
       change: changeId,
       replies: draftReplies(null),
     });

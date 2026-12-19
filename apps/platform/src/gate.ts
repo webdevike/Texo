@@ -2,43 +2,138 @@
 // round's files in the checkout: the app's type check on the files the round changed, the layer build (the watcher's
 // deploy), then a render smoke of each changed page in a headless browser on the stage that serves the round. A
 // failure says which check failed in plain words; the watcher hands its errors back to the builder before giving up.
+// The layer guard (guard.ts, build.ts) is a check too: a page it refuses goes back to the builder the same way.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
 
-export type GateCheck = 'types' | 'build' | 'render';
+export type GateCheck = 'guard' | 'types' | 'build' | 'render';
+
+/** What a layer guard refusal means, in the user's words, by its message. */
+function guardWords(message: string) {
+  if (/import "[^"]+" is not allowed/.test(message))
+    return "used a library the app doesn't allow";
+  const word = /"([^"]+)" is not allowed/.exec(message)?.[1];
+  // `top` is the one CSS property among the names the build refuses (build.ts `bannedNames`).
+  if (word === 'top') return "used a style the app doesn't allow";
+  if (/refused diff outside/.test(message))
+    return 'tried to change files outside your own pages';
+  if (/needs \{mine: true\}/.test(message))
+    return 'read rows outside what you may see';
+  return "used code the app doesn't allow";
+}
+
+/** The layer file a refusal or build error names (`users/<id>/Page.tsx`, `base/...`), relative to the app. */
+const fileIn = (message: string) =>
+  /(?:^|[\s/"'])((?:users\/[\w-]+|base)\/[\w.-]+)/.exec(message)?.[1] ?? null;
+
+/**
+ * A technical error as the user may read it behind Details: no stack frames, and no absolute paths (the app's own
+ * files relative to it, anything else by its file name).
+ */
+export function sanitize(text: string) {
+  return text
+    .split('\n')
+    .filter((line) => !/^\s*at\s/.test(line))
+    .join('\n')
+    .replaceAll(process.cwd() + '/', '')
+    .replace(/(?<![\w.@+-])(?:\/[\w.@+-]+)+\/((?:users\/[\w-]+|base)\/)/g, '$1')
+    .replace(/(?<![\w.@+-])(?:\/[\w.@+-]+){2,}\/([\w.@+-]+)/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, 1200);
+}
 
 /**
  * A check the round did not pass: `errors` as the check reported them (what the builder gets back), `subject` what it
- * failed on in plain words ("the Overview page", "your chat"). The message says it plainly, with the first error's gist.
+ * failed on in plain words ("the Overview page", "your chat"). The message is one plain clause for the user
+ * ("the Techs page used a style the app doesn't allow"); the errors go behind Details.
  */
 export class GateFailure extends Error {
   constructor(
     readonly check: GateCheck,
     readonly errors: string[],
-    subject: string | null = null,
+    readonly subject: string | null = null,
+    message?: string,
   ) {
     const what = subject ?? 'it';
-    // `path(1,2): error TS2339: Property ...` reads as its message.
-    const gist = (errors[0] ?? '')
-      .replace(/^.+?\(\d+,\d+\): error TS\d+: /, '')
-      .slice(0, 160);
     super(
-      {
-        types: `${what} did not pass the type check`,
-        build: `${what} did not build`,
-        render: `${what} showed an error when it opened`,
-      }[check] + (gist ? ` (${gist})` : ''),
+      message ??
+        {
+          guard: `${what} ${guardWords(errors[0] ?? '')}`,
+          types: `${what} had a type error`,
+          build: `${what} didn't build`,
+          render: `${what} showed an error when it opened`,
+        }[check],
+    );
+  }
+  /** The same failure once `fixes` tries to fix it did not help. */
+  after(fixes: number) {
+    return new GateFailure(
+      this.check,
+      this.errors,
+      this.subject,
+      `${this.message}, even after ${fixes} tries to fix it`,
     );
   }
 }
 
+/**
+ * A layer guard refusal from `run` (the builder's answer or the build) as a GateFailure about the file it names;
+ * any other error as it is.
+ */
+export async function guarded<T>(
+  subjectOf: (file: string) => string | null,
+  run: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await run();
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    if (!message.includes('Layer guard:')) throw e;
+    const file = fileIn(message);
+    throw new GateFailure(
+      'guard',
+      [sanitize(message)],
+      file && subjectOf(file),
+    );
+  }
+}
+
+/** A round that failed, as the user reads it: one plain clause, and the technical error for Details. */
+export function explain(
+  e: unknown,
+  subjectOf: (file: string) => string | null,
+): { text: string; details: string } {
+  if (e instanceof GateFailure)
+    return { text: e.message, details: sanitize(e.errors.join('\n')) };
+  const message = sanitize(e instanceof Error ? e.message : String(e));
+  if (message.includes('Layer guard:')) {
+    const file = fileIn(message);
+    return {
+      text: `${(file && subjectOf(file)) ?? 'it'} ${guardWords(message)}`,
+      details: message,
+    };
+  }
+  if (/changed nothing|^No change$/.test(message))
+    return { text: 'the builder changed nothing', details: '' };
+  return { text: 'something went wrong while making it', details: message };
+}
+
 /** A failed check as the user reads it in a summary: "a type error". */
 export const caught: Record<GateCheck, string> = {
+  guard: "something the app doesn't allow",
   types: 'a type error',
   build: 'a build error',
   render: 'an error on the page',
+};
+/** A check as the builder reads it when its attempt goes back: "did not pass the type check". */
+export const checkWords: Record<GateCheck, string> = {
+  guard: "the layer guard (the app's rules for pages, in the guide above)",
+  types: 'the type check',
+  build: 'the build',
+  render: 'the render check in a browser',
 };
 
 /** The nearest `path` from the working directory up. */

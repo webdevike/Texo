@@ -291,7 +291,8 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
       .bind(
         state,
         action === 'ready' ? (body.url ?? null) : job.url,
-        state === 'failed' ? (body.error ?? '').slice(0, 500) : null,
+        // A failed round of a draft keeps its error too (back in preview), until the next round.
+        action === 'fail' ? (body.error ?? '').slice(0, 2000) : null,
         action === 'claim' ? 'planning' : null,
         action === 'revise' ? `back:${body.n}` : job.revision,
         key,
@@ -317,7 +318,7 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
           next: body.next?.trim() || null,
         });
       else if (action === 'fail' && job.state === 'revising')
-        await chat.noteRevisionFailed(db, key, body.error ?? 'Watcher error');
+        await chat.noteRevisionFailed(db, key);
       else if (['live', 'failed', 'discarded', 'revising'].includes(state))
         await chat.noteChange(db, key);
     }

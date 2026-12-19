@@ -43,12 +43,34 @@ export type AssistantChange = {
   /** What was asked for (the first round's instruction). */
   prompt: string;
   state: ChangeState;
+  /**
+   * Why it failed (or why the last round of a draft in preview failed), as one plain clause: "the Techs page used a
+   * style the app doesn't allow". `status` says it as a sentence.
+   */
   error: string | null;
+  /** The technical error behind `error`, for a Details disclosure only (no stack, no absolute paths). */
+  details: string | null;
   steps: AssistantStep[];
   /** The step running now (one line for a compact card), or the state in words once it stopped. */
   status: string;
   rounds: AssistantRound[];
 };
+
+/**
+ * A change's stored error: one plain clause for the user, then the technical error for Details after a blank line
+ * (`failureOf` reads it back). The watcher writes it; the Worker keeps it as `changes.error`.
+ */
+export const failureText = (text: string, details: string) =>
+  details ? `${text}\n\n${details}` : text;
+export function failureOf(error: string): {
+  text: string;
+  details: string | null;
+} {
+  const at = error.indexOf('\n\n');
+  return at < 0
+    ? { text: error, details: null }
+    : { text: error.slice(0, at), details: error.slice(at + 2) };
+}
 
 /**
  * A tappable next step under the newest reply. `send` sends that text as if typed; `act` runs a platform action:
@@ -305,20 +327,13 @@ export function changeStatus(steps: AssistantStep[], state: ChangeState) {
 /** What the assistant says when a change it started moves (none while it is being made). */
 export function changeNote(
   state: ChangeState,
-  error: string | null,
-  rounds: number,
 ): { bubbles: string[]; replies?: AssistantReply[] } | null {
   if (state === 'live')
     return { bubbles: ['Published. It is part of your app now.'] };
   if (state === 'discarded')
     return { bubbles: ['Discarded. Your app is unchanged.'] };
-  if (state === 'failed')
-    return {
-      bubbles: [
-        `${rounds ? 'Publishing failed' : 'I could not make that change'}: ${error ?? 'see the watcher log'}.`,
-        'Your app is unchanged.',
-      ],
-    };
+  // Why it failed is on the change's card, once (its status and Details).
+  if (state === 'failed') return { bubbles: ['Your app is unchanged.'] };
   return null;
 }
 

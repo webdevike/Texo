@@ -23,16 +23,20 @@ import {
 import { dirname, resolve } from 'node:path';
 import * as prettier from 'prettier';
 import { isUser, origin, type Stage, type TexoAppConfig } from './app';
-import { assistantPage, type ChangeStep } from './assistant';
+import { assistantPage, failureText, type ChangeStep } from './assistant';
 import { buildId, buildLayers } from './build';
 import { claudeJson } from './claude';
 import { deployStage, secret } from './deploy';
 import type { DataConfig } from './data';
 import {
   caught,
+  checkWords,
+  explain,
   findUp,
   GateFailure,
+  guarded,
   renderSmoke,
+  sanitize,
   typeErrors,
   type GateCheck,
   type RenderSmoke,
@@ -747,22 +751,24 @@ export function createWatcher(
       log('gate: no tsconfig.json or tsc, type check skipped');
     else if (errors.length) {
       const file = /^(.+?)\(\d+,\d+\)/.exec(errors[0]!)?.[1] ?? '';
-      const dir = guard.layerDir(layer);
-      throw new GateFailure(
-        'types',
-        errors,
-        file.startsWith(dir + '/') ? fileWords(file, dir) : null,
-      );
+      throw new GateFailure('types', errors, subjectOf(layer)(file));
     }
     await report('building', 'Building it');
-    try {
-      await deploy(stage, layer);
-    } catch (e) {
-      throw new GateFailure('build', [
-        e instanceof Error ? e.message : String(e),
-      ]);
-    }
+    // A page the build's layer guard refuses is a guard failure about that page; anything else a build failure.
+    await guarded(subjectOf(layer), () => deploy(stage, layer)).catch(
+      (e: unknown) => {
+        if (e instanceof GateFailure) throw e;
+        throw new GateFailure('build', [
+          sanitize(e instanceof Error ? e.message : String(e)),
+        ]);
+      },
+    );
   }
+  /** What a file of `layer` is, in the user's words ("the Techs page"), for a failure about it. */
+  const subjectOf = (layer: string) => (file: string) => {
+    const dir = guard.layerDir(layer);
+    return file.startsWith(dir + '/') ? fileWords(file, dir) : null;
+  };
   let turnData = options.data;
   /** Answers the oldest queued assistant turn; false when there is none. */
   async function answerTurn() {
@@ -814,17 +820,49 @@ export function createWatcher(
       `${layer}: ${revising ? 'refining the draft' : reviewing ? 'agent editing' : job.kind === 'change' ? 'publishing' : job.kind}: ${revising ? job.revision : job.prompt}`,
     );
     try {
-      let files = await candidateFor(job, before, report);
       const stage = reviewing ? 'preview' : 'prod';
       let shipped: { build: string; url: string } | undefined;
       /** The checks it failed and the builder fixed, for the round's summary. */
       const fixed: GateCheck[] = [];
+      /** The last attempt's files (none when the layer guard refused the builder's answer outright). */
+      let files: Files | undefined;
+      let failed: GateFailure | undefined;
       for (let fixes = 0; !shipped; fixes++) {
+        if (failed) {
+          // The builder gets its attempt and the errors back, and fixes only that.
+          fixed.push(failed.check);
+          const fixing = `Fixing ${caught[failed.check]} (try ${fixes + 1} of ${maxFixes + 1}): `;
+          await report('planning', fixing.slice(0, -2));
+          const n = revising ? readDraft(id).rounds.length + 1 : 1;
+          files = await guarded(subjectOf(layer), () =>
+            built(
+              job,
+              `${requested(job, n)}\n\n${
+                files
+                  ? 'Your last attempt (the files above include it)'
+                  : 'Your last answer'
+              } did not pass ${checkWords[failed!.check]}:\n${failed!.errors.slice(0, 20).join('\n')}\nFix exactly that and keep the rest of the change. Return the complete files you change.`,
+              files ?? (revising ? readDraft(id).files : {}),
+              before,
+              report,
+              fixing,
+            ),
+          ).catch((e: unknown) => fail(e, fixes));
+          if (!files) continue;
+        } else {
+          files = await (
+            gated
+              ? guarded(subjectOf(layer), () =>
+                  candidateFor(job, before, report),
+                )
+              : candidateFor(job, before, report)
+          ).catch((e: unknown) => fail(e, fixes));
+          if (!files) continue;
+        }
         if (same({ ...before, ...files }, before)) throw Error('No change');
         clean();
         const original = { ...snapshot(Object.keys(files)), ...before }; // a new page file is removed again
         apply(files);
-        let failed: GateFailure;
         try {
           if (gated) await typesAndBuild(stage, layer, files, report);
           else {
@@ -856,10 +894,8 @@ export function createWatcher(
               `Request: ${job.prompt}\nRequested-by: ${job.who ?? 'Unknown'}\nBuild: ${served.build}`,
             );
           shipped = served;
-          continue;
         } catch (e) {
-          if (!(e instanceof GateFailure) || !gated) throw e;
-          failed = e;
+          await fail(e, fixes);
         } finally {
           if (
             reviewing ||
@@ -867,22 +903,19 @@ export function createWatcher(
           )
             apply(original);
         }
-        log(`gate: ${failed.message}`);
-        if (fixes === maxFixes)
-          throw Error(`${failed.message}. I tried to fix it ${maxFixes} times`);
-        // The builder gets its attempt and the errors back, and fixes only that.
-        fixed.push(failed.check);
-        const fixing = `Fixing ${caught[failed.check]} (try ${fixes + 2} of ${maxFixes + 1}): `;
-        await report('planning', fixing.slice(0, -2));
-        files = await built(
-          job,
-          `${requested(job, revising ? readDraft(id).rounds.length + 1 : 1)}\n\nYour last attempt (the files above include it) did not pass the ${failed.check === 'types' ? 'type check' : failed.check === 'build' ? 'build' : 'render check in a browser'}:\n${failed.errors.slice(0, 20).join('\n')}\nFix exactly that and keep the rest of the change. Return the complete files you change.`,
-          files,
-          before,
-          report,
-          fixing,
-        );
       }
+      /**
+       * A failed check of attempt `fixes`: kept for the next attempt while fixes are left, else the round fails with
+       * it. Anything else (or any failure of a round the builder did not make) fails the round as it is.
+       */
+      async function fail(e: unknown, fixes: number): Promise<undefined> {
+        if (!(e instanceof GateFailure) || !gated) throw e;
+        log(`gate: ${e.message}: ${e.errors[0]?.slice(0, 300) ?? ''}`);
+        if (fixes === maxFixes) throw e.after(maxFixes);
+        failed = e;
+        return undefined;
+      }
+      if (!files) throw Error('No change');
       if (reviewing) {
         const rounds = revising ? readDraft(id).rounds : [];
         writeFileSync(
@@ -926,9 +959,11 @@ export function createWatcher(
       log(reviewing ? 'Preview ready' : 'Live');
     } catch (e) {
       notes.delete(id);
+      // One plain sentence for the user, the technical error (no stack, no absolute paths) behind Details.
+      const plain = explain(e, subjectOf(layer));
       await api(id, {
         action: 'fail',
-        error: e instanceof Error ? e.message : 'Watcher error',
+        error: failureText(plain.text, plain.details),
       });
       throw e;
     }

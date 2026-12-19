@@ -74,15 +74,8 @@ test('a failure lands on the step that was running, with the error', () => {
     'publishing',
   );
   expect(view(publish).at(-1)).toBe('publish:error');
-  expect(changeNote('failed', 'Deployment not visible on prod', 1)).toEqual({
-    bubbles: [
-      'Publishing failed: Deployment not visible on prod.',
-      'Your app is unchanged.',
-    ],
-  });
-  expect(changeNote('failed', 'No change', 0)!.bubbles[0]).toBe(
-    'I could not make that change: No change.',
-  );
+  // Why it failed is said once, on the card; the note only says the app did not change.
+  expect(changeNote('failed')).toEqual({ bubbles: ['Your app is unchanged.'] });
 
   // Never seen editing (refused before the next poll): it failed while being planned.
   expect(
@@ -108,5 +101,5 @@ test('a discard closes the publish step; the status reads in one line', () => {
   expect(changeStatus(changeSteps('preview', null), 'preview')).toBe(
     'Ready to compare',
   );
-  expect(changeNote('editing', null, 0)).toBeNull();
+  expect(changeNote('editing')).toBeNull();
 });
