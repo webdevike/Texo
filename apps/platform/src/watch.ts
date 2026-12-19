@@ -34,6 +34,7 @@ import {
   explain,
   findUp,
   GateFailure,
+  guardrailErrors,
   guarded,
   renderSmoke,
   sanitize,
@@ -735,7 +736,7 @@ export function createWatcher(
   }
   /**
    * The quality gate up to the build, with the round's files in the checkout: the app's type check on the files it
-   * changed, then the layer build (`deploy`). Throws a GateFailure.
+   * changed, then the layer build (`deploy`). Throws a GateFailure. (The guardrails ran before: `guardrails`.)
    */
   async function typesAndBuild(
     stage: Stage,
@@ -763,6 +764,24 @@ export function createWatcher(
         ]);
       },
     );
+  }
+  /**
+   * The app's guardrails (its Oxlint rules) on the `.ts`/`.tsx` files a round writes: a GateFailure on the first file
+   * that breaks one. Every round runs them, a publish too, so no page that fails them ships.
+   */
+  async function guardrails(layer: string, files: Files) {
+    const errors = await guardrailErrors(
+      Object.entries(files).flatMap(([path, source]) =>
+        source !== null && /\.tsx?$/.test(path) ? [{ path, source }] : [],
+      ),
+      app.apiModule,
+    );
+    if (errors.length)
+      throw new GateFailure(
+        'lint',
+        errors,
+        subjectOf(layer)(errors[0]!.slice(0, errors[0]!.indexOf(':'))),
+      );
   }
   /** What a file of `layer` is, in the user's words ("the Techs page"), for a failure about it. */
   const subjectOf = (layer: string) => (file: string) => {
@@ -864,6 +883,8 @@ export function createWatcher(
         const original = { ...snapshot(Object.keys(files)), ...before }; // a new page file is removed again
         apply(files);
         try {
+          if (reviewing) await report('building', 'Checking the guardrails');
+          await guardrails(layer, files);
           if (gated) await typesAndBuild(stage, layer, files, report);
           else {
             if (reviewing) await report('building', 'Building it');

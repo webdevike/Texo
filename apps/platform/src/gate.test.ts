@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test';
-import { explain, GateFailure, guarded, sanitize } from './gate';
+import {
+  explain,
+  GateFailure,
+  guarded,
+  guardrailErrors,
+  sanitize,
+} from './gate';
 
 // The build error a real round hit (the layer guard inside the bundler), with its stack and absolute paths.
 const cwd = process.cwd();
@@ -43,3 +49,36 @@ test('a layer guard refusal reads as one plain clause about the page, the error 
   expect(plain.details).not.toContain(cwd);
   expect(plain.details).not.toMatch(/^\s*at\s/m);
 });
+
+test('the guardrails refuse the raw gap a published PCC page had, in plain words about the page', async () => {
+  const techs = [
+    "import { BaseStack, BaseText } from '@texo/ui';",
+    "import { useRows } from '@pcc/api';",
+    'export default function Techs() {',
+    "  const { data = [] } = useRows('techs', { mine: true });",
+    '  return <BaseStack gap={4}>{data.map((t) => <BaseText key={t.id}>{t.name}</BaseText>)}</BaseStack>;',
+    '}',
+  ].join('\n');
+  const errors = await guardrailErrors(
+    [{ path: 'users/iowa/Techs.tsx', source: techs }],
+    '@pcc/api',
+  );
+  expect(errors).toEqual([
+    "users/iowa/Techs.tsx:5 texo/no-raw-px: gap={4} is a raw size. Use a spacing token ('2xs', 'xs', 'sm', 'md', 'lg', 'xl') or 0.",
+  ]);
+  expect(new GateFailure('lint', errors, 'the Techs page').message).toBe(
+    "the Techs page used a raw size instead of the theme's spacing",
+  );
+  // The same page in tokens passes.
+  expect(
+    await guardrailErrors(
+      [
+        {
+          path: 'users/iowa/Techs.tsx',
+          source: techs.replace('gap={4}', 'gap="2xs"'),
+        },
+      ],
+      '@pcc/api',
+    ),
+  ).toEqual([]);
+}, 30_000);

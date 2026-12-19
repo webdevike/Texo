@@ -1,8 +1,9 @@
 // The quality gate on a draft round, on the local stage with stand-ins for both models and the real checks (the app's
 // tsc, the layer build, headless Chromium): a round whose page does not type-check goes back to the builder with the
-// errors and is ready once fixed, saying what was caught; so does a page the layer guard refuses (it reaches the
-// browser's `window`); a round that keeps failing fails after the fixes, and the change's card says once, in plain
-// words, which check failed, with the technical error behind Details. While it works, the card says what it does now.
+// errors and is ready once fixed, saying what was caught; so does a page that breaks the app's Oxlint guardrails
+// (`gap={4}`) and a page the layer guard refuses (it reaches the browser's `window`); a round that keeps failing fails
+// after the fixes (so it never ships), and the change's card says once, in plain words, which check failed, with the
+// technical error behind Details. While it works, the card says what it does now.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import {
@@ -80,6 +81,13 @@ const throws = page(
   'Trucks (throws)',
   '  const none: string[] = [];\n  none[0]!.toUpperCase();',
 );
+/** Type-checks and builds, but breaks the app's guardrails (Oxlint `texo/no-raw-px`): a raw gap, as a PCC page had. */
+const rawGap = page('Trucks (tight)')
+  .replace("} from '@texo/ui';", "  BaseStack,\n} from '@texo/ui';")
+  .replace(
+    '      <TexoTableView',
+    '      <BaseStack gap={4} />\n      <TexoTableView',
+  );
 /** Type-checks, but the layer guard refuses it: it reaches the browser's `window` (a real escape, not just a word). */
 const escapes = page(
   'Trucks (embedded)',
@@ -224,6 +232,40 @@ test('a page that throws when it opens fails after the fixes; the chat says whic
   expect(last.change?.details).toContain(
     "Cannot read properties of undefined (reading 'toUpperCase')",
   );
+}, 120_000);
+
+test('a page that breaks the guardrails (gap={4}) goes back to the builder; the fixed round is ready', async () => {
+  expect(rawGap).toContain('gap={4}');
+  agentInputs.length = 0;
+  answers = [rawGap, page('Trucks (fixed)')];
+  await askChange('Tighten my Trucks page');
+  expect(await watcher.poll()).toBe(true);
+  expect(answers).toEqual([]);
+  expect(agentInputs).toHaveLength(2);
+  expect(agentInputs[1]).toContain("did not pass the app's guardrails");
+  expect(agentInputs[1]).toMatch(
+    /users\/sam\/Trucks\.tsx:\d+ texo\/no-raw-px: gap=\{4\} is a raw size/,
+  );
+  const after = await chat();
+  expect(after.change?.state).toBe('preview');
+  expect(after.messages.at(-1)!.bubbles[0]).toContain(
+    "I caught a break from the app's guardrails on the way and fixed it.",
+  );
+  steps = [{ say: ['Discarded.'], decide: 'discard' }];
+  await call('chat', { text: 'Discard it' });
+  await watcher.poll();
+}, 90_000);
+
+test('a page that keeps breaking the guardrails never becomes a draft; the card says which rule in plain words', async () => {
+  agentInputs.length = 0;
+  answers = Array<string>(maxFixes + 1).fill(rawGap);
+  await askChange('Tighten my Trucks page again');
+  await expect(watcher.poll()).rejects.toThrow(
+    `the Trucks page used a raw size instead of the theme's spacing, even after ${maxFixes} tries to fix it`,
+  );
+  const { change, messages } = await chat();
+  expect(change).toBeNull();
+  expect(messages.at(-1)!.change?.details).toContain('texo/no-raw-px');
 }, 120_000);
 
 test('a page the layer guard refuses goes back to the builder; the fixed round is ready', async () => {

@@ -100,8 +100,9 @@ Note: `@mantine/hooks` has no `useState`/`useMemo`; plain `const` computations a
 - Modals: `modals.open({title, children})` from `@mantine/modals`, or `BaseModal` with `useDisclosure`. Notifications: `notifications.show({...})`.
 
 ## Look
-Free layout and style props. The theme is Texo tokens in `theme.json`: a preset plus only the tokens that differ from it,
-every value a name from the lists below (no hex colors, pixel sizes or font stacks; anything else fails the build).
+Free layout and style props, in theme tokens (Guardrails below). The theme is Texo tokens in `theme.json`: a preset
+plus only the tokens that differ from it, every value a name from the lists below (no hex colors, pixel sizes or font
+stacks; anything else fails the build).
 The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`), so write only what this user changes.
 - `preset` (required): `"crisp"` (the default) | `"calm"` | `"bold"` | `"fun"` | `"compact"` | `"dark"`
 - `colorScheme`: `"light"` | `"dark"`
@@ -119,6 +120,21 @@ Example: `{"preset": "crisp", "colorScheme": "dark", "primaryColor": "grape", "r
 Spacing props take `2xs` | `xs` | `sm` | `md` | `lg` | `xl`; a title and its description are one unit (`BaseStack gap="2xs"`).
 The app frame is the platform's, not yours: the sidebar (pages, account, light/dark), the top bar (breadcrumbs, ⌘K
 search, History, Ask AI), the Ask AI panel, the Current/New toggle and toasts' position. A page draws only its content.
+
+## Guardrails (the app's Oxlint rules; a round that breaks one comes back to you, and never ships)
+- Sizes are theme tokens, never raw pixels: spacing props (`m*`, `p*`, `gap`, `rowGap`, `columnGap`, `spacing`,
+  `verticalSpacing`, `horizontalSpacing`) take `2xs` | `xs` | `sm` | `md` | `lg` | `xl` (or `-md`), `0`, or `auto` on
+  margins, so `gap="xs"`, not `gap={4}`; `fz` takes `xs`..`xl` (or `h1`..`h6`); `radius` takes `xs`..`xl` or `0`. Other
+  props may be numbers (`w={320}`, chart `h={240}`) but not `px`/`rem`/`em` strings (`w="320px"`). In `style`,
+  `styles` and `sx`: no `px`/`rem`/`em` strings and no bare numbers except `0` and unitless CSS (`zIndex`, `opacity`,
+  `flex`, `fontWeight`, `lineHeight`); `var(--mantine-spacing-md)` is fine.
+- Colors are theme colors: `c="red"`, `color="teal.6"`, `bg="primary"`, `c="dimmed"`, `var(--mantine-color-red-6)`;
+  never hex, `rgb()`/`hsl()`/`oklch()`, nor CSS color names in `style`/`styles`/`sx`.
+- Imports: only the list under Imports (and relative files); no `require()` or `import()`.
+- No raw HTML: no `dangerouslySetInnerHTML`, `innerHTML`, `document.write()`, nor `<script>`, `<iframe>`, `<object>`,
+  `<embed>`, `<link>`, `<meta>`, `<base>`, `<style>` elements.
+- No network of your own: no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `navigator.sendBeacon` or
+  `window.open`; data goes through `{apiModule}`, links through `Anchor` or a button.
 
 ## The Ask AI chat (`Assistant.tsx`)
 The chat inside the Ask AI panel is each user's personal assistant, and a page too: `base/Assistant.tsx`, replaced for

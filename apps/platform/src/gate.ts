@@ -1,14 +1,25 @@
 // The quality gate a draft round passes before the watcher reports it ready (watch.ts), run with cwd = the app and the
-// round's files in the checkout: the app's type check on the files the round changed, the layer build (the watcher's
-// deploy), then a render smoke of each changed page in a headless browser on the stage that serves the round. A
-// failure says which check failed in plain words; the watcher hands its errors back to the builder before giving up.
-// The layer guard (guard.ts, build.ts) is a check too: a page it refuses goes back to the builder the same way.
+// round's files in the checkout: the app's guardrails (the Texo Oxlint rules) and type check on the files the round
+// changed, the layer build (the watcher's deploy), then a render smoke of each changed page in a headless browser on
+// the stage that serves the round. A failure says which check failed in plain words; the watcher hands its errors back
+// to the builder before giving up. The layer guard (guard.ts, build.ts) is a check too: a page it refuses goes back to
+// the builder the same way.
+import { lintSources } from '@texo/eslint-plugin';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
 
-export type GateCheck = 'guard' | 'types' | 'build' | 'render';
+export type GateCheck = 'guard' | 'lint' | 'types' | 'build' | 'render';
+
+/** What breaking a guardrail (a Texo Oxlint rule) means, in the user's words, by its rule. */
+const lintWords: Record<string, string> = {
+  'texo/no-raw-px': "used a raw size instead of the theme's spacing",
+  'texo/no-raw-colors': "used a raw color instead of the theme's colors",
+  'texo/no-raw-html': "used raw HTML the app doesn't allow",
+  'texo/allowed-imports': "used a library the app doesn't allow",
+  'texo/no-foreign-network': 'reached a server outside the app',
+};
 
 /** What a layer guard refusal means, in the user's words, by its message. */
 function guardWords(message: string) {
@@ -59,6 +70,8 @@ export class GateFailure extends Error {
       message ??
         {
           guard: `${what} ${guardWords(errors[0] ?? '')}`,
+          // A guardrailErrors line: `users/sam/Trucks.tsx:12 texo/no-raw-px: ...`.
+          lint: `${what} ${lintWords[/^\S+:\d+ (\S+):/.exec(errors[0] ?? '')?.[1] ?? ''] ?? "broke one of the app's guardrails"}`,
           types: `${what} had a type error`,
           build: `${what} didn't build`,
           render: `${what} showed an error when it opened`,
@@ -121,6 +134,7 @@ export function explain(
 /** A failed check as the user reads it in a summary: "a type error". */
 export const caught: Record<GateCheck, string> = {
   guard: "something the app doesn't allow",
+  lint: "a break from the app's guardrails",
   types: 'a type error',
   build: 'a build error',
   render: 'an error on the page',
@@ -128,6 +142,7 @@ export const caught: Record<GateCheck, string> = {
 /** A check as the builder reads it when its attempt goes back: "did not pass the type check". */
 export const checkWords: Record<GateCheck, string> = {
   guard: "the layer guard (the app's rules for pages, in the guide above)",
+  lint: "the app's guardrails (its Oxlint rules, in the guide above)",
   types: 'the type check',
   build: 'the build',
   render: 'the render check in a browser',
@@ -176,6 +191,28 @@ export function typeErrors(files: string[]): string[] | null {
     }
     return errors;
   }
+}
+
+/**
+ * The app's guardrails on `files` (paths relative to the app, `.ts`/`.tsx` layer files): every Texo Oxlint rule, as
+ * the app's own "every page passes the guardrails" test runs them (`lintSources`, `api` = the app's API module). One
+ * `path:line rule: message` per violation (a syntax error's rule is `syntax`).
+ */
+export async function guardrailErrors(
+  files: { path: string; source: string }[],
+  api: string,
+): Promise<string[]> {
+  if (!files.length) return [];
+  const results = await lintSources(
+    files.map((f) => ({ source: f.source, filename: f.path })),
+    { api: [api] },
+  );
+  return results.flatMap((r, i) =>
+    r.messages.map(
+      (m) =>
+        `${files[i]!.path}:${m.line} ${m.ruleId ?? 'syntax'}: ${m.message}`,
+    ),
+  );
 }
 
 /** One page to open in the render smoke: its title and URL path; `chat` opens the Ask AI panel there too. */
