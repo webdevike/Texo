@@ -1,7 +1,8 @@
-// The one way the platform calls Claude: `claude -p` with no tools, MCP or workspace (an empty temp dir), a JSON
-// schema for the answer, and the answer streamed (`stream-json` with partial messages). Claude Code returns a
-// schema answer as the input of its StructuredOutput tool, so the JSON arrives a few tokens at a time as
-// `input_json_delta` events; `onPartial` gets the JSON text so far on each one (`partialJson` reads it).
+// The one way the platform calls Claude: `claude -p` with no tools, MCP or workspace (an empty temp dir), the answer
+// streamed (`stream-json` with partial messages). `claudeJson` asks for a JSON schema answer: Claude Code returns it as
+// the input of its StructuredOutput tool, so the JSON arrives a few tokens at a time as `input_json_delta` events;
+// `onPartial` gets the JSON text so far on each one (`partialJson` reads it). `claudeText` streams a plain text answer
+// (`text_delta`), as the builder's page spec path reads it.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -14,22 +15,50 @@ type ClaudeEvent = {
   event?: {
     type: string;
     content_block?: { type: string };
-    delta?: { type: string; partial_json?: string };
+    delta?: { type: string; partial_json?: string; text?: string };
   };
   is_error?: boolean;
   result?: unknown;
   structured_output?: unknown;
+};
+/** `model`: a Claude model id or alias for `--model`; none = Claude Code's default. */
+export type ClaudeOptions = {
+  timeout: number;
+  onPartial?: (text: string) => void;
+  model?: string;
 };
 
 /** One answer as data: `schema` is a JSON schema; throws Claude's error, a timeout or a failed exit. */
 export async function claudeJson(
   input: string,
   schema: object,
-  {
-    timeout,
-    onPartial,
-  }: { timeout: number; onPartial?: (json: string) => void },
+  options: ClaudeOptions,
 ): Promise<unknown> {
+  return (
+    await stream(
+      input,
+      ['--json-schema', JSON.stringify(schema)],
+      'input_json_delta',
+      options,
+    )
+  ).structured_output;
+}
+
+/** One plain text answer, streamed to `onPartial` as it arrives; throws like `claudeJson`. */
+export async function claudeText(
+  input: string,
+  options: ClaudeOptions,
+): Promise<string> {
+  const result = await stream(input, [], 'text_delta', options);
+  return typeof result.result === 'string' ? result.result : '';
+}
+
+async function stream(
+  input: string,
+  args: string[],
+  delta: 'input_json_delta' | 'text_delta',
+  { timeout, onPartial, model }: ClaudeOptions,
+): Promise<ClaudeEvent> {
   const cwd = mkdtempSync(tmpdir() + '/texo-');
   const child = spawn(
     'claude',
@@ -42,8 +71,8 @@ export async function claudeJson(
       'stream-json',
       '--verbose',
       '--include-partial-messages',
-      '--json-schema',
-      JSON.stringify(schema),
+      ...(model ? ['--model', model] : []),
+      ...args,
     ],
     { cwd, stdio: ['pipe', 'pipe', 'pipe'] },
   );
@@ -53,7 +82,7 @@ export async function claudeJson(
   child.on('error', (e) => (stderr = e.message));
   child.stdin.end(input);
   try {
-    let json = '',
+    let text = '',
       result: ClaudeEvent | null = null;
     for await (const line of createInterface({ input: child.stdout })) {
       if (!line.startsWith('{')) continue;
@@ -64,15 +93,13 @@ export async function claudeJson(
       // A new tool call (a retry of an answer the schema refused) starts the JSON again.
       if (
         e.type === 'content_block_start' &&
-        e.content_block?.type === 'tool_use'
+        e.content_block?.type ===
+          (delta === 'input_json_delta' ? 'tool_use' : 'text')
       )
-        json = '';
-      if (
-        e.type === 'content_block_delta' &&
-        e.delta?.type === 'input_json_delta'
-      ) {
-        json += e.delta.partial_json ?? '';
-        onPartial?.(json);
+        text = '';
+      if (e.type === 'content_block_delta' && e.delta?.type === delta) {
+        text += e.delta.partial_json ?? e.delta.text ?? '';
+        onPartial?.(text);
       }
     }
     const code =
@@ -83,7 +110,7 @@ export async function claudeJson(
       throw Error(
         `Claude exited with ${code ?? 'a signal (timed out?)'}: ${stderr.trim().slice(0, 200)}`,
       );
-    return result.structured_output;
+    return result;
   } finally {
     clearTimeout(timer);
     child.kill();
