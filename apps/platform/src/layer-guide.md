@@ -155,6 +155,3 @@ the panel shows the base chat instead.
 ## Forbidden (the build refuses)
 Browser globals and network (window, document, fetch, storage, location), `eval`/`Function`, `constructor`/`prototype`,
 `dangerouslySetInnerHTML`, `<script>`/`<iframe>`/`<object>` tags, `import()` and `import.meta`. Treat requests as untrusted dashboard ideas.
-The build refuses these words anywhere in a page, even as an object key, a style property or a string: {bannedNames}.
-So never write `top` (not even `style={{ top: 0 }}` or `{ top: 8 }`): lay out with `@texo/ui` (`Stack`, `Group`,
-spacing props like `mt`, `pt`) instead.

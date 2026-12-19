@@ -44,8 +44,8 @@ export type AssistantChange = {
   prompt: string;
   state: ChangeState;
   /**
-   * Why it failed (or why the last round of a draft in preview failed), as one plain clause: "the Techs page used a
-   * style the app doesn't allow". `status` says it as a sentence.
+   * Why it failed (or why the last round of a draft in preview failed), as one plain clause: "the Techs page used
+   * code the app doesn't allow". `status` says it as a sentence.
    */
   error: string | null;
   /** The technical error behind `error`, for a Details disclosure only (no stack, no absolute paths). */

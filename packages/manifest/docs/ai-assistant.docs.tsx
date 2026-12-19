@@ -288,9 +288,11 @@ export default defineDocs([
       Failed: () => (
         <TexoWorkCard
           title="Add a techs page"
-          status="I couldn't make that change: the Techs page used a style the app doesn't allow."
+          status="I couldn't make that change: the Techs page used code the app doesn't allow."
           state="failed"
-          details={'Layer guard: "top" is not allowed in users/iowa/Techs.tsx'}
+          details={
+            'Layer guard: "window" is not allowed in users/iowa/Techs.tsx'
+          }
         />
       ),
       'Draft with rounds': () => {

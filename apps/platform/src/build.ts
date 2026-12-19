@@ -28,8 +28,7 @@ export type Overrides = Record<string, { file: string; title: string }[]>;
 
 const shellDir = fileURLToPath(new URL('./shell', import.meta.url));
 const runtime = ['react/jsx-runtime', 'react/jsx-dev-runtime']; // injected by the JSX transform
-/** Names a layer may not use anywhere: as an identifier, a property or object key, or a string (layer-guide.md). */
-export const bannedNames = new Set(
+const banned = new Set(
   `window self globalThis top parent frames opener document location navigator
  localStorage sessionStorage indexedDB caches cookieStore fetch XMLHttpRequest WebSocket EventSource Worker SharedWorker
  BroadcastChannel postMessage importScripts eval Function constructor __proto__ prototype __defineGetter__ __defineSetter__
@@ -89,12 +88,12 @@ export function scan(code: string, file: string) {
       runtime.includes(String(node.source?.value))
     )
       for (const s of node.specifiers ?? []) jsx.add(String(s.local.name));
-    if (node.type === 'Identifier' && bannedNames.has(String(node.name)))
+    if (node.type === 'Identifier' && banned.has(String(node.name)))
       fail(file, `"${node.name}" is not allowed`);
     if (
       node.type === 'Literal' &&
       typeof node.value === 'string' &&
-      bannedNames.has(node.value)
+      banned.has(node.value)
     )
       fail(file, `"${node.value}" is not allowed`);
     if (node.type === 'ImportExpression' || node.type === 'MetaProperty')

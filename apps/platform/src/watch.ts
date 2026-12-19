@@ -24,7 +24,7 @@ import { dirname, resolve } from 'node:path';
 import * as prettier from 'prettier';
 import { isUser, origin, type Stage, type TexoAppConfig } from './app';
 import { assistantPage, failureText, type ChangeStep } from './assistant';
-import { bannedNames, buildId, buildLayers } from './build';
+import { buildId, buildLayers } from './build';
 import { claudeJson } from './claude';
 import { deployStage, secret } from './deploy';
 import type { DataConfig } from './data';
@@ -126,12 +126,10 @@ const meOf = (app: TexoAppConfig, id: string) => {
  * chat contract, imports, theme, forbidden code), then the app's own base/CONTEXT.md (its domain and tables).
  */
 export const layerContext = (app: Pick<TexoAppConfig, 'apiModule'>) =>
-  readFileSync(new URL('./layer-guide.md', import.meta.url), 'utf8')
-    .replaceAll('{apiModule}', app.apiModule)
-    .replace(
-      '{bannedNames}',
-      [...bannedNames].map((n) => `\`${n}\``).join(', '),
-    ) +
+  readFileSync(new URL('./layer-guide.md', import.meta.url), 'utf8').replaceAll(
+    '{apiModule}',
+    app.apiModule,
+  ) +
   '\n' +
   read('base/CONTEXT.md');
 

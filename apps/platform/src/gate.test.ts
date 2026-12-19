@@ -28,13 +28,14 @@ test('sanitize drops stack frames and absolute paths, keeping the app-relative f
 });
 
 test('a layer guard refusal reads as one plain clause about the page, the error behind it', async () => {
+  // The words for the user do not depend on which name the guard refused.
   const failure = await guarded(subjectOf, () =>
     Promise.reject(Error(buildError)),
   ).catch((e: unknown) => e);
   expect(failure).toBeInstanceOf(GateFailure);
   const plain = explain((failure as GateFailure).after(2), subjectOf);
   expect(plain.text).toBe(
-    "the Techs page used a style the app doesn't allow, even after 2 tries to fix it",
+    "the Techs page used code the app doesn't allow, even after 2 tries to fix it",
   );
   expect(plain.details).toContain(
     'Layer guard: "top" is not allowed in users/iowa/Techs.tsx',

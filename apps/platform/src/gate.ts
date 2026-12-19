@@ -14,9 +14,6 @@ export type GateCheck = 'guard' | 'types' | 'build' | 'render';
 function guardWords(message: string) {
   if (/import "[^"]+" is not allowed/.test(message))
     return "used a library the app doesn't allow";
-  const word = /"([^"]+)" is not allowed/.exec(message)?.[1];
-  // `top` is the one CSS property among the names the build refuses (build.ts `bannedNames`, listed in the guide).
-  if (word === 'top') return "used a style the app doesn't allow";
   if (/refused diff outside/.test(message))
     return 'tried to change files outside your own pages';
   if (/needs \{mine: true\}/.test(message))
@@ -48,7 +45,7 @@ export function sanitize(text: string) {
 /**
  * A check the round did not pass: `errors` as the check reported them (what the builder gets back), `subject` what it
  * failed on in plain words ("the Overview page", "your chat"). The message is one plain clause for the user
- * ("the Techs page used a style the app doesn't allow"); the errors go behind Details.
+ * ("the Techs page used code the app doesn't allow"); the errors go behind Details.
  */
 export class GateFailure extends Error {
   constructor(
