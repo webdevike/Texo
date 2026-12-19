@@ -5,20 +5,22 @@
 // `back` to a round, `decide` publish or discard on the user's words, propose a record `action` (the user confirms it
 // on a card), `ask` one clarifying question, or just answer. The Worker runs every tool as the turn's own user (chat.ts):
 // reads in their scope, actions checked for role and scope. Bubbles are posted as each step returns.
+// What the model reads of the rows is the app's `assistant.dataToModel` (privacy.ts): query results, the history and
+// the draft come from the Worker already redacted, and a view the reply shows is built by the Worker from the query
+// (never from values in this process).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import type { TexoAppConfig } from './app';
+import { dataToModel, type DataToModel, type TexoAppConfig } from './app';
 import type {
   AssistantColumn,
-  AssistantData,
   AssistantFormat,
   AssistantReply,
-  AssistantValue,
 } from './assistant';
 import type { DataConfig } from './data';
 import type { Guard } from './guard';
 import { pagesFile } from './pages';
+import { piiFields } from './privacy';
 
 /** A turn the Worker hands the watcher: whose it is, the conversation so far and their draft change, if any. */
 export type PendingTurn = {
@@ -43,7 +45,7 @@ export type TurnQuery = {
   sort?: string;
   limit?: number;
 };
-/** What a step shows from a query's real rows: the model picks columns, never values. */
+/** What a step shows from a query's real rows (the Worker reads them): the model picks columns, never values. */
 export type TurnShow = {
   /** The query's number in this turn (1 = the first). */
   query: number;
@@ -257,89 +259,42 @@ Final tools (the turn ends):
 Never change anything they did not ask for. Things only an admin can do (the team default) are in the app's header,
 not yours.`;
 
+/** What the model is told about the row data it may see (`dataToModel`). */
+const privacy: Record<DataToModel, string> = {
+  full: '',
+  redacted: `Privacy: you never see personal values (the fields marked "private" below). In results and in the
+conversation each one is a placeholder like «customers_17.name» (the name field of customers row 17), or «private» for a
+record outside their scope; sums leave out totals of private numbers. The user sees the real value wherever you write a
+placeholder, so copy placeholders exactly as given into \`say\`, query filters or \`action\` values; never guess the
+value behind one. Private fields filter by equality only (no _from/_to, q or sort on them); group by them freely.
+In \`change\` titles and instructions name records by table and id ("customer 17"), not placeholders.`,
+  aggregates: `Privacy: you never see row values. A query gives you row ids, counts, and sums and averages of numeric
+fields that are not private (a \`list\`: {rows, total, ids, sum, average}; a \`row\`: its id; a \`sum\`: each group's
+count and totals, its group value a placeholder like «invoices_12.region», enum values and referenced ids as they
+are). The user sees the real values: \`show\` them the rows (a table, stat or chart is built from the real rows), and
+copy placeholders exactly as given into \`say\`, query filters or \`action\` values; never guess the value behind one.
+Private fields filter by equality only (no _from/_to, q or sort on them); group by them freely.
+In \`change\` titles and instructions name records by table and id ("customer 17"), not placeholders.`,
+};
+
 const permissionsOf = (data: DataConfig, role: string) =>
   (data.roles[role] ?? []).join(', ') || 'nothing';
 
-/** The data model in a few lines per table, as the model reads it. */
-function dataModel(data: DataConfig) {
+/** The data model in a few lines per table, as the model reads it (personal fields marked unless `full`). */
+function dataModel(data: DataConfig, mode: DataToModel) {
   return Object.entries(data.tables)
     .map(([name, t]) => {
+      const pii = mode === 'full' ? new Set() : piiFields(data, name);
       const fields = Object.entries(t.fields).map(
         ([k, f]) =>
-          `${k} (${f.type}${f.type === 'enum' ? ': ' + f.values!.join('|') : ''}${f.type === 'ref' ? ' -> ' + f.table : ''})`,
+          `${k} (${f.type}${f.type === 'enum' ? ': ' + f.values!.join('|') : ''}${f.type === 'ref' ? ' -> ' + f.table : ''}${pii.has(k) ? ', private' : ''})`,
       );
       const computed = Object.entries(t.computed ?? {}).map(
-        ([k, sql]) => `${k} = ${sql}`,
+        ([k, sql]) => `${k}${pii.has(k) ? ' (private)' : ''} = ${sql}`,
       );
       return `- ${name}: id, ${fields.join(', ')}${computed.length ? `\n  computed: ${computed.join('; ')}` : ''}`;
     })
     .join('\n');
-}
-
-/** A query's rows, whatever its kind. */
-const rowsOf = (result: unknown): Record<string, AssistantValue>[] => {
-  if (!result || typeof result !== 'object') return [];
-  if ('rows' in result && Array.isArray(result.rows)) return result.rows;
-  if ('row' in result)
-    return result.row ? [result.row as Record<string, AssistantValue>] : [];
-  return [];
-};
-
-/** The view a step asked for, built from the real rows of its query; null when it names nothing that exists. */
-export function buildShow(
-  show: TurnShow | undefined,
-  results: unknown[],
-): AssistantData | null {
-  if (!show) return null;
-  const result = results[show.query - 1];
-  const rows = rowsOf(result);
-  if (!rows.length) return null;
-  const has = (key: string) => Object.hasOwn(rows[0]!, key);
-  const columns = (show.columns ?? []).filter((c) => has(c.key)).slice(0, 6);
-  const pick = (row: Record<string, AssistantValue>, cols: AssistantColumn[]) =>
-    Object.fromEntries(cols.map((c) => [c.key, row[c.key] ?? null]));
-  if (show.kind === 'stat') {
-    if (!show.field || !has(show.field)) return null;
-    return {
-      kind: 'stat',
-      label: show.label ?? show.field,
-      value: rows[0]![show.field] ?? null,
-      ...(show.format ? { format: show.format } : {}),
-    };
-  }
-  if (show.kind === 'table') {
-    if (!columns.length) return null;
-    const total =
-      result &&
-      typeof result === 'object' &&
-      'total' in result &&
-      typeof result.total === 'number'
-        ? result.total
-        : rows.length;
-    const shown = rows.slice(0, 20).map((r) => pick(r, columns));
-    return {
-      kind: 'table',
-      columns,
-      rows: shown,
-      ...(total > shown.length ? { total } : {}),
-    };
-  }
-  const x = show.x && has(show.x) ? show.x : null;
-  const series = columns.filter(
-    (c) => c.key !== x && typeof rows[0]![c.key] === 'number',
-  );
-  if (!x || !series.length) return null;
-  const xColumn = show.columns?.find((c) => c.key === x) ?? {
-    key: x,
-    label: x,
-  };
-  return {
-    kind: 'chart',
-    type: show.kind,
-    x: xColumn,
-    series,
-    rows: rows.slice(0, 24).map((r) => pick(r, [xColumn, ...series])),
-  };
 }
 
 /** Next steps the model offered, as taps that send their text. */
@@ -390,6 +345,7 @@ function turnInput(
   last: boolean,
 ) {
   const { app, data, guard } = ctx;
+  const mode = dataToModel(app);
   const me = app.users[turn.user]!;
   const name = app.assistant?.name ?? 'Assistant';
   const pages = guard
@@ -408,8 +364,9 @@ function turnInput(
     `You serve ${me.name} (${me.title}), role ${me.role}: may ${permissionsOf(data, me.role)}. Their data is "${me.scopeLabel}"; every read and change is limited to it.`,
     '',
     rules,
+    privacy[mode] ? '\n' + privacy[mode] : '',
     '',
-    `The data (tables, fields; computed fields are SQL):\n${dataModel(data)}`,
+    `The data (tables, fields; computed fields are SQL):\n${dataModel(data, mode)}`,
     data.constants ? `Constants: ${JSON.stringify(data.constants)}` : '',
     `Their pages (${pagesFile}): ${JSON.stringify(pages)}`,
     notes ? `--- About this app (base/CONTEXT.md)\n${notes}` : '',
@@ -448,7 +405,8 @@ export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
   const key = 'turns/' + turn.id;
   await ctx.post(key, { action: 'claim' });
   const results: string[] = [];
-  const reads: unknown[] = [];
+  /** This turn's queries: `show` names one by its number, and the Worker reads it again for the view. */
+  const queries: TurnQuery[] = [];
   try {
     for (let step = 1; step <= maxSteps; step++) {
       const last = step === maxSteps;
@@ -466,9 +424,9 @@ export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
           } catch (e) {
             result = { error: reason(e) };
           }
-          reads.push(result);
+          queries.push(s.query);
           results.push(
-            `[query ${reads.length}] ${JSON.stringify(s.query)} -> ${JSON.stringify(result).slice(0, 8000)}`,
+            `[query ${queries.length}] ${JSON.stringify(s.query)} -> ${JSON.stringify(result).slice(0, 8000)}`,
           );
         } else
           results.push(
@@ -476,10 +434,10 @@ export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
           );
         continue;
       }
-      const data = buildShow(s.show, reads);
+      const query = s.show && queries[s.show.query - 1];
       const message = {
         bubbles: bubbles.length ? bubbles : s.ask ? [] : ['Done.'],
-        ...(data ? { data } : {}),
+        ...(query ? { show: { ...s.show, query } } : {}),
         ...(s.ask
           ? {
               question: {

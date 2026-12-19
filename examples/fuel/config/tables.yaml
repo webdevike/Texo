@@ -17,7 +17,7 @@ tables:
       fleet: { type: text, required: true }
       fuel_type: { type: enum, values: [diesel, gasoline], required: true }
       tank_gal: { type: number, min: 10, max: 400, required: true }
-      dispatcher: { type: text }
+      dispatcher: { type: text, pii: true } # a person's name: personal data, hidden from Ask AI's model below 'full'
   invoices:
     fields:
       truck_id: { type: ref, table: trucks, required: true }

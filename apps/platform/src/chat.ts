@@ -7,9 +7,19 @@
 //   GET  /api/turns/pending            watcher: the oldest queued turn with its history and the user's draft
 //   POST /api/turns/<id> {action,...}  watcher: claim, say, query, change, revise, decide, propose, done, fail
 //   POST /api/actions/<id> {action}    the user: confirm or cancel a proposed record change
+// What the model may see of the rows is the app's `assistant.dataToModel` (privacy.ts): the watcher gets each query's
+// result, the history and the draft as `forModel` and `scrubText` make them, and only the user's own views (data,
+// placeholders filled in) carry real values.
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
-import { isUser, type TexoAppConfig, type TexoScopeValue } from './app';
+import {
+  dataToModel,
+  isUser,
+  templateFields,
+  type TexoAppConfig,
+  type TexoScope,
+  type TexoScopeValue,
+} from './app';
 import { where } from './api';
 import {
   changeNote,
@@ -18,6 +28,7 @@ import {
   draftReplies,
   type AssistantAction,
   type AssistantChange,
+  type AssistantColumn,
   type AssistantData,
   type AssistantMessage,
   type AssistantQuestion,
@@ -27,8 +38,25 @@ import {
 } from './assistant';
 import type { DataConfig } from './data';
 import { next } from './change.machine';
+import {
+  fillText,
+  forModel,
+  labelField,
+  needsHandle,
+  piiFields,
+  placeholder,
+  placeholderOf,
+  placeholdersIn,
+  scrubText,
+  unseen,
+  type GroupIds,
+  type Mention,
+  type Placeholder,
+  type QueryResult,
+} from './privacy';
 
 type Bind = string | number | null;
+type Row = Record<string, Bind>;
 type TableApi = (
   req: Request,
   db: D1Database,
@@ -84,10 +112,38 @@ const pageSize = 100,
   historySize = 24;
 
 const value = z.union([z.string().max(500), z.number(), z.null()]);
+/** A read of the user's data, always in their scope (turn.ts `TurnQuery`). */
+const Query = z.object({
+  table: z.string(),
+  kind: z.enum(['list', 'sum', 'row']).optional(),
+  by: z.array(z.string()).max(3).optional(),
+  id: z.number().int().positive().optional(),
+  filters: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+  sort: z.string().max(200).optional(),
+  limit: z.number().int().positive().max(100).optional(),
+});
+type Query = z.infer<typeof Query>;
+const format = z.enum(['number', 'currency', 'percent', 'date', 'text']);
+const Column = z.object({
+  key: z.string().max(80),
+  label: z.string().max(80),
+  format: format.optional(),
+});
+/** A view of one query's rows for the reply: the Worker reads the query again as the turn's user and builds it. */
+const Show = z.object({
+  query: Query,
+  kind: z.enum(['table', 'stat', 'bar', 'line']),
+  columns: z.array(Column).max(6).optional(),
+  x: z.string().optional(),
+  field: z.string().optional(),
+  label: z.string().max(80).optional(),
+  format: format.optional(),
+});
+type Show = z.infer<typeof Show>;
 const Message = z
   .object({
     bubbles: z.array(z.string().trim().min(1).max(1200)).max(6),
-    data: z.unknown(),
+    show: Show,
     replies: z
       .array(
         z.object({
@@ -110,7 +166,7 @@ const Message = z
     }),
   })
   .partial();
-const TurnBody = z.object({
+const TurnBody = Query.partial().extend({
   action: z.enum([
     'claim',
     'say',
@@ -124,14 +180,7 @@ const TurnBody = z.object({
   ]),
   message: Message.optional(),
   error: z.string().max(500).optional(),
-  // query
-  table: z.string().optional(),
-  kind: z.enum(['list', 'sum', 'row']).optional(),
-  by: z.array(z.string()).max(3).optional(),
-  id: z.number().int().positive().optional(),
-  filters: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
-  sort: z.string().max(200).optional(),
-  limit: z.number().int().positive().max(100).optional(),
+  // query: the Query fields; propose: `table` and `id` (the record)
   // change, revise, decide
   prompt: z.string().trim().min(1).max(4000).optional(),
   round: z.number().int().positive().optional(),
@@ -143,6 +192,62 @@ const TurnBody = z.object({
 });
 
 const parseBody = (row: { body: string }) => JSON.parse(row.body) as Body;
+
+/** The view a reply asked for, built from the real rows of its query; null when it names nothing that exists. */
+function buildShow(
+  show: Show,
+  result: QueryResult | null,
+): AssistantData | null {
+  const rows = !result
+    ? []
+    : 'row' in result
+      ? result.row
+        ? [result.row]
+        : []
+      : result.rows;
+  if (!rows.length) return null;
+  const has = (key: string) => Object.hasOwn(rows[0]!, key);
+  const columns = (show.columns ?? []).filter((c) => has(c.key)).slice(0, 6);
+  const pick = (row: Row, cols: AssistantColumn[]) =>
+    Object.fromEntries(cols.map((c) => [c.key, row[c.key] ?? null]));
+  if (show.kind === 'stat') {
+    if (!show.field || !has(show.field)) return null;
+    return {
+      kind: 'stat',
+      label: show.label ?? show.field,
+      value: rows[0]![show.field] ?? null,
+      ...(show.format ? { format: show.format } : {}),
+    };
+  }
+  if (show.kind === 'table') {
+    if (!columns.length) return null;
+    const total =
+      result && 'rows' in result ? (result.total ?? rows.length) : rows.length;
+    const shown = rows.slice(0, 20).map((r) => pick(r, columns));
+    return {
+      kind: 'table',
+      columns,
+      rows: shown,
+      ...(total > shown.length ? { total } : {}),
+    };
+  }
+  const x = show.x && has(show.x) ? show.x : null;
+  const series = columns.filter(
+    (c) => c.key !== x && typeof rows[0]![c.key] === 'number',
+  );
+  if (!x || !series.length) return null;
+  const xColumn = show.columns?.find((c) => c.key === x) ?? {
+    key: x,
+    label: x,
+  };
+  return {
+    kind: 'chart',
+    type: show.kind,
+    x: xColumn,
+    series,
+    rows: rows.slice(0, 24).map((r) => pick(r, [xColumn, ...series])),
+  };
+}
 
 /** A change as its card shows it: steps, a one-line status and the draft's rounds. */
 function changeView(row: ChangeRow, rounds: RoundRow[]): AssistantChange {
@@ -201,6 +306,7 @@ export function createChatApi(
 ) {
   const can = (user: string, need: 'read' | 'write') =>
     (data.roles[app.users[user]!.role] ?? []).includes(need);
+  const mode = dataToModel(app);
 
   async function insert(
     db: D1Database,
@@ -249,14 +355,12 @@ export function createChatApi(
     db: D1Database,
     table: string,
     by: string[],
-    rows: Record<string, Bind>[],
+    rows: Row[],
   ) {
     for (const field of by) {
       const f = data.tables[table]!.fields[field];
       if (f?.type !== 'ref' || !f.table) continue;
-      const label = Object.entries(data.tables[f.table]!.fields).find(
-        ([, g]) => g.type === 'text',
-      )?.[0];
+      const label = labelField(data, f.table);
       const ids = [
         ...new Set(
           rows.flatMap((r) => (typeof r[field] === 'number' ? [r[field]] : [])),
@@ -278,7 +382,7 @@ export function createChatApi(
     return rows;
   }
 
-  /** The row `id` of `table` when `user` may see it (their scope), else null. */
+  /** The row `id` of `table` (computed fields included) when `user` may see it (their scope), else null. */
   async function rowInScope(
     db: D1Database,
     user: string,
@@ -292,9 +396,251 @@ export function createChatApi(
       app.users[user]!.scope,
     );
     return db
-      .prepare(`SELECT * FROM ${table}${w.sql}`)
+      .prepare(`SELECT * FROM ${table}_view${w.sql}`)
       .bind(...w.binds)
-      .first<Record<string, Bind>>();
+      .first<Row>();
+  }
+
+  /** The values `list` stands for, of the rows `user` may see; a placeholder of any other row is left out. */
+  async function valuesOf(db: D1Database, user: string, list: Placeholder[]) {
+    const out = new Map<string, Bind>();
+    // As on the table API: a role that cannot read sees no values.
+    if (!can(user, 'read')) return out;
+    const rows = new Map<string, Row | null>();
+    for (const p of list) {
+      const t = data.tables[p.table];
+      if (
+        out.has(p.text) ||
+        !t ||
+        !(
+          Object.hasOwn(t.fields, p.field) ||
+          Object.hasOwn(t.computed ?? {}, p.field)
+        )
+      )
+        continue;
+      const key = `${p.table}/${p.id}`;
+      if (!rows.has(key))
+        rows.set(key, await rowInScope(db, user, p.table, p.id));
+      const row = rows.get(key);
+      if (row) out.set(p.text, row[p.field] ?? null);
+    }
+    return out;
+  }
+
+  /** `value`, or the real value its placeholder stands for (a row `user` may see); throws for any other placeholder. */
+  async function resolved(db: D1Database, user: string, value: Bind) {
+    const p = placeholderOf(value);
+    if (!p) return value;
+    const found = (await valuesOf(db, user, [p])).get(p.text);
+    if (found === undefined) throw Error(`${p.text} is not one of yours`);
+    return found;
+  }
+
+  /** A query as `user` reads it, always in their scope; a placeholder as a filter value stands for its real value. */
+  async function runQuery(
+    db: D1Database,
+    user: string,
+    q: Query,
+  ): Promise<QueryResult> {
+    const { table } = q;
+    if (!Object.hasOwn(data.tables, table))
+      throw Error(`Unknown table ${table}`);
+    if (mode !== 'full') {
+      // Ranges, word search and sort would let the model work out a personal value it never sees; equality (with a
+      // placeholder, say) and grouping stay.
+      const pii = piiFields(data, table);
+      const { fields } = data.tables[table]!;
+      const firstDate = Object.keys(fields).find(
+        (k) => fields[k]!.type === 'date',
+      );
+      const search = app.search?.find((s) => s.table === table);
+      for (const key of Object.keys(q.filters ?? {})) {
+        const range =
+          /^(.+)_(from|to)$/.exec(key)?.[1] ??
+          (key === 'from' || key === 'to' ? firstDate : undefined);
+        if (range && pii.has(range))
+          throw Error(`${range} is private: filter it by equality only`);
+        if (
+          key === 'q' &&
+          search &&
+          [search.title, search.description ?? '']
+            .flatMap(templateFields)
+            .some((f) => pii.has(f))
+        )
+          throw Error(`A word search of ${table} reads private fields`);
+      }
+      const sorted = (q.sort ?? '')
+        .split(',')
+        .map((s) => s.replace(/^-/, ''))
+        .find((s) => pii.has(s));
+      if (sorted) throw Error(`${sorted} is private: it cannot be sorted on`);
+    }
+    const params = new URLSearchParams({ mine: '1' });
+    for (const [k, v] of Object.entries(q.filters ?? {})) {
+      if (k === 'mine') continue;
+      params.set(k, String(await resolved(db, user, v)));
+    }
+    if (q.sort) params.set('sort', q.sort);
+    if (q.limit) params.set('limit', String(q.limit));
+    if (q.kind === 'row') {
+      if (!q.id) throw Error('A row read needs its id');
+      return { row: await rowInScope(db, user, table, q.id) };
+    }
+    if (q.kind === 'sum') {
+      const by = q.by ?? [];
+      params.set('by', by.join(','));
+      const rows = (await read(db, user, `${table}/sum`, params)) as Row[];
+      return { rows: await labelRefs(db, table, by, rows) };
+    }
+    return (await read(db, user, table, params)) as QueryResult;
+  }
+
+  /** For a sum the model reads with placeholders for group values: a row id per value (the first, in their scope). */
+  async function groupIds(db: D1Database, user: string, q: Query) {
+    const ids: GroupIds = {};
+    if (q.kind !== 'sum') return ids;
+    for (const f of q.by ?? []) {
+      if (!needsHandle(mode, data, q.table, f)) continue;
+      const w = where(
+        data,
+        q.table,
+        new URLSearchParams({ mine: '1' }),
+        app.users[user]!.scope,
+      );
+      const found = await db
+        .prepare(
+          `SELECT ${f} AS v, MIN(id) AS id FROM ${q.table}${w.sql} GROUP BY ${f}`,
+        )
+        .bind(...w.binds)
+        .all<{ v: Bind; id: number }>();
+      ids[f] = new Map(found.results.map((r) => [r.v, r.id]));
+    }
+    return ids;
+  }
+
+  /**
+   * The stored personal text values (`pii` text fields, 3 characters or more, any case) that `texts` mention, each
+   * with what stands for it in model-bound text: its placeholder for a row in `scope`, else «private». None in `full`.
+   */
+  async function mentions(
+    db: D1Database,
+    scope: TexoScope,
+    texts: string[],
+  ): Promise<Mention[]> {
+    const all = texts.join('\n');
+    if (mode === 'full' || !all.trim()) return [];
+    // SQLite's lower() folds ASCII only: values with other letters are all read and matched here, in any case.
+    const lowered = all.toLowerCase();
+    const nonAscii = /[^\p{ASCII}]/u.test(all) ? 1 : 0;
+    const reads = Object.keys(data.tables).flatMap((table) => {
+      const w = where(data, table, new URLSearchParams({ mine: '1' }), scope);
+      return [...piiFields(data, table)]
+        .filter((f) => data.tables[table]!.fields[f]?.type === 'text')
+        .map((f) => ({
+          table,
+          f,
+          stmt: db
+            .prepare(
+              `SELECT id, ${f} AS v, id IN (SELECT id FROM ${table}${w.sql}) AS mine FROM ${table} WHERE length(${f}) >= 3 AND (instr(lower(?), lower(${f})) > 0 OR (? AND ${f} GLOB '*[^ -~]*')) ORDER BY mine DESC, id`,
+            )
+            .bind(...w.binds, all, nonAscii),
+        }));
+    });
+    if (!reads.length) return [];
+    const results = await db.batch<{ id: number; v: string; mine: number }>(
+      reads.map((r) => r.stmt),
+    );
+    const found = new Map<string, Mention>();
+    reads.forEach(({ table, f }, i) => {
+      for (const row of results[i]!.results) {
+        const key = row.v.toLowerCase();
+        if (!lowered.includes(key)) continue;
+        const had = found.get(key);
+        if (had && had.placeholder !== unseen) continue;
+        found.set(key, {
+          value: row.v,
+          placeholder: row.mine ? placeholder(table, row.id, f) : unseen,
+        });
+      }
+    });
+    return [...found.values()];
+  }
+
+  /**
+   * A change as the builder may read it: its prompt, instruction and revision with stored personal values replaced, as
+   * the chat's history is (`mentions`). Unchanged in `full`.
+   */
+  async function forBuilder<
+    J extends {
+      user: string;
+      prompt: string;
+      instruction: string | null;
+      revision: string | null;
+    },
+  >(db: D1Database, job: J | null): Promise<J | null> {
+    if (!job || mode === 'full') return job;
+    const found = await mentions(
+      db,
+      isUser(app, job.user) ? app.users[job.user]!.scope : {},
+      [job.prompt, job.instruction ?? '', job.revision ?? ''],
+    );
+    return {
+      ...job,
+      prompt: scrubText(job.prompt, found),
+      instruction: job.instruction && scrubText(job.instruction, found),
+      revision: job.revision && scrubText(job.revision, found),
+    };
+  }
+
+  /** The conversation as `user` reads it: each placeholder of a row they may see filled in with its value. */
+  async function filled(
+    db: D1Database,
+    user: string,
+    messages: AssistantMessage[],
+  ): Promise<AssistantMessage[]> {
+    const list = placeholdersIn(JSON.stringify(messages));
+    if (!list.length) return messages;
+    const values = await valuesOf(db, user, list);
+    const plain = (s: string) => fillText(s, values);
+    const md = (s: string) => fillText(s, values, true);
+    return messages.map((m) => ({
+      ...m,
+      text: m.role === 'user' ? plain(m.text) : md(m.text),
+      bubbles: m.bubbles.map(md),
+      ...(m.question
+        ? {
+            question: {
+              ...m.question,
+              text: plain(m.question.text),
+              options: m.question.options.map((o) => ({
+                ...o,
+                label: plain(o.label),
+                ...(o.description ? { description: plain(o.description) } : {}),
+              })),
+              answer: m.question.answer && plain(m.question.answer),
+            },
+          }
+        : {}),
+      ...(m.action
+        ? { action: { ...m.action, title: plain(m.action.title) } }
+        : {}),
+      ...(m.replies
+        ? { replies: m.replies.map((r) => ({ ...r, label: plain(r.label) })) }
+        : {}),
+      ...(m.change
+        ? {
+            change: {
+              ...m.change,
+              prompt: plain(m.change.prompt),
+              rounds: m.change.rounds.map((r) => ({
+                ...r,
+                prompt: plain(r.prompt),
+                summary: plain(r.summary),
+              })),
+            },
+          }
+        : {}),
+    }));
   }
 
   /**
@@ -366,8 +712,11 @@ export function createChatApi(
     return before;
   }
 
-  /** The conversation as the page shows it. */
-  async function conversation(db: D1Database, user: string) {
+  /**
+   * The conversation as the page shows it (`fill`: placeholders filled in for the user), or as the model's history
+   * starts from (as stored).
+   */
+  async function conversation(db: D1Database, user: string, fill = true) {
     const rows = (
       await db
         .prepare(
@@ -424,7 +773,7 @@ export function createChatApi(
           .all<ActionRow>()
       ).results)
         actions.set(row.id, actionView(row));
-    const messages = rows.map((row, i): AssistantMessage => {
+    const stored = rows.map((row, i): AssistantMessage => {
       const body = bodies[i]!;
       const bubbles = body.bubbles ?? [];
       return {
@@ -447,6 +796,7 @@ export function createChatApi(
         ...(body.replies?.length ? { replies: body.replies } : {}),
       };
     });
+    const messages = fill ? await filled(db, user, stored) : stored;
     const question = messages.findLast((m) => m.question)?.question ?? null;
     const turn = await db
       .prepare(
@@ -498,7 +848,7 @@ export function createChatApi(
 
   /** The conversation as the model reads it: text, with what each reply showed, proposed or asked in brackets. */
   async function history(db: D1Database, user: string) {
-    const { messages } = await conversation(db, user);
+    const { messages } = await conversation(db, user, false);
     return messages.slice(-historySize).map((m) => ({
       role: m.role,
       text: [
@@ -530,11 +880,14 @@ export function createChatApi(
       .first<{ id: string; user: string; state: string }>();
     if (!turn) return fail('Unknown turn', 404);
     const { user } = turn;
+    // A view the reply shows is read again here, as the user, from the query the model named.
+    const show = body.message?.show;
+    const view =
+      show &&
+      buildShow(show, await runQuery(db, user, show.query).catch(() => null));
     const message = (extra: Body = {}): Body => ({
       bubbles: body.message?.bubbles ?? [],
-      ...(body.message?.data
-        ? { data: body.message.data as AssistantData }
-        : {}),
+      ...(view ? { data: view } : {}),
       ...(body.message?.replies?.length
         ? { replies: body.message.replies }
         : {}),
@@ -578,34 +931,20 @@ export function createChatApi(
       return Response.json({ ok: true });
     }
     if (body.action === 'query') {
-      // Read only, always in the user's own scope.
-      const table = body.table ?? '';
-      if (!Object.hasOwn(data.tables, table))
-        return fail(`Unknown table ${table}`);
-      const params = new URLSearchParams({ mine: '1' });
-      for (const [k, v] of Object.entries(body.filters ?? {})) {
-        if (k === 'mine') continue;
-        params.set(k, String(v));
-      }
-      if (body.sort) params.set('sort', body.sort);
-      if (body.limit) params.set('limit', String(body.limit));
+      // Read only, always in the user's own scope; the watcher (and the model) get what `dataToModel` allows of it.
+      const q = Query.safeParse(body);
+      if (!q.success) return fail('A query needs its table');
       try {
-        if (body.kind === 'row') {
-          if (!body.id) return fail('A row read needs its id');
-          return Response.json({
-            row: await rowInScope(db, user, table, body.id),
-          });
-        }
-        if (body.kind === 'sum') {
-          const by = body.by ?? [];
-          params.set('by', by.join(','));
-          const rows = (await read(db, user, `${table}/sum`, params)) as Record<
-            string,
-            Bind
-          >[];
-          return Response.json({ rows: await labelRefs(db, table, by, rows) });
-        }
-        return Response.json(await read(db, user, table, params));
+        const result = await runQuery(db, user, q.data);
+        return Response.json(
+          forModel(
+            mode,
+            data,
+            q.data,
+            result,
+            await groupIds(db, user, q.data),
+          ),
+        );
       } catch (e) {
         return fail((e as Error).message);
       }
@@ -670,13 +1009,17 @@ export function createChatApi(
     if (!op || !body.values || !body.title)
       return fail('A proposal needs op, table, values and a title');
     try {
+      // A placeholder the model copied stands for its real value: the card and the write use that.
+      const values: Row = {};
+      for (const [k, v] of Object.entries(body.values))
+        values[k] = await resolved(db, user, v);
       const before = await checkProposal(
         db,
         user,
         table,
         op,
         body.id ?? null,
-        body.values,
+        values,
       );
       const action = crypto.randomUUID();
       await db
@@ -690,7 +1033,7 @@ export function createChatApi(
           table,
           op,
           op === 'update' ? body.id! : null,
-          JSON.stringify(body.values),
+          JSON.stringify(values),
           before && JSON.stringify(before),
           body.title,
           now(),
@@ -922,11 +1265,32 @@ export function createChatApi(
         )
         .first<{ id: string; user: string }>();
       if (!turn) return Response.json(null);
+      // Model-bound: stored personal values the conversation or the draft mention are replaced (`mentions`).
+      const said = await history(db, turn.user);
+      const current = await draft(db, turn.user);
+      const found = await mentions(db, app.users[turn.user]!.scope, [
+        ...said.map((m) => m.text),
+        ...(current
+          ? [
+              current.prompt,
+              ...current.rounds.flatMap((r) => [r.prompt, r.summary]),
+            ]
+          : []),
+      ]);
+      const scrub = (text: string) => scrubText(text, found);
       return Response.json({
         id: turn.id,
         user: turn.user,
-        history: await history(db, turn.user),
-        draft: await draft(db, turn.user),
+        history: said.map((m) => ({ ...m, text: scrub(m.text) })),
+        draft: current && {
+          ...current,
+          prompt: scrub(current.prompt),
+          rounds: current.rounds.map((r) => ({
+            ...r,
+            prompt: scrub(r.prompt),
+            summary: scrub(r.summary),
+          })),
+        },
       });
     }
     const turnKey = /^turns\/([0-9a-f-]{36})$/.exec(key);
@@ -954,5 +1318,5 @@ export function createChatApi(
     return null;
   }
 
-  return { handle, noteChange, noteRevisionFailed };
+  return { handle, noteChange, noteRevisionFailed, forBuilder };
 }

@@ -45,7 +45,8 @@ export const config = {
      "required": true
     },
     "dispatcher": {
-     "type": "text"
+     "type": "text",
+     "pii": true
     }
    }
   },

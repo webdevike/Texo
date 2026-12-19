@@ -15,7 +15,7 @@
           "max": 400,
           "required": true
         },
-        "dispatcher": { "type": "text" }
+        "dispatcher": { "type": "text", "pii": true }
       }
     },
     "invoices": {

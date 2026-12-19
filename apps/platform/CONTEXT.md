@@ -8,12 +8,14 @@ The managed-app engine: one shared base app, one layer per user on top. A user a
 - `src/guard.ts`: the layer guard (allowed imports, AST scan, theme tokens, viewer-neutral check); `src/build.ts` runs it.
 - `src/shell/`: the platform chrome, the Ask AI panel (`assistant.tsx`) and `layer.tsx`, which mounts a user's pages.
 - `src/pages.ts` (`pages.json` per layer), `src/router.tsx` (links, params, navigation), `src/assistant.ts` (Ask AI server side).
+- `src/privacy.ts`: what Ask AI's model may see of the rows (`assistant.dataToModel`, `pii` in tables.yaml); `src/chat.ts` applies it in the Worker.
 - `src/layer-guide.md`: what the change agent reads before the app's `base/CONTEXT.md`.
 
 ## Rules
 - Platform code stays app-agnostic: an app reaches it only through `texo.app.ts`, `config/tables.yaml` and its layers.
 - `src/shell/` may import `@mantine/*` (providers and styles); everything else uses `@texo/ui`.
 - Changing the guard's allowlist changes what every app's agent may write: update `src/guard.test.ts` with it.
+- Anything a model reads (chat turns, the builder's prompt) leaves the Worker through `privacy.ts` (`forModel`, `scrubText`): never send row values to the watcher outside it. A new model input path gets a case in `examples/fuel/tests/privacy.test.ts`.
 
 ## Never
 - Import from `examples/` or name an example app in code.

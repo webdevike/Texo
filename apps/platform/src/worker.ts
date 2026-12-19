@@ -127,13 +127,19 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
     const key = path.slice(5);
     const answered = await chat.handle(req, db, key, watcher);
     if (answered) return answered;
+    // The builder's prompt is model-bound: stored personal values in it are replaced (chat.ts `forBuilder`).
     if (key === 'pending' && watcher)
       return Response.json(
-        await db
-          .prepare(
-            "SELECT * FROM changes WHERE state IN ('queued','approved','revising') LIMIT 1",
-          )
-          .first(),
+        await chat.forBuilder(
+          db,
+          await db
+            .prepare(
+              "SELECT * FROM changes WHERE state IN ('queued','approved','revising') LIMIT 1",
+            )
+            .first<
+              Job & { instruction: string | null; revision: string | null }
+            >(),
+        ),
       );
     if (key === 'versions' && req.method === 'GET') {
       const layer = url.searchParams.get('layer') ?? '';

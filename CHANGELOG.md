@@ -25,6 +25,7 @@
 - A ⌘K search kind may rank same-named records with `prefer` (`{field: 'status', value: 'active'}`, a list of such hints, or `'home'` for the rows in the viewer's new `home` scope), within each tier before newest first, in the palette and on the list's `?q=`; `texo gen` validates it.
 - The Worker answers `HEAD` like `GET` without a body on every route: `HEAD /techs` on `texo dev` or a cloud stage is 200, no longer 404.
 - Ask AI's empty-state suggestions come from `suggestions` in `TexoAppConfig` (or per user).
+- Ask AI keeps personal data from its model: `pii: true` on a field or a table in `config/tables.yaml` (carried into the generated config and row types), and `assistant.dataToModel` in `texo.app.ts`: `redacted` (the default: personal values become placeholders like `«customers_17.name»`), `aggregates` (ids, counts, sums and averages of non-personal numbers; no row values) or `full` (demo data). The user still sees every real value: data views are built by the Worker from the query, placeholders in replies are filled in for the user, and the confirm card shows real values. Stored personal values typed into the chat or a change request reach the model and the builder as placeholders.
 - The layer guard reads imports from the AST: copy like "Autopay or import" no longer fails a page.
 - `memoryD1(appDir, path?)` persists to a file, and its `batch` reports `meta.changes` in one transaction, like D1.
 
