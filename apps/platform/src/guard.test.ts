@@ -222,6 +222,63 @@ test('imports are allowlisted and active content is refused', () => {
   ).not.toThrow();
 });
 
+test('banned names fail only where they reach a global or a dangerous property', () => {
+  const file = process.cwd() + '/users/dana/Techs.tsx';
+  const jsx = 'import {jsx} from "react/jsx-runtime";';
+  for (const js of [
+    'const ranked=[1,2,3,4];const top=ranked.slice(0,3);export const n=top.length',
+    'const s={top:0,left:0};const t={"top":1}',
+    'const row={location:"x"};const where=row.location;const {location:l}=row',
+    jsx + 'const top=0;jsx("div",{style:{top}})',
+    jsx +
+      'function Tree({parent}){return jsx("div",{parent,children:parent.name})}',
+    jsx +
+      'jsx("span",{title:"top",children:["Top tech score: ","top","parent","location",`top`]})',
+    'function f(fetch,window){return fetch(window.self)}',
+    'import {Box as top} from "@texo/ui";export {top}',
+    'const {self,opener,frames}={};let process=1,require=2;out:for(;;){break out}',
+    'const parent=1;const document=2;const ok=parent+document',
+    'class Top {top=1;static parent(){}}',
+  ])
+    expect(() => scan(js, file)).not.toThrow();
+  for (const js of [
+    'top.location="//x"',
+    'const t=top',
+    'window.x=1',
+    'const g=globalThis',
+    'const s={top}',
+    'parent.postMessage(1,"*")',
+    '({}).constructor.constructor("return 1")()',
+    'const c=({}).constructor',
+    'const c={}["constructor"]',
+    'const p=x["__proto__"]',
+    'const p=x[`__proto__`]',
+    'const k="constructor";const c=x[k]',
+    'const {constructor:c}=x',
+    'const {constructor}=x',
+    'const {["prototype"]:p}=x',
+    'const o={__proto__:null}',
+    'const f=fetch',
+    'const top=1;const f=fetch',
+    'function g(){const document=1}const d=document',
+    '{const fetch=1}fetch("/x")',
+    'const {f=fetch}={}',
+    'el.innerHTML="<b>"',
+    'const d=el.ownerDocument',
+    'const w=d.defaultView',
+    'const r=el.getRootNode()',
+    'const v=e.view.fetch',
+    'const {fetch:f}=e.view',
+    'const d=e.view.document',
+    'const s=e.view.localStorage',
+    'Object.getPrototypeOf(x)',
+    'class A{constructor(){}}',
+    'typeof window',
+    'top=1',
+  ])
+    expect(() => scan(js, file), js).toThrow('Layer guard');
+});
+
 test('imports come from the syntax tree: import, from and require in copy are words', () => {
   const copy = [
     "import {BaseText} from '@texo/ui'",
