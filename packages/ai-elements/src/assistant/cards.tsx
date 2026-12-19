@@ -154,6 +154,8 @@ export interface TexoWorkCardProps {
    * words; this is for whoever wants the exact message.
    */
   details?: string;
+  /** What the work looks like so far, under the status line while it runs (a page spec drawing as it is written). */
+  preview?: ReactNode;
 }
 
 const stateIcon: Record<TexoWorkState, ReactNode> = {
@@ -172,6 +174,7 @@ export function TexoWorkCard({
   rounds = [],
   onBack,
   details,
+  preview,
 }: TexoWorkCardProps) {
   const [open, setOpen] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
@@ -209,6 +212,7 @@ export function TexoWorkCard({
           )}
         </BaseGroup>
       </BaseUnstyledButton>
+      {preview && <BaseBox className={classes.workDetail}>{preview}</BaseBox>}
       {details && (
         <BaseStack gap="2xs" className={classes.workDetail}>
           <BaseUnstyledButton

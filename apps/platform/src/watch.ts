@@ -90,14 +90,19 @@ export type SpecAgent = (
   input: string,
   onPartial?: (text: string) => void,
 ) => Promise<string>;
-/** Claude for the spec path, on the app's `builder.specModel` (default: Claude Code's default model). */
+/**
+ * The spec path's model when the app names none. Measured on the 10 fuel asks (work/texo-spec, 2026-12-18): Sonnet
+ * was faster than Claude Code's default model and kept an edit's weights right.
+ */
+const defaultSpecModel = 'sonnet';
+/** Claude for the spec path, on the app's `builder.specModel` (default `defaultSpecModel`). */
 export const claudeSpec =
   (app: TexoAppConfig): SpecAgent =>
   (input, onPartial) =>
     claudeText(input, {
       timeout: 120000,
       onPartial,
-      model: app.builder?.specModel,
+      model: app.builder?.specModel ?? defaultSpecModel,
     });
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -525,23 +530,25 @@ export function createWatcher(
     step: ChangeStep,
     activity: string,
     often?: boolean,
+    spec?: string,
   ) => Promise<unknown>;
   /**
    * Reports where change `id`'s round is and what the builder does now, in order (one post at a time). `often` (the
-   * line count while it writes) goes out at most every `activityEvery` ms.
+   * line count while it writes) goes out at most every `activityEvery` ms. `spec`: the page spec so far, for the card
+   * to draw ('' clears it).
    */
   function progressOf(id: string): Progress {
     let chain: Promise<unknown> = Promise.resolve(),
       sent = '',
       wrote = 0;
-    return (step, activity, often = false) => {
-      const key = step + ' ' + activity;
+    return (step, activity, often = false, spec) => {
+      const key = step + ' ' + activity + ' ' + (spec ?? '');
       if (key === sent || (often && Date.now() - wrote < activityEvery))
         return chain;
       sent = key;
       wrote = often ? Date.now() : 0;
       chain = chain.then(() =>
-        api(id, { action: 'step', step, activity }).catch((e: unknown) =>
+        api(id, { action: 'step', step, activity, spec }).catch((e: unknown) =>
           log(`progress: ${e instanceof Error ? e.message : String(e)}`),
         ),
       );
@@ -850,11 +857,13 @@ export function createWatcher(
     try {
       const answer = await specAgent!(input, (text) => {
         first ||= Date.now();
-        const lines = specProgram(text).split('\n').length;
+        const program = specProgram(text);
+        const lines = program.split('\n').length;
         void report(
           'planning',
           `Writing the page spec (${lines} line${lines === 1 ? '' : 's'})`,
           true,
+          program,
         );
       });
       const done = Date.now();
@@ -862,6 +871,8 @@ export function createWatcher(
       log(
         `spec: accepted, first token ${first ? first - started : '-'} ms, answer ${done - started} ms, gate ${Date.now() - done} ms, ${answer.length} chars`,
       );
+      // The card draws the whole accepted program while the preview builds.
+      await report('building', 'Building it', false, specProgram(answer));
       notes.set(job.id, { summary: specSummary(files) });
       return { ...on, ...files };
     } catch (e) {
@@ -870,7 +881,7 @@ export function createWatcher(
         log(
           `spec: fallback to code after ${Date.now() - started} ms: ${e.message.slice(0, 300)}`,
         );
-      await report('planning', 'Writing it as code');
+      await report('planning', 'Writing it as code', false, '');
       return null;
     }
   }

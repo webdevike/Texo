@@ -57,7 +57,7 @@ export type TexoAppConfig = {
   assistant?: { name?: string; voice?: string; dataToModel?: DataToModel };
   /**
    * The change builder. `specModel`: the model of its spec path (a page spec before TSX), a Claude model id or alias;
-   * default Claude Code's default model.
+   * default `defaultSpecModel` (watch.ts).
    */
   builder?: { specModel?: string };
 };

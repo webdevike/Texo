@@ -39,8 +39,8 @@
  ],
  "types": {
   "TexoSpecData": {
-   "useRows": "( table: string, query?: Record<string, string | number | boolean | undefined>, ) => TexoSpecResult (required)",
-   "useSum": "( table: string, by: string, query?: Record<string, string | number | boolean | undefined>, ) => TexoSpecResult (required)"
+   "useRows": "(table: string, query?: Record<string, string | number | boolean | undefined>) => TexoSpecResult (required)",
+   "useSum": "(table: string, by: string, query?: Record<string, string | number | boolean | undefined>) => TexoSpecResult (required)"
   },
   "TexoSpecResult": {
    "data": "readonly object[] | undefined",

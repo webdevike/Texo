@@ -11,6 +11,7 @@
 //   migrations/NNNN_assistant.sql the platform's assistant tables (conversation, turns, draft rounds, proposed actions),
 //                                 written once after the app's first migrations
 //   migrations/NNNN_activity.sql  the platform's live builder activity on a change, written once after that
+//   migrations/NNNN_spec.sql      the page spec the builder is writing on a change, written once after that
 import { parse } from 'yaml';
 import {
   existsSync,
@@ -215,7 +216,7 @@ function writeMigration(name: string, sql: string, same = false) {
 }
 
 /** The platform's own migrations after 0001 (src/<kind>.sql), in order: never edit one, add the next. */
-const platformMigrations = ['assistant', 'activity'];
+const platformMigrations = ['assistant', 'activity', 'spec'];
 
 /** `NNNN_<kind>.sql`, numbered after every migration in migrations/ (the platform's is 0001). */
 function nextMigration(kind: string) {

@@ -85,6 +85,10 @@ for (const [file, sql] of [
     '0005_activity.sql',
     readFileSync(new URL('./activity.sql', import.meta.url), 'utf8'),
   ],
+  [
+    '0006_spec.sql',
+    readFileSync(new URL('./spec.sql', import.meta.url), 'utf8'),
+  ],
 ])
   writeFileSync(join(dir, 'migrations', file!), sql!);
 const env: Env = {

@@ -38,17 +38,20 @@ export type TexoSpecResult = {
   loading: boolean;
   error?: string | null;
 };
-/** The app's scoped data hooks, as the platform passes them. Spec reads always add `mine: true`. */
+/**
+ * The app's scoped data hooks (`useRows`, `useSum` of its generated API module, whose table names are narrower than
+ * `string`: hence methods). Spec reads always add `mine: true`.
+ */
 export type TexoSpecData = {
-  useRows: (
+  useRows(
     table: string,
     query?: Record<string, string | number | boolean | undefined>,
-  ) => TexoSpecResult;
-  useSum: (
+  ): TexoSpecResult;
+  useSum(
     table: string,
     by: string,
     query?: Record<string, string | number | boolean | undefined>,
-  ) => TexoSpecResult;
+  ): TexoSpecResult;
 };
 type Params = Record<string, unknown>;
 const DataContext = createContext<TexoSpecData | null>(null);
@@ -393,7 +396,7 @@ function SpecTable({ p, r }: { p: Record<string, unknown>; r: Derived }) {
               {formatTexoValue(row[key], format)}
             </BaseText>
             {top.has(row.__row) && (
-              <BaseBadge size="sm" variant="light">
+              <BaseBadge size="sm" variant="light" style={{ flexShrink: 0 }}>
                 {str(hl?.props.label) ?? `Top ${String(hl?.props.top)}`}
               </BaseBadge>
             )}

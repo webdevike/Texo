@@ -92,13 +92,14 @@ test('a new column is a new migration; the database keeps platform history and a
   expect((await generate(app)).migration).toBeNull();
   yaml(v2);
   // The platform's own migrations follow the app's first migration, once.
-  expect((await generate(app)).migration).toBe('0005_tables.sql');
+  expect((await generate(app)).migration).toBe('0006_tables.sql');
   expect(migrations()).toEqual([
     '0001_platform.sql',
     '0002_tables.sql',
     '0003_assistant.sql',
     '0004_activity.sql',
-    '0005_tables.sql',
+    '0005_spec.sql',
+    '0006_tables.sql',
   ]);
   expect(read('0001_platform.sql')).toBe(first.platform);
   expect(read('0002_tables.sql')).toBe(first.tables);
@@ -141,8 +142,8 @@ test('a new column is a new migration; the database keeps platform history and a
 
 test('a changed computed field or constant rebuilds the view only', async () => {
   yaml(v2.replace('fee: 2', 'fee: 3'));
-  expect((await generate(app)).migration).toBe('0006_tables.sql');
-  expect(read('0006_tables.sql')).toMatch(
+  expect((await generate(app)).migration).toBe('0007_tables.sql');
+  expect(read('0007_tables.sql')).toMatch(
     /^-- Generated[^\n]*\nDROP VIEW accounts_view;\nCREATE VIEW accounts_view AS SELECT accounts\.\*,\n {2}balance \+ 3 AS due\nFROM accounts;\n$/,
   );
   const db = memoryD1(dir, join(dir, 'local.sqlite'));

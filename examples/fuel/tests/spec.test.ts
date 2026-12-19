@@ -129,14 +129,20 @@ async function call<T>(path: string, body?: object) {
   return (await res.json()) as T;
 }
 type Chat = {
-  messages: { bubbles: string[]; change?: { status?: string } }[];
+  messages: {
+    bubbles: string[];
+    change?: { status?: string; spec?: string | null };
+  }[];
   change: { id: string; state: string } | null;
 };
 const chat = () => call<Chat>('chat');
+/** The page spec the card drew while the builder wrote it. */
+const cardSpecs: string[] = [];
 async function card() {
-  const status = (await chat()).messages.findLast((m) => m.change)?.change
-    ?.status;
-  if (status && status !== activity.at(-1)) activity.push(status);
+  const change = (await chat()).messages.findLast((m) => m.change)?.change;
+  if (change?.status && change.status !== activity.at(-1))
+    activity.push(change.status);
+  if (change?.spec) cardSpecs.push(change.spec);
 }
 /** Sam's layer module in the preview the last round built (the local stage builds previews into .texo/preview). */
 const previewJs = () => '.texo/preview/u/sam.js';
@@ -167,6 +173,9 @@ test('a spec the gate accepts is the preview: a slot spec in the layer, no code 
   );
   expect(activity).toContain('Writing the page spec (1 line)');
   expect(activity).not.toContain('Checking types');
+  // The card drew the program as it arrived (the first line of it, without the fence), and none once ready.
+  expect(cardSpecs[0]).toBe(chart.split('\n')[0]);
+  expect(after.messages.findLast((m) => m.change)?.change?.spec).toBeNull();
   // The preview build embeds Sam's slot spec; the checkout is back as it was.
   expect(readFileSync(previewJs(), 'utf8')).toContain('Overpaid per truck');
   expect(existsSync('users/sam/Overview.after-chart.spec')).toBe(false);
