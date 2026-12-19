@@ -244,6 +244,18 @@
     calc(var(--mantine-spacing-sm) * 2 + 1.75rem);
 }
 
+.detailsToggle {
+  align-self: flex-start;
+}
+
+.details {
+  max-height: 12rem;
+  overflow: auto;
+  font-size: var(--mantine-font-size-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .workBody {
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm)
     var(--mantine-spacing-sm);

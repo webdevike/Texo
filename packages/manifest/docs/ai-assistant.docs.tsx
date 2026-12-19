@@ -263,6 +263,7 @@ export default defineDocs([
     do: [
       'Set `state` to `working`, `waiting` (needs the person), `done` or `failed`; `status` is the one line beside it.',
       'Pass `steps` to show progress; pass `rounds` (newest last) for a draft that was revised, and `onBack` to return to an earlier one while `waiting`.',
+      'When it failed, say why once in `status` in plain words; pass the technical error as `details` (shown behind a closed Details disclosure).',
     ],
     dont: ['Do not use it to confirm a record change; use `TexoActionCard`.'],
     layout: 'block',
@@ -282,6 +283,14 @@ export default defineDocs([
             },
             { id: 'check', title: 'Check the page', status: 'pending' },
           ]}
+        />
+      ),
+      Failed: () => (
+        <TexoWorkCard
+          title="Add a techs page"
+          status="I couldn't make that change: the Techs page used a style the app doesn't allow."
+          state="failed"
+          details={'Layer guard: "top" is not allowed in users/iowa/Techs.tsx'}
         />
       ),
       'Draft with rounds': () => {

@@ -256,11 +256,10 @@ const stepIndex: Record<ChangeStep, number> = {
 /**
  * The steps of a change at `state` (`step`: where the builder is while it makes a round). `last` is the last state
  * seen before it ended, so a failure lands on the step that was running (making the change, or publishing it) and a
- * discard closes the publish step.
+ * discard closes the publish step. Why it failed is the card's status, not a step's detail (said once).
  */
 export function changeSteps(
   state: ChangeState,
-  error: string | null,
   last: ChangeState = state,
   step: ChangeStep | null = null,
 ): AssistantStep[] {
@@ -302,12 +301,7 @@ export function changeSteps(
   if (state !== 'failed') return steps;
   return steps.map((s, i) =>
     s.status === 'running'
-      ? {
-          ...s,
-          title: specs[i]!.titles.error,
-          status: 'error',
-          detail: error ?? 'See the watcher log.',
-        }
+      ? { ...s, title: specs[i]!.titles.error, status: 'error' }
       : s,
   );
 }

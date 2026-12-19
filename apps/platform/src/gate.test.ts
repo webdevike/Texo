@@ -1,0 +1,43 @@
+import { expect, test } from 'bun:test';
+import { explain, GateFailure, guarded, sanitize } from './gate';
+
+// The build error a real round hit (the layer guard inside the bundler), with its stack and absolute paths.
+const cwd = process.cwd();
+const buildError = [
+  'Build failed with 1 error:',
+  `[plugin texo-layer-guard] ${cwd}/users/iowa/Techs.tsx`,
+  'Error: Layer guard: "top" is not allowed in users/iowa/Techs.tsx',
+  `    at fail (${cwd}/node_modules/@texo/platform/src/build.ts:52:9)`,
+  '    at walk (/Users/someone/Code/texo/apps/platform/src/build.ts:71:3)',
+  `file: /private/var/folders/xy/T/vite-cache/deps/chunk-ABC.js`,
+].join('\n');
+const subjectOf = (file: string) =>
+  file === 'users/iowa/Techs.tsx' ? 'the Techs page' : null;
+
+test('sanitize drops stack frames and absolute paths, keeping the app-relative file', () => {
+  const clean = sanitize(buildError);
+  expect(clean).toBe(
+    [
+      'Build failed with 1 error:',
+      '[plugin texo-layer-guard] users/iowa/Techs.tsx',
+      'Error: Layer guard: "top" is not allowed in users/iowa/Techs.tsx',
+      'file: chunk-ABC.js',
+    ].join('\n'),
+  );
+});
+
+test('a layer guard refusal reads as one plain clause about the page, the error behind it', async () => {
+  const failure = await guarded(subjectOf, () =>
+    Promise.reject(Error(buildError)),
+  ).catch((e: unknown) => e);
+  expect(failure).toBeInstanceOf(GateFailure);
+  const plain = explain((failure as GateFailure).after(2), subjectOf);
+  expect(plain.text).toBe(
+    "the Techs page used a style the app doesn't allow, even after 2 tries to fix it",
+  );
+  expect(plain.details).toContain(
+    'Layer guard: "top" is not allowed in users/iowa/Techs.tsx',
+  );
+  expect(plain.details).not.toContain(cwd);
+  expect(plain.details).not.toMatch(/^\s*at\s/m);
+});

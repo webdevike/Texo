@@ -273,12 +273,7 @@ function changeView(row: ChangeRow, rounds: RoundRow[]): AssistantChange {
     row.error && ['failed', 'preview'].includes(row.state)
       ? failureOf(row.error)
       : null;
-  const steps = changeSteps(
-    row.state,
-    failure?.text ?? null,
-    last,
-    row.step,
-  ).map((s) =>
+  const steps = changeSteps(row.state, last, row.step).map((s) =>
     making && s.status === 'running' ? { ...s, detail: making } : s,
   );
   const status = !failure

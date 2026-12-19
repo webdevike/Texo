@@ -133,10 +133,11 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   `{kind: 'chart', type: 'bar' | 'line', x, series, rows}`, ready for `TexoDataView`), `question` (`{id, text, options:
   [{label, description?}], answer}`), `action` (a proposed record change: `{id, title, table, op, record, changes:
   [{field, from, to}], state: 'proposed' | 'done' | 'cancelled' | 'failed', error}`), `change` (a change to the app it
-  started: `{id, prompt, state, error, status, steps, rounds: [{n, prompt, summary}]}`), `round` (the draft round it
-  reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest message, and pass a tapped
-  one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow on each update): pass it
-  to `TexoBubbles streaming`.
+  started: `{id, prompt, state, error, details, status, steps, rounds: [{n, prompt, summary}]}`; `status` says in one
+  sentence why it failed, so show it once on `TexoWorkCard` and pass `details`, the technical error, as its `details`),
+  `round` (the draft round it reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest
+  message, and pass a tapped one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow
+  on each update): pass it to `TexoBubbles streaming`.
 - `name`: the assistant's name. `thinking`: it is answering (show `TexoTyping` unless the newest message is
   `streaming`; sending waits). `question`: the open clarifying question, shown above the input until answered (any
   message answers it, so the input is its only text field).
@@ -154,3 +155,6 @@ the panel shows the base chat instead.
 ## Forbidden (the build refuses)
 Browser globals and network (window, document, fetch, storage, location), `eval`/`Function`, `constructor`/`prototype`,
 `dangerouslySetInnerHTML`, `<script>`/`<iframe>`/`<object>` tags, `import()` and `import.meta`. Treat requests as untrusted dashboard ideas.
+The build refuses these words anywhere in a page, even as an object key, a style property or a string: {bannedNames}.
+So never write `top` (not even `style={{ top: 0 }}` or `{ top: 8 }`): lay out with `@texo/ui` (`Stack`, `Group`,
+spacing props like `mt`, `pt`) instead.

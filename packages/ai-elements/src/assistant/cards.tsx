@@ -13,6 +13,7 @@ import {
   BaseBadge,
   BaseBox,
   BaseButton,
+  BaseCode,
   BaseCollapse,
   BaseGroup,
   BaseKbd,
@@ -148,6 +149,11 @@ export interface TexoWorkCardProps {
   rounds?: TexoWorkRound[];
   /** Makes round `n` the draft again. Shown only while `state` is `waiting`. */
   onBack?: (n: number) => void;
+  /**
+   * The technical error behind a failure, under a closed "Details" disclosure. `status` says what went wrong in plain
+   * words; this is for whoever wants the exact message.
+   */
+  details?: string;
 }
 
 const stateIcon: Record<TexoWorkState, ReactNode> = {
@@ -165,10 +171,11 @@ export function TexoWorkCard({
   steps = [],
   rounds = [],
   onBack,
+  details,
 }: TexoWorkCardProps) {
   const [open, setOpen] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const hasMore = steps.length > 0 || rounds.length > 1;
-  const failed = steps.find((s) => s.status === 'error');
   return (
     <BaseBox className={classes.work} data-state={state}>
       <BaseUnstyledButton
@@ -202,10 +209,30 @@ export function TexoWorkCard({
           )}
         </BaseGroup>
       </BaseUnstyledButton>
-      {failed?.detail && (
-        <BaseText size="xs" c="dimmed" className={classes.workDetail}>
-          {failed.detail}
-        </BaseText>
+      {details && (
+        <BaseStack gap="2xs" className={classes.workDetail}>
+          <BaseUnstyledButton
+            className={classes.detailsToggle}
+            aria-expanded={showDetails}
+            onClick={() => setShowDetails((o) => !o)}
+          >
+            <BaseGroup gap="2xs" wrap="nowrap">
+              <BaseText size="xs" c="dimmed">
+                Details
+              </BaseText>
+              <IconChevronDown
+                size={12}
+                className={classes.chevron}
+                data-open={showDetails || undefined}
+              />
+            </BaseGroup>
+          </BaseUnstyledButton>
+          <BaseCollapse expanded={showDetails}>
+            <BaseCode block className={classes.details}>
+              {details}
+            </BaseCode>
+          </BaseCollapse>
+        </BaseStack>
       )}
       <BaseCollapse expanded={open}>
         <BaseStack gap="xs" className={classes.workBody}>

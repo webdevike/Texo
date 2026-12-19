@@ -15,7 +15,7 @@ function guardWords(message: string) {
   if (/import "[^"]+" is not allowed/.test(message))
     return "used a library the app doesn't allow";
   const word = /"([^"]+)" is not allowed/.exec(message)?.[1];
-  // `top` is the one CSS property among the names the build refuses (build.ts `bannedNames`).
+  // `top` is the one CSS property among the names the build refuses (build.ts `bannedNames`, listed in the guide).
   if (word === 'top') return "used a style the app doesn't allow";
   if (/refused diff outside/.test(message))
     return 'tried to change files outside your own pages';

@@ -549,6 +549,7 @@ export default function Assistant({
                     steps={change.steps}
                     rounds={change.rounds}
                     onBack={back}
+                    details={change.details ?? undefined}
                   />
                 )}
                 {message === last && !thinking && message.replies && (

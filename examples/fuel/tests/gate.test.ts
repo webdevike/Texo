@@ -1,7 +1,8 @@
 // The quality gate on a draft round, on the local stage with stand-ins for both models and the real checks (the app's
 // tsc, the layer build, headless Chromium): a round whose page does not type-check goes back to the builder with the
-// errors and is ready once fixed, saying what was caught; a round whose page throws when it opens fails after the
-// fixes, and the chat says which check failed. While it works, the change's card says what it does now.
+// errors and is ready once fixed, saying what was caught; so does a page the layer guard refuses (`top`, a name the
+// build does not allow); a round that keeps failing fails after the fixes, and the change's card says once, in plain
+// words, which check failed, with the technical error behind Details. While it works, the card says what it does now.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import {
@@ -78,6 +79,11 @@ const typeError = page(
 const throws = page(
   'Trucks (throws)',
   '  const none: string[] = [];\n  none[0]!.toUpperCase();',
+);
+/** Type-checks, but the layer guard refuses it: `top` is a name the build does not allow, even as a style key. */
+const usesTop = page(
+  'Trucks (pinned)',
+  "  const pin = { position: 'sticky', top: 0 } as const;\n  void pin;",
 );
 
 /** The builder's answers, one per call, and what it was sent. */
@@ -202,20 +208,73 @@ test('a page that throws when it opens fails after the fixes; the chat says whic
   answers = Array<string>(maxFixes + 1).fill(throws);
   await askChange('Retitle my Trucks page again');
   await expect(watcher.poll()).rejects.toThrow(
-    'the Trucks page showed an error when it opened',
+    `the Trucks page showed an error when it opened, even after ${maxFixes} tries to fix it`,
   );
   expect(agentInputs).toHaveLength(maxFixes + 1);
   expect(agentInputs[1]).toContain('render check in a browser');
   expect(agentInputs[1]).toContain('toUpperCase');
   const after = await chat();
   expect(after.change).toBeNull();
-  const [said] = after.messages.at(-1)!.bubbles;
-  expect(said).toStartWith(
-    'I could not make that change: the Trucks page showed an error when it opened (',
+  // The bubble only says the app did not change; the card says why, once, in plain words: the check and the page.
+  const last = after.messages.at(-1)!;
+  expect(last.bubbles).toEqual(['Your app is unchanged.']);
+  expect(last.change?.status).toBe(
+    `I couldn't make that change: the Trucks page showed an error when it opened, even after ${maxFixes} tries to fix it.`,
   );
-  // In plain words: the check, the page, what it showed.
-  expect(said).toContain(
-    "(TypeError: Cannot read properties of undefined (reading 'toUpperCase'))",
+  expect(last.change?.details).toContain(
+    "Cannot read properties of undefined (reading 'toUpperCase')",
   );
-  expect(said).toContain(`I tried to fix it ${maxFixes} times.`);
+}, 120_000);
+
+test('a page the layer guard refuses goes back to the builder; the fixed round is ready', async () => {
+  agentInputs.length = 0;
+  answers = [usesTop, page('Trucks (fixed)')];
+  await askChange('Pin the header of my Trucks page');
+  expect(await watcher.poll()).toBe(true);
+  expect(answers).toEqual([]);
+  expect(agentInputs).toHaveLength(2);
+  // The builder's guide lists the refused names; the fix attempt gets the guard's own words.
+  expect(agentInputs[0]).toContain('`top`');
+  expect(agentInputs[1]).toContain('did not pass the layer guard');
+  // The request goes to the builder as a JSON string, its quotes escaped.
+  expect(agentInputs[1]).toContain(
+    'Layer guard: \\"top\\" is not allowed in users/sam/Trucks.tsx',
+  );
+  const after = await chat();
+  expect(after.change?.state).toBe('preview');
+  expect(after.messages.at(-1)!.bubbles[0]).toContain(
+    "I caught something the app doesn't allow on the way and fixed it.",
+  );
+  steps = [{ say: ['Discarded.'], decide: 'discard' }];
+  await call('chat', { text: 'Discard it' });
+  await watcher.poll();
+}, 90_000);
+
+test('a page the guard keeps refusing fails once, in plain words, with the guard error behind Details', async () => {
+  agentInputs.length = 0;
+  answers = Array<string>(maxFixes + 1).fill(usesTop);
+  await askChange('Pin the header of my Trucks page again');
+  await expect(watcher.poll()).rejects.toThrow(
+    `the Trucks page used a style the app doesn't allow, even after ${maxFixes} tries to fix it`,
+  );
+  expect(agentInputs).toHaveLength(maxFixes + 1);
+  const { messages } = await chat();
+  const last = messages.at(-1)!;
+  expect(last.bubbles).toEqual(['Your app is unchanged.']);
+  expect(last.change?.status).toBe(
+    `I couldn't make that change: the Trucks page used a style the app doesn't allow, even after ${maxFixes} tries to fix it.`,
+  );
+  const details = last.change?.details ?? '';
+  expect(details).toContain(
+    'Layer guard: "top" is not allowed in users/sam/Trucks.tsx',
+  );
+  // No stack frames, no absolute paths.
+  expect(details).not.toMatch(/^\s*at\s/m);
+  expect(details).not.toContain(copy);
+  expect(details).not.toContain(appDir);
+  // Said once: no bubble of this change repeats it.
+  const answered = messages.slice(
+    messages.findLastIndex((m) => m.role === 'user'),
+  );
+  expect(answered.flatMap((m) => m.bubbles).join(' ')).not.toContain('allow');
 }, 120_000);
