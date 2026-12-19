@@ -630,6 +630,95 @@ test('a list filtered by q matches as the search does, within the viewer scope',
   ).toEqual([expect.objectContaining({ key: 'open', count: 1 })]);
 });
 
+test('prefer ranks same-named rows within a tier: the active record before a newer inactive one, the viewer home next', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'texo-prefer-'));
+  mkdirSync(join(dir, 'migrations'));
+  writeFileSync(join(dir, 'migrations/0002_tables.sql'), tablesSql(ledger));
+  const rows: [string, number, string][] = [
+    ['Ann Kim', 1, 'open'], // 1: the active record
+    ['Ann Kim', 2, 'closed'], // 2: newer, inactive (rehired elsewhere)
+    ['Bo Lin', 1, 'open'], // 3: in Pat's home office
+    ['Bo Lin', 2, 'open'], // 4: newer, Pat's other office
+    ['Ann Kimball', 1, 'open'], // 5: only a title prefix of "Ann Kim"
+  ];
+  writeFileSync(
+    join(dir, 'migrations/0003_seed.sql'),
+    [
+      "INSERT INTO offices(name) VALUES ('North'), ('East');",
+      ...rows.map(
+        ([name, office, status]) =>
+          `INSERT INTO accounts(name, office_id, status, opened, balance) VALUES ('${name}', ${office}, '${status}', '2026-01-10', 0);`,
+      ),
+    ].join('\n'),
+  );
+  const people = memoryD1(dir);
+  const kind = ledgerApp.search![0]!;
+  const ids = async (
+    prefer: (typeof kind)['prefer'],
+    user: string,
+    query: string,
+  ) => {
+    const app: TexoAppConfig = {
+      ...ledgerApp,
+      search: [{ ...kind, prefer }],
+      users: {
+        ...ledgerApp.users,
+        pat: {
+          ...viewer({ accounts: { office_id: [1, 2] } }),
+          home: { offices: { name: 'North' } },
+        },
+      },
+    };
+    expect(() => validateData(ledger, app)).not.toThrow();
+    const api = createTableApi(app, ledger);
+    const headers = { 'X-User': user };
+    const found = (await (
+      await api.search(
+        new Request(`https://app.test/api/search?kinds=accounts&${query}`, {
+          headers,
+        }),
+        people,
+      )
+    ).json()) as { accounts: { rows: Account[] } };
+    const list = (await (
+      await api(
+        new Request(`https://app.test/api/t/accounts?mine=1&${query}`, {
+          headers,
+        }),
+        people,
+        'accounts',
+      )
+    ).json()) as List<Account>;
+    const searched = found.accounts.rows.map((a) => a.id);
+    // The list's ?q= (the palette's "See all") ranks the same way.
+    expect(list.rows.map((a) => a.id)).toEqual(searched.slice(0, 3));
+    return searched;
+  };
+  // Without a hint a tie on the exact name is newest first: the inactive record leads.
+  expect(await ids(undefined, 'owner', 'q=ann+kim')).toEqual([2, 1, 5]);
+  // With one, the active record leads; the exact name still ranks ahead of the active title prefix.
+  const open = { field: 'status', value: 'open' } as const;
+  expect(await ids(open, 'owner', 'q=ann+kim')).toEqual([1, 2, 5]);
+  expect(await ids([open], 'owner', 'q=ann+kim')).toEqual([1, 2, 5]);
+  // 'home' puts the viewer's own office first; a viewer without a home keeps newest first.
+  expect(await ids([open, 'home'], 'pat', 'q=bo+lin')).toEqual([3, 4]);
+  expect(await ids([open, 'home'], 'owner', 'q=bo+lin')).toEqual([4, 3]);
+  // An explicit list sort wins over the ranking.
+  const sorted = (await (
+    await createTableApi(
+      { ...ledgerApp, search: [{ ...kind, prefer: open }] },
+      ledger,
+    )(
+      new Request('https://app.test/api/t/accounts?q=ann+kim&sort=-id', {
+        headers: { 'X-User': 'owner' },
+      }),
+      people,
+      'accounts',
+    )
+  ).json()) as List<Account>;
+  expect(sorted.rows.map((a) => a.id)).toEqual([5, 2, 1]);
+});
+
 test('search refuses unknown kinds, bad limits and unknown users', async () => {
   expect((await search('owner', 'q=a&kinds=payments')).status).toBe(400);
   expect((await search('owner', 'q=a&limit=21')).status).toBe(400);

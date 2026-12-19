@@ -17,6 +17,11 @@ export type TexoUser = {
    * reference a scoped table (a `ref` field) are scoped through it. `{}` = everything (the owner).
    */
   scope: TexoScope;
+  /**
+   * The part of a wide scope that is the user's own (`{techs: {office: 'IA'}}` for a manager over Iowa and
+   * Wisconsin), as filters like `scope`. A search kind whose `prefer` names `'home'` ranks these rows first.
+   */
+  home?: TexoScope;
   /** Human words for the scope ("orders you handle"), so pages never spell out a name. */
   scopeLabel: string;
   /** Ask AI's empty-state suggestions for this user (in place of the app's `suggestions`). */
@@ -85,7 +90,24 @@ export type TexoRecordSearch = {
   list?: string;
   title: string;
   description?: string;
+  /**
+   * Breaks ties among same-named rows: after the id, exact-title and title-prefix tiers and before newest first,
+   * rows with `field` equal to `value` come first (`{field: 'status', value: 'active'}`), each hint in order when a
+   * list. `'home'` puts the rows in the viewer's `home` first (no effect for a user without one).
+   */
+  prefer?: TexoSearchPrefer | readonly TexoSearchPrefer[];
 };
+/** One `prefer` hint of a search kind: a field value, or `'home'` (the viewer's own part of their scope). */
+export type TexoSearchPrefer =
+  | { field: string; value: string | number }
+  | 'home';
+/** A kind's `prefer` hints as a list. */
+export const preferences = (kind: TexoRecordSearch) =>
+  kind.prefer === undefined
+    ? []
+    : Array.isArray(kind.prefer)
+      ? (kind.prefer as readonly TexoSearchPrefer[])
+      : [kind.prefer as TexoSearchPrefer];
 
 /** `Invoice {id}` with `{id: 7}` -> `Invoice 7`; `show` turns each field's value into text. */
 export const fillTemplate = (
