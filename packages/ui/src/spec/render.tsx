@@ -416,6 +416,13 @@ function SpecTable({ p, r }: { p: Record<string, unknown>; r: Derived }) {
   );
 }
 
+/** A calendar day on a chart axis, as Texo's own charts write it ("Nov 18"). */
+const axisDay = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
 function SpecChart({ p, r }: { p: Record<string, unknown>; r: Derived }) {
   const colors = useTexoChartColors();
   const series = nodes(p.series).filter((s) => str(s.props.field));
@@ -433,8 +440,12 @@ function SpecChart({ p, r }: { p: Record<string, unknown>; r: Derived }) {
       </BaseAlert>
     );
   const data = sorted(r.rows, p.sort, p.limit).map((row) => {
+    const x = readPath(row, String(p.x));
     const o: Record<string, string | number> = {
-      x: formatTexoValue(readPath(row, String(p.x)), 'text'),
+      x:
+        typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)
+          ? axisDay.format(new Date(x + 'T00:00:00Z'))
+          : formatTexoValue(x, 'text'),
     };
     series.forEach(
       (s, j) =>

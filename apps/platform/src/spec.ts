@@ -142,10 +142,11 @@ export function specInput(
           .join(', ')}`,
     )
     .join('\n');
+  const slotsOf = specPages(guard, user, pending);
   const pages = guard
     .pages(user, pending)
     .map((p) => {
-      const slots = specPages(guard, user, pending)[p.file];
+      const slots = slotsOf[p.file];
       return `${p.file} (${p.path}, "${p.title}")${
         slots
           ? ': slots ' +
@@ -177,7 +178,7 @@ export function specInput(
       : '',
     `## Signed-in user\n${JSON.stringify({ name, title, role, scopeLabel })}`,
     '## Choose',
-    'Blocks on an existing page: root = Blocks(page file, slot, [...]) into the slot that fits the ask. A new page: root = Page(title, [...]); a Page with the exact title of an existing page (one without a slot that fits) replaces that page for this user. Answer NEEDS_CODE if neither can do it.',
+    'Blocks on an existing page: root = Blocks(page file, slot, [...]) into the slot that fits the ask. A new page: root = Page(title, [...]). A Page with the exact title of an existing page replaces that page for this user and shows only what the spec draws: for a page that is not one of the specs above, its charts, search and filters are lost, so replace it only when the ask wants a new page in its place; to narrow, filter or tweak what such a page shows, answer NEEDS_CODE. Answer NEEDS_CODE if none of these can do it.',
     `## Ask\n${JSON.stringify(prompt)}`,
   ]
     .filter(Boolean)
