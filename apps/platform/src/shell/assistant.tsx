@@ -24,6 +24,7 @@ import type {
   AssistantMessage,
   AssistantProps,
   AssistantQuestion,
+  LoopStatus,
 } from '../assistant';
 import type { Appearance, AssistantCtx, AssistantHandle } from './layer';
 import classes from './assistant.module.css';
@@ -272,18 +273,23 @@ export function AssistantChat({
   );
 }
 
-/** What `GET /api/chat` answers: the conversation, the open turn and question, the user's change in progress. */
+/**
+ * What `GET /api/chat` answers: the conversation, the open turn and question, the user's change in progress, and the
+ * change loop when it is paused or stopped (`texo dev`).
+ */
 export type Conversation = {
   messages: AssistantMessage[];
   turn: { id: string; state: string } | null;
   question: AssistantQuestion | null;
   change: { id: string; state: string } | null;
+  loop: LoopStatus | null;
 };
 const empty: Conversation = {
   messages: [],
   turn: null,
   question: null,
   change: null,
+  loop: null,
 };
 const ended = ['live', 'failed', 'discarded'];
 
@@ -294,7 +300,7 @@ const pollEvery = { turn: 250, change: 1000 };
  * The user's conversation with their assistant, kept by the Worker: fetched on sign-in and after each send, and polled
  * while the assistant answers (`pollEvery.turn`, so a streaming reply fills in) or a change it follows runs. A sent
  * message shows at once with the typing dots, before the Worker has it. `error` is the last refusal (a send while the
- * assistant is still answering, a confirm that failed).
+ * assistant is still answering or its change loop is stopped, a confirm that failed), else why the loop is not running.
  */
 export function useConversation(user: string) {
   const [state, setState] = useState<Conversation>(empty);
@@ -377,7 +383,9 @@ export function useConversation(user: string) {
     ...state,
     messages: sending ? [...state.messages, sending.message] : state.messages,
     thinking: !!state.turn || !!sending,
-    error,
+    error:
+      error ||
+      (state.loop && state.loop.state !== 'running' ? state.loop.reason : ''),
     send: (text: string) => {
       setSending({
         message: {

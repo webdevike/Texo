@@ -37,6 +37,7 @@ import {
   type AssistantReply,
   type ChangeState,
   type ChangeStep,
+  type LoopStatus,
 } from './assistant';
 import type { DataConfig } from './data';
 import { next } from './change.machine';
@@ -933,28 +934,19 @@ export function createChatApi(
     }
     if (turn.state !== 'running') return fail('Turn is not running', 409);
     if (body.action === 'done' || body.action === 'fail') {
-      if (body.action === 'fail')
-        await insert(db, user, 'assistant', id, {
-          bubbles: [
-            `Sorry, I ran into a problem: ${body.error ?? 'unknown error'}.`,
-            'Try asking again.',
-          ],
-        });
-      await db.batch([
-        // Bubbles a step streamed but never posted in the end (its tool went on to the next step).
-        db
-          .prepare(
-            "DELETE FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.streaming') = 1",
-          )
-          .bind(id),
-        db
-          .prepare('UPDATE assistant_turns SET state=?, error=? WHERE id=?')
-          .bind(
-            body.action === 'done' ? 'done' : 'failed',
-            body.error ?? null,
-            id,
-          ),
-      ]);
+      await endTurn(
+        db,
+        id,
+        user,
+        body.action === 'done' ? 'done' : 'failed',
+        body.error ?? null,
+        body.action === 'fail'
+          ? [
+              `Sorry, I ran into a problem: ${body.error ?? 'unknown error'}.`,
+              'Try asking again.',
+            ]
+          : undefined,
+      );
       return Response.json({ ok: true });
     }
     if (body.action === 'partial') {
@@ -1239,17 +1231,57 @@ export function createChatApi(
     });
   }
 
+  /** Ends a turn (`bubbles`: said in its place). Bubbles a step streamed but never posted in the end go. */
+  async function endTurn(
+    db: D1Database,
+    id: string,
+    user: string,
+    state: 'done' | 'failed',
+    error: string | null,
+    bubbles?: string[],
+  ) {
+    if (bubbles) await insert(db, user, 'assistant', id, { bubbles });
+    await db.batch([
+      db
+        .prepare(
+          "DELETE FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.streaming') = 1",
+        )
+        .bind(id),
+      db
+        .prepare('UPDATE assistant_turns SET state=?, error=? WHERE id=?')
+        .bind(state, error, id),
+    ]);
+  }
+
+  /** The change loop stopped: every open turn (queued, or cut off while running) fails, saying `reason`. */
+  async function stopTurns(db: D1Database, reason: string) {
+    const open = await db
+      .prepare(
+        "SELECT id,user FROM assistant_turns WHERE state IN ('queued','running')",
+      )
+      .all<{ id: string; user: string }>();
+    for (const t of open.results)
+      await endTurn(db, t.id, t.user, 'failed', reason, [reason]);
+  }
+
+  /** `loop`: the change loop's status where the stage supervises one (`texo dev`), else null. */
   async function handle(
     req: Request,
     db: D1Database,
     key: string,
     watcher: boolean,
+    loop: LoopStatus | null,
   ): Promise<Response | null> {
     const who = req.headers.get('X-User');
     if (key === 'chat') {
       if (!isUser(app, who)) return fail('Pick a user', 401);
       if (req.method === 'GET')
-        return Response.json(await conversation(db, who));
+        return Response.json({
+          ...(await conversation(db, who)),
+          loop: loop?.state === 'running' ? null : loop,
+        });
+      // Nothing would answer it.
+      if (loop?.state === 'stopped') return fail(loop.reason, 503);
       const parsed = z
         .object({ text: z.string().trim().min(1).max(2000) })
         .safeParse(await req.json().catch(() => null));
@@ -1346,5 +1378,5 @@ export function createChatApi(
     return null;
   }
 
-  return { handle, noteChange, noteRevisionFailed, forBuilder };
+  return { handle, stopTurns, noteChange, noteRevisionFailed, forBuilder };
 }

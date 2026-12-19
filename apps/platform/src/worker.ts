@@ -12,6 +12,7 @@ import {
   type TexoAppConfig,
 } from './app';
 import { createTableApi } from './api';
+import type { LoopStatus } from './assistant';
 import { next } from './change.machine';
 import { createChatApi } from './chat';
 import type { DataConfig } from './data';
@@ -23,6 +24,8 @@ export type Env = {
   WATCHER: string;
   /** `prod` and `preview` on workers.dev; `local` under `texo dev` (one stage: its previews are kept builds). */
   STAGE: StageName;
+  /** `texo dev` only: its change loop's status, as the watcher and `texo dev` report it (`POST /api/loop`). */
+  LOOP?: { status: LoopStatus | null };
 };
 type Job = {
   id: string;
@@ -36,6 +39,13 @@ type Job = {
 const error = (msg: string, status = 400) => new Response(msg, { status });
 const sha = /^[0-9a-f]{40}$/,
   build = /^[0-9a-f]{12}$/;
+const Loop = z.union([
+  z.object({ state: z.literal('running') }),
+  z.object({
+    state: z.enum(['paused', 'stopped']),
+    reason: z.string().min(1).max(300),
+  }),
+]);
 const Body = z
   .object({
     action: z.string(),
@@ -128,7 +138,22 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
       req.headers.get('Authorization') === 'Bearer ' + env.WATCHER;
     const who = req.headers.get('X-User');
     const key = path.slice(5);
-    const answered = await chat.handle(req, db, key, watcher);
+    if (key === 'loop' && env.LOOP && watcher) {
+      const parsed = Loop.safeParse(await req.json().catch(() => null));
+      if (!parsed.success) return error('Bad loop status');
+      env.LOOP.status = parsed.data;
+      // Nothing would ever answer an open turn: each fails in its chat with the reason.
+      if (parsed.data.state === 'stopped')
+        await chat.stopTurns(db, parsed.data.reason);
+      return Response.json({ ok: true });
+    }
+    const answered = await chat.handle(
+      req,
+      db,
+      key,
+      watcher,
+      env.LOOP?.status ?? null,
+    );
     if (answered) return answered;
     // The builder's prompt is model-bound: stored personal values in it are replaced (chat.ts `forBuilder`).
     if (key === 'pending' && watcher)

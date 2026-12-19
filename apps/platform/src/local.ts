@@ -10,6 +10,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { TexoAppConfig } from './app';
+import type { LoopStatus } from './assistant';
 import { buildId, buildLayers } from './build';
 import type { DataConfig } from './data';
 import { memoryD1 } from './testing';
@@ -116,6 +117,7 @@ export function serveLocal(
     ASSETS: localAssets(appDir),
     WATCHER: token,
     STAGE: 'local',
+    LOOP: { status: null },
   };
   const server = Bun.serve({
     hostname: '127.0.0.1',
@@ -127,6 +129,23 @@ export function serveLocal(
     token,
     stop: () => void server.stop(true),
   };
+}
+
+/** Tells the local stage at `origin` how its change loop is (the Ask AI panel shows it; `stopped` fails open turns). */
+export async function postLoop(
+  origin: string,
+  token: string,
+  status: LoopStatus,
+) {
+  const res = await fetch(origin + '/api/loop', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(status),
+  });
+  if (!res.ok) throw Error(await res.text());
 }
 
 /**
@@ -142,6 +161,7 @@ export function localTarget(
   return {
     origin,
     token,
+    loop: (status) => postLoop(origin, token, status),
     baseline: async () => buildId(app),
     async deploy(stage) {
       built = await buildLayers(app, {

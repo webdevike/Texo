@@ -26,7 +26,12 @@ import {
 import { dirname, resolve } from 'node:path';
 import * as prettier from 'prettier';
 import { isUser, origin, type Stage, type TexoAppConfig } from './app';
-import { assistantPage, failureText, type ChangeStep } from './assistant';
+import {
+  assistantPage,
+  failureText,
+  type ChangeStep,
+  type LoopStatus,
+} from './assistant';
 import { buildId, buildLayers } from './build';
 import { claudeJson, claudeText } from './claude';
 import { deployStage, secret } from './deploy';
@@ -349,6 +354,8 @@ export type WatchTarget = {
   origin: string;
   /** Bearer token for that API (the Worker's `WATCHER`). */
   token: string;
+  /** Where the stage supervises the loop (`texo dev`): hears each change of its status, for the Ask AI panel. */
+  loop?(status: LoopStatus): Promise<void>;
   /** The published build, registered as each layer's first version. */
   baseline(): Promise<string>;
   /** Ships the checkout (the candidate layer applied) to `stage`; throws the layer guard's message on a refused build. */
@@ -411,6 +418,13 @@ export type WatchOptions = {
   render?: RenderSmoke;
 };
 
+/** A change waiting for a clean checkout, as the Ask AI panel says it. */
+const paused: LoopStatus = {
+  state: 'paused',
+  reason:
+    'Ask AI is paused: the app has uncommitted changes. Commit or discard them and your change starts.',
+};
+
 /** How many times the builder gets a failed check back to fix before the round fails. */
 export const maxFixes = 2;
 /** How often the builder's line count goes to the change's card while it writes, at most (ms). */
@@ -451,7 +465,10 @@ export function commitLayer(dir: string, subject: string, body: string) {
 export const commitSubject = (layer: string, kind: string, id: string) =>
   `feat(${layer}): ${kind === 'change' ? 'publish' : kind} ${id}`;
 
-/** The change loop for one app: `start` registers the baseline; each `poll` answers one turn or moves one change. */
+/**
+ * The change loop for one app: `start` says it runs (and registers the baseline from a clean checkout); each `poll`
+ * answers one turn or moves one change. Turns never need a clean checkout; a change waits for one, `paused`.
+ */
 export type Watcher = {
   start(): Promise<void>;
   /** False when there was nothing to do. */
@@ -586,9 +603,19 @@ export function createWatcher(
   /** A draft: the layer before it, the files of its current round, and every round's files (round n at n - 1). */
   type Draft = { before: Files; files: Files; rounds: Files[] };
   const readDraft = (id: string) => JSON.parse(read(draftPath(id))) as Draft;
+  const dirty = () =>
+    !!git('status', '--porcelain', '--untracked-files=all', '--', '.');
   function clean() {
-    if (git('status', '--porcelain', '--untracked-files=all', '--', '.'))
-      throw Error('Start with a clean checkout of the app');
+    if (dirty()) throw Error('Start with a clean checkout of the app');
+  }
+  /** What the target last heard about the loop: it hears only changes. */
+  let told = '';
+  async function tell(status: LoopStatus) {
+    const key = JSON.stringify(status);
+    if (key === told) return;
+    await target.loop?.(status);
+    told = key;
+    log(`Ask AI: ${status.state}`);
   }
   async function deploy(stage: Stage, layer: string) {
     const paths =
@@ -921,12 +948,17 @@ export function createWatcher(
     );
     return true;
   }
-  /** Handles one assistant turn, else one change; false when there was nothing to do. */
+  /**
+   * Handles one assistant turn, else one change; false when there was nothing to do. A change (it builds and commits
+   * the checkout) waits while the app has uncommitted changes, and the next poll after they are gone takes it.
+   */
   async function poll() {
     if (await answerTurn()) return true;
     const job = await api<Pending | null>('pending');
-    if (!job) return false;
-    clean();
+    const waits = !!job && dirty();
+    await tell(waits ? paused : { state: 'running' });
+    if (!job || waits) return false;
+    await register();
     const { id } = job,
       layer = job.user;
     if (neutralPromote(job)) {
@@ -1123,9 +1155,13 @@ export function createWatcher(
     }
     return true;
   }
-  /** History needs a first version per layer: registers the published HEAD once (the stage serves this checkout). */
-  async function start() {
-    clean();
+  let registered = false;
+  /**
+   * History needs a first version per layer: registers the published HEAD once, from a clean checkout (the stage
+   * serves this checkout).
+   */
+  async function register() {
+    if (registered) return;
     const baseline = await target.baseline();
     for (const layer of ['base', ...Object.keys(app.users)])
       await api('versions', {
@@ -1135,6 +1171,11 @@ export function createWatcher(
         prompt: 'Initial version',
         who: 'Texo (setup)',
       });
+    registered = true;
+  }
+  async function start() {
+    await tell({ state: 'running' });
+    if (!dirty()) await register();
   }
   return { start, poll };
 }

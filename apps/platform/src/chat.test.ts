@@ -82,6 +82,7 @@ const env: Env = {
   ASSETS: { fetch: async () => new Response('', { status: 404 }) },
   WATCHER: 'token',
   STAGE: 'local',
+  LOOP: { status: null },
 };
 const worker = createWorker(app, data);
 
@@ -446,4 +447,36 @@ test('a chat change is a draft refined over rounds, stepped back, then published
     ).status,
   ).toBe(409);
   await done(other);
+});
+
+test('while the change loop is stopped, open turns fail in their chat and new ones are refused, until it runs', async () => {
+  const cut = await turn('owner', 'How many hours?'); // running when the loop stops
+  expect((await call('chat', 'vic', { text: 'Which jobs?' })).status).toBe(200); // queued
+  const reason =
+    'Ask AI is not running: its change loop stopped and restarts in a few seconds. Ask again then.';
+  expect((await call('loop', 'sam', { state: 'stopped', reason })).status).toBe(
+    403,
+  );
+  expect(
+    (await call('loop', 'watcher', { state: 'stopped', reason })).json,
+  ).toEqual({
+    ok: true,
+  });
+  for (const as of ['owner', 'vic']) {
+    const after = (await call('chat', as)).json as Chat & {
+      loop: { state: string; reason: string } | null;
+    };
+    expect(after.turn).toBeNull();
+    expect(after.messages.at(-1)!.bubbles).toEqual([reason]);
+    expect(after.loop).toEqual({ state: 'stopped', reason });
+  }
+  expect(
+    (await call('turns/' + cut, 'watcher', { action: 'done' })).status,
+  ).toBe(409);
+  const refused = await call('chat', 'vic', { text: 'Hello?' });
+  expect(refused).toEqual({ status: 503, json: { error: reason } });
+  // Running again (the restarted loop said so): turns are taken and the panel shows nothing.
+  await call('loop', 'watcher', { state: 'running' });
+  expect((await call('chat', 'vic')).json.loop).toBeNull();
+  await done(await turn('vic', 'Hello?'));
 });
