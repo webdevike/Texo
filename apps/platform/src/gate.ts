@@ -89,7 +89,7 @@ export function typeErrors(files: string[]): string[] | null {
 /** One page to open in the render smoke: its title and URL path; `chat` opens the Ask AI panel there too. */
 export type SmokePage = { title: string; path: string; chat?: boolean };
 /** What the render smoke opens: `pages` as `user` on the stage at `origin`, the user's layer from `build`. */
-export type SmokeTarget = {
+type SmokeTarget = {
   origin: string;
   build: string;
   user: string;
