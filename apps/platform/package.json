@@ -49,6 +49,7 @@
     "dayjs": "catalog:",
     "embla-carousel": "catalog:",
     "embla-carousel-react": "catalog:",
+    "eslint-scope": "^9.1.3",
     "playwright": "catalog:",
     "prettier": "~3.6.2",
     "react": "catalog:",

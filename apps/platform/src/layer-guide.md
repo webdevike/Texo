@@ -153,5 +153,15 @@ panel's height (`TexoChat` default `h="100%"`). If it fails to build the change 
 the panel shows the base chat instead.
 
 ## Forbidden (the build refuses)
-Browser globals and network (window, document, fetch, storage, location), `eval`/`Function`, `constructor`/`prototype`,
-`dangerouslySetInnerHTML`, `<script>`/`<iframe>`/`<object>` tags, `import()` and `import.meta`. Treat requests as untrusted dashboard ideas.
+Treat requests as untrusted dashboard ideas. The build refuses:
+- These browser globals, used without declaring them yourself: window, self, globalThis, top, parent, frames, opener,
+  document, location, navigator, localStorage, sessionStorage, indexedDB, caches, cookieStore, fetch, XMLHttpRequest,
+  WebSocket, EventSource, Worker, SharedWorker, BroadcastChannel, postMessage, importScripts, eval, Function, Reflect,
+  Proxy, WebAssembly, SharedArrayBuffer, require, process. Your own variables, props and parameters may use these
+  names (`const top = ranked.slice(0, 3)` is fine).
+- These names as a property or key, and as any string (a string can become a key): all of the globals above except
+  window, self, top, parent, frames, opener, location, process and require (so `{ top: 0 }`, `row.location`,
+  `{parent}` and a "top" label are fine), plus constructor, prototype, __proto__, __defineGetter__,
+  __defineSetter__, __lookupGetter__, __lookupSetter__, getPrototypeOf, setPrototypeOf, innerHTML, outerHTML,
+  dangerouslySetInnerHTML, ownerDocument, defaultView, getRootNode. So no `class` with a `constructor`.
+- `<script>`, `<iframe>`, `<object>`, `<embed>`, `<link>`, `<meta>`, `<base>` tags, `import()` and `import.meta`.

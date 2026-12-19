@@ -8,6 +8,7 @@
 import { build, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { parse } from 'acorn';
+import { analyze } from 'eslint-scope';
 import { createHash } from 'node:crypto';
 import {
   cpSync,
@@ -28,14 +29,22 @@ export type Overrides = Record<string, { file: string; title: string }[]>;
 
 const shellDir = fileURLToPath(new URL('./shell', import.meta.url));
 const runtime = ['react/jsx-runtime', 'react/jsx-dev-runtime']; // injected by the JSX transform
+// Banned as a global (a name no enclosing scope declares), as a property name and as a string (one can become a
+// computed key), except `words` below. Layer guide § Forbidden lists them for the builder model.
 const banned = new Set(
   `window self globalThis top parent frames opener document location navigator
  localStorage sessionStorage indexedDB caches cookieStore fetch XMLHttpRequest WebSocket EventSource Worker SharedWorker
  BroadcastChannel postMessage importScripts eval Function constructor __proto__ prototype __defineGetter__ __defineSetter__
- __lookupGetter__ getPrototypeOf setPrototypeOf Reflect Proxy innerHTML outerHTML dangerouslySetInnerHTML
+ __lookupGetter__ __lookupSetter__ getPrototypeOf setPrototypeOf Reflect Proxy innerHTML outerHTML dangerouslySetInnerHTML
  ownerDocument defaultView getRootNode WebAssembly SharedArrayBuffer require process`.split(
     /\s+/,
   ),
+);
+// Banned only as globals: everyday words as property names and strings (`row.location`, `{ top: 0 }`, a "top" label).
+// On anything but a window they are plain data; read off a window they give only a window or its location, which a
+// window already gives (window, self, top, parent, frames, opener, location); process and require are Node-only.
+const words = new Set(
+  'window self top parent frames opener location process require'.split(' '),
 );
 const bannedTags = new Set([
   'script',
@@ -57,14 +66,21 @@ type Node = {
   type: string;
   name?: string;
   value?: unknown;
+  computed?: boolean;
   source?: Node;
   specifiers?: { local: Node }[];
   callee?: Node;
   arguments?: Node[];
 };
-function walk(node: Node, fn: (n: Node) => void) {
-  fn(node);
-  for (const value of Object.values(node) as unknown[])
+/** Visits every node with its parent and the parent's field holding it (a node in two fields is visited twice). */
+function walk(
+  node: Node,
+  fn: (n: Node, parent?: Node, field?: string) => void,
+  parent?: Node,
+  field?: string,
+) {
+  fn(node, parent, field);
+  for (const [key, value] of Object.entries(node) as [string, unknown][])
     for (const child of Array.isArray(value) ? value : [value])
       if (
         child &&
@@ -72,30 +88,74 @@ function walk(node: Node, fn: (n: Node) => void) {
         'type' in child &&
         typeof child.type === 'string'
       )
-        walk(child as Node, fn);
+        walk(child as Node, fn, node, key);
 }
 /** Scan transformed layer JS (JSX already compiled). */
 export function scan(code: string, file: string) {
   const jsx = new Set<string>();
-  // acorn's Program is an ESTree node; Node above names only the fields read here.
-  const program: Node = parse(code, {
+  // eslint-scope reads `range` (class field scopes).
+  const ast = parse(code, {
     ecmaVersion: 'latest',
     sourceType: 'module',
+    ranges: true,
   });
-  walk(program, (node) => {
+  // Identifiers naming a local binding (its declaration or a use that resolves to it); every other variable name is a
+  // global. A dynamic scope (direct eval) resolves nothing, so its names count as globals.
+  const local = new Set<unknown>();
+  // acorn's Program is ESTree; eslint-scope types it with @types/estree.
+  for (const scope of analyze(ast as Parameters<typeof analyze>[0], {
+    ecmaVersion: 2025,
+    sourceType: 'module',
+  }).scopes) {
+    if (scope.type === 'global') continue;
+    for (const variable of scope.variables)
+      for (const id of variable.identifiers) local.add(id);
+    for (const ref of scope.references)
+      if (ref.resolved && ref.resolved.scope.type !== 'global')
+        local.add(ref.identifier);
+  }
+  // Node names only the fields read here.
+  walk(ast as Node, (node, parent, field) => {
     if (
       node.type === 'ImportDeclaration' &&
       runtime.includes(String(node.source?.value))
     )
       for (const s of node.specifiers ?? []) jsx.add(String(s.local.name));
-    if (node.type === 'Identifier' && banned.has(String(node.name)))
-      fail(file, `"${node.name}" is not allowed`);
+    const name = String(node.name);
+    if (node.type === 'Identifier' && banned.has(name) && parent) {
+      const label =
+        field === 'label' &&
+        ['LabeledStatement', 'BreakStatement', 'ContinueStatement'].includes(
+          parent.type,
+        );
+      // Not a variable: a member or property name, or an import or export name.
+      const key =
+        (!parent.computed &&
+          ((parent.type === 'MemberExpression' && field === 'property') ||
+            (['Property', 'MethodDefinition', 'PropertyDefinition'].includes(
+              parent.type,
+            ) &&
+              field === 'key'))) ||
+        (parent.type === 'ImportSpecifier' && field === 'imported') ||
+        (parent.type.startsWith('Export') && field === 'exported');
+      if (!label && (key ? !words.has(name) : !local.has(node)))
+        fail(file, `"${name}" is not allowed`);
+    }
+    // Any string may become a computed key (`x[k]`), so a banned one fails wherever it is, words aside.
+    const text =
+      node.type === 'TemplateElement' &&
+      typeof node.value === 'object' &&
+      node.value &&
+      'cooked' in node.value
+        ? node.value.cooked
+        : node.value;
     if (
-      node.type === 'Literal' &&
-      typeof node.value === 'string' &&
-      banned.has(node.value)
+      (node.type === 'Literal' || node.type === 'TemplateElement') &&
+      typeof text === 'string' &&
+      banned.has(text) &&
+      !words.has(text)
     )
-      fail(file, `"${node.value}" is not allowed`);
+      fail(file, `"${text}" is not allowed`);
     if (node.type === 'ImportExpression' || node.type === 'MetaProperty')
       fail(file, 'import() and import.meta are not allowed');
     const tag = node.arguments?.[0];
