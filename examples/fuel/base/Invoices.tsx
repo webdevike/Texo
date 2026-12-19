@@ -1,6 +1,7 @@
 import {
   BaseText,
   TexoPageShell,
+  TexoSpecSlot,
   TexoTableView,
   formatTexoValue,
 } from '@texo/ui';
@@ -84,6 +85,7 @@ export default function Invoices() {
       title="Invoices"
       description={`${q ? `Fill-ups matching '${q}'` : 'Every fill-up'} for ${me.scopeLabel}, checked against that day's wholesale price.`}
     >
+      <TexoSpecSlot name="top" />
       <TexoTableView
         key={latest}
         rows={rows}
@@ -131,6 +133,7 @@ export default function Invoices() {
         emptyTitle="No invoices match"
         onRowClick={(r) => navigate(href('/invoices/:id', { id: r.id }))}
       />
+      <TexoSpecSlot name="bottom" />
     </TexoPageShell>
   );
 }

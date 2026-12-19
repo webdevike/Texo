@@ -9,7 +9,7 @@
 // What the model reads of the rows is the app's `assistant.dataToModel` (privacy.ts): query results, the history and
 // the draft come from the Worker already redacted, and a view the reply shows is built by the Worker from the query
 // (never from values in this process).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dataToModel, type DataToModel, type TexoAppConfig } from './app';
 import type {
   AssistantColumn,
@@ -231,7 +231,9 @@ Final tools (the turn ends):
   | "bar" | "line" (x: the category or date key, columns: the series)}. format: number, currency, percent, date, text.
 - \`change\`: change their app (pages, layout, columns, charts, theme, new pages with URLs, this chat's look):
   {title: what it is in a few words they would use ("Overpaid per truck chart on Overview"), instruction: one
-  precise instruction for the builder in plain words}. It builds a draft they compare (Current | New) and publish;
+  precise instruction for the builder in plain words: what they asked and the facts it needs (which page, where on
+  it, which data and period), no code details (hooks, filters like mine, file names) and nothing they did not ask
+  for}. It builds a draft they compare (Current | New) and publish;
   their app does not change until they publish. Only one change at a time.
 - \`revise\`: when their draft is ready (state preview) and they want it different: the refinement, as an
   instruction. \`back\`: make an earlier round (its number) the draft again.
@@ -371,7 +373,10 @@ function turnInput(
     .join('\n');
 }
 
-/** A page's source for `page`: one of the user's pages (their own file, else the team default's), or this chat. */
+/**
+ * A page's source for `page`: one of the user's pages (their own file, else the team default's; a page spec before a
+ * .tsx) with the user's slot specs on it, or this chat.
+ */
 function pageSource(guard: Guard, user: string, name: string) {
   const file =
     guard
@@ -379,9 +384,19 @@ function pageSource(guard: Guard, user: string, name: string) {
       .find((p) => p.file === name || p.path === name || p.title === name)
       ?.file ?? (name === 'Assistant' ? name : null);
   if (!file) return `No page "${name}"`;
-  const own = `${guard.layerDir(user)}/${file}.tsx`;
-  const path = existsSync(own) ? own : `base/${file}.tsx`;
-  return `${path}:\n${readFileSync(path, 'utf8').slice(0, 12000)}`;
+  const dir = guard.layerDir(user);
+  const path =
+    [`${dir}/${file}.spec`, `${dir}/${file}.tsx`, `base/${file}.spec`].find(
+      existsSync,
+    ) ?? `base/${file}.tsx`;
+  const slots = [dir, 'base'].flatMap((d) =>
+    existsSync(d)
+      ? readdirSync(d)
+          .filter((f) => f.startsWith(file + '.') && f.endsWith('.spec'))
+          .map((f) => `\n${d}/${f}:\n${readFileSync(`${d}/${f}`, 'utf8')}`)
+      : [],
+  );
+  return `${path}:\n${readFileSync(path, 'utf8').slice(0, 12000)}${slots.join('').slice(0, 6000)}`;
 }
 
 /**

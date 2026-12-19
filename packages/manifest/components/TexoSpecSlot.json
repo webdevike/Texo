@@ -1,0 +1,56 @@
+{
+ "name": "TexoSpecSlot",
+ "kind": "component",
+ "category": "Page and layout",
+ "summary": "Marks where blocks a user asks for land on a base page (`name`), with the page state they may read as `$params`; renders nothing until the user’s layer has blocks there.",
+ "props": {
+  "name": "string (required)",
+  "params": "Params"
+ },
+ "do": [
+  "Put one at the top of a page and after its main chart or table, with stable names (\"top\", \"after-chart\").",
+  "Pass the page’s own filters as `params` (`{ range: days }`) so added blocks follow them."
+ ],
+ "examples": [
+  {
+   "title": "'After the chart'",
+   "code": [
+    "import { TexoSpecSlot, TexoSpecSlots, type TexoSpecData } from '@texo/ui';",
+    "",
+    "const orders = [",
+    "  { id: 1, account: 'Acme Supply', total: 1840 },",
+    "  { id: 2, account: 'Northwind Traders', total: 920 },",
+    "  { id: 3, account: 'Bluebird Goods', total: 2310 },",
+    "];",
+    "const demoData: TexoSpecData = {",
+    "  useRows: () => ({ data: orders, loading: false }),",
+    "  useSum: () => ({ data: [], loading: false }),",
+    "  useNavigate: () => () => {},",
+    "};",
+    "const topOrders = `root = Blocks(\"Orders\", \"top\", [sec])",
+    "sec = Section(\"Largest orders\", [t])",
+    "t = Table(Records(\"orders\"), [Column(\"Account\", \"account\"), Column(\"Total\", \"total\", \"currency\")], \"-total\", 2)`;",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoSpecSlots specs={{ 'after-chart': topOrders }} data={demoData}>",
+    "      <TexoSpecSlot name=\"after-chart\" params={{ range: 30 }} />",
+    "    </TexoSpecSlots>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoSpecData": {
+   "useRows": "(table: string, query?: Record<string, string | number | boolean | undefined>) => TexoSpecResult (required)",
+   "useSum": "(table: string, by: string, query?: Record<string, string | number | boolean | undefined>) => TexoSpecResult (required)",
+   "useNavigate": "() => (to: string) => void (required) - The app's `useNavigate`: where a Table row opens its page."
+  },
+  "TexoSpecResult": {
+   "data": "readonly object[] | undefined",
+   "loading": "boolean (required)",
+   "error": "string | null"
+  }
+ }
+}

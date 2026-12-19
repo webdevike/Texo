@@ -38,6 +38,7 @@ export default defineConfig(() => ({
         'tanstack-start/vite': 'src/tanstack-start/vite.ts',
         'next/index': 'src/next/index.tsx',
         'next/config': 'src/next/config.ts',
+        'spec/lang': 'src/spec/lang.ts',
       },
       formats: ['es'] as const,
       fileName: (_, name) => `${name}.js`,

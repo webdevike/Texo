@@ -16,8 +16,14 @@ import {
   useTexoEntrances,
   type TexoWorkState,
 } from '@texo/ai-elements';
-import { BaseStack, BaseText, BaseThemeIcon } from '@texo/ui';
+import { BaseStack, BaseText, BaseThemeIcon, TexoSpec } from '@texo/ui';
+import { useNavigate, useRows, useSum } from '@fuel/api';
 import type { AssistantChange, AssistantProps } from '@fuel/api';
+
+/** The data a page spec drawing on a work card reads (the viewer's scope, as on the page). */
+const specData = { useRows, useSum, useNavigate };
+/** The card has no page state: slot params as the pages open (`$range`: Overview's 30 days). */
+const specParams = { range: 30 };
 
 const workState = (change: AssistantChange): TexoWorkState =>
   change.state === 'preview'
@@ -129,6 +135,16 @@ export default function Assistant({
                     rounds={change.rounds}
                     onBack={back}
                     details={change.details ?? undefined}
+                    preview={
+                      change.spec ? (
+                        <TexoSpec
+                          spec={change.spec}
+                          streaming
+                          data={specData}
+                          params={specParams}
+                        />
+                      ) : undefined
+                    }
                   />
                 )}
                 {message === last && !thinking && message.replies && (

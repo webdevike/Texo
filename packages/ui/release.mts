@@ -301,6 +301,10 @@ const published = {
       types: './dist/next/config.d.ts',
       default: './dist/next/config.js',
     },
+    './spec': {
+      types: './dist/spec/lang.d.ts',
+      default: './dist/spec/lang.js',
+    },
     './ai-elements': {
       types: './dist/ai-elements/index.d.ts',
       default: './dist/ai-elements/index.js',

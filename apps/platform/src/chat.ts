@@ -87,6 +87,8 @@ type ChangeRow = {
   step: ChangeStep | null;
   /** What the builder is doing right now, in plain words, while it makes a round. */
   activity: string | null;
+  /** The page spec the builder is writing, as far as it has come, while it makes a round. */
+  spec: string | null;
   chat: number;
 };
 type ActionRow = {
@@ -289,6 +291,7 @@ function changeView(row: ChangeRow, rounds: RoundRow[]): AssistantChange {
     details: failure?.details ?? null,
     steps,
     status,
+    spec: (making && row.spec) || null,
     rounds: rounds.map((r) => ({
       n: r.n,
       prompt: r.prompt,
@@ -1033,7 +1036,7 @@ export function createChatApi(
       )!;
       await db
         .prepare(
-          "UPDATE changes SET state=?, revision=?, step=NULL, activity=NULL WHERE id=? AND state='preview'",
+          "UPDATE changes SET state=?, revision=?, step=NULL, activity=NULL, spec=NULL WHERE id=? AND state='preview'",
         )
         .bind(state, revision, current.id)
         .run();

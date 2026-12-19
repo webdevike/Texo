@@ -53,6 +53,8 @@ export type AssistantChange = {
   steps: AssistantStep[];
   /** The step running now (one line for a compact card), or the state in words once it stopped. */
   status: string;
+  /** The page spec the builder is writing, as far as it has come (a live preview for the card), while it runs. */
+  spec: string | null;
   rounds: AssistantRound[];
 };
 

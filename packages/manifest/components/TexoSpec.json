@@ -1,0 +1,57 @@
+{
+ "name": "TexoSpec",
+ "kind": "component",
+ "category": "Business",
+ "summary": "Draws a page spec (a short OpenUI Lang program the platform checked) with Texo components and the app’s scoped data hooks; while `streaming` it draws each statement as it arrives.",
+ "props": {
+  "data": "TexoSpecData (required)",
+  "spec": "string (required) - The program, whole or as much as has arrived.",
+  "params": "Params - The host page's params, read as `$name`.",
+  "streaming": "boolean - True while the program is still arriving."
+ },
+ "do": [
+  "Pass the app’s `useRows`/`useSum` as `data`; every read adds `mine: true`.",
+  "Render only a program `checkSpec` (`@texo/ui/spec`) accepted, or one still streaming."
+ ],
+ "dont": [
+  "Do not build a spec string from user input in a page; specs come from the platform."
+ ],
+ "examples": [
+  {
+   "title": "'Largest orders'",
+   "code": [
+    "import { TexoSpec, type TexoSpecData } from '@texo/ui';",
+    "",
+    "const orders = [",
+    "  { id: 1, account: 'Acme Supply', total: 1840 },",
+    "  { id: 2, account: 'Northwind Traders', total: 920 },",
+    "  { id: 3, account: 'Bluebird Goods', total: 2310 },",
+    "];",
+    "const demoData: TexoSpecData = {",
+    "  useRows: () => ({ data: orders, loading: false }),",
+    "  useSum: () => ({ data: [], loading: false }),",
+    "  useNavigate: () => () => {},",
+    "};",
+    "const topOrders = `root = Blocks(\"Orders\", \"top\", [sec])",
+    "sec = Section(\"Largest orders\", [t])",
+    "t = Table(Records(\"orders\"), [Column(\"Account\", \"account\"), Column(\"Total\", \"total\", \"currency\")], \"-total\", 2)`;",
+    "",
+    "export default function Example() {",
+    "  return <TexoSpec spec={topOrders} data={demoData} />;",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoSpecData": {
+   "useRows": "(table: string, query?: Record<string, string | number | boolean | undefined>) => TexoSpecResult (required)",
+   "useSum": "(table: string, by: string, query?: Record<string, string | number | boolean | undefined>) => TexoSpecResult (required)",
+   "useNavigate": "() => (to: string) => void (required) - The app's `useNavigate`: where a Table row opens its page."
+  },
+  "TexoSpecResult": {
+   "data": "readonly object[] | undefined",
+   "loading": "boolean (required)",
+   "error": "string | null"
+  }
+ }
+}

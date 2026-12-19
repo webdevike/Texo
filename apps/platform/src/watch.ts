@@ -11,6 +11,9 @@
 // earlier round's files, and the new round ships as the preview. Publish ships the same bytes to production and commits
 // `feat(<layer>): publish <id>` with Request/Requested-by/Build trailers. A Promote whose page filters on its author is
 // rewritten viewer-neutral first.
+// Spec first: a builder round first asks for a page spec (spec.ts: the spec language, the app's CONTEXT.md, the tables
+// and slots; a short program instead of TSX). A spec the spec gate accepts ships without the TSX checks; a refused spec
+// or a NEEDS_CODE answer falls back to the code path above, unchanged.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -25,7 +28,7 @@ import * as prettier from 'prettier';
 import { isUser, origin, type Stage, type TexoAppConfig } from './app';
 import { assistantPage, failureText, type ChangeStep } from './assistant';
 import { buildId, buildLayers } from './build';
-import { claudeJson } from './claude';
+import { claudeJson, claudeText } from './claude';
 import { deployStage, secret } from './deploy';
 import type { DataConfig } from './data';
 import {
@@ -45,6 +48,7 @@ import {
 } from './gate';
 import { createGuard, type Files, type Guard } from './guard';
 import { hasParams, pagesFile, type PageEntry } from './pages';
+import { SpecRefused, specFiles, specInput, specPrograms } from './spec';
 import { claudeTurn, runTurn, type PendingTurn, type TurnModel } from './turn';
 
 type Pending = {
@@ -81,6 +85,25 @@ export type Agent = (
 ) => AgentFile[] | AgentResult | Promise<AgentFile[] | AgentResult>;
 const filesOf = (out: AgentFile[] | AgentResult) =>
   Array.isArray(out) ? out : out.files;
+/** The builder's spec path: `input` in, the program (or NEEDS_CODE) out as text, streamed to `onPartial`. */
+export type SpecAgent = (
+  input: string,
+  onPartial?: (text: string) => void,
+) => Promise<string>;
+/**
+ * The spec path's model when the app names none. Measured on the 10 fuel asks (work/texo-spec, 2026-12-18): Sonnet
+ * was faster than Claude Code's default model and kept an edit's weights right.
+ */
+const defaultSpecModel = 'sonnet';
+/** Claude for the spec path, on the app's `builder.specModel` (default `defaultSpecModel`). */
+export const claudeSpec =
+  (app: TexoAppConfig): SpecAgent =>
+  (input, onPartial) =>
+    claudeText(input, {
+      timeout: 120000,
+      onPartial,
+      model: app.builder?.specModel ?? defaultSpecModel,
+    });
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const git = (...args: string[]) =>
@@ -151,9 +174,12 @@ export async function changeFiles(
   const effective = [...pages.map((p) => p.file), assistantPage]
     .map((p) => {
       const own = `${dir}/${p}.tsx`;
+      const spec = [`${dir}/${p}.spec`, `base/${p}.spec`].find(existsSync);
       return existsSync(own)
         ? `--- ${own} (this user's own page)\n${read(own)}`
-        : `--- base/${p}.tsx (team default; to change it for this user write ${own})\n${read('base/' + p + '.tsx')}`;
+        : spec
+          ? `--- ${spec} (a page spec Texo draws; to write the page as code, return ${own} and ${spec} with an empty source)\n${read(spec)}`
+          : `--- base/${p}.tsx (team default; to change it for this user write ${own})\n${read('base/' + p + '.tsx')}`;
     })
     .join('\n');
   const theme = existsSync(`${dir}/theme.json`)
@@ -364,6 +390,11 @@ export type WatchOptions = {
   target?: WatchTarget;
   /** Default: `claude`. */
   agent?: Agent;
+  /**
+   * The builder's spec path, tried before `agent` on every round the builder makes. Default: `claudeSpec(app)`, or
+   * none when `agent` is given without it (a test's agent then sees every round); null turns the spec path off.
+   */
+  specAgent?: SpecAgent | null;
   /** The assistant's model for chat turns. Default: `claudeTurn`. */
   turnModel?: TurnModel;
   /** The app's data config (what turns may read). Default: the app's config/tables.gen.ts. */
@@ -435,6 +466,12 @@ export function createWatcher(
   const guard = createGuard(app);
   const target = options.target ?? cloudTarget(app);
   const agent = options.agent ?? claude;
+  const specAgent =
+    options.specAgent === undefined
+      ? options.agent
+        ? null
+        : claudeSpec(app)
+      : options.specAgent;
   const calls = new Map<string, number>();
   const onAgentInput =
     options.onAgentInput ??
@@ -493,23 +530,25 @@ export function createWatcher(
     step: ChangeStep,
     activity: string,
     often?: boolean,
+    spec?: string,
   ) => Promise<unknown>;
   /**
    * Reports where change `id`'s round is and what the builder does now, in order (one post at a time). `often` (the
-   * line count while it writes) goes out at most every `activityEvery` ms.
+   * line count while it writes) goes out at most every `activityEvery` ms. `spec`: the page spec so far, for the card
+   * to draw ('' clears it).
    */
   function progressOf(id: string): Progress {
     let chain: Promise<unknown> = Promise.resolve(),
       sent = '',
       wrote = 0;
-    return (step, activity, often = false) => {
-      const key = step + ' ' + activity;
+    return (step, activity, often = false, spec) => {
+      const key = step + ' ' + activity + ' ' + (spec ?? '');
       if (key === sent || (often && Date.now() - wrote < activityEvery))
         return chain;
       sent = key;
       wrote = often ? Date.now() : 0;
       chain = chain.then(() =>
-        api(id, { action: 'step', step, activity }).catch((e: unknown) =>
+        api(id, { action: 'step', step, activity, spec }).catch((e: unknown) =>
           log(`progress: ${e instanceof Error ? e.message : String(e)}`),
         ),
       );
@@ -789,21 +828,89 @@ export function createWatcher(
     return file.startsWith(dir + '/') ? fileWords(file, dir) : null;
   };
   let turnData = options.data;
-  /** Answers the oldest queued assistant turn; false when there is none. */
-  async function answerTurn() {
-    const turn = await api<PendingTurn | null>('turns/pending');
-    if (!turn) return false;
+  /** The app's data config: what turns and specs may read. */
+  async function dataConfig() {
     // The app's generated data config, located by cwd at run time.
     turnData ??= (
       (await import(resolve('config/tables.gen.ts'))) as {
         config: DataConfig;
       }
     ).config;
+    return turnData;
+  }
+  /**
+   * The spec path of a builder round: the layer files of a spec the gate accepted (merged over the draft when it
+   * refines one), or null to fall back to code (NEEDS_CODE, a refused spec, or the spec agent failing).
+   */
+  async function specCandidate(
+    job: Pending,
+    report: Progress,
+  ): Promise<Files | null> {
+    const on = job.state === 'revising' ? readDraft(job.id).files : {};
+    const n =
+      job.state === 'revising' ? readDraft(job.id).rounds.length + 1 : 1;
+    const data = await dataConfig();
+    const input = specInput(app, guard, data, job.user, requested(job, n), on);
+    onAgentInput(job.id, input);
+    const started = Date.now();
+    let first = 0;
+    try {
+      const answer = await specAgent!(input, (text) => {
+        first ||= Date.now();
+        const programs = specPrograms(text);
+        const lines = programs.join('\n').split('\n').length;
+        // The card draws the first program (an answer for several slots holds one per slot).
+        void report(
+          'planning',
+          `Writing the page spec (${lines} line${lines === 1 ? '' : 's'})`,
+          true,
+          programs[0] ?? '',
+        );
+      });
+      const done = Date.now();
+      const files = specFiles(app, guard, data, job.user, answer, on);
+      log(
+        `spec: accepted, first token ${first ? first - started : '-'} ms, answer ${done - started} ms, gate ${Date.now() - done} ms, ${answer.length} chars`,
+      );
+      // The card draws the accepted program (the first, for several slots) while the preview builds.
+      await report('building', 'Building it', false, specPrograms(answer)[0]!);
+      notes.set(job.id, { summary: specSummary(files) });
+      return { ...on, ...files };
+    } catch (e) {
+      if (!(e instanceof SpecRefused)) log(`spec: agent failed: ${String(e)}`);
+      else
+        log(
+          `spec: fallback to code after ${Date.now() - started} ms: ${e.message.slice(0, 300)}`,
+        );
+      await report('planning', 'Writing it as code', false, '');
+      return null;
+    }
+  }
+  /** One sentence on what a spec round made, from its files. */
+  function specSummary(files: Files) {
+    const path = Object.keys(files).find((p) => p.endsWith('.spec'))!;
+    const name = path.slice(path.lastIndexOf('/') + 1);
+    const titles = [
+      ...(files[path] ?? '').matchAll(/Section\(\s*"([^"]+)"/g),
+    ].map((m) => m[1]);
+    const page = /^\s*root\s*=\s*Page\(\s*"([^"]+)"/m.exec(files[path] ?? '');
+    if (page) return `Made the ${page[1]} page.`;
+    const on = name.split('.')[0]!;
+    const title = guard.pages('base').find((p) => p.file === on)?.title ?? on;
+    return titles.length
+      ? `Added ${titles.map((t) => `"${t}"`).join(' and ')} to the ${title} page.`
+      : `Changed the ${title} page.`;
+  }
+  /** Answers the oldest queued assistant turn; false when there is none. */
+  async function answerTurn() {
+    const turn = await api<PendingTurn | null>('turns/pending');
+    if (!turn) return false;
+    await dataConfig();
     log(`${turn.user}: assistant turn`);
     await runTurn(
       {
         app,
-        data: turnData,
+        data: turnData!,
         guard,
         model: options.turnModel ?? claudeTurn,
         post: (path, body) => api(path, body),
@@ -846,8 +953,19 @@ export function createWatcher(
       /** The last attempt's files (none when the layer guard refused the builder's answer outright). */
       let files: Files | undefined;
       let failed: GateFailure | undefined;
+      /** Spec first on a round the builder makes; once it falls back, code. */
+      let trySpec = gated && !!specAgent;
       for (let fixes = 0; !shipped; fixes++) {
-        if (failed) {
+        let spec = false;
+        if (trySpec) {
+          trySpec = false;
+          files = (await specCandidate(job, report)) ?? undefined;
+          if (!files) {
+            fixes--; // the code path starts with all its fixes
+            continue;
+          }
+          spec = true;
+        } else if (failed) {
           // The builder gets its attempt and the errors back, and fixes only that.
           fixed.push(failed.check);
           const fixing = `Fixing ${caught[failed.check]} (try ${fixes + 1} of ${maxFixes + 1}): `;
@@ -883,17 +1001,25 @@ export function createWatcher(
         const original = { ...snapshot(Object.keys(files)), ...before }; // a new page file is removed again
         apply(files);
         try {
-          if (reviewing) await report('building', 'Checking the guardrails');
-          await guardrails(layer, files);
-          if (gated) await typesAndBuild(stage, layer, files, report);
-          else {
-            if (reviewing) await report('building', 'Building it');
+          if (spec) {
+            // The spec gate passed already; the build embeds the spec (and runs the gate again).
+            await report('building', 'Building it');
             await deploy(stage, layer);
+          } else {
+            if (reviewing) await report('building', 'Checking the guardrails');
+            await guardrails(layer, files);
+            if (gated) await typesAndBuild(stage, layer, files, report);
+            else {
+              if (reviewing) await report('building', 'Building it');
+              await deploy(stage, layer);
+            }
           }
           if (reviewing) await report('checking', 'Starting the preview');
           const served = await target.verify(stage);
+          // A spec draws only checked Texo components: no render smoke.
           const failure =
             gated &&
+            !spec &&
             (await (options.render ?? renderSmoke)({
               origin: target.origin,
               build: served.url,
@@ -918,7 +1044,12 @@ export function createWatcher(
             );
           shipped = served;
         } catch (e) {
-          await fail(e, fixes);
+          if (spec) {
+            log(`spec: build failed, falling back to code: ${String(e)}`);
+            notes.delete(id);
+            files = undefined;
+            fixes--;
+          } else await fail(e, fixes);
         } finally {
           if (
             reviewing ||

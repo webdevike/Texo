@@ -10,6 +10,7 @@
   "title": "string (required) - What the work is (\"Add a savings chart to Overview\").",
   "details": "string - The technical error behind a failure, under a closed \"Details\" disclosure.",
   "onBack": "(n: number) => void - Makes round `n` the draft again.",
+  "preview": "ReactNode - What the work looks like so far, under the status line while it runs (a page spec drawing as it is written).",
   "rounds": "TexoWorkRound[] - A draft's rounds, newest last; each earlier one can be made the draft again with `onBack`.",
   "steps": "TexoWorkStep[] - The steps, shown when the card opens."
  },

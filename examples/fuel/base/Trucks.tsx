@@ -1,6 +1,7 @@
 import {
   BaseSparkline,
   TexoPageShell,
+  TexoSpecSlot,
   TexoTableView,
   useTexoChartColors,
 } from '@texo/ui';
@@ -102,6 +103,7 @@ export default function Trucks() {
       title="Trucks"
       description={`${trucks.length} trucks${q ? ` matching '${q}'` : ''}: ${me.scopeLabel}. Totals cover the last 90 days.`}
     >
+      <TexoSpecSlot name="top" />
       <TexoTableView
         rows={rows}
         columns={columns}
@@ -136,6 +138,7 @@ export default function Trucks() {
         emptyTitle="No trucks match"
         onRowClick={(r) => navigate(href('/trucks/:id', { id: r.id }))}
       />
+      <TexoSpecSlot name="bottom" />
     </TexoPageShell>
   );
 }

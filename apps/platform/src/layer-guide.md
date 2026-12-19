@@ -8,6 +8,9 @@ You edit one layer of a Texo app. The platform reads this guide first for every 
   Writable in a layer: its pages (`<Name>.tsx`), `pages.json`, `Assistant.tsx` (the Ask AI chat), `theme.json`,
   `CONTEXT.md` (notes about this user). Nothing else. Return an empty `source` to delete a file of the layer
   (a page then falls back to the team default's file, `pages.json` to the team default's pages).
+- Page specs: the platform may have written `<Name>.spec` (a whole page) or `<Page>.<slot>.spec` (blocks in a page's
+  `TexoSpecSlot`), short programs it draws itself. A `<Name>.spec` stands in for `<Name>.tsx`: to write that page as
+  code, return `<Name>.tsx` and the `.spec` with an empty source.
 - Each page is one file: `export default function <Name>()`, no props (only `Assistant` takes props, below). Pages
   cannot import each other; they link to each other by URL.
 
@@ -149,8 +152,11 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   `{kind: 'chart', type: 'bar' | 'line', x, series, rows}`, ready for `TexoDataView`), `question` (`{id, text, options:
   [{label, description?}], answer}`), `action` (a proposed record change: `{id, title, table, op, record, changes:
   [{field, from, to}], state: 'proposed' | 'done' | 'cancelled' | 'failed', error}`), `change` (a change to the app it
-  started: `{id, prompt, state, error, details, status, steps, rounds: [{n, prompt, summary}]}`; `status` says in one
-  sentence why it failed, so show it once on `TexoWorkCard` and pass `details`, the technical error, as its `details`),
+  started: `{id, prompt, state, error, details, status, steps, spec, rounds: [{n, prompt, summary}]}`; `status` says in one
+  sentence why it failed, so show it once on `TexoWorkCard` and pass `details`, the technical error, as its `details`;
+  `spec`, while the builder writes a page spec, is that program so far: draw it as the card's `preview` with
+  `<TexoSpec spec={change.spec} streaming data={{ useRows, useSum, useNavigate }} params={{ range: 30 }} />`, `params`
+  being the slot params' values as the pages open, since the card has no page state),
   `round` (the draft round it reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest
   message, and pass a tapped one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow
   on each update): pass it to `TexoBubbles streaming`.

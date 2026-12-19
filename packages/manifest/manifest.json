@@ -30,7 +30,8 @@
 "BaseTransition: Mounts and unmounts its child with a theme transition,",
 "BaseAffix: Pins an element to a corner of the viewport,",
 "BaseFloatingWindow: A draggable panel that floats above the page,",
-"BaseAppShell: The frame of an app: header, side navigation"
+"BaseAppShell: The frame of an app: header, side navigation",
+"TexoSpecSlot: Marks where blocks a user asks for land on a base page, [name, params]"
 ],
 "Business": [
 "TexoKpiRow: The headline numbers of a page on one bordered surface separated by hairlines [items, loading]",
@@ -39,7 +40,9 @@
 "TexoRecordDetail: One record in a panel, drawer or modal, or as a full record page [sections, title, variant, subtitle]",
 "TexoActivity: A quiet timeline of what happened to a record [items, loading]",
 "TexoItemList: Flat rows separated by hairlines on one bordered surface, [items, maxItems, emptyText]",
-"TexoFilterBar: Search box, filter chips over typed fields, an optional date range [fields, filters, onFiltersChange, onSearchChange]"
+"TexoFilterBar: Search box, filter chips over typed fields, an optional date range [fields, filters, onFiltersChange, onSearchChange]",
+"TexoSpec: Draws a page spec with Texo components and the app’s scoped data hooks [data, spec]",
+"TexoSpecSlots: Gives a page’s `TexoSpecSlot`s their specs by slot name [children, data, specs]"
 ],
 "Dates and time": [
 "TexoDateRangePicker: Date range input with quick picks for toolbars and filters [onChange, value, today]",
