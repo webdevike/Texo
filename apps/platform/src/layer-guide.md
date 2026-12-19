@@ -145,7 +145,7 @@ one user by `users/<id>/Assistant.tsx` ("make my assistant compact", "bigger bub
 file). It has no URL and no `pages.json` entry. The platform owns the panel (button, width, close), the conversation and
 the assistant itself; the page only draws it from its props, typed `AssistantProps`
 (`import type { AssistantProps } from '{apiModule}'`):
-`export default function Assistant({ name, messages, thinking, question, job, suggestions, send, reply, publish, discard, back, confirm, cancel }: AssistantProps)`.
+`export default function Assistant({ name, messages, thinking, question, job, suggestions, send, reply, publish, discard, back, open, confirm, cancel }: AssistantProps)`.
 - `messages`: the conversation, oldest first: `{id, role: 'user' | 'assistant', text, bubbles, at, ...}`. A user message's
   `text` is what they typed. An assistant message has one or more short `bubbles` (markdown) and may carry:
   `data` (rows it read: `{kind: 'table', columns, rows, total?}`, `{kind: 'stat', label, value, format?}` or
@@ -157,11 +157,14 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   `spec`, while the builder writes a page spec, is that program so far: draw it as the card's `preview` with
   `<TexoSpec spec={change.spec} streaming data={{ useRows, useSum, useNavigate }} params={{ range: 30 }} />`, `params`
   being the slot params' values as the pages open, since the card has no page state),
-  `round` (the draft round it reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest
-  message, and pass a tapped one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow
-  on each update): pass it to `TexoBubbles streaming`. `activity` (on a reply's first message, and on a `change`):
-  what the assistant or the builder did, `{parts, live, seconds?}`: its thinking summary, each query with its row
-  count, the spec or files written, each check with its result. Draw it as
+  `round` (the draft round it reports), `link` (the page a change's round or publish made or changed, `{label, to}`:
+  draw it after the message's cards as `<TexoPageLink label={link.label} href={link.to} onOpen={open} />`) and
+  `replies` (next steps `{label, send?, act?}`: show them only under the newest message, and pass a tapped one to
+  `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow on each update): pass it to
+  `TexoBubbles streaming`. `activity` (on a reply, and on a `change`): what the assistant or the builder did,
+  `{parts, live, seconds?}`: its thinking summary, each query with its row count, the spec or files written, each
+  check with its result. A reply's is what ran before its bubbles, so a turn that says several messages shows its steps
+  between them in order (a message with no words yet holds the steps of one still coming). Draw it as
   `<TexoActivityTree parts={activity.parts} live={activity.live} seconds={activity.seconds} />`, a reply's in
   `TexoBubbles activity`, a change's in `TexoWorkCard activity`; it is live (open, with a running timer) while that
   work runs and folds to one line after.
@@ -173,9 +176,10 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   compare), `revising` (its next round is being made), `approved`, `publishing`, then `live`, `failed`, `discarded`.
 - `suggestions`: short asks for an empty chat. `send(text)`: sends a message. `reply(r)`: runs a next step.
   `publish()`, `discard()`: answer the draft in `preview` (like the compare bar). `back(n)`: make round `n` the draft
-  again. `confirm(id)`, `cancel(id)`: answer a proposed record change.
+  again. `open(to)`: open a page of the app in place (a message's `link.to`). `confirm(id)`, `cancel(id)`: answer a
+  proposed record change.
 Build it from `@texo/ai-elements` (`TexoChat` with a `TexoThread` of `TexoBubbles`, `TexoActivityTree`,
-`TexoReplyChips`, `TexoDataView`, `TexoActionCard`, `TexoWorkCard`, `TexoQuestion` above `TexoPromptInput`, `TexoSuggestion`,
+`TexoReplyChips`, `TexoPageLink`, `TexoDataView`, `TexoActionCard`, `TexoWorkCard`, `TexoQuestion` above `TexoPromptInput`, `TexoSuggestion`,
 `useTexoEntrances` for the entrance of new messages) and `@texo/ui`, in theme tokens like any page. It fills the
 panel's height (`TexoChat` default `h="100%"`). If it fails to build the change fails; if it throws while rendering,
 the panel shows the base chat instead.

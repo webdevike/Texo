@@ -7,6 +7,7 @@ import {
   TexoBubbles,
   TexoChat,
   TexoDataView,
+  TexoPageLink,
   TexoPromptInput,
   TexoQuestion,
   TexoReplyChips,
@@ -57,6 +58,7 @@ export default function Assistant({
   send,
   reply,
   back,
+  open,
   confirm,
   cancel,
 }: AssistantProps) {
@@ -162,6 +164,13 @@ export default function Assistant({
                         />
                       ) : undefined
                     }
+                  />
+                )}
+                {message.link && (
+                  <TexoPageLink
+                    label={message.link.label}
+                    href={message.link.to}
+                    onOpen={open}
                   />
                 )}
                 {message === last && !thinking && message.replies && (

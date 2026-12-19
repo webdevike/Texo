@@ -16,7 +16,7 @@ import type { LoopStatus } from './assistant';
 import { next } from './change.machine';
 import { Activity, createChatApi } from './chat';
 import type { DataConfig } from './data';
-import { pageName } from './pages';
+import { pageName, pathProblem } from './pages';
 
 export type Env = {
   DB: D1Database;
@@ -62,6 +62,11 @@ const Body = z
     /** `ready`: what the builder says it changed, and one suggested next ask. */
     summary: z.string().max(500),
     next: z.string().max(60),
+    /** `ready`: the page the round made or changed (its `pages.json` path and title), for the chat to link to. */
+    opens: z.object({
+      path: z.string().refine((p) => pathProblem(p) === null),
+      title: z.string().trim().min(1).max(40),
+    }),
     /** `step` (watcher): where the builder is, and what it is doing right now in plain words. */
     step: z.enum(['planning', 'building', 'checking']),
     activity: z.string().max(200),
@@ -355,6 +360,7 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
         await chat.noteChange(db, key, {
           summary: body.summary?.trim() || null,
           next: body.next?.trim() || null,
+          opens: body.opens ?? null,
         });
       else if (action === 'fail' && job.state === 'revising')
         await chat.noteRevisionFailed(db, key);

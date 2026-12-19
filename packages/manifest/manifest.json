@@ -258,6 +258,7 @@
 "TexoBubbles: One chat message as a run of short bubbles from one sender, with optional cards under it [bubbles, from, footer]",
 "TexoTyping: Three dots in a bubble while the assistant works on a reply",
 "TexoReplyChips: Tappable answers under the newest assistant message; a tap is sent like a typed message [onSelect, replies]",
+"TexoPageLink: A page link under an assistant reply [href, label, onOpen]",
 "useTexoEntrances: Which message ids arrived after the chat first showed messages,",
 "TexoQuestion: A clarifying question with tap-to-answer options, pinned above the input until answered [onAnswer, options, question, header]",
 "TexoWorkCard: A compact live card for work the assistant started [state, status, title, activity]",

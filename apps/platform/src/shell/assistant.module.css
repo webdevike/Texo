@@ -91,15 +91,193 @@
   min-height: 0;
 }
 
-.drawerContent {
+/* Narrow screens: a bottom sheet over the page, after the Apple Maps sheet. It sits on the on-screen keyboard and is
+   `--sheet-shown` tall: the peek bar, half the visible viewport, or all of it less a gap at the top (so the chat's
+   prompt stays in view at every snap). A drag sets `--sheet-shown` inline; closed, it slides out below. */
+.sheet {
+  --sheet-gap: calc(env(safe-area-inset-top) + var(--mantine-spacing-sm));
+  --sheet-full: calc(var(--sheet-viewport, 100dvh) - var(--sheet-gap));
+  position: fixed;
+  right: 0;
+  bottom: var(--sheet-keyboard, 0px);
+  left: 0;
+  z-index: 200;
   display: flex;
   flex-direction: column;
+  height: var(--sheet-shown);
+  max-height: var(--sheet-full);
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--mantine-color-body);
+  border: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
+  border-bottom: 0;
+  border-radius: var(--mantine-radius-lg) var(--mantine-radius-lg) 0 0;
+  box-shadow: var(--mantine-shadow-lg);
+  transition:
+    height 280ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.drawerBody {
+.sheet[data-snap='closed'] {
+  --sheet-shown: calc(var(--sheet-viewport, 100dvh) / 2);
+  visibility: hidden;
+  transform: translateY(calc(100% + 2rem));
+  transition:
+    transform 280ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s 280ms;
+}
+
+.sheet[data-snap='peek'] {
+  --sheet-shown: calc(var(--sheet-bar, 4rem) + env(safe-area-inset-bottom));
+}
+
+.sheet[data-snap='half'] {
+  --sheet-shown: calc(var(--sheet-viewport, 100dvh) / 2);
+}
+
+.sheet[data-snap='full'] {
+  --sheet-shown: var(--sheet-full);
+}
+
+.sheet[data-dragging] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet[data-snap='closed'] {
+    transition: none;
+  }
+}
+
+/* The peek bar: the handle, the live line, and the controls that stay reachable at peek. A press anywhere on it but its
+   buttons drags the sheet; a tap at peek opens it to half. */
+.bar {
+  flex: none;
+  padding: 0 var(--mantine-spacing-xs) var(--mantine-spacing-xs)
+    var(--mantine-spacing-md);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.sheet[data-snap='half'] .bar,
+.sheet[data-snap='full'] .bar {
+  border-bottom: var(--texo-border-width, 1px) solid
+    var(--mantine-color-default-border);
+}
+
+/* A 2.25rem by 1.5rem target (WCAG 2.5.8) around the visible pill. */
+.grabber {
+  display: block;
+  width: 2.25rem;
+  height: 1.5rem;
+  margin: 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--mantine-radius-xl);
+  cursor: grab;
+}
+
+.grabber::before {
+  display: block;
+  width: 2.25rem;
+  height: 0.3125rem;
+  margin: 0.5rem auto 0;
+  background: var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  content: '';
+}
+
+.grabber:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+}
+
+.line {
+  min-height: 2.25rem;
+}
+
+.lineText {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.seconds {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+  align-items: center;
+  padding: var(--mantine-spacing-2xs, 0.25rem) 0 0;
+}
+
+.sheetBody {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
-  padding: 0;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md) 0;
+}
+
+/* The working sign, after @texo/ai-elements' TexoSpinner (the shell does not ship that package): nine dots in a 3 by 3
+   grid brightening in a diagonal wave, in the text color; still under reduced motion. */
+.dots {
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(3, 0.25rem);
+  grid-auto-rows: 0.25rem;
+  place-content: center;
+  width: 1rem;
+}
+
+.dots > span {
+  width: 0.1875rem;
+  height: 0.1875rem;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: 0.25;
+  animation: texo-sheet-dot 1s ease-in-out infinite;
+}
+
+.dots > span:nth-child(2),
+.dots > span:nth-child(4) {
+  animation-delay: calc(1s / 6);
+}
+
+.dots > span:nth-child(3),
+.dots > span:nth-child(5),
+.dots > span:nth-child(7) {
+  animation-delay: calc(2s / 6);
+}
+
+.dots > span:nth-child(6),
+.dots > span:nth-child(8) {
+  animation-delay: calc(3s / 6);
+}
+
+.dots > span:nth-child(9) {
+  animation-delay: calc(4s / 6);
+}
+
+@keyframes texo-sheet-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots > span {
+    animation: none;
+    opacity: 0.6;
+  }
 }

@@ -103,6 +103,12 @@ export type AssistantReply = {
   act?: 'publish' | 'discard' | 'refine';
 };
 
+/**
+ * A page of the app a message takes the user to (the page a change made or changed): `label` says where ("Open Top
+ * techs"), `to` is the page's URL in the app (`/top-techs`, `/trucks/12`). The page opens with `open(to)`.
+ */
+export type AssistantLink = { label: string; to: string };
+
 /** A clarifying question: tap an option or type another answer. `answer` is null while it is open. */
 export type AssistantQuestion = {
   id: string;
@@ -167,8 +173,8 @@ export type AssistantAction = {
 
 /**
  * One message. `user`: what they typed (`text`). `assistant`: one or more short `bubbles` (`text` is them as one
- * markdown string) with what goes with them: a change it follows, a question, a data view, a proposed action, next
- * steps.
+ * markdown string) with what goes with them: the steps that ran before them, a change it follows, a question, a data
+ * view, a proposed action, a link to a page, next steps.
  */
 export type AssistantMessage = {
   id: string;
@@ -179,7 +185,11 @@ export type AssistantMessage = {
   at: string;
   /** The assistant is still writing these bubbles: they grow on each poll until the reply is done. */
   streaming?: boolean;
-  /** What the assistant did for this reply (its thinking, the queries it ran), on the turn's first message. */
+  /**
+   * What the assistant did before these bubbles (its thinking, the queries it ran), as a chat shows it: a turn that
+   * says several messages has each one's steps on it, the final answer's own last. A message with no words yet holds
+   * the steps of one still coming.
+   */
   activity?: AssistantActivity;
   change?: AssistantChange;
   /** The draft round this message reports (a ready round can be stepped back to). */
@@ -187,6 +197,8 @@ export type AssistantMessage = {
   question?: AssistantQuestion;
   data?: AssistantData;
   action?: AssistantAction;
+  /** The page this message is about: the one a change's draft or publish made or changed. */
+  link?: AssistantLink;
   replies?: AssistantReply[];
 };
 
@@ -223,6 +235,8 @@ export type AssistantProps = {
   discard(): void;
   /** Makes an earlier round of the draft in preview the draft again. */
   back(round: number): void;
+  /** Opens a page of the app (a message's `link.to`) in place, as a link inside the app would. */
+  open(to: string): void;
   /** Confirms or cancels a proposed record change. */
   confirm(action: string): void;
   cancel(action: string): void;
