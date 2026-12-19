@@ -93,10 +93,32 @@ test('the guard allows exactly the pages pages.json names; a new page needs its 
     'users/sam/Invoices.tsx',
     'users/sam/Report.tsx',
     'users/sam/Assistant.tsx',
+    'users/sam/Overview.spec',
+    'users/sam/Invoices.spec',
+    'users/sam/Report.spec',
     'users/sam/pages.json',
     'users/sam/theme.json',
     'users/sam/CONTEXT.md',
   ]);
+  // Page specs: a slot spec is a layer file once written; a whole-page spec stands in for a page's .tsx.
+  const slot = 'users/dana/Overview.top.spec';
+  expect(() => guard.checkPaths([slot], 'dana', { [slot]: 'x' })).not.toThrow();
+  expect(guard.layerFiles('dana', { [slot]: 'x' })).toContain(slot);
+  expect(() =>
+    guard.checkPaths(['users/dana/Overview.Top.spec'], 'dana', {
+      'users/dana/Overview.Top.spec': 'x',
+    }),
+  ).toThrow('refused diff');
+  const scores = {
+    'users/dana/Scores.spec': 'x',
+    'users/dana/pages.json': JSON.stringify([
+      { path: '/scores', file: 'Scores', title: 'Scores' },
+    ]),
+  };
+  expect(() =>
+    guard.checkPaths(Object.keys(scores), 'dana', scores),
+  ).not.toThrow();
+  expect(new RegExp(guard.pathPattern('dana')).test(slot)).toBe(true);
   expect(() =>
     guard.checkPaths(['users/dana/Report.tsx'], 'dana', {
       'users/dana/Report.tsx': 'x',
@@ -128,7 +150,7 @@ test('the guard allows exactly the pages pages.json names; a new page needs its 
       'users/dana/pages.json': pending['users/dana/pages.json']!,
     }),
   ).toThrow(
-    'page "InvoiceDetail" has no InvoiceDetail.tsx in users/dana/ or base/',
+    'page "InvoiceDetail" has no InvoiceDetail.tsx or InvoiceDetail.spec in users/dana/ or base/',
   );
   const removed = {
     'users/sam/pages.json': '[]',

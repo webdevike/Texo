@@ -1,13 +1,15 @@
 // Layer checks shared by the watcher and the build (build.ts adds the scan of compiled code; the Vite build is the
 // authority). Users write only inside users/<id>/; base/ changes only by Promote or a dev commit. A layer's files are
-// the pages its pages.json (merged over base/pages.json) names, the Ask AI chat page, pages.json, theme.json and CONTEXT.md.
+// the pages its pages.json (merged over base/pages.json) names (each a `.tsx` or a page spec `.spec`), slot specs
+// (`<Page>.<slot>.spec`), the Ask AI chat page, pages.json, theme.json and CONTEXT.md.
 import ts from 'typescript';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseTokens, type TexoTokens } from '@texo/tokens';
 import { isUser, type TexoAppConfig } from './app';
 import { assistantPage } from './assistant';
 import { mergePages, pagesFile, parseManifest, type Page } from './pages';
+import { specFile } from './spec';
 
 export const mantineImports = [
   '@mantine/core',
@@ -77,9 +79,9 @@ export interface Guard {
   allowedImports: string[];
   /** `base` or `users/<id>` */
   layerDir(layer: string): string;
-  /** The pages a layer shows (base/pages.json merged with the layer's), each file present in the layer or base/. */
+  /** The pages a layer shows (base/pages.json merged with the layer's), each `.tsx` or `.spec` in the layer or base/. */
   pages(layer: string, pending?: Files): Page[];
-  /** Every file a layer may contain: its pages, the Ask AI chat page, pages.json, theme.json and CONTEXT.md. */
+  /** Every file a layer may contain: its pages (`.tsx` and `.spec`), its slot specs, the Ask AI chat page, pages.json, theme.json and CONTEXT.md. */
   layerFiles(layer: string, pending?: Files): string[];
   /** A regex source matching every path a change to the layer may name (any page name: new pages are allowed). */
   pathPattern(layer: string): string;
@@ -161,28 +163,53 @@ export function createGuard(app: TexoAppConfig, root = process.cwd()): Guard {
     );
     for (const p of merged)
       if (
-        fileOf(`${dir}/${p.file}.tsx`, pending) === null &&
-        fileOf(`base/${p.file}.tsx`, pending) === null
+        [dir, 'base'].every(
+          (d) =>
+            fileOf(`${d}/${p.file}.tsx`, pending) === null &&
+            fileOf(`${d}/${p.file}.spec`, pending) === null,
+        )
       )
         throw Error(
-          `Layer guard: ${where}: page "${p.file}" has no ${p.file}.tsx in ${dir}/${layer === 'base' ? '' : ' or base/'}`,
+          `Layer guard: ${where}: page "${p.file}" has no ${p.file}.tsx or ${p.file}.spec in ${dir}/${layer === 'base' ? '' : ' or base/'}`,
         );
     return merged;
   }
+  /** The slot specs a layer holds (on disk, with `pending` applied). */
+  function slotSpecs(layer: string, pending?: Files) {
+    const dir = layerDir(layer);
+    const onDisk = existsSync(join(root, dir))
+      ? readdirSync(join(root, dir)).map((f) => `${dir}/${f}`)
+      : [];
+    return [...new Set([...onDisk, ...Object.keys(pending ?? {})])].filter(
+      (f) =>
+        f.startsWith(dir + '/') &&
+        !!specFile(f.slice(dir.length + 1))?.slot &&
+        fileOf(f, pending) !== null,
+    );
+  }
   function layerFiles(layer: string, pending?: Files) {
     const dir = layerDir(layer);
-    return [...pages(layer, pending).map((p) => p.file), assistantPage]
+    const own = pages(layer, pending).map((p) => p.file);
+    return [...own, assistantPage]
       .map((p) => `${dir}/${p}.tsx`)
-      .concat(`${dir}/${pagesFile}`, `${dir}/theme.json`, `${dir}/CONTEXT.md`);
+      .concat(
+        own.map((p) => `${dir}/${p}.spec`),
+        slotSpecs(layer, pending),
+        `${dir}/${pagesFile}`,
+        `${dir}/theme.json`,
+        `${dir}/CONTEXT.md`,
+      );
   }
   const escapedDir = (layer: string) =>
     layerDir(layer).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pageName = '[A-Z][A-Za-z0-9]{0,39}';
+  const specName = `${pageName}(?:\\.[a-z][a-z0-9-]{0,39})?\\.spec`;
   const pathPattern = (layer: string) =>
-    `^${escapedDir(layer)}/(?:pages\\.json|theme\\.json|CONTEXT\\.md|[A-Z][A-Za-z0-9]{0,39}\\.tsx)$`;
+    `^${escapedDir(layer)}/(?:pages\\.json|theme\\.json|CONTEXT\\.md|${pageName}\\.tsx|${specName})$`;
   function checkPaths(paths: string[], layer: string, pending?: Files) {
     const allowed = layerFiles(layer, pending);
     const pageFile = new RegExp(
-      `^${escapedDir(layer)}/[A-Z][A-Za-z0-9]{0,39}\\.tsx$`,
+      `^${escapedDir(layer)}/(?:${pageName}\\.tsx|${specName})$`,
     );
     const bad = paths.filter(
       (p) =>
