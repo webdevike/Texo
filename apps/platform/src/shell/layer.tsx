@@ -19,7 +19,13 @@ import {
   type TexoColorScheme,
   type TexoTokens,
 } from '@texo/tokens';
-import { TexoEmptyState, TexoThemeProvider, useTexoTheme } from '@texo/ui';
+import {
+  TexoEmptyState,
+  TexoSpecSlots,
+  TexoThemeProvider,
+  useTexoTheme,
+  type TexoSpecData,
+} from '@texo/ui';
 import type { AssistantProps } from '../assistant';
 import { setSession, truncatedReads } from '../client';
 import { matchRoute, type Page } from '../pages';
@@ -38,8 +44,11 @@ export type Ctx = {
   onTab(tab: string): void;
   appearance?: Appearance;
 };
-/** A page of the layer with its component. */
-export type Route = Omit<Page, 'file'> & { Page: ComponentType };
+/** A page of the layer with its component and the specs of its slots (slot -> program). */
+export type Route = Omit<Page, 'file'> & {
+  Page: ComponentType;
+  specs: Record<string, string>;
+};
 /** `onError`: the chat page threw while rendering; the shell then shows the base chat instead. */
 export type AssistantCtx = {
   user: string;
@@ -141,7 +150,15 @@ function TruncationNotice() {
 }
 
 /** The page for the current URL; `/` opens the first nav page; an unknown path says so. */
-function Routes({ routes, router }: { routes: Route[]; router: Router }) {
+function Routes({
+  routes,
+  router,
+  data,
+}: {
+  routes: Route[];
+  router: Router;
+  data: TexoSpecData;
+}) {
   const path = useSyncExternalStore(router.subscribe, router.path);
   const match = matchRoute(routes, path);
   const home = routes.find((r) => r.nav)!;
@@ -155,7 +172,9 @@ function Routes({ routes, router }: { routes: Route[]; router: Router }) {
       {match ? (
         <Boundary key={path}>
           <RouteContext.Provider value={{ router, params: match.params }}>
-            <match.route.Page />
+            <TexoSpecSlots specs={match.route.specs} data={data}>
+              <match.route.Page />
+            </TexoSpecSlots>
           </RouteContext.Provider>
         </Boundary>
       ) : (
@@ -178,12 +197,16 @@ function Routes({ routes, router }: { routes: Route[]; router: Router }) {
   );
 }
 
-/** `routes`: the layer's pages in nav order. `themes` = the token files in layer order (base, then the user's); the build has validated each with parseTokens. */
+/**
+ * `routes`: the layer's pages in nav order. `themes` = the token files in layer order (base, then the user's); the
+ * build has validated each with parseTokens. `data`: the app's data hooks, which page specs read through.
+ */
 export function mountLayer(
   el: HTMLElement,
   ctx: Ctx,
   routes: Route[],
   themes: TexoTokens[],
+  data: TexoSpecData,
 ) {
   setSession(ctx.user);
   const tokens = layerTokens(themes);
@@ -196,7 +219,7 @@ export function mountLayer(
         notifications={false}
       >
         <FollowScheme tokens={tokens} appearance={appearance} />
-        <Routes routes={routes} router={ctx.router} />
+        <Routes routes={routes} router={ctx.router} data={data} />
       </TexoThemeProvider>,
     ),
   );

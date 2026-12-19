@@ -3,7 +3,9 @@
 // users/<id>/ when present, else base/), the Assistant chat page and the merged theme tokens. The shell bundles
 // base/Assistant.tsx as the fallback chat. Layer modules (base/, users/) may only be the pages a pages.json names, the
 // chat page and theme.json; they import only the allowlist and pass the guard and an AST scan of the compiled code,
-// and a page on a route with parameters reads only in the viewer's scope, or the build fails.
+// and a page on a route with parameters reads only in the viewer's scope, or the build fails. Page specs (`<Page>.spec`,
+// `<Page>.<slot>.spec`, spec.ts) are not modules: each passes the spec gate for the user's role and is embedded as a
+// string the layer draws with TexoSpec.
 // Every build is kept in builds/<id>/ (local, content-addressed) and shipped under dist/v/<id>/ for History.
 import { build, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -21,8 +23,10 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TexoAppConfig } from './app';
 import { assistantPage } from './assistant';
+import type { DataConfig } from './data';
 import { createGuard, type Guard } from './guard';
 import { hasParams } from './pages';
+import { checkSpecFile, pageSlots, specFile, specSchema } from './spec';
 
 /** `dist/layers.json` `overrides`: per user, the pages in their own layer. */
 export type Overrides = Record<string, { file: string; title: string }[]>;
@@ -171,29 +175,90 @@ export function scan(code: string, file: string) {
 }
 const strip = (id: string) => id.split('?')[0]!;
 
-/** The module a layer uses for `file`: the user's own if present, else base/. */
-const pick = (guard: Guard, layer: string, file: string) =>
-  existsSync(`${guard.layerDir(layer)}/${file}.tsx`)
-    ? resolve(guard.layerDir(layer), file + '.tsx')
-    : resolve('base', file + '.tsx');
+/** The module a layer uses for `file`: the user's own if present (a page spec before a .tsx), else base/'s. */
+const pick = (guard: Guard, layer: string, file: string) => {
+  for (const dir of [guard.layerDir(layer), 'base'])
+    for (const ext of ['.spec', '.tsx'])
+      if (existsSync(`${dir}/${file}${ext}`)) return resolve(dir, file + ext);
+  return resolve('base', file + '.tsx');
+};
+/** The slot specs a layer shows on page `file`, slot -> path: base/'s, then the user's own per slot. */
+function slotSpecs(guard: Guard, layer: string, file: string) {
+  const out: Record<string, string> = {};
+  for (const dir of ['base', guard.layerDir(layer)])
+    if (existsSync(dir))
+      for (const f of readdirSync(dir)) {
+        const spec = specFile(f);
+        if (spec?.slot && spec.page === file) out[spec.slot] = resolve(dir, f);
+      }
+  return out;
+}
 
-/** One virtual entry per user: the user's routes and chat page; themes merge base then user. */
+/**
+ * The spec gate over every spec a user sees: whole-page specs and the slot specs of their pages, against what the
+ * user's role may read (config/tables.gen.ts) and the slots their page modules declare.
+ */
+async function checkSpecs(app: TexoAppConfig, guard: Guard) {
+  let data: DataConfig | undefined;
+  for (const user of Object.keys(app.users)) {
+    const pages = guard.pages(user).map((p) => ({
+      file: p.file,
+      module: pick(guard, user, p.file),
+      slots: slotSpecs(guard, user, p.file),
+    }));
+    const specs = pages.flatMap((p) => [
+      ...(p.module.endsWith('.spec') ? [p.module] : []),
+      ...Object.values(p.slots),
+    ]);
+    if (!specs.length) continue;
+    // The app's generated data config, located by cwd at run time (as `texo dev` loads it).
+    data ??= (
+      (await import(resolve('config/tables.gen.ts'))) as { config: DataConfig }
+    ).config;
+    const schema = specSchema(data, app.users[user]!.role);
+    const slots = Object.fromEntries(
+      pages
+        .filter((p) => p.module.endsWith('.tsx'))
+        .map((p) => [p.file, pageSlots(readFileSync(p.module, 'utf8'))]),
+    );
+    for (const file of specs)
+      checkSpecFile(
+        file.slice(process.cwd().length + 1),
+        guard.checkSource(file, readFileSync(file, 'utf8')),
+        schema,
+        slots,
+      );
+  }
+}
+
+/** One virtual entry per user: the user's routes (page specs drawn by TexoSpec) and chat page; themes merge base then user. */
 function entrySource(guard: Guard, user: string) {
   const pages = guard.pages(user);
   const themes = ['base/theme.json', `${guard.layerDir(user)}/theme.json`]
     .filter(existsSync)
     .map((f) => resolve(f));
   const themeList = `[${themes.map((_, i) => 'theme' + i).join(', ')}]`;
+  const read = (path: string) => JSON.stringify(readFileSync(path, 'utf8'));
+  const specs = pages.map((p) => {
+    const slots = Object.entries(slotSpecs(guard, user, p.file));
+    return `{ ${slots.map(([slot, path]) => `${JSON.stringify(slot)}: ${read(path)}`).join(', ')} }`;
+  });
   return [
     `import { layerTokens, mountAssistant, mountLayer } from ${JSON.stringify(resolve(shellDir, 'layer.tsx'))}`,
-    ...pages.map(
-      (p, i) =>
-        `import page${i} from ${JSON.stringify(pick(guard, user, p.file))}`,
-    ),
+    `import { createElement } from 'react'`,
+    `import { TexoSpec } from '@texo/ui'`,
+    `import { useRows, useSum } from ${JSON.stringify(guard.app.apiModule)}`,
+    `const data = { useRows, useSum }`,
+    ...pages.map((p, i) => {
+      const module = pick(guard, user, p.file);
+      return module.endsWith('.spec')
+        ? `const page${i} = () => createElement(TexoSpec, { spec: ${read(module)}, data })`
+        : `import page${i} from ${JSON.stringify(module)}`;
+    }),
     `import Assistant from ${JSON.stringify(pick(guard, user, assistantPage))}`,
     ...themes.map((t, i) => `import theme${i} from ${JSON.stringify(t)}`),
     `export const pages = ${JSON.stringify(pages.map(({ path, title, nav, icon }) => ({ path, title, nav, icon })))}`,
-    `export const mount = (el, ctx) => mountLayer(el, ctx, [${pages.map((_, i) => `{ ...pages[${i}], Page: page${i} }`).join(', ')}], ${themeList})`,
+    `export const mount = (el, ctx) => mountLayer(el, ctx, [${pages.map((_, i) => `{ ...pages[${i}], Page: page${i}, specs: ${specs[i]} }`).join(', ')}], ${themeList}, data)`,
     `export const assistant = (el, ctx) => mountAssistant(el, ctx, Assistant, ${themeList})`,
     `export const tokens = layerTokens(${themeList})`,
     `const stylesheet = ${JSON.stringify(stylesheetMark)}`,
@@ -323,6 +388,7 @@ export async function buildLayers(
   { outDir = 'dist', versions = true }: BuildOptions = {},
 ) {
   const guard = createGuard(app);
+  await checkSpecs(app, guard);
   await build({
     configFile: false,
     root: shellDir,

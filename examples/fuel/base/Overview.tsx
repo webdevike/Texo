@@ -8,6 +8,7 @@ import {
   TexoKpiRow,
   TexoPageShell,
   TexoSection,
+  TexoSpecSlot,
   TexoTableView,
   formatTexoValue,
   useTexoChartColors,
@@ -142,6 +143,7 @@ export default function Overview() {
         <TexoErrorState title="Could not load invoices" error={error} />
       ) : (
         <>
+          <TexoSpecSlot name="top" params={{ range: days }} />
           <TexoKpiRow
             loading={loading}
             items={[
@@ -249,6 +251,7 @@ export default function Overview() {
             </BaseGrid.Col>
           </BaseGrid>
 
+          <TexoSpecSlot name="after-chart" params={{ range: days }} />
           <TexoSection
             title="Suppliers"
             description="Who charges the most over wholesale in this range"
@@ -264,6 +267,7 @@ export default function Overview() {
               loading={loading}
             />
           </TexoSection>
+          <TexoSpecSlot name="bottom" params={{ range: days }} />
         </>
       )}
     </TexoPageShell>
