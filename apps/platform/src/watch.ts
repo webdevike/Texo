@@ -48,7 +48,7 @@ import {
 } from './gate';
 import { createGuard, type Files, type Guard } from './guard';
 import { hasParams, pagesFile, type PageEntry } from './pages';
-import { SpecRefused, specFiles, specInput, specProgram } from './spec';
+import { SpecRefused, specFiles, specInput, specPrograms } from './spec';
 import { claudeTurn, runTurn, type PendingTurn, type TurnModel } from './turn';
 
 type Pending = {
@@ -857,13 +857,14 @@ export function createWatcher(
     try {
       const answer = await specAgent!(input, (text) => {
         first ||= Date.now();
-        const program = specProgram(text);
-        const lines = program.split('\n').length;
+        const programs = specPrograms(text);
+        const lines = programs.join('\n').split('\n').length;
+        // The card draws the first program (an answer for several slots holds one per slot).
         void report(
           'planning',
           `Writing the page spec (${lines} line${lines === 1 ? '' : 's'})`,
           true,
-          program,
+          programs[0] ?? '',
         );
       });
       const done = Date.now();
@@ -871,8 +872,8 @@ export function createWatcher(
       log(
         `spec: accepted, first token ${first ? first - started : '-'} ms, answer ${done - started} ms, gate ${Date.now() - done} ms, ${answer.length} chars`,
       );
-      // The card draws the whole accepted program while the preview builds.
-      await report('building', 'Building it', false, specProgram(answer));
+      // The card draws the accepted program (the first, for several slots) while the preview builds.
+      await report('building', 'Building it', false, specPrograms(answer)[0]!);
       notes.set(job.id, { summary: specSummary(files) });
       return { ...on, ...files };
     } catch (e) {

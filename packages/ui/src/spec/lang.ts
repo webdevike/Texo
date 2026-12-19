@@ -132,6 +132,12 @@ const Table = def(
     sort: z.string().optional(),
     limit: z.number().optional(),
     highlight: z.optional(Highlight.ref),
+    open: z
+      .string()
+      .optional()
+      .describe(
+        'the page a row opens: a listed page path, each :param a field of the row ("/trucks/:truck_id")',
+      ),
   }),
 );
 const Series = def(
@@ -188,11 +194,21 @@ const Grid = def(
 );
 const Page = def(
   'Page',
-  'A whole page: title, its blocks, a one-line description.',
+  'A whole page: title, its blocks, a one-line description, and optionally a day-range switch in its header.',
   z.object({
     title: z.string(),
     children: z.array(block),
     description: z.string().optional(),
+    ranges: z
+      .array(z.number())
+      .optional()
+      .describe(
+        'day ranges the header switch offers ([7, 30, 90]); the blocks read the chosen one as $range',
+      ),
+    range: z
+      .number()
+      .optional()
+      .describe('the range shown first (default: the first of ranges)'),
   }),
 );
 const Blocks = def(
@@ -249,6 +265,8 @@ export const streamSpec = () => createStreamingParser(schema);
 /** What the viewer may read, from the app's tables (only those their role can read): field -> type. */
 export type SpecSchema = {
   tables: Record<string, Record<string, string>>;
+  /** The page paths a Table row may open ("/trucks/:id"); none when absent. */
+  routes?: string[];
 };
 /** Where a program goes: a whole page, or a slot of a base page with the params that page exposes. */
 export type SpecTarget =
@@ -266,6 +284,19 @@ const astKind = (v: unknown) =>
   v && typeof v === 'object' && !Array.isArray(v) && 'k' in v
     ? String(v.k)
     : null;
+/** The day ranges a Page offers as its header switch (the valid ones of its `ranges`; none without). */
+export function pageRanges(root: SpecNode): number[] {
+  const ranges = root.props.ranges;
+  return Array.isArray(ranges)
+    ? ranges.filter(
+        (n): n is number => Number.isInteger(n) && n >= 1 && n <= 3650,
+      )
+    : [];
+}
+
+/** A `:param` of a page path a Table row opens, filled from that row's field (`:truck_id`, `:truck.id`). */
+export const rowParam = /:([A-Za-z_][\w.]*)/g;
+
 /** `$range` -> `range` for a param ref, else null. */
 export const paramRef = (v: unknown): string | null =>
   v && typeof v === 'object' && 'k' in v && v.k === 'StateRef' && 'n' in v
@@ -305,6 +336,18 @@ export function checkSpec(
   let params: string[] = [];
   if (target.kind === 'page') {
     if (root.typeName !== 'Page') issues.push('A page spec has root = Page(…)');
+    else if (root.props.ranges != null) {
+      const ranges = pageRanges(root);
+      const range = root.props.range;
+      if (
+        !ranges.length ||
+        ranges.length !== (root.props.ranges as unknown[]).length
+      )
+        issues.push('Page ranges are whole days from 1 to 3650 ([7, 30, 90])');
+      else if (range != null && !ranges.includes(range as number))
+        issues.push(`Page range ${String(range)} is not one of its ranges`);
+      else params = ['range'];
+    }
   } else if (root.typeName !== 'Blocks') {
     issues.push('Blocks on a page have root = Blocks(page, slot, […])');
   } else {
@@ -352,6 +395,8 @@ export function checkSpec(
       const ok =
         key === 'from' ||
         key === 'to' ||
+        // Spec reads are always the viewer's own rows: `mine: true` says so again, nothing else may widen them.
+        (key === 'mine' && (w as Record<string, unknown>)[key] === true) ||
         (Object.hasOwn(fields, key) && key !== 'mine') ||
         (date !== key && fields[date] === 'date');
       if (!ok) fail(n, `can't filter on "${key}"`);
@@ -452,6 +497,13 @@ export function checkSpec(
         field(v, p.sort, fields);
         if (isNode(p.highlight))
           field(p.highlight, p.highlight.props.by, fields);
+        if (p.open != null) {
+          const open = String(p.open);
+          const shape = (path: string) => path.replace(rowParam, ':');
+          if (!schema.routes?.some((r) => shape(r) === shape(open)))
+            fail(v, `"${open}" is not a page path a row can open`);
+          for (const m of open.matchAll(rowParam)) field(v, m[1], fields);
+        }
         break;
       }
       case 'Chart': {
@@ -492,13 +544,16 @@ export function specTables(src: string): string[] {
 
 const rules = [
   'Answer with the program only: no prose, no markdown fence.',
-  "Every block reads its own source. Data comes only from Records and Totals (always in the viewer's scope); derive with Join, Compute, Group and Filter.",
+  "Every block reads its own source. Data comes only from Records and Totals (always the viewer's own rows, as {mine: true} reads in code); derive with Join, Compute, Group and Filter.",
   'Expressions are strings in the expression language of Field: never JavaScript.',
-  'Read a page param as $name (only the params the slot lists), as a value or inside text ("last $range days"). Nothing else is dynamic.',
+  'Read a page param as $name (only the params the slot lists, or $range on a Page with ranges), as a value or inside text ("last $range days"). Nothing else is dynamic.',
+  'A new page that should follow a period switch ("last 7/30/90 days", "like Overview"): Page(title, [...], description, [7, 30, 90], 30) and read $range in its sources.',
+  'Rows of a Table open a page with open = one of the listed page paths, each :param a field of the row ("/trucks/:truck_id" on invoice rows, "/trucks/:id" on truck rows).',
+  'The ask may carry code details (hooks, {mine: true}, file names, "keep everything else unchanged"): ignore them; a spec only adds what it draws and every read is already the viewer\'s own rows.',
   'Name fields exactly as the tables list them; joined fields as as.field ("truck.name").',
   'Formats: "currency" for money, "percent" for a ratio (0.25 shows as 25%, so never multiply by 100 first), "score" for a 0-100 score, "integer" or "number" for counts and amounts, "date" for dates.',
   'Scores: compute per-row factors, Group them per entity, then Compute a weighted score with norm() (0..1, flip with 1 - norm(x) when lower is better) times 100, and show it with format "score" or Gauges.',
-  'If the ask needs something this language cannot do (a form, a write, a modal, a button that changes data, page state the slot does not expose), answer exactly NEEDS_CODE and nothing else.',
+  'If the ask needs something this language cannot do (a form, a write, a modal, a button that changes data, page state the slot does not expose), answer NEEDS_CODE, a colon and a few words why ("NEEDS_CODE: a modal"), and nothing else.',
 ];
 const examples = [
   `root = Blocks("Overview", "top", [sec])

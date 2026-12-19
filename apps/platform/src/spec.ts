@@ -59,13 +59,16 @@ export function pageSlots(source: string): Record<string, string[]> {
   return slots;
 }
 
-/** A spec answer the gate refused (the builder falls back to code), or `NEEDS_CODE` (`issues` empty). */
+/** A spec answer the gate refused (the builder falls back to code), or `NEEDS_CODE` (`issues` empty) and why. */
 export class SpecRefused extends Error {
-  constructor(readonly issues: string[]) {
+  constructor(
+    readonly issues: string[],
+    why = '',
+  ) {
     super(
       issues.length
         ? 'Spec gate: ' + issues.join('; ')
-        : 'The ask needs code (NEEDS_CODE)',
+        : `The ask needs code (NEEDS_CODE${why && ': ' + why})`,
     );
   }
 }
@@ -107,6 +110,32 @@ function layerSpecs(guard: Guard, user: string, pending: Files) {
   }
   return out;
 }
+/**
+ * Where each slot of a page source sits among its sections, for the builder: `{'after-chart': ' (after "Needs
+ * attention", before "Suppliers")'}`; '' on a page without sections.
+ */
+function slotPlaces(source: string) {
+  const marks = [
+    ...source.matchAll(
+      /<TexoSpecSlot\b[^>]*?\bname="([^"]+)"[^>]*?\/>|<TexoSection\b[^>]*?\btitle="([^"]+)"/g,
+    ),
+  ];
+  const places: Record<string, string> = {};
+  marks.forEach((m, i) => {
+    if (!m[1]) return;
+    const before = marks.slice(0, i).findLast((x) => x[2])?.[2];
+    const after = marks.slice(i + 1).find((x) => x[2])?.[2];
+    places[m[1]] =
+      before || after
+        ? ` (${[
+            before ? `after "${before}"` : 'at the top',
+            after ? `before "${after}"` : 'at the bottom',
+          ].join(', ')})`
+        : '';
+  });
+  return places;
+}
+
 /** What a user's pages offer specs: page file -> slots -> params (whole-page specs have none). */
 function specPages(guard: Guard, user: string, pending: Files = {}) {
   const pages: Record<string, Record<string, string[]>> = {};
@@ -147,13 +176,16 @@ export function specInput(
     .pages(user, pending)
     .map((p) => {
       const slots = slotsOf[p.file];
+      const places = slots
+        ? slotPlaces(pageModule(guard, user, p.file, pending)!.source)
+        : {};
       return `${p.file} (${p.path}, "${p.title}")${
         slots
           ? ': slots ' +
             Object.entries(slots)
               .map(
                 ([s, params]) =>
-                  `"${s}"${params.length ? ` with ${params.map((x) => '$' + x).join(', ')}` : ''}`,
+                  `"${s}"${places[s]}${params.length ? ` with ${params.map((x) => '$' + x).join(', ')}` : ''}`,
               )
               .join(', ')
           : ''
@@ -178,7 +210,7 @@ export function specInput(
       : '',
     `## Signed-in user\n${JSON.stringify({ name, title, role, scopeLabel })}`,
     '## Choose',
-    'Blocks on an existing page: root = Blocks(page file, slot, [...]) into the slot that fits the ask. A new page: root = Page(title, [...]). A Page with the exact title of an existing page replaces that page for this user and shows only what the spec draws: for a page that is not one of the specs above, its charts, search and filters are lost, so replace it only when the ask wants a new page in its place; to narrow, filter or tweak what such a page shows, answer NEEDS_CODE. Answer NEEDS_CODE if none of these can do it.',
+    'Blocks on an existing page: root = Blocks(page file, slot, [...]) into the slot that fits the ask; when no slot sits exactly where the ask places them, use the nearest one (placement alone is never a reason for NEEDS_CODE). Blocks for several slots: one program per slot, one after the other, each from its own root = Blocks(...) line. A new page: root = Page(title, [...]). A Page with the exact title of an existing page replaces that page for this user and shows only what the spec draws: for a page that is not one of the specs above, its charts, search and filters are lost, so replace it only when the ask wants a new page in its place; to narrow, filter or tweak what such a page shows, answer NEEDS_CODE. Answer NEEDS_CODE if none of these can do it.',
     `## Ask\n${JSON.stringify(prompt)}`,
   ]
     .filter(Boolean)
@@ -186,11 +218,18 @@ export function specInput(
 }
 
 /** The program in an answer (also one still arriving): inside a markdown fence if any, from `root =` on. */
-export function specProgram(answer: string) {
+function specProgram(answer: string) {
   const fenced = /```[a-z-]*\n([\s\S]*?)(?:```|$)/.exec(answer)?.[1] ?? answer;
   const root = fenced.search(/^\s*root\s*=/m);
   return (root > 0 ? fenced.slice(root) : fenced).trim();
 }
+
+/** The programs of an answer, one per `root =` line (Blocks for several slots); the first while one arrives. */
+export const specPrograms = (answer: string) =>
+  specProgram(answer)
+    .split(/^(?=[ \t]*root\s*=)/m)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
 const fileOfTitle = (title: string) =>
   title
@@ -217,9 +256,27 @@ export function specFiles(
   pending: Files = {},
 ): Files {
   const program = specProgram(answer);
-  if (/^NEEDS_CODE\b/.test(program) || !program) throw new SpecRefused([]);
+  const needsCode = /^NEEDS_CODE\b:?\s*(.*)/.exec(program);
+  if (needsCode || !program) throw new SpecRefused([], needsCode?.[1]);
+  const programs = specPrograms(program);
+  if (programs.length > 1) {
+    // Blocks for several slots, each checked on its own.
+    if (programs.some((p) => !/^root\s*=\s*Blocks\(/.test(p)))
+      throw new SpecRefused([
+        'Several programs in one answer are each root = Blocks(page, slot, […])',
+      ]);
+    const files: Files = {};
+    for (const p of programs)
+      Object.assign(files, specFiles(app, guard, data, user, p, pending));
+    if (Object.keys(files).length < programs.length)
+      throw new SpecRefused(['One program per slot']);
+    return files;
+  }
   const dir = guard.layerDir(user);
-  const schema = specSchema(data, app.users[user]!.role);
+  const schema = {
+    ...specSchema(data, app.users[user]!.role),
+    routes: guard.pages(user, pending).map((p) => p.path),
+  };
   const slots = specPages(guard, user, pending);
   const blocks = /^\s*root\s*=\s*Blocks\(\s*"([^"]*)"\s*,\s*"([^"]*)"/m.exec(
     program,

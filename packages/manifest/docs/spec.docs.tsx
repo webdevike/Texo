@@ -15,6 +15,7 @@ const orders = [
 const demoData: TexoSpecData = {
   useRows: () => ({ data: orders, loading: false }),
   useSum: () => ({ data: [], loading: false }),
+  useNavigate: () => () => {},
 };
 const topOrders = `root = Blocks("Orders", "top", [sec])
 sec = Section("Largest orders", [t])

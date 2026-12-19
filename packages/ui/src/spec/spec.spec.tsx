@@ -1,4 +1,10 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TexoThemeProvider } from '../texo-theme-provider';
@@ -27,6 +33,7 @@ const schema: SpecSchema = {
       savings: 'number',
     },
   },
+  routes: ['/trucks', '/trucks/:id'],
 };
 const slots: SpecTarget = {
   kind: 'blocks',
@@ -204,6 +211,37 @@ scored = Join(Compute(g, [Field("score", "round(100 * (2 * (1 - norm(over / gal)
     ).toMatch(/can't filter on "mine"/);
     expect(
       issues(
+        `root = Blocks("Overview", "top", [Table(Records("invoices", {mine: true}), [Column("a", "gallons")])])`,
+      ),
+    ).toBe('');
+    expect(
+      issues(
+        `root = Page("p", [Table(Records("invoices", null, $range), [Column("a", "gallons")])], "d", [7, 30], 30)`,
+        page,
+      ),
+    ).toBe('');
+    expect(
+      issues(
+        `root = Page("p", [Table(Records("invoices", null, $range), [Column("a", "gallons")])])`,
+        page,
+      ),
+    ).toMatch(/\$range .* not a param/);
+    const opens = (open: string) =>
+      issues(
+        `root = Page("p", [Table(Records("invoices"), [Column("a", "gallons")], null, null, null, "${open}")])`,
+        page,
+      );
+    expect(opens('/trucks/:truck_id')).toBe('');
+    expect(opens('/invoices/:id')).toMatch(/not a page path a row can open/);
+    expect(opens('/trucks/:truck')).toMatch(/"truck" is not a field/);
+    expect(issues(`root = Page("p", [], "d", [7, 0.5])`, page)).toMatch(
+      /ranges are whole days/,
+    );
+    expect(issues(`root = Page("p", [], "d", [7, 30], 90)`, page)).toMatch(
+      /range 90 is not one of its ranges/,
+    );
+    expect(
+      issues(
         `root = Blocks("Overview", "bottom", [Table(Records("invoices", null, $range), [Column("a", "gallons")])])`,
       ),
     ).toMatch(/\$range .* not a param/);
@@ -311,6 +349,7 @@ const ui = (node: React.ReactNode) =>
   render(<TexoThemeProvider>{node}</TexoThemeProvider>);
 function fakeData(rows: Record<string, Row[]>) {
   const calls: { table: string; query?: object }[] = [];
+  const opened: string[] = [];
   const data: TexoSpecData = {
     useRows: (table, query) => {
       calls.push({ table, query });
@@ -320,8 +359,9 @@ function fakeData(rows: Record<string, Row[]>) {
       calls.push({ table, query });
       return { data: [], loading: false };
     },
+    useNavigate: () => (to) => opened.push(to),
   };
-  return { data, calls };
+  return { data, calls, opened };
 }
 const tableSpec = `root = Blocks("Overview", "top", [sec])
 sec = Section("Fills by truck", [t], "Last $range days, $other stays")
@@ -373,6 +413,42 @@ describe('TexoSpec', () => {
     );
     expect(screen.getByText('5')).toBeTruthy();
     expect(new Set(calls.map((c) => JSON.stringify(c))).size).toBe(1);
+  });
+
+  it("reads a Page's header range switch as $range", () => {
+    vi.useFakeTimers({
+      now: new Date('2026-12-18T12:00:00Z'),
+      toFake: ['Date'],
+    });
+    const { data, calls } = fakeData({ invoices: [{ id: 1, gallons: 9 }] });
+    ui(
+      <TexoSpec
+        spec={`root = Page("Gallons", [Text("Last $range days"), Table(Records("invoices", null, $range), [Column("Gallons", "gallons")])], "d", [7, 30, 90], 30)`}
+        data={data}
+      />,
+    );
+    expect(screen.getByText('Last 30 days')).toBeTruthy();
+    expect(calls.at(-1)?.query).toMatchObject({ from: '2026-11-18' });
+    act(() => {
+      fireEvent.click(screen.getByLabelText('7 days'));
+    });
+    vi.useRealTimers();
+    expect(screen.getByText('Last 7 days')).toBeTruthy();
+    expect(calls.at(-1)?.query).toMatchObject({ from: '2026-12-11' });
+  });
+
+  it("opens a row's page", () => {
+    const { data, opened } = fakeData({
+      invoices: [{ id: 1, truck_id: 12, gallons: 9 }],
+    });
+    ui(
+      <TexoSpec
+        spec={`root = Page("p", [Table(Records("invoices"), [Column("Gallons", "gallons")], null, null, null, "/trucks/:truck_id")])`}
+        data={data}
+      />,
+    );
+    fireEvent.click(screen.getByText('9'));
+    expect(opened).toEqual(['/trucks/12']);
   });
 
   it('puts blocks in their slot only', () => {

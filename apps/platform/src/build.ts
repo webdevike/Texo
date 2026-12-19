@@ -215,7 +215,10 @@ async function checkSpecs(app: TexoAppConfig, guard: Guard) {
     data ??= (
       (await import(resolve('config/tables.gen.ts'))) as { config: DataConfig }
     ).config;
-    const schema = specSchema(data, app.users[user]!.role);
+    const schema = {
+      ...specSchema(data, app.users[user]!.role),
+      routes: guard.pages(user).map((p) => p.path),
+    };
     const slots = Object.fromEntries(
       pages
         .filter((p) => p.module.endsWith('.tsx'))
@@ -247,8 +250,8 @@ function entrySource(guard: Guard, user: string) {
     `import { layerTokens, mountAssistant, mountLayer } from ${JSON.stringify(resolve(shellDir, 'layer.tsx'))}`,
     `import { createElement } from 'react'`,
     `import { TexoSpec } from '@texo/ui'`,
-    `import { useRows, useSum } from ${JSON.stringify(guard.app.apiModule)}`,
-    `const data = { useRows, useSum }`,
+    `import { useNavigate, useRows, useSum } from ${JSON.stringify(guard.app.apiModule)}`,
+    `const data = { useRows, useSum, useNavigate }`,
     ...pages.map((p, i) => {
       const module = pick(guard, user, p.file);
       return module.endsWith('.spec')

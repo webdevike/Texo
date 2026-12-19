@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
   useMemo,
+  useState,
   type ReactNode,
 } from 'react';
 import {
@@ -16,6 +17,7 @@ import {
   BaseGroup,
   BaseLineChart,
   BaseRingProgress,
+  BaseSegmentedControl,
   BaseSimpleGrid,
   BaseSkeleton,
   BaseStack,
@@ -30,7 +32,13 @@ import {
   type TexoTableViewColumn,
 } from '../business/texo-table-view';
 import { evaluate, parseExpr, readPath, type Row } from './expr';
-import { paramRef, streamSpec, type SpecNode } from './lang';
+import {
+  pageRanges,
+  paramRef,
+  rowParam,
+  streamSpec,
+  type SpecNode,
+} from './lang';
 
 /** A read through the app's data door (`useRows`/`useSum` of its generated API module). */
 export type TexoSpecResult = {
@@ -52,6 +60,8 @@ export type TexoSpecData = {
     by: string,
     query?: Record<string, string | number | boolean | undefined>,
   ): TexoSpecResult;
+  /** The app's `useNavigate`: where a Table row opens its page. */
+  useNavigate(): (to: string) => void;
 };
 type Params = Record<string, unknown>;
 const DataContext = createContext<TexoSpecData | null>(null);
@@ -358,6 +368,8 @@ function ScoreCell({ value }: { value: unknown }) {
 }
 
 function SpecTable({ p, r }: { p: Record<string, unknown>; r: Derived }) {
+  const navigate = useContext(DataContext)!.useNavigate();
+  const open = str(p.open);
   const cols = nodes(p.columns).filter((c) => str(c.props.field));
   const hl = isNode(p.highlight) ? p.highlight : null;
   const rows = sorted(r.rows, p.sort, p.limit);
@@ -412,6 +424,16 @@ function SpecTable({ p, r }: { p: Record<string, unknown>; r: Derived }) {
       loading={r.loading}
       error={r.error}
       hideableColumns={false}
+      onRowClick={
+        open
+          ? (row) =>
+              navigate(
+                open.replace(rowParam, (_, f: string) =>
+                  encodeURIComponent(String(readPath(row.__row, f) ?? '')),
+                ),
+              )
+          : undefined
+      }
     />
   );
 }
@@ -555,6 +577,7 @@ function SpecNodeView({ node }: { node: unknown }): ReactNode {
         <TexoPageShell
           title={String(p.title ?? '')}
           description={str(p.description)}
+          actions={<RangeSwitch />}
         >
           {kids}
         </TexoPageShell>
@@ -626,6 +649,23 @@ export type TexoSpecProps = {
   /** The host page's params, read as `$name`. */
   params?: Params;
 };
+type Range = { ranges: number[]; range: number; set(days: number): void };
+const RangeContext = createContext<Range | null>(null);
+/** A Page's day-range switch (its `ranges`), in its header; the chosen one is the blocks' `$range`. */
+function RangeSwitch() {
+  const r = useContext(RangeContext);
+  if (!r) return null;
+  return (
+    <BaseSegmentedControl
+      size="xs"
+      data={r.ranges.map((n) => ({ value: String(n), label: `${n} days` }))}
+      value={String(r.range)}
+      onChange={(v) => r.set(Number(v))}
+      aria-label="Date range"
+    />
+  );
+}
+
 /** Renders a page spec with the app's data hooks. Pass only a program `checkSpec` accepted, or one still streaming. */
 export function TexoSpec({
   spec,
@@ -635,13 +675,30 @@ export function TexoSpec({
 }: TexoSpecProps) {
   const parser = useMemo(() => streamSpec(), []);
   const root = parser.set(spec, !streaming).root;
+  const [picked, setPicked] = useState<number>();
+  const ranges = root?.typeName === 'Page' ? pageRanges(root) : [];
+  const first = root?.props.range;
+  const range = ranges.length
+    ? picked !== undefined && ranges.includes(picked)
+      ? picked
+      : ranges.includes(first as number)
+        ? (first as number)
+        : ranges[0]!
+    : undefined;
+  const all = range === undefined ? params : { ...params, range };
   const tree = useMemo(
-    () => withParams(root, params),
-    [root, JSON.stringify(params)],
+    () => withParams(root, all),
+    [root, JSON.stringify(all)],
+  );
+  const switcher = useMemo(
+    () => (range === undefined ? null : { ranges, range, set: setPicked }),
+    [JSON.stringify(ranges), range],
   );
   return (
     <DataContext.Provider value={data}>
-      <SpecNodeView node={tree} />
+      <RangeContext.Provider value={switcher}>
+        <SpecNodeView node={tree} />
+      </RangeContext.Provider>
     </DataContext.Provider>
   );
 }

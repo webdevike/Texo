@@ -155,7 +155,8 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   started: `{id, prompt, state, error, details, status, steps, spec, rounds: [{n, prompt, summary}]}`; `status` says in one
   sentence why it failed, so show it once on `TexoWorkCard` and pass `details`, the technical error, as its `details`;
   `spec`, while the builder writes a page spec, is that program so far: draw it as the card's `preview` with
-  `<TexoSpec spec={change.spec} streaming data={{ useRows, useSum }} />`),
+  `<TexoSpec spec={change.spec} streaming data={{ useRows, useSum, useNavigate }} params={{ range: 30 }} />`, `params`
+  being the slot params' values as the pages open, since the card has no page state),
   `round` (the draft round it reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest
   message, and pass a tapped one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow
   on each update): pass it to `TexoBubbles streaming`.

@@ -164,7 +164,9 @@ test('a spec the gate accepts is the preview: a slot spec in the layer, no code 
   expect(codeCalls).toBe(0);
   // The spec input is small and names the slot and its param.
   expect(specInputs[0]).toContain('Overview (/overview, "Overview"): slots');
-  expect(specInputs[0]).toContain('"after-chart" with $range');
+  expect(specInputs[0]).toContain(
+    '"after-chart" (after "Needs attention", before "Suppliers") with $range',
+  );
   expect(specInputs[0]!.length).toBeLessThan(20000);
   const after = await chat();
   expect(after.change?.state).toBe('preview');
