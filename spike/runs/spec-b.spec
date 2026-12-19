@@ -1,0 +1,5 @@
+root = Add("Overview", [perTruck])
+perTruck = Section("Overpaid per truck", [chart], "Total overpaid vs a fair price, by truck, over the last 90 days")
+chart = Chart("bar", byTruck, "truck.name", [Series("savings", "Overpaid")], "-savings")
+byTruck = Join(totals, "trucks", "truck_id", "truck")
+totals = Totals("invoices", "truck_id")

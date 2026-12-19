@@ -1,0 +1,318 @@
+{
+  "label": "code-b",
+  "path": "code",
+  "prompt": "Add a bar chart of overpaid per truck to my Overview",
+  "id": "207cf4e8-4e22-4da2-b74a-0ed05f1239b8",
+  "ready": 39.27,
+  "state": "preview",
+  "error": null,
+  "url": "/v/e7c8597cb2e1",
+  "events": [
+    {
+      "t": 0,
+      "state": "queued",
+      "step": null,
+      "activity": null
+    },
+    {
+      "t": 0.61,
+      "state": "editing",
+      "step": "planning",
+      "activity": null
+    },
+    {
+      "t": 5.88,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (1 lines)"
+    },
+    {
+      "t": 6.48,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (10 lines)"
+    },
+    {
+      "t": 7.29,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (18 lines)"
+    },
+    {
+      "t": 8.11,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (24 lines)"
+    },
+    {
+      "t": 8.71,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (30 lines)"
+    },
+    {
+      "t": 9.53,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (40 lines)"
+    },
+    {
+      "t": 10.13,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (43 lines)"
+    },
+    {
+      "t": 10.94,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (52 lines)"
+    },
+    {
+      "t": 11.75,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (57 lines)"
+    },
+    {
+      "t": 12.36,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (66 lines)"
+    },
+    {
+      "t": 13.17,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (76 lines)"
+    },
+    {
+      "t": 13.98,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (85 lines)"
+    },
+    {
+      "t": 14.58,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (91 lines)"
+    },
+    {
+      "t": 15.39,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (96 lines)"
+    },
+    {
+      "t": 16.2,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (99 lines)"
+    },
+    {
+      "t": 16.81,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (107 lines)"
+    },
+    {
+      "t": 17.62,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (111 lines)"
+    },
+    {
+      "t": 18.23,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (118 lines)"
+    },
+    {
+      "t": 19.03,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (126 lines)"
+    },
+    {
+      "t": 19.84,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (134 lines)"
+    },
+    {
+      "t": 20.45,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (139 lines)"
+    },
+    {
+      "t": 21.26,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (146 lines)"
+    },
+    {
+      "t": 22.07,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (156 lines)"
+    },
+    {
+      "t": 22.68,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (167 lines)"
+    },
+    {
+      "t": 23.49,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (175 lines)"
+    },
+    {
+      "t": 24.09,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (183 lines)"
+    },
+    {
+      "t": 24.9,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (191 lines)"
+    },
+    {
+      "t": 25.71,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (202 lines)"
+    },
+    {
+      "t": 26.32,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (207 lines)"
+    },
+    {
+      "t": 27.13,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (215 lines)"
+    },
+    {
+      "t": 27.74,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (224 lines)"
+    },
+    {
+      "t": 28.55,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (232 lines)"
+    },
+    {
+      "t": 29.36,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (239 lines)"
+    },
+    {
+      "t": 29.97,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (248 lines)"
+    },
+    {
+      "t": 30.78,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (252 lines)"
+    },
+    {
+      "t": 31.59,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (257 lines)"
+    },
+    {
+      "t": 32.2,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (267 lines)"
+    },
+    {
+      "t": 33,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (274 lines)"
+    },
+    {
+      "t": 33.81,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (285 lines)"
+    },
+    {
+      "t": 34.42,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (296 lines)"
+    },
+    {
+      "t": 35.22,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (304 lines)"
+    },
+    {
+      "t": 35.83,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (314 lines)"
+    },
+    {
+      "t": 36.64,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Writing the Overview page (316 lines)"
+    },
+    {
+      "t": 37.45,
+      "state": "editing",
+      "step": "building",
+      "activity": "Checking the guardrails"
+    },
+    {
+      "t": 37.65,
+      "state": "editing",
+      "step": "building",
+      "activity": "Checking types"
+    },
+    {
+      "t": 37.85,
+      "state": "editing",
+      "step": "building",
+      "activity": "Building it"
+    },
+    {
+      "t": 38.26,
+      "state": "editing",
+      "step": "checking",
+      "activity": "Starting the preview"
+    },
+    {
+      "t": 38.46,
+      "state": "editing",
+      "step": "checking",
+      "activity": "Opening the Overview page in a browser"
+    },
+    {
+      "t": 39.27,
+      "state": "preview",
+      "step": null,
+      "activity": null
+    }
+  ]
+}

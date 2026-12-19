@@ -1,0 +1,8 @@
+root = Add("Trucks", [scoreSection])
+scoreSection = Section("Fuel price score, last 30 days", [scoreTable, scoreNote, missingNote], "0-100, higher means less overpaid per gallon. Top 3 highlighted.")
+scoreTable = Table(scored, [Column("Truck", "truck.name"), Column("Fleet", "truck.fleet"), Column("Score", "score", "integer"), Column("Overpaid per gallon", "per_gal", "currency"), Column("Total overpaid", "savings", "currency"), Column("Gallons", "gallons", "number"), Column("Fill-ups", "count", "integer")], "-score", 100, Highlight(3, "score", "Top 3"))
+scoreNote = Text("This is not the full blend you asked for. It scores only fuel purchase price: 100 is the lowest overpayment per gallon among the trucks listed, and 0 is the highest. Trucks with no fill-ups in this period are not listed.", "dimmed")
+missingNote = Text("Left out: fuel efficiency (MPG), on-time deliveries and miles. The app's data has no miles, odometer or delivery records. Gallons are shown for reference and do not affect the score.", "dimmed")
+scored = Compute(joined, [Field("per_gal", "savings / gallons"), Field("score", "round(100 - norm(per_gal) * 100)")])
+joined = Join(byTruck, "trucks", "truck_id", "truck")
+byTruck = Totals("invoices", "truck_id", null, 30)

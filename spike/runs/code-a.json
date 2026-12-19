@@ -1,0 +1,288 @@
+{
+  "label": "code-a",
+  "path": "code",
+  "prompt": "Add a 0-100 score per truck that blends fuel efficiency, on-time deliveries and miles over the last 30 days; highlight the top 3",
+  "id": "082fb945-d028-40de-bdcc-66051450d8d9",
+  "ready": 63.55,
+  "state": "preview",
+  "error": null,
+  "url": "/v/5cb6264a5e40",
+  "events": [
+    {
+      "t": 0,
+      "state": "queued",
+      "step": null,
+      "activity": null
+    },
+    {
+      "t": 1.22,
+      "state": "editing",
+      "step": "planning",
+      "activity": null
+    },
+    {
+      "t": 9.51,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3)"
+    },
+    {
+      "t": 32.17,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the page list (1 lines)"
+    },
+    {
+      "t": 32.98,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the page list (9 lines)"
+    },
+    {
+      "t": 33.58,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (14 lines)"
+    },
+    {
+      "t": 34.4,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (21 lines)"
+    },
+    {
+      "t": 35,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (26 lines)"
+    },
+    {
+      "t": 35.81,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (31 lines)"
+    },
+    {
+      "t": 36.62,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (35 lines)"
+    },
+    {
+      "t": 37.23,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (47 lines)"
+    },
+    {
+      "t": 38.04,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (55 lines)"
+    },
+    {
+      "t": 38.85,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (63 lines)"
+    },
+    {
+      "t": 39.45,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (69 lines)"
+    },
+    {
+      "t": 40.26,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (79 lines)"
+    },
+    {
+      "t": 40.89,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (88 lines)"
+    },
+    {
+      "t": 41.7,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (100 lines)"
+    },
+    {
+      "t": 42.51,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (109 lines)"
+    },
+    {
+      "t": 43.11,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (116 lines)"
+    },
+    {
+      "t": 43.92,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (119 lines)"
+    },
+    {
+      "t": 44.73,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (125 lines)"
+    },
+    {
+      "t": 45.34,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (129 lines)"
+    },
+    {
+      "t": 46.15,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (138 lines)"
+    },
+    {
+      "t": 46.75,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (143 lines)"
+    },
+    {
+      "t": 47.56,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (148 lines)"
+    },
+    {
+      "t": 48.37,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (154 lines)"
+    },
+    {
+      "t": 48.98,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (161 lines)"
+    },
+    {
+      "t": 49.79,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (166 lines)"
+    },
+    {
+      "t": 50.39,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (170 lines)"
+    },
+    {
+      "t": 51.2,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (174 lines)"
+    },
+    {
+      "t": 52.01,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (183 lines)"
+    },
+    {
+      "t": 52.62,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (186 lines)"
+    },
+    {
+      "t": 53.43,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (193 lines)"
+    },
+    {
+      "t": 54.24,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (201 lines)"
+    },
+    {
+      "t": 54.85,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (208 lines)"
+    },
+    {
+      "t": 55.66,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (217 lines)"
+    },
+    {
+      "t": 56.47,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (226 lines)"
+    },
+    {
+      "t": 57.07,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (235 lines)"
+    },
+    {
+      "t": 57.88,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (244 lines)"
+    },
+    {
+      "t": 58.49,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (250 lines)"
+    },
+    {
+      "t": 59.3,
+      "state": "editing",
+      "step": "planning",
+      "activity": "Fixing something the app doesn't allow (try 2 of 3): Writing the TruckScores page (258 lines)"
+    },
+    {
+      "t": 61.12,
+      "state": "editing",
+      "step": "building",
+      "activity": "Checking the guardrails"
+    },
+    {
+      "t": 61.52,
+      "state": "editing",
+      "step": "building",
+      "activity": "Checking types"
+    },
+    {
+      "t": 62.13,
+      "state": "editing",
+      "step": "building",
+      "activity": "Building it"
+    },
+    {
+      "t": 62.73,
+      "state": "editing",
+      "step": "checking",
+      "activity": "Opening the Truck scores page in a browser"
+    },
+    {
+      "t": 63.55,
+      "state": "preview",
+      "step": null,
+      "activity": null
+    }
+  ]
+}

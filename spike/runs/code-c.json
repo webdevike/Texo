@@ -1,0 +1,288 @@
+{
+  "label": "code-c",
+  "path": "code",
+  "prompt": "weight efficiency double and show top 5",
+  "id": "082fb945-d028-40de-bdcc-66051450d8d9",
+  "ready": 35.81,
+  "state": "preview",
+  "error": null,
+  "url": "/v/3f7cf1a1b5dc",
+  "events": [
+    {
+      "t": 0,
+      "state": "revising",
+      "step": null,
+      "activity": null
+    },
+    {
+      "t": 0.21,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Planning the change"
+    },
+    {
+      "t": 5.67,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (1 lines)"
+    },
+    {
+      "t": 6.48,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (14 lines)"
+    },
+    {
+      "t": 7.08,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (20 lines)"
+    },
+    {
+      "t": 7.89,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (26 lines)"
+    },
+    {
+      "t": 8.5,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (29 lines)"
+    },
+    {
+      "t": 9.31,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (34 lines)"
+    },
+    {
+      "t": 9.92,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (39 lines)"
+    },
+    {
+      "t": 10.72,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (51 lines)"
+    },
+    {
+      "t": 11.53,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (60 lines)"
+    },
+    {
+      "t": 12.14,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (66 lines)"
+    },
+    {
+      "t": 12.95,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (73 lines)"
+    },
+    {
+      "t": 13.56,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (84 lines)"
+    },
+    {
+      "t": 14.37,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (90 lines)"
+    },
+    {
+      "t": 14.97,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (104 lines)"
+    },
+    {
+      "t": 15.78,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (112 lines)"
+    },
+    {
+      "t": 16.59,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (119 lines)"
+    },
+    {
+      "t": 17.2,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (122 lines)"
+    },
+    {
+      "t": 18.01,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (128 lines)"
+    },
+    {
+      "t": 18.82,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (136 lines)"
+    },
+    {
+      "t": 19.42,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (144 lines)"
+    },
+    {
+      "t": 20.23,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (147 lines)"
+    },
+    {
+      "t": 20.84,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (153 lines)"
+    },
+    {
+      "t": 21.65,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (160 lines)"
+    },
+    {
+      "t": 22.46,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (167 lines)"
+    },
+    {
+      "t": 23.07,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (173 lines)"
+    },
+    {
+      "t": 23.88,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (177 lines)"
+    },
+    {
+      "t": 24.49,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (179 lines)"
+    },
+    {
+      "t": 25.29,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (187 lines)"
+    },
+    {
+      "t": 26.1,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (192 lines)"
+    },
+    {
+      "t": 26.71,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (198 lines)"
+    },
+    {
+      "t": 27.51,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (206 lines)"
+    },
+    {
+      "t": 28.12,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (213 lines)"
+    },
+    {
+      "t": 28.93,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (223 lines)"
+    },
+    {
+      "t": 29.54,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (232 lines)"
+    },
+    {
+      "t": 30.35,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (241 lines)"
+    },
+    {
+      "t": 31.16,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (251 lines)"
+    },
+    {
+      "t": 31.77,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (256 lines)"
+    },
+    {
+      "t": 32.58,
+      "state": "revising",
+      "step": "planning",
+      "activity": "Writing the Truck scores page (264 lines)"
+    },
+    {
+      "t": 33.79,
+      "state": "revising",
+      "step": "building",
+      "activity": "Checking the guardrails"
+    },
+    {
+      "t": 33.99,
+      "state": "revising",
+      "step": "building",
+      "activity": "Checking types"
+    },
+    {
+      "t": 34.19,
+      "state": "revising",
+      "step": "building",
+      "activity": "Building it"
+    },
+    {
+      "t": 34.8,
+      "state": "revising",
+      "step": "checking",
+      "activity": "Starting the preview"
+    },
+    {
+      "t": 35,
+      "state": "revising",
+      "step": "checking",
+      "activity": "Opening the Truck scores page in a browser"
+    },
+    {
+      "t": 35.81,
+      "state": "preview",
+      "step": null,
+      "activity": null
+    }
+  ]
+}

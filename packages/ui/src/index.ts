@@ -21,3 +21,4 @@ export * from './texo-markdown';
 export * from './texo-bridge';
 export * from './texo-theme-sync';
 export * from './business';
+export * from './spec/spec';
