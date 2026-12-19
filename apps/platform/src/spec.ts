@@ -108,7 +108,7 @@ function layerSpecs(guard: Guard, user: string, pending: Files) {
   return out;
 }
 /** What a user's pages offer specs: page file -> slots -> params (whole-page specs have none). */
-export function specPages(guard: Guard, user: string, pending: Files = {}) {
+function specPages(guard: Guard, user: string, pending: Files = {}) {
   const pages: Record<string, Record<string, string[]>> = {};
   for (const p of guard.pages(user, pending)) {
     const m = pageModule(guard, user, p.file, pending);
