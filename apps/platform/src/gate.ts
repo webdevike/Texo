@@ -29,13 +29,13 @@ const fileIn = (message: string) =>
   /(?:^|[\s/"'])((?:users\/[\w-]+|base)\/[\w.-]+)/.exec(message)?.[1] ?? null;
 
 /**
- * A technical error as the user may read it behind Details: no stack frames, and no absolute paths (the app's own
- * files relative to it, anything else by its file name).
+ * A technical error as the user may read it behind Details: no stack frames (nor the bare "Error" line that heads
+ * them), and no absolute paths (the app's own files relative to it, anything else by its file name).
  */
 export function sanitize(text: string) {
   return text
     .split('\n')
-    .filter((line) => !/^\s*at\s/.test(line))
+    .filter((line) => !/^\s*(?:at\s|Error\s*$)/.test(line))
     .join('\n')
     .replaceAll(process.cwd() + '/', '')
     .replace(/(?<![\w.@+-])(?:\/[\w.@+-]+)+\/((?:users\/[\w-]+|base)\/)/g, '$1')

@@ -7,6 +7,7 @@ const buildError = [
   'Build failed with 1 error:',
   `[plugin texo-layer-guard] ${cwd}/users/iowa/Techs.tsx`,
   'Error: Layer guard: "top" is not allowed in users/iowa/Techs.tsx',
+  'Error',
   `    at fail (${cwd}/node_modules/@texo/platform/src/build.ts:52:9)`,
   '    at walk (/Users/someone/Code/texo/apps/platform/src/build.ts:71:3)',
   `file: /private/var/folders/xy/T/vite-cache/deps/chunk-ABC.js`,

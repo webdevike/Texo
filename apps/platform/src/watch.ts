@@ -889,6 +889,8 @@ export function createWatcher(
                 ),
             }));
           if (failure) throw failure;
+          if (gated)
+            log(`gate: passed (attempt ${fixes + 1} of ${maxFixes + 1})`);
           if (!reviewing)
             commitLayer(
               guard.layerDir(layer),
