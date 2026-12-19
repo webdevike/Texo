@@ -494,7 +494,7 @@ const rules = [
   'Answer with the program only: no prose, no markdown fence.',
   "Every block reads its own source. Data comes only from Records and Totals (always in the viewer's scope); derive with Join, Compute, Group and Filter.",
   'Expressions are strings in the expression language of Field: never JavaScript.',
-  'Read a page param as $name (only the params the slot lists). Nothing else is dynamic.',
+  'Read a page param as $name (only the params the slot lists), as a value or inside text ("last $range days"). Nothing else is dynamic.',
   'Name fields exactly as the tables list them; joined fields as as.field ("truck.name").',
   'Scores: compute per-row factors, Group them per entity, then Compute a weighted score with norm() (0..1, flip with 1 - norm(x) when lower is better) times 100, and show it with format "score" or Gauges.',
   'If the ask needs something this language cannot do (a form, a write, a modal, a button that changes data, page state the slot does not expose), answer exactly NEEDS_CODE and nothing else.',

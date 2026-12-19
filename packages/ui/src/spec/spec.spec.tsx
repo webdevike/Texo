@@ -324,7 +324,7 @@ function fakeData(rows: Record<string, Row[]>) {
   return { data, calls };
 }
 const tableSpec = `root = Blocks("Overview", "top", [sec])
-sec = Section("Fills by truck", [t])
+sec = Section("Fills by truck", [t], "Last $range days, $other stays")
 t = Table(Records("invoices", {supplier: "Shell"}, $range), [Column("Gallons", "gallons", "integer")], "-gallons", 1)`;
 
 describe('TexoSpec', () => {
@@ -342,6 +342,7 @@ describe('TexoSpec', () => {
     ui(<TexoSpec spec={tableSpec} data={data} params={{ range: 7 }} />);
     vi.useRealTimers();
     expect(screen.getByText('Fills by truck')).toBeTruthy();
+    expect(screen.getByText('Last 7 days, $other stays')).toBeTruthy();
     expect(screen.getByText('300')).toBeTruthy();
     expect(screen.queryByText('120')).toBeNull();
     expect(calls[0]).toEqual({

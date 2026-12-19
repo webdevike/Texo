@@ -11,7 +11,7 @@ import {
 import type { TexoAppConfig } from './app';
 import type { DataConfig } from './data';
 import type { Files, Guard } from './guard';
-import { pagesFile, type PageEntry } from './pages';
+import { hasParams, pagesFile, type PageEntry } from './pages';
 
 /** `Overview.spec` -> {page: 'Overview'}, `Overview.after-chart.spec` -> {page: 'Overview', slot: 'after-chart'}. */
 export function specFile(name: string): { page: string; slot?: string } | null {
@@ -177,7 +177,7 @@ export function specInput(
       : '',
     `## Signed-in user\n${JSON.stringify({ name, title, role, scopeLabel })}`,
     '## Choose',
-    'Blocks on an existing page: root = Blocks(page file, slot, [...]) into the slot that fits the ask. A new page: root = Page(title, [...]). Answer NEEDS_CODE if neither can do it.',
+    'Blocks on an existing page: root = Blocks(page file, slot, [...]) into the slot that fits the ask. A new page: root = Page(title, [...]); a Page with the exact title of an existing page (one without a slot that fits) replaces that page for this user. Answer NEEDS_CODE if neither can do it.',
     `## Ask\n${JSON.stringify(prompt)}`,
   ]
     .filter(Boolean)
@@ -203,7 +203,8 @@ const fileOfTitle = (title: string) =>
 
 /**
  * The layer files a spec answer writes, after the spec gate: a slot spec `<Page>.<slot>.spec`, or a page spec
- * `<File>.spec` (an existing spec page with the same title is rewritten; a new one gets a pages.json entry).
+ * `<File>.spec` (the page with the same title is replaced, the layer's own .tsx of it removed; a new one gets a
+ * pages.json entry).
  * Throws SpecRefused (NEEDS_CODE, or the gate's issues).
  */
 export function specFiles(
@@ -231,12 +232,18 @@ export function specFiles(
   if (issues.length) throw new SpecRefused(issues);
   const title = /^\s*root\s*=\s*Page\(\s*"([^"]*)"/m.exec(program)?.[1] ?? '';
   const pages = guard.pages(user, pending);
-  const same = pages.find(
-    (p) =>
-      p.title === title &&
-      pageModule(guard, user, p.file, pending)?.path.endsWith('.spec'),
-  );
-  if (same) return { [`${dir}/${same.file}.spec`]: program + '\n' };
+  // A page with the same title is replaced (a spec page revised, or a code page becoming a spec in this layer).
+  const same = pages.find((p) => p.title === title && !hasParams(p.path));
+  if (same) {
+    const own = `${dir}/${same.file}.tsx`;
+    const ownCode = Object.hasOwn(pending, own)
+      ? pending[own] !== null
+      : existsSync(own);
+    return {
+      [`${dir}/${same.file}.spec`]: program + '\n',
+      ...(ownCode ? { [own]: null } : {}),
+    };
+  }
   let file = fileOfTitle(title);
   for (let n = 2; pages.some((p) => p.file === file); n++)
     file = fileOfTitle(title) + n;

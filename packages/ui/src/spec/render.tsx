@@ -60,9 +60,16 @@ const nodes = (v: unknown): SpecNode[] =>
 const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
 const numOr = (v: unknown) => (typeof v === 'number' ? v : undefined);
 
-/** The tree with each `$param` replaced by the host page's value; any other expression left by the parser is dropped. */
+/**
+ * The tree with each `$param` replaced by the host page's value (also inside text: "last $range days"); any other
+ * expression left by the parser is dropped.
+ */
 function withParams(v: unknown, params: Params): unknown {
   if (Array.isArray(v)) return v.map((x) => withParams(x, params));
+  if (typeof v === 'string')
+    return v.replace(/\$([A-Za-z_]\w*)/g, (m, name: string) =>
+      Object.hasOwn(params, name) ? String(params[name]) : m,
+    );
   if (!v || typeof v !== 'object') return v;
   const p = paramRef(v);
   if (p !== null) return Object.hasOwn(params, p) ? params[p] : undefined;
