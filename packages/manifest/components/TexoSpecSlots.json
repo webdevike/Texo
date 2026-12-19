@@ -1,0 +1,51 @@
+{
+ "name": "TexoSpecSlots",
+ "kind": "component",
+ "category": "Business",
+ "summary": "Gives a page’s `TexoSpecSlot`s their specs by slot name and the app’s data hooks; the platform wraps each page in it.",
+ "props": {
+  "children": "ReactNode (required)",
+  "data": "TexoSpecData (required)",
+  "specs": "Record<string, string> (required)"
+ },
+ "examples": [
+  {
+   "title": "'One slot'",
+   "code": [
+    "import { TexoSpecSlot, TexoSpecSlots, type TexoSpecData } from '@texo/ui';",
+    "",
+    "const orders = [",
+    "  { id: 1, account: 'Acme Supply', total: 1840 },",
+    "  { id: 2, account: 'Northwind Traders', total: 920 },",
+    "  { id: 3, account: 'Bluebird Goods', total: 2310 },",
+    "];",
+    "const demoData: TexoSpecData = {",
+    "  useRows: () => ({ data: orders, loading: false }),",
+    "  useSum: () => ({ data: [], loading: false }),",
+    "};",
+    "const topOrders = `root = Blocks(\"Orders\", \"top\", [sec])",
+    "sec = Section(\"Largest orders\", [t])",
+    "t = Table(Records(\"orders\"), [Column(\"Account\", \"account\"), Column(\"Total\", \"total\", \"currency\")], \"-total\", 2)`;",
+    "",
+    "export default function Example() {",
+    "  return (",
+    "    <TexoSpecSlots specs={{ top: topOrders }} data={demoData}>",
+    "      <TexoSpecSlot name=\"top\" />",
+    "    </TexoSpecSlots>",
+    "  );",
+    "}"
+   ]
+  }
+ ],
+ "types": {
+  "TexoSpecData": {
+   "useRows": "( table: string, query?: Record<string, string | number | boolean | undefined>, ) => TexoSpecResult (required)",
+   "useSum": "( table: string, by: string, query?: Record<string, string | number | boolean | undefined>, ) => TexoSpecResult (required)"
+  },
+  "TexoSpecResult": {
+   "data": "readonly object[] | undefined",
+   "loading": "boolean (required)",
+   "error": "string | null"
+  }
+ }
+}

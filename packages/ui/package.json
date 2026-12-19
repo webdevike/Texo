@@ -20,7 +20,8 @@
     "./tanstack-start/vite": "./src/tanstack-start/vite.ts",
     "./next": "./src/next/index.tsx",
     "./next/config": "./src/next/config.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./spec": "./src/spec/lang.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
