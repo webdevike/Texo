@@ -44,7 +44,7 @@ export default {
 } satisfies TexoDevConfig;
 ```
 
-The watcher takes a target (`WatchTarget`: `origin`, `token`, `baseline()`, `deploy(stage)`, `verify(stage)` -> `{build, url}`), so the same loop drives workers.dev (`cloudTarget`) and the local stage (`localTarget`). `createWatcher(app, {target, agent, onAgentInput})` returns `start()` and `poll()` for tests and other runners; `onAgentInput(changeId, input)` sees the exact text sent to the model (default: written next to the draft, `git rev-parse --git-path texo-<id>.input.txt`; `texo dev` and `texo watch` take it from `texo.dev.ts`).
+The watcher takes a target (`WatchTarget`: `origin`, `token`, `baseline()`, `deploy(stage)`, `verify(stage)` -> `{build, url}`), so the same loop drives workers.dev (`cloudTarget`) and the local stage (`localTarget`). `createWatcher(app, {target, agent, onAgentInput})` returns `start()` and `poll()` for tests and other runners (turns are answered with uncommitted changes in the app; a change waits for a clean checkout, and a target with `loop(status)`, the local stage, shows the Ask AI panel why); `onAgentInput(changeId, input)` sees the exact text sent to the model (default: written next to the draft, `git rev-parse --git-path texo-<id>.input.txt`; `texo dev` and `texo watch` take it from `texo.dev.ts`).
 
 Real data never goes in Git or in a seed migration. An app's `load.ts` default export (`TexoLoad`: `async (db, {dataDir}) => ...`) puts rows into the stage's database outside migrations; `texo load --stage local --data <dir>` runs it and refuses a data directory Git would track. `seed.ts` is for demo rows only.
 

@@ -169,6 +169,15 @@ export type AssistantMessage = {
   replies?: AssistantReply[];
 };
 
+/**
+ * Ask AI's change loop on a stage that supervises it (`texo dev`), as the Worker last heard: `paused` while a change
+ * waits for a clean checkout (turns are still answered), `stopped` while no loop runs (open turns fail, new ones are
+ * refused). `reason` says it to the user in plain words.
+ */
+export type LoopStatus =
+  | { state: 'running' }
+  | { state: 'paused' | 'stopped'; reason: string };
+
 /** What the Assistant page gets. Everything else (data, `useMe()`) comes from the API module as on any page. */
 export type AssistantProps = {
   /** The assistant's name ("Assistant" unless the app names it). */

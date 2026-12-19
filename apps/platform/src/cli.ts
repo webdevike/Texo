@@ -9,7 +9,7 @@
 //   watch                        the change loop against production on workers.dev
 //   deploy --stage preview|prod
 // An optional texo.dev.ts (`TexoDevConfig`) sets dev, load and watch's local database file and agent-input audit hook.
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,13 @@ import { buildLayers } from './build';
 import type { DataConfig } from './data';
 import { deployStage } from './deploy';
 import { generate } from './gen';
-import { loadDevConfig, localTarget, runLoad, serveLocal } from './local';
+import {
+  loadDevConfig,
+  localTarget,
+  postLoop,
+  runLoad,
+  serveLocal,
+} from './local';
 import { startWatcher } from './watch';
 
 const [command, ...args] = process.argv.slice(2);
@@ -61,29 +67,48 @@ if (command === 'gen') {
   const tracked = Bun.spawnSync(['git', 'rev-parse', '--is-inside-work-tree'], {
     stderr: 'ignore',
   }).success;
-  if (!tracked)
+  if (!tracked) {
     console.log(
       'Ask AI is off: its change loop commits each publish, so the app needs a Git checkout (git init && git add -A && git commit).',
     );
-  else {
-    // The change loop runs the agent and Git synchronously: in its own process, so the server keeps answering.
-    const watcher = spawn(
-      process.execPath,
-      [fileURLToPath(import.meta.url), 'watch', '--local', server.origin],
-      {
-        stdio: 'inherit',
-        env: { ...process.env, TEXO_WATCHER_TOKEN: server.token },
-      },
-    );
+    await postLoop(server.origin, server.token, {
+      state: 'stopped',
+      reason:
+        'Ask AI is off: the app is not in a Git checkout. Commit it to Git and restart texo dev.',
+    });
+  } else {
+    // The change loop runs the agent and Git synchronously: in its own process, so the server keeps answering. When it
+    // stops, the server fails its open turns (the Ask AI panel says why) and refuses new ones until it runs again.
+    const restartAfter = 5000;
+    let watcher: ChildProcess;
+    const run = () => {
+      watcher = spawn(
+        process.execPath,
+        [fileURLToPath(import.meta.url), 'watch', '--local', server.origin],
+        {
+          stdio: 'inherit',
+          env: { ...process.env, TEXO_WATCHER_TOKEN: server.token },
+        },
+      );
+      watcher.on('exit', (code) => {
+        console.error(
+          `Ask AI's change loop stopped (exit ${code}), restarting in ${restartAfter / 1000}s`,
+        );
+        postLoop(server.origin, server.token, {
+          state: 'stopped',
+          reason:
+            'Ask AI is not running: its change loop stopped and restarts in a few seconds (the texo dev log says why). Ask again then.',
+        }).catch((e: unknown) => console.error(e));
+        setTimeout(run, restartAfter);
+      });
+    };
+    run();
     const stop = () => {
       watcher.kill();
       process.exit(0);
     };
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
-    watcher.on('exit', (code) => {
-      console.error(`Ask AI's change loop stopped (exit ${code})`);
-    });
   }
 } else if (command === 'load') {
   const stage = option('stage') ?? 'local';
