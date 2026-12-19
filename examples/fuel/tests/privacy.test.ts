@@ -130,6 +130,8 @@ for (const mode of [
       watcher = createWatcher(modeApp, {
         target: localTarget(modeApp, server.origin, server.token),
         agent,
+        // The spec path runs first (its input recorded too), then falls back to the stub builder.
+        specAgent: () => Promise.reject(Error('stub spec')),
         turnModel: model,
         data: config,
         today: '2026-12-17',
@@ -288,7 +290,12 @@ for (const mode of [
         prompt: `Show ${canary}'s trucks first`,
       });
       const fromRequest = await builderInput(typed.id);
-      for (const input of [fromChat, fromRequest])
+      // The spec path's input (first for each change) carries the same words as the code path's.
+      const specInputs = [after.change!.id, typed.id].map(
+        (change) => recorded.find((r) => r.id === change)!.input,
+      );
+      for (const input of specInputs) expect(input).toContain('openui-lang');
+      for (const input of [fromChat, fromRequest, ...specInputs])
         if (mode === 'full') expect(leaks(input)).toBe(true);
         else {
           expect(leaks(input)).toBe(false);
