@@ -10,6 +10,7 @@
 //   config/tables.migrated.json   the tables and constants migrations/ builds, which the next gen diffs against
 //   migrations/NNNN_assistant.sql the platform's assistant tables (conversation, turns, draft rounds, proposed actions),
 //                                 written once after the app's first migrations
+//   migrations/NNNN_activity.sql  the platform's live builder activity on a change, written once after that
 import { parse } from 'yaml';
 import {
   existsSync,
@@ -213,6 +214,9 @@ function writeMigration(name: string, sql: string, same = false) {
     );
 }
 
+/** The platform's own migrations after 0001 (src/<kind>.sql), in order: never edit one, add the next. */
+const platformMigrations = ['assistant', 'activity'];
+
 /** `NNNN_<kind>.sql`, numbered after every migration in migrations/ (the platform's is 0001). */
 function nextMigration(kind: string) {
   const numbers = readdirSync('migrations').map((f) => Number(f.slice(0, 4)));
@@ -289,14 +293,16 @@ export async function generate(app: TexoAppConfig) {
     );
     seeded = rows.length;
   }
-  // The assistant's tables: the platform's own second migration, after the app's first ones, written once.
-  const assistant = readdirSync('migrations').find((f) =>
-    f.endsWith('_assistant.sql'),
-  );
-  writeMigration(
-    assistant ?? nextMigration('assistant'),
-    readFileSync(new URL('./assistant.sql', import.meta.url), 'utf8'),
-    true,
-  );
+  // The platform's later migrations, after the app's first ones, each written once in this order.
+  for (const kind of platformMigrations) {
+    const written = readdirSync('migrations').find((f) =>
+      f.endsWith(`_${kind}.sql`),
+    );
+    writeMigration(
+      written ?? nextMigration(kind),
+      readFileSync(new URL(`./${kind}.sql`, import.meta.url), 'utf8'),
+      true,
+    );
+  }
   return { tables: Object.keys(data.tables), migration, seeded };
 }

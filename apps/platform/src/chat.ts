@@ -5,8 +5,10 @@
 //   GET  /api/chat                     the conversation (live changes and actions joined), the open turn and question
 //   POST /api/chat {text}              a message (it answers the open question, if any); queues a turn
 //   GET  /api/turns/pending            watcher: the oldest queued turn with its history and the user's draft
-//   POST /api/turns/<id> {action,...}  watcher: claim, say, query, change, revise, decide, propose, done, fail
+//   POST /api/turns/<id> {action,...}  watcher: claim, partial, say, query, change, revise, decide, propose, done, fail
 //   POST /api/actions/<id> {action}    the user: confirm or cancel a proposed record change
+// A reply streams: `partial` keeps the bubbles the model has written so far in one message row of the turn
+// (`streaming`), polled by the page like any message, and the step's final post replaces that row in place.
 // What the model may see of the rows is the app's `assistant.dataToModel` (privacy.ts): the watcher gets each query's
 // result, the history and the draft as `forModel` and `scrubText` make them, and only the user's own views (data,
 // placeholders filled in) carry real values.
@@ -18,9 +20,8 @@ import {
   templateFields,
   type TexoAppConfig,
   type TexoScope,
-  type TexoScopeValue,
 } from './app';
-import { where } from './api';
+import { outOfScope, where } from './api';
 import {
   changeNote,
   changeStatus,
@@ -72,6 +73,8 @@ type Body = {
   change?: string;
   round?: number;
   action?: string;
+  /** The bubbles are still being written (`partial`). */
+  streaming?: boolean;
 };
 type ChangeRow = {
   id: string;
@@ -81,6 +84,8 @@ type ChangeRow = {
   user: string;
   url: string | null;
   step: ChangeStep | null;
+  /** What the builder is doing right now, in plain words, while it makes a round. */
+  activity: string | null;
   chat: number;
 };
 type ActionRow = {
@@ -169,6 +174,7 @@ const Message = z
 const TurnBody = Query.partial().extend({
   action: z.enum([
     'claim',
+    'partial',
     'say',
     'query',
     'change',
@@ -260,14 +266,17 @@ function changeView(row: ChangeRow, rounds: RoundRow[]): AssistantChange {
       : row.state === 'discarded'
         ? 'preview'
         : row.state;
-  const steps = changeSteps(row.state, row.error, last, row.step);
+  const making = ['editing', 'revising'].includes(row.state) && row.activity;
+  const steps = changeSteps(row.state, row.error, last, row.step).map((s) =>
+    making && s.status === 'running' ? { ...s, detail: making } : s,
+  );
   return {
     id: row.id,
     prompt: row.prompt,
     state: row.state,
     error: row.error,
     steps,
-    status: changeStatus(steps, row.state),
+    status: making || changeStatus(steps, row.state),
     rounds: rounds.map((r) => ({
       n: r.n,
       prompt: r.prompt,
@@ -308,6 +317,16 @@ export function createChatApi(
     (data.roles[app.users[user]!.role] ?? []).includes(need);
   const mode = dataToModel(app);
 
+  /** The turn's reply still being written, if any. */
+  const streamingOf = (db: D1Database, turn: string) =>
+    db
+      .prepare(
+        "SELECT n FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.streaming') = 1 ORDER BY n DESC LIMIT 1",
+      )
+      .bind(turn)
+      .first<{ n: number }>();
+
+  /** Adds a message; an assistant message of a turn takes the place of that turn's reply being written (same `n`). */
   async function insert(
     db: D1Database,
     user: string,
@@ -315,12 +334,19 @@ export function createChatApi(
     turn: string | null,
     body: Body,
   ) {
-    await db
-      .prepare(
-        'INSERT INTO assistant_messages(user,role,turn,at,body) VALUES(?,?,?,?,?)',
-      )
-      .bind(user, role, turn, now(), JSON.stringify(body))
-      .run();
+    const open = role === 'assistant' && turn && (await streamingOf(db, turn));
+    if (open)
+      await db
+        .prepare('UPDATE assistant_messages SET at=?, body=? WHERE n=?')
+        .bind(now(), JSON.stringify(body), open.n)
+        .run();
+    else
+      await db
+        .prepare(
+          'INSERT INTO assistant_messages(user,role,turn,at,body) VALUES(?,?,?,?,?)',
+        )
+        .bind(user, role, turn, now(), JSON.stringify(body))
+        .run();
   }
 
   /** Reads a table as `user`, through the table API: the same validation, role check and scope as their pages. */
@@ -643,35 +669,6 @@ export function createChatApi(
     }));
   }
 
-  /**
-   * Why `values` would put a row of `table` outside `user`'s scope (a scoped field set to another value, or a reference
-   * to a row they cannot see), or null when they stay inside it.
-   */
-  async function outOfScope(
-    db: D1Database,
-    user: string,
-    table: string,
-    values: Record<string, Bind>,
-  ) {
-    const own = app.users[user]!.scope[table] ?? {};
-    for (const [field, allowed] of Object.entries(own) as [
-      string,
-      TexoScopeValue,
-    ][]) {
-      if (!Object.hasOwn(values, field)) continue;
-      const list = typeof allowed === 'object' ? allowed : [allowed];
-      if (!list.some((a) => a === values[field]))
-        return `${field} must stay within your scope (${app.users[user]!.scopeLabel})`;
-    }
-    for (const [field, f] of Object.entries(data.tables[table]!.fields)) {
-      const ref = values[field];
-      if (f.type !== 'ref' || !f.table || typeof ref !== 'number') continue;
-      if (!(await rowInScope(db, user, f.table, ref)))
-        return `${field} ${ref} is not one of yours (${app.users[user]!.scopeLabel})`;
-    }
-    return null;
-  }
-
   /** A proposed record change checked as `user` would make it: role, table, fields, scope. Throws the refusal. */
   async function checkProposal(
     db: D1Database,
@@ -707,7 +704,15 @@ export function createChatApi(
       if (missing !== undefined)
         throw Error(`A new ${table} row needs ${missing}`);
     }
-    const scope = await outOfScope(db, user, table, values);
+    // The table API checks the same on Confirm; the card never offers what it would refuse.
+    const scope = await outOfScope(
+      db,
+      data,
+      app.users[user]!,
+      table,
+      values,
+      op === 'create',
+    );
     if (scope) throw Error(scope);
     return before;
   }
@@ -782,6 +787,7 @@ export function createChatApi(
         text: row.role === 'user' ? (body.text ?? '') : bubbles.join('\n\n'),
         bubbles,
         at: row.at,
+        ...(body.streaming ? { streaming: true } : {}),
         ...(body.change && changes.has(body.change)
           ? { change: changes.get(body.change)! }
           : {}),
@@ -849,24 +855,27 @@ export function createChatApi(
   /** The conversation as the model reads it: text, with what each reply showed, proposed or asked in brackets. */
   async function history(db: D1Database, user: string) {
     const { messages } = await conversation(db, user, false);
-    return messages.slice(-historySize).map((m) => ({
-      role: m.role,
-      text: [
-        m.text,
-        m.data ? `[showed a ${m.data.kind}]` : '',
-        m.question
-          ? `[asked: ${m.question.text} (${m.question.options.map((o) => o.label).join(' | ')})]`
-          : '',
-        m.action
-          ? `[proposed: ${m.action.title} -> ${m.action.state}${m.action.error ? ': ' + m.action.error : ''}]`
-          : '',
-        m.change
-          ? `[change ${m.change.state}${m.round ? `, round ${m.round} ready` : ''}]`
-          : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
-    }));
+    return messages
+      .filter((m) => !m.streaming)
+      .slice(-historySize)
+      .map((m) => ({
+        role: m.role,
+        text: [
+          m.text,
+          m.data ? `[showed a ${m.data.kind}]` : '',
+          m.question
+            ? `[asked: ${m.question.text} (${m.question.options.map((o) => o.label).join(' | ')})]`
+            : '',
+          m.action
+            ? `[proposed: ${m.action.title} -> ${m.action.state}${m.action.error ? ': ' + m.action.error : ''}]`
+            : '',
+          m.change
+            ? `[change ${m.change.state}${m.round ? `, round ${m.round} ready` : ''}]`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      }));
   }
 
   async function turnApi(
@@ -916,14 +925,31 @@ export function createChatApi(
             'Try asking again.',
           ],
         });
-      await db
-        .prepare('UPDATE assistant_turns SET state=?, error=? WHERE id=?')
-        .bind(
-          body.action === 'done' ? 'done' : 'failed',
-          body.error ?? null,
-          id,
-        )
-        .run();
+      await db.batch([
+        // Bubbles a step streamed but never posted in the end (its tool went on to the next step).
+        db
+          .prepare(
+            "DELETE FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.streaming') = 1",
+          )
+          .bind(id),
+        db
+          .prepare('UPDATE assistant_turns SET state=?, error=? WHERE id=?')
+          .bind(
+            body.action === 'done' ? 'done' : 'failed',
+            body.error ?? null,
+            id,
+          ),
+      ]);
+      return Response.json({ ok: true });
+    }
+    if (body.action === 'partial') {
+      // Model output like the final bubbles: stored with its placeholders, filled in for the user on GET. One cut off
+      // inside a placeholder (`«trucks_5.disp`) waits for the rest, so the user never sees a raw fragment.
+      const bubbles = (body.message?.bubbles ?? [])
+        .map((b) => b.replace(/«[^»]*$/, '').trimEnd())
+        .filter(Boolean);
+      if (bubbles.length)
+        await insert(db, user, 'assistant', id, { bubbles, streaming: true });
       return Response.json({ ok: true });
     }
     if (body.action === 'say') {
@@ -995,7 +1021,7 @@ export function createChatApi(
       )!;
       await db
         .prepare(
-          "UPDATE changes SET state=?, revision=?, step=NULL WHERE id=? AND state='preview'",
+          "UPDATE changes SET state=?, revision=?, step=NULL, activity=NULL WHERE id=? AND state='preview'",
         )
         .bind(state, revision, current.id)
         .run();

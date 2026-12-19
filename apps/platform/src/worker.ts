@@ -52,8 +52,9 @@ const Body = z
     /** `ready`: what the builder says it changed, and one suggested next ask. */
     summary: z.string().max(500),
     next: z.string().max(60),
-    /** `step` (watcher): where the builder is. */
+    /** `step` (watcher): where the builder is, and what it is doing right now in plain words. */
     step: z.enum(['planning', 'building', 'checking']),
+    activity: z.string().max(200),
   })
   .partial();
 
@@ -250,9 +251,9 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
       // Progress while a round is made; not a transition.
       await db
         .prepare(
-          "UPDATE changes SET step=? WHERE id=? AND state IN ('editing','revising')",
+          "UPDATE changes SET step=?, activity=? WHERE id=? AND state IN ('editing','revising')",
         )
-        .bind(body.step, key)
+        .bind(body.step, body.activity ?? null, key)
         .run();
       return Response.json({ id: key, step: body.step });
     }
@@ -285,7 +286,7 @@ export function createWorker(app: TexoAppConfig, data: DataConfig) {
       return error('Bad version');
     const update = db
       .prepare(
-        'UPDATE changes SET state=?,url=?,error=?,step=?,revision=? WHERE id=? AND state=?',
+        'UPDATE changes SET state=?,url=?,error=?,step=?,activity=NULL,revision=? WHERE id=? AND state=?',
       )
       .bind(
         state,

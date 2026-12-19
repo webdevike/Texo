@@ -135,9 +135,11 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   [{field, from, to}], state: 'proposed' | 'done' | 'cancelled' | 'failed', error}`), `change` (a change to the app it
   started: `{id, prompt, state, error, status, steps, rounds: [{n, prompt, summary}]}`), `round` (the draft round it
   reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest message, and pass a tapped
-  one to `reply`).
-- `name`: the assistant's name. `thinking`: it is answering (show `TexoTyping`; sending waits). `question`: the open
-  clarifying question, shown above the input until answered (any message answers it).
+  one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow on each update): pass it
+  to `TexoBubbles streaming`.
+- `name`: the assistant's name. `thinking`: it is answering (show `TexoTyping` unless the newest message is
+  `streaming`; sending waits). `question`: the open clarifying question, shown above the input until answered (any
+  message answers it, so the input is its only text field).
 - `job`: the change in progress `{id, state, error}` or null. `state`: `queued`, `editing`, `preview` (a draft ready to
   compare), `revising` (its next round is being made), `approved`, `publishing`, then `live`, `failed`, `discarded`.
 - `suggestions`: short asks for an empty chat. `send(text)`: sends a message. `reply(r)`: runs a next step.

@@ -111,13 +111,13 @@ test('a read by id stays in the viewer scope: an out-of-scope or unknown id answ
   expect(await row('sam', `invoices/${invoices.rows[0]!.id}`)).toBeNull();
 });
 
-test('an ask adds a detail page (file + pages.json entry); a renamed page loses its old file; unscoped or unlisted pages are refused', () => {
+test('an ask adds a detail page (file + pages.json entry); a renamed page loses its old file; unscoped or unlisted pages are refused', async () => {
   const asked: Agent = () => [
     { path: 'users/sam/pages.json', source: manifest() },
     { path: 'users/sam/TruckLog.tsx', source: detail },
     { path: 'users/sam/Trucks.tsx', source: list },
   ];
-  const files = changeFiles(
+  const files = await changeFiles(
     app,
     guard,
     'add a detail page for each truck',
@@ -144,7 +144,7 @@ test('an ask adds a detail page (file + pages.json entry); a renamed page loses 
     { path: 'users/sam/TruckPage.tsx', source: detail },
   ];
   expect(
-    changeFiles(app, guard, 'rename the file', 'sam', renamed)[
+    (await changeFiles(app, guard, 'rename the file', 'sam', renamed))[
       'users/sam/TruckLog.tsx'
     ],
   ).toBeNull();
@@ -158,28 +158,28 @@ test('an ask adds a detail page (file + pages.json entry); a renamed page loses 
       ),
     },
   ];
-  expect(() =>
+  await expect(
     changeFiles(app, guard, 'all invoices', 'sam', unscoped),
-  ).toThrow("useRows('invoices', …) needs {mine: true}");
+  ).rejects.toThrow("useRows('invoices', …) needs {mine: true}");
   const unlisted: Agent = () => [
     { path: 'users/sam/Helper.tsx', source: detail },
   ];
-  expect(() =>
+  await expect(
     changeFiles(app, guard, 'add a helper', 'sam', unlisted),
-  ).toThrow('refused diff outside users/sam/: users/sam/Helper.tsx');
+  ).rejects.toThrow('refused diff outside users/sam/: users/sam/Helper.tsx');
   const otherLayer: Agent = () => [
     { path: 'users/dana/TruckLog.tsx', source: detail },
   ];
-  expect(() =>
+  await expect(
     changeFiles(app, guard, 'for Dana too', 'sam', otherLayer),
-  ).toThrow('refused diff outside users/sam/');
+  ).rejects.toThrow('refused diff outside users/sam/');
 });
 
-test('Team default promotes a new page: its file and its pages.json entry go to base/', () => {
+test('Team default promotes a new page: its file and its pages.json entry go to base/', async () => {
   const unused: Agent = () => {
     throw Error('agent called');
   };
-  const { files, rewritten } = promoteCandidate(
+  const { files, rewritten } = await promoteCandidate(
     guard,
     'sam',
     'TruckLog',
@@ -203,15 +203,16 @@ test('Team default promotes a new page: its file and its pages.json entry go to 
     // Promoting it again changes only the page: base already has the entry.
     expect(
       Object.keys(
-        promoteCandidate(guard, 'sam', 'TruckLog', detail, unused).files,
+        (await promoteCandidate(guard, 'sam', 'TruckLog', detail, unused))
+          .files,
       ),
     ).toEqual(['base/TruckLog.tsx']);
   } finally {
     write({ 'base/pages.json': before, 'base/TruckLog.tsx': null });
   }
-  expect(() => promoteCandidate(guard, 'sam', 'Nope', detail, unused)).toThrow(
-    'Nope is not one of users/sam',
-  );
+  await expect(
+    promoteCandidate(guard, 'sam', 'Nope', detail, unused),
+  ).rejects.toThrow('Nope is not one of users/sam');
 });
 
 test('the built app: a deep link to a detail URL renders, also after a reload; links, back and not found', async () => {

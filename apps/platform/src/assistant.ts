@@ -134,6 +134,8 @@ export type AssistantMessage = {
   bubbles: string[];
   /** ISO time it was written. */
   at: string;
+  /** The assistant is still writing these bubbles: they grow on each poll until the reply is done. */
+  streaming?: boolean;
   change?: AssistantChange;
   /** The draft round this message reports (a ready round can be stepped back to). */
   round?: number;

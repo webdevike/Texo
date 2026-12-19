@@ -1,0 +1,129 @@
+// The one way the platform calls Claude: `claude -p` with no tools, MCP or workspace (an empty temp dir), a JSON
+// schema for the answer, and the answer streamed (`stream-json` with partial messages). Claude Code returns a
+// schema answer as the input of its StructuredOutput tool, so the JSON arrives a few tokens at a time as
+// `input_json_delta` events; `onPartial` gets the JSON text so far on each one (`partialJson` reads it).
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { createInterface } from 'node:readline';
+
+/** The lines of `--output-format stream-json` this reads: stream events, and the result last. */
+type ClaudeEvent = {
+  type: string;
+  event?: {
+    type: string;
+    content_block?: { type: string };
+    delta?: { type: string; partial_json?: string };
+  };
+  is_error?: boolean;
+  result?: unknown;
+  structured_output?: unknown;
+};
+
+/** One answer as data: `schema` is a JSON schema; throws Claude's error, a timeout or a failed exit. */
+export async function claudeJson(
+  input: string,
+  schema: object,
+  {
+    timeout,
+    onPartial,
+  }: { timeout: number; onPartial?: (json: string) => void },
+): Promise<unknown> {
+  const cwd = mkdtempSync(tmpdir() + '/texo-');
+  const child = spawn(
+    'claude',
+    [
+      '-p',
+      '--tools',
+      '',
+      '--strict-mcp-config',
+      '--output-format',
+      'stream-json',
+      '--verbose',
+      '--include-partial-messages',
+      '--json-schema',
+      JSON.stringify(schema),
+    ],
+    { cwd, stdio: ['pipe', 'pipe', 'pipe'] },
+  );
+  const timer = setTimeout(() => child.kill('SIGTERM'), timeout);
+  let stderr = '';
+  child.stderr.on('data', (d: Buffer) => (stderr = (stderr + d).slice(-2000)));
+  child.on('error', (e) => (stderr = e.message));
+  child.stdin.end(input);
+  try {
+    let json = '',
+      result: ClaudeEvent | null = null;
+    for await (const line of createInterface({ input: child.stdout })) {
+      if (!line.startsWith('{')) continue;
+      const event = JSON.parse(line) as ClaudeEvent;
+      if (event.type === 'result') result = event;
+      const e = event.event;
+      if (event.type !== 'stream_event' || !e) continue;
+      // A new tool call (a retry of an answer the schema refused) starts the JSON again.
+      if (
+        e.type === 'content_block_start' &&
+        e.content_block?.type === 'tool_use'
+      )
+        json = '';
+      if (
+        e.type === 'content_block_delta' &&
+        e.delta?.type === 'input_json_delta'
+      ) {
+        json += e.delta.partial_json ?? '';
+        onPartial?.(json);
+      }
+    }
+    const code =
+      child.exitCode ?? ((await once(child, 'close'))[0] as number | null);
+    if (result?.is_error)
+      throw Error('Claude: ' + String(result.result).slice(0, 200));
+    if (code !== 0 || !result)
+      throw Error(
+        `Claude exited with ${code ?? 'a signal (timed out?)'}: ${stderr.trim().slice(0, 200)}`,
+      );
+    return result.structured_output;
+  } finally {
+    clearTimeout(timer);
+    child.kill();
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+/** `text` with its open strings, arrays and objects closed (a pending escape dropped), or null when none are open. */
+function closed(text: string) {
+  const open: string[] = [];
+  let string = false,
+    escape = false;
+  for (const c of text) {
+    if (string) {
+      if (escape) escape = false;
+      else if (c === '\\') escape = true;
+      else if (c === '"') string = false;
+    } else if (c === '"') string = true;
+    else if (c === '{') open.push('}');
+    else if (c === '[') open.push(']');
+    else if (c === '}' || c === ']') open.pop();
+  }
+  return (
+    (escape ? text.slice(0, -1) : text) +
+    (string ? '"' : '') +
+    open.reverse().join('')
+  );
+}
+
+/**
+ * The value a JSON text cut off part way stands for so far: the longest prefix that parses once its open strings,
+ * arrays and objects are closed (so a half-written key, number or `\u` escape is left out). Null before anything does.
+ */
+export function partialJson(text: string): unknown {
+  for (let end = text.length; end > 0; end--) {
+    try {
+      return JSON.parse(closed(text.slice(0, end)));
+    } catch {
+      // cut further back
+    }
+  }
+  return null;
+}
