@@ -26,12 +26,30 @@ export type ChangeState =
 /** Where the builder is while it makes a round: the agent writes it, the build makes it, the stage serves it. */
 export type ChangeStep = 'planning' | 'building' | 'checking';
 
-/** One line of the progress on a change, in the tense of its status (`TexoPlan` steps take it as is). */
-export type AssistantStep = {
-  id: string;
-  title: string;
-  status: 'pending' | 'running' | 'done' | 'error';
-  detail?: string;
+/**
+ * One step of the assistant's or the builder's work, as an AI SDK `UIMessage` part (`TexoActivityTree` draws them):
+ * `reasoning` (the model's thinking summary), or a tool step named for its kind (`tool-query`, `tool-read`,
+ * `tool-spec`, `tool-write`, `tool-check`, `tool-build`) with `title` (what it acted on), its `input` (the query, the
+ * text it wrote), a one-line `output` ("42 rows", "Passed") or the `errorText` (a failed check's message).
+ */
+export type AssistantPart =
+  | { type: 'reasoning'; text: string; state: 'streaming' | 'done' }
+  | {
+      type: `tool-${string}`;
+      toolCallId: string;
+      state: 'input-available' | 'output-available' | 'output-error';
+      title: string;
+      input?: unknown;
+      output?: string;
+      errorText?: string;
+    };
+
+/** One run of work (a reply's turn, a round of a change): its steps so far, whether it still works, how long it took. */
+export type AssistantActivity = {
+  parts: AssistantPart[];
+  live: boolean;
+  /** Seconds it worked, once done. */
+  seconds?: number;
 };
 
 /** One round of a draft: what was asked, what the builder says it changed. Round 1 is the first ask. */
@@ -50,8 +68,9 @@ export type AssistantChange = {
   error: string | null;
   /** The technical error behind `error`, for a Details disclosure only (no stack, no absolute paths). */
   details: string | null;
-  steps: AssistantStep[];
-  /** The step running now (one line for a compact card), or the state in words once it stopped. */
+  /** What the builder did for the latest round (the spec or files it wrote, each check), live while it works. */
+  activity: AssistantActivity | null;
+  /** What the builder is doing now (one line for a compact card), or the state in words once it stopped. */
   status: string;
   /** The page spec the builder is writing, as far as it has come (a live preview for the card), while it runs. */
   spec: string | null;
@@ -160,6 +179,8 @@ export type AssistantMessage = {
   at: string;
   /** The assistant is still writing these bubbles: they grow on each poll until the reply is done. */
   streaming?: boolean;
+  /** What the assistant did for this reply (its thinking, the queries it ran), on the turn's first message. */
+  activity?: AssistantActivity;
   change?: AssistantChange;
   /** The draft round this message reports (a ready round can be stepped back to). */
   round?: number;
@@ -207,126 +228,32 @@ export type AssistantProps = {
   cancel(action: string): void;
 };
 
-type StepSpec = {
-  id: string;
-  titles: Record<AssistantStep['status'], string>;
-};
-const specs: StepSpec[] = [
-  {
-    id: 'plan',
-    titles: {
-      pending: 'Plan the change',
-      running: 'Planning the change',
-      done: 'Planned the change',
-      error: 'Could not make the change',
-    },
-  },
-  {
-    id: 'build',
-    titles: {
-      pending: 'Build it',
-      running: 'Building it',
-      done: 'Built it',
-      error: 'Could not build it',
-    },
-  },
-  {
-    id: 'check',
-    titles: {
-      pending: 'Check it',
-      running: 'Checking it',
-      done: 'Checked it',
-      error: 'It did not pass the checks',
-    },
-  },
-  {
-    id: 'compare',
-    titles: {
-      pending: 'Ready to compare',
-      running: 'Ready to compare',
-      done: 'Ready to compare',
-      error: 'No preview',
-    },
-  },
-  {
-    id: 'publish',
-    titles: {
-      pending: 'Publish',
-      running: 'Publishing',
-      done: 'Published',
-      error: 'Could not publish',
-    },
-  },
-];
-const stepIndex: Record<ChangeStep, number> = {
-  planning: 0,
-  building: 1,
-  checking: 2,
-};
-
-/**
- * The steps of a change at `state` (`step`: where the builder is while it makes a round). `last` is the last state
- * seen before it ended, so a failure lands on the step that was running (making the change, or publishing it) and a
- * discard closes the publish step. Why it failed is the card's status, not a step's detail (said once).
- */
-export function changeSteps(
+/** A change's state in one line, for a compact card (`step`: where the builder is while it makes a round). */
+export function changeStatus(
   state: ChangeState,
-  last: ChangeState = state,
   step: ChangeStep | null = null,
-): AssistantStep[] {
-  // A change fails while it is published (approved, publishing) or else while it is made: the builder had picked it
-  // up even when nobody saw `editing` (a refusal can come before the next poll).
-  const seen =
-    state === 'failed'
-      ? ['approved', 'publishing'].includes(last)
-        ? last
-        : 'editing'
-      : state === 'discarded'
-        ? last
-        : state;
-  // Steps before `done` are done; the one at `running` runs (none while queued or a draft waits for its review).
-  const making = stepIndex[step ?? 'planning'];
-  const [done, running] = (
-    {
-      queued: [0, -1],
-      editing: [making, making],
-      revising: [making, making],
-      failed: [making, making],
-      preview: [4, -1],
-      discarded: [4, -1],
-      approved: [4, 4],
-      publishing: [4, 4],
-      live: [5, -1],
-    } satisfies Record<ChangeState, [number, number]>
-  )[seen];
-  const steps = specs.map(({ id, titles }, i): AssistantStep => {
-    const status = i === running ? 'running' : i < done ? 'done' : 'pending';
-    return { id, title: titles[status], status };
-  });
-  if (state === 'discarded')
-    return steps.map((s) =>
-      s.id === 'publish'
-        ? { ...s, title: 'Discarded; nothing was published', status: 'done' }
-        : s,
-    );
-  if (state !== 'failed') return steps;
-  return steps.map((s, i) =>
-    s.status === 'running'
-      ? { ...s, title: specs[i]!.titles.error, status: 'error' }
-      : s,
-  );
-}
-
-/** A change's state in one line, for a compact card. */
-export function changeStatus(steps: AssistantStep[], state: ChangeState) {
-  if (state === 'queued') return 'Waiting for the builder';
-  if (state === 'preview') return 'Ready to compare';
-  if (state === 'live') return 'Published';
-  if (state === 'discarded') return 'Discarded';
-  const current = steps.find(
-    (s) => s.status === 'error' || s.status === 'running',
-  );
-  return current?.title ?? 'Working';
+): string {
+  switch (state) {
+    case 'queued':
+      return 'Waiting for the builder';
+    case 'preview':
+      return 'Ready to compare';
+    case 'approved':
+    case 'publishing':
+      return 'Publishing';
+    case 'live':
+      return 'Published';
+    case 'discarded':
+      return 'Discarded';
+    case 'failed':
+      return 'Failed';
+    default:
+      return {
+        planning: 'Planning the change',
+        building: 'Building it',
+        checking: 'Checking it',
+      }[step ?? 'planning'];
+  }
 }
 
 /** What the assistant says when a change it started moves (none while it is being made). */

@@ -141,7 +141,7 @@ search, History, Ask AI), the Ask AI panel, the Current/New toggle and toasts' p
 
 ## The Ask AI chat (`Assistant.tsx`)
 The chat inside the Ask AI panel is each user's personal assistant, and a page too: `base/Assistant.tsx`, replaced for
-one user by `users/<id>/Assistant.tsx` ("make my assistant compact", "bigger bubbles", "hide the step list" change this
+one user by `users/<id>/Assistant.tsx` ("make my assistant compact", "bigger bubbles", "hide the steps" change this
 file). It has no URL and no `pages.json` entry. The platform owns the panel (button, width, close), the conversation and
 the assistant itself; the page only draws it from its props, typed `AssistantProps`
 (`import type { AssistantProps } from '{apiModule}'`):
@@ -152,24 +152,30 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   `{kind: 'chart', type: 'bar' | 'line', x, series, rows}`, ready for `TexoDataView`), `question` (`{id, text, options:
   [{label, description?}], answer}`), `action` (a proposed record change: `{id, title, table, op, record, changes:
   [{field, from, to}], state: 'proposed' | 'done' | 'cancelled' | 'failed', error}`), `change` (a change to the app it
-  started: `{id, prompt, state, error, details, status, steps, spec, rounds: [{n, prompt, summary}]}`; `status` says in one
-  sentence why it failed, so show it once on `TexoWorkCard` and pass `details`, the technical error, as its `details`;
+  started: `{id, prompt, state, error, details, status, activity, spec, rounds: [{n, prompt, summary}]}`; `status` says in
+  one sentence why it failed, so show it once on `TexoWorkCard` and pass `details`, the technical error, as its `details`;
   `spec`, while the builder writes a page spec, is that program so far: draw it as the card's `preview` with
   `<TexoSpec spec={change.spec} streaming data={{ useRows, useSum, useNavigate }} params={{ range: 30 }} />`, `params`
   being the slot params' values as the pages open, since the card has no page state),
   `round` (the draft round it reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest
   message, and pass a tapped one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow
-  on each update): pass it to `TexoBubbles streaming`.
-- `name`: the assistant's name. `thinking`: it is answering (show `TexoTyping` unless the newest message is
-  `streaming`; sending waits). `question`: the open clarifying question, shown above the input until answered (any
-  message answers it, so the input is its only text field).
+  on each update): pass it to `TexoBubbles streaming`. `activity` (on a reply's first message, and on a `change`):
+  what the assistant or the builder did, `{parts, live, seconds?}`: its thinking summary, each query with its row
+  count, the spec or files written, each check with its result. Draw it as
+  `<TexoActivityTree parts={activity.parts} live={activity.live} seconds={activity.seconds} />`, a reply's in
+  `TexoBubbles activity`, a change's in `TexoWorkCard activity`; it is live (open, with a running timer) while that
+  work runs and folds to one line after.
+- `name`: the assistant's name. `thinking`: it is answering (until a message's `activity` is live, show
+  `<TexoActivityTree parts={[]} live />` in an assistant `TexoBubbles`; sending waits). `question`: the open
+  clarifying question, shown above the input until answered (any message answers it, so the input is its only text
+  field).
 - `job`: the change in progress `{id, state, error}` or null. `state`: `queued`, `editing`, `preview` (a draft ready to
   compare), `revising` (its next round is being made), `approved`, `publishing`, then `live`, `failed`, `discarded`.
 - `suggestions`: short asks for an empty chat. `send(text)`: sends a message. `reply(r)`: runs a next step.
   `publish()`, `discard()`: answer the draft in `preview` (like the compare bar). `back(n)`: make round `n` the draft
   again. `confirm(id)`, `cancel(id)`: answer a proposed record change.
-Build it from `@texo/ai-elements` (`TexoChat` with a `TexoThread` of `TexoBubbles`, `TexoTyping`, `TexoReplyChips`,
-`TexoDataView`, `TexoActionCard`, `TexoWorkCard`, `TexoQuestion` above `TexoPromptInput`, `TexoSuggestion`,
+Build it from `@texo/ai-elements` (`TexoChat` with a `TexoThread` of `TexoBubbles`, `TexoActivityTree`,
+`TexoReplyChips`, `TexoDataView`, `TexoActionCard`, `TexoWorkCard`, `TexoQuestion` above `TexoPromptInput`, `TexoSuggestion`,
 `useTexoEntrances` for the entrance of new messages) and `@texo/ui`, in theme tokens like any page. It fills the
 panel's height (`TexoChat` default `h="100%"`). If it fails to build the change fails; if it throws while rendering,
 the panel shows the base chat instead.

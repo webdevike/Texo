@@ -8,11 +8,13 @@ import {
   IconWorldSearch,
 } from '@tabler/icons-react';
 import {
+  TexoActivityTree,
   TexoChainOfThought,
   TexoConfirmation,
   TexoPlan,
   TexoQueue,
   TexoReasoning,
+  TexoSpinner,
   TexoSubagent,
   TexoTask,
   TexoTool,
@@ -22,8 +24,9 @@ import {
   type TexoQueueItem,
   type TexoTaskItem,
   type TexoToolPart,
+  type TexoUIMessageAnyPart,
 } from '@texo/ai-elements';
-import { BaseStack } from '@texo/ui';
+import { BaseGroup, BaseStack, BaseText } from '@texo/ui';
 import { useState } from 'react';
 
 import { defineDocs } from './define';
@@ -149,11 +152,142 @@ const priceSteps: TexoChainOfThoughtStep[] = [
   },
 ];
 
+/** A data question's run: a thought, one query done and one still running. */
+const questionRun: TexoUIMessageAnyPart[] = [
+  {
+    type: 'reasoning',
+    state: 'done',
+    text: 'They want the suppliers who billed over the contract price this month, so I need order totals by supplier for Dec 1 to Dec 14.',
+  },
+  {
+    type: 'tool-query',
+    toolCallId: 'orders',
+    state: 'output-available',
+    title: 'orders: totals by supplier, Dec 1 to Dec 14',
+    input: {
+      table: 'orders',
+      kind: 'sum',
+      by: ['supplier'],
+      filters: { date_from: '2026-12-01', date_to: '2026-12-14' },
+    },
+    output: '4 rows',
+  },
+  {
+    type: 'tool-query',
+    toolCallId: 'invoices',
+    state: 'input-available',
+    title: 'invoices: Acme Supply, Dec 1 to Dec 14',
+    input: { table: 'invoices', filters: { supplier: 'Acme Supply' } },
+  },
+];
+
+/** A page change's run: the spec it wrote and the checks it passed. */
+const changeRun: TexoUIMessageAnyPart[] = [
+  {
+    type: 'reasoning',
+    state: 'done',
+    text: 'A bar chart of overdue amount per supplier fits under the Overview totals; the invoices table has the due dates.',
+  },
+  {
+    type: 'tool-spec',
+    toolCallId: 'spec',
+    state: 'output-available',
+    title: 'the Overview page spec',
+    input:
+      'chart = BarChart(invoices, x: "supplier", y: "overdue")\nroot = Section("Overdue by supplier", [chart])',
+    output: '2 lines',
+  },
+  {
+    type: 'tool-check',
+    toolCallId: 'spec-gate',
+    state: 'output-available',
+    title: 'the page spec',
+    output: 'Passed',
+  },
+  {
+    type: 'tool-build',
+    toolCallId: 'preview',
+    state: 'output-available',
+    title: 'the preview',
+    output: 'Ready',
+  },
+];
+
+/** A run whose check failed, with the failing message. */
+const failedRun: TexoUIMessageAnyPart[] = [
+  {
+    type: 'tool-write',
+    toolCallId: 'page',
+    state: 'output-available',
+    title: 'the Suppliers page',
+    input:
+      'export default function Suppliers() {\n  return <BaseStack gap={4}>...</BaseStack>;\n}',
+    output: '3 lines',
+  },
+  {
+    type: 'tool-check',
+    toolCallId: 'guardrails',
+    state: 'output-error',
+    title: 'the guardrails',
+    errorText:
+      'Suppliers.tsx:2 texo/no-raw-px: gap={4} is a raw size. Use a spacing token (xs, sm, md).',
+  },
+];
+
 const supplierFindings = `**Acme Supply** billed $0.48 over rack on 5 orders at the West warehouse; the contract caps markup at $0.25.
 
 **Northwind Traders** and **Bluepeak Goods** stayed under the cap.`;
 
 export default defineDocs([
+  {
+    name: 'TexoActivityTree',
+    category: 'AI agent steps',
+    summary:
+      "One run of an agent's thinking and actions: a summary line over a tree of steps, live while it works, folded when done.",
+    do: [
+      "Pass the run's AI SDK parts: `reasoning` for the thinking summary, tool parts named for their kind (`tool-query`, `tool-read`, `tool-spec`, `tool-write`, `tool-check`, `tool-build`).",
+      'Give each tool part a `title` (what it acted on) and a one-line string `output` (what came of it); the full input and any error open on tap.',
+      'Set `live` while the run works and pass `seconds` once it is done, so it folds to "Worked 8s · 3 steps".',
+    ],
+    dont: [
+      'Do not stream raw model tokens into it; a reasoning part holds the thinking summary.',
+      'Do not force it open with `open`; it opens while live and folds after, unless the reader toggled it.',
+    ],
+    layout: 'block',
+    examples: {
+      Live: () => <TexoActivityTree parts={questionRun} live />,
+      Done: () => (
+        <TexoActivityTree parts={questionRun.slice(0, 2)} seconds={8} />
+      ),
+      Expanded: () => (
+        <TexoActivityTree parts={changeRun} seconds={21} defaultOpen />
+      ),
+      'Failed check': () => (
+        <TexoActivityTree parts={failedRun} seconds={14} defaultOpen />
+      ),
+    },
+  },
+  {
+    name: 'TexoSpinner',
+    category: 'AI agent steps',
+    summary:
+      'Nine dots brightening in a diagonal wave: the working sign of an activity row, in the text color around it.',
+    do: [
+      'Put it beside the words that say what is working ("Thinking…", "Querying…").',
+      'Give it a `label` when nothing beside it says what is working.',
+    ],
+    dont: ['Do not use it as a page loader; use `BaseLoader`.'],
+    examples: {
+      'Beside a status': () => (
+        <BaseGroup gap="xs">
+          <TexoSpinner label="Working" />
+          <BaseText size="sm" c="dimmed">
+            Thinking…
+          </BaseText>
+        </BaseGroup>
+      ),
+    },
+  },
   {
     name: 'TexoReasoning',
     category: 'AI agent steps',

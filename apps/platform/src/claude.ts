@@ -2,7 +2,8 @@
 // streamed (`stream-json` with partial messages). `claudeJson` asks for a JSON schema answer: Claude Code returns it as
 // the input of its StructuredOutput tool, so the JSON arrives a few tokens at a time as `input_json_delta` events;
 // `onPartial` gets the JSON text so far on each one (`partialJson` reads it). `claudeText` streams a plain text answer
-// (`text_delta`), as the builder's page spec path reads it.
+// (`text_delta`), as the builder's page spec path reads it. When the model thinks, `onThinking` gets its thinking
+// summary so far (`thinking_delta`, shown with `showThinkingSummaries`), never the raw thinking.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -15,7 +16,12 @@ type ClaudeEvent = {
   event?: {
     type: string;
     content_block?: { type: string };
-    delta?: { type: string; partial_json?: string; text?: string };
+    delta?: {
+      type: string;
+      partial_json?: string;
+      text?: string;
+      thinking?: string;
+    };
   };
   is_error?: boolean;
   result?: unknown;
@@ -25,6 +31,8 @@ type ClaudeEvent = {
 export type ClaudeOptions = {
   timeout: number;
   onPartial?: (text: string) => void;
+  /** The thinking summary so far, whole on each call. */
+  onThinking?: (text: string) => void;
   model?: string;
 };
 
@@ -57,7 +65,7 @@ async function stream(
   input: string,
   args: string[],
   delta: 'input_json_delta' | 'text_delta',
-  { timeout, onPartial, model }: ClaudeOptions,
+  { timeout, onPartial, onThinking, model }: ClaudeOptions,
 ): Promise<ClaudeEvent> {
   const cwd = mkdtempSync(tmpdir() + '/texo-');
   const child = spawn(
@@ -71,6 +79,9 @@ async function stream(
       'stream-json',
       '--verbose',
       '--include-partial-messages',
+      // The model's thinking as a readable summary (Claude Code streams it empty otherwise).
+      '--settings',
+      '{"showThinkingSummaries":true}',
       ...(model ? ['--model', model] : []),
       ...args,
     ],
@@ -83,6 +94,7 @@ async function stream(
   child.stdin.end(input);
   try {
     let text = '',
+      thinking = '',
       result: ClaudeEvent | null = null;
     for await (const line of createInterface({ input: child.stdout })) {
       if (!line.startsWith('{')) continue;
@@ -100,6 +112,20 @@ async function stream(
       if (e.type === 'content_block_delta' && e.delta?.type === delta) {
         text += e.delta.partial_json ?? e.delta.text ?? '';
         onPartial?.(text);
+      }
+      if (
+        onThinking &&
+        e.type === 'content_block_delta' &&
+        e.delta?.type === 'thinking_delta' &&
+        e.delta.thinking
+      ) {
+        thinking += e.delta.thinking;
+        // The summary may name Claude Code's answer tool; that is plumbing, not part of the thought.
+        onThinking(
+          thinking
+            .replace(/[^.!?\n]*\bStructuredOutput\b[^.!?\n]*[.!?]?/g, '')
+            .trim(),
+        );
       }
     }
     const code =

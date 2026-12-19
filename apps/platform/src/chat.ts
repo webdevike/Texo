@@ -8,7 +8,9 @@
 //   POST /api/turns/<id> {action,...}  watcher: claim, partial, say, query, change, revise, decide, propose, done, fail
 //   POST /api/actions/<id> {action}    the user: confirm or cancel a proposed record change
 // A reply streams: `partial` keeps the bubbles the model has written so far in one message row of the turn
-// (`streaming`), polled by the page like any message, and the step's final post replaces that row in place.
+// (`streaming`), polled by the page like any message, and the step's final post replaces that row in place. What the
+// turn did (its thinking, each query) comes with `partial` as message `parts` and stays on the turn's first message
+// (`activity`), which `done` stamps with how long the turn worked.
 // What the model may see of the rows is the app's `assistant.dataToModel` (privacy.ts): the watcher gets each query's
 // result, the history and the draft as `forModel` and `scrubText` make them, and only the user's own views (data,
 // placeholders filled in) carry real values.
@@ -25,14 +27,15 @@ import { outOfScope, where } from './api';
 import {
   changeNote,
   changeStatus,
-  changeSteps,
   draftReplies,
   failureOf,
   type AssistantAction,
+  type AssistantActivity,
   type AssistantChange,
   type AssistantColumn,
   type AssistantData,
   type AssistantMessage,
+  type AssistantPart,
   type AssistantQuestion,
   type AssistantReply,
   type ChangeState,
@@ -77,6 +80,8 @@ type Body = {
   action?: string;
   /** The bubbles are still being written (`partial`). */
   streaming?: boolean;
+  /** What the turn did (on its first message): its steps, when it started, and once done how long it worked. */
+  activity?: { parts: AssistantPart[]; at: string; seconds?: number };
 };
 type ChangeRow = {
   id: string;
@@ -90,6 +95,8 @@ type ChangeRow = {
   activity: string | null;
   /** The page spec the builder is writing, as far as it has come, while it makes a round. */
   spec: string | null;
+  /** What the builder did for the latest round: `Activity` JSON. */
+  parts: string | null;
   chat: number;
 };
 type ActionRow = {
@@ -175,6 +182,31 @@ const Message = z
     }),
   })
   .partial();
+/** One step of a run as a message part (`AssistantPart`), as the watcher posts it. */
+const Part = z.union([
+  z.object({
+    type: z.literal('reasoning'),
+    text: z.string().max(20000),
+    state: z.enum(['streaming', 'done']),
+  }),
+  z.object({
+    type: z.custom<`tool-${string}`>(
+      (v) => typeof v === 'string' && /^tool-[a-z]+$/i.test(v),
+    ),
+    toolCallId: z.string().max(80),
+    state: z.enum(['input-available', 'output-available', 'output-error']),
+    title: z.string().max(300),
+    input: z.unknown().optional(),
+    output: z.string().max(300).optional(),
+    errorText: z.string().max(4000).optional(),
+  }),
+]);
+const Parts = z.array(Part).max(80);
+/** A round of a change as the builder posts it (`changes.parts`): its steps, and once done how long it worked. */
+export const Activity = z.object({
+  parts: Parts,
+  seconds: z.number().nonnegative().optional(),
+});
 const TurnBody = Query.partial().extend({
   action: z.enum([
     'claim',
@@ -189,6 +221,8 @@ const TurnBody = Query.partial().extend({
     'fail',
   ]),
   message: Message.optional(),
+  /** partial: the turn's steps so far. */
+  parts: Parts.optional(),
   error: z.string().max(500).optional(),
   // query: the Query fields; propose: `table` and `id` (the record)
   // change, revise, decide
@@ -270,17 +304,18 @@ function changeView(row: ChangeRow, rounds: RoundRow[]): AssistantChange {
       : row.state === 'discarded'
         ? 'preview'
         : row.state;
-  const making = ['editing', 'revising'].includes(row.state) && row.activity;
+  const live = ['editing', 'revising'].includes(row.state);
+  const making = live && row.activity;
   // A failed change, or a draft whose last round failed (it stays in preview with the error), says why once.
   const failure =
     row.error && ['failed', 'preview'].includes(row.state)
       ? failureOf(row.error)
       : null;
-  const steps = changeSteps(row.state, last, row.step).map((s) =>
-    making && s.status === 'running' ? { ...s, detail: making } : s,
-  );
+  const round = row.parts
+    ? (JSON.parse(row.parts) as z.infer<typeof Activity>)
+    : null;
   const status = !failure
-    ? making || changeStatus(steps, row.state)
+    ? making || changeStatus(row.state, row.step)
     : row.state === 'preview'
       ? `I couldn't make round ${rounds.length + 1}: ${failure.text}. Round ${rounds.length} is still your draft.`
       : `${last === 'publishing' ? 'Publishing failed' : "I couldn't make that change"}: ${failure.text}.`;
@@ -290,7 +325,11 @@ function changeView(row: ChangeRow, rounds: RoundRow[]): AssistantChange {
     state: row.state,
     error: failure?.text ?? null,
     details: failure?.details ?? null,
-    steps,
+    activity: round && {
+      parts: round.parts,
+      live,
+      ...(round.seconds === undefined ? {} : { seconds: round.seconds }),
+    },
     status,
     spec: (making && row.spec) || null,
     rounds: rounds.map((r) => ({
@@ -337,12 +376,15 @@ export function createChatApi(
   const streamingOf = (db: D1Database, turn: string) =>
     db
       .prepare(
-        "SELECT n FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.streaming') = 1 ORDER BY n DESC LIMIT 1",
+        "SELECT n,body FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.streaming') = 1 ORDER BY n DESC LIMIT 1",
       )
       .bind(turn)
-      .first<{ n: number }>();
+      .first<{ n: number; body: string }>();
 
-  /** Adds a message; an assistant message of a turn takes the place of that turn's reply being written (same `n`). */
+  /**
+   * Adds a message; an assistant message of a turn takes the place of that turn's reply being written (same `n`),
+   * keeping the turn's activity when that row holds it.
+   */
   async function insert(
     db: D1Database,
     user: string,
@@ -351,17 +393,78 @@ export function createChatApi(
     body: Body,
   ) {
     const open = role === 'assistant' && turn && (await streamingOf(db, turn));
-    if (open)
+    if (open) {
+      const { activity } = parseBody(open);
       await db
         .prepare('UPDATE assistant_messages SET at=?, body=? WHERE n=?')
-        .bind(now(), JSON.stringify(body), open.n)
+        .bind(
+          now(),
+          JSON.stringify(activity ? { ...body, activity } : body),
+          open.n,
+        )
         .run();
-    else
+    } else
       await db
         .prepare(
           'INSERT INTO assistant_messages(user,role,turn,at,body) VALUES(?,?,?,?,?)',
         )
         .bind(user, role, turn, now(), JSON.stringify(body))
+        .run();
+  }
+
+  /**
+   * Keeps a turn's steps so far (`parts`; none: as they are) on its first message: the one holding them already,
+   * else the reply being written, else a new empty reply being written, so the steps show before any words. `done`
+   * stamps how long the turn worked.
+   */
+  async function keepActivity(
+    db: D1Database,
+    user: string,
+    turn: string,
+    parts: AssistantPart[] | undefined,
+    done = false,
+  ) {
+    const holder =
+      (await db
+        .prepare(
+          "SELECT n,body FROM assistant_messages WHERE turn=? AND role='assistant' AND json_extract(body,'$.activity') IS NOT NULL ORDER BY n LIMIT 1",
+        )
+        .bind(turn)
+        .first<{ n: number; body: string }>()) ??
+      (parts ? await streamingOf(db, turn) : null);
+    if (!holder && !parts) return;
+    const body: Body = holder ? parseBody(holder) : { streaming: true };
+    const at = body.activity?.at ?? now();
+    // Model output like the bubbles: a thought cut off inside a placeholder waits for the rest (see `partial`).
+    const kept = (parts ?? body.activity?.parts ?? []).map((p) =>
+      p.type === 'reasoning' && p.state === 'streaming'
+        ? { ...p, text: p.text.replace(/«[^»]*$/, '') }
+        : p,
+    );
+    // A turn that ends with its steps on a reply still being written (it said nothing after them): the steps stay,
+    // the words it streamed but never posted go with the other unposted bubbles. With no steps the row goes too.
+    if (done && body.streaming && kept.length) {
+      delete body.streaming;
+      body.bubbles = [];
+    }
+    body.activity = {
+      parts: kept,
+      at,
+      ...(done
+        ? { seconds: Math.round((Date.now() - Date.parse(at)) / 1000) }
+        : {}),
+    };
+    if (holder)
+      await db
+        .prepare('UPDATE assistant_messages SET body=? WHERE n=?')
+        .bind(JSON.stringify(body), holder.n)
+        .run();
+    else
+      await db
+        .prepare(
+          "INSERT INTO assistant_messages(user,role,turn,at,body) VALUES(?,'assistant',?,?,?)",
+        )
+        .bind(user, turn, now(), JSON.stringify({ bubbles: [], ...body }))
         .run();
   }
 
@@ -645,10 +748,34 @@ export function createChatApi(
     const values = await valuesOf(db, user, list);
     const plain = (s: string) => fillText(s, values);
     const md = (s: string) => fillText(s, values, true);
+    const activity = (a: AssistantActivity): AssistantActivity => ({
+      ...a,
+      parts: a.parts.map((p) =>
+        p.type === 'reasoning'
+          ? { ...p, text: md(p.text) }
+          : {
+              ...p,
+              title: plain(p.title),
+              // A query's filters may name a record by its placeholder.
+              ...(p.input === undefined
+                ? {}
+                : {
+                    input: JSON.parse(JSON.stringify(p.input), (_, v) =>
+                      typeof v === 'string' ? plain(v) : v,
+                    ) as unknown,
+                  }),
+              ...(p.output === undefined ? {} : { output: plain(p.output) }),
+              ...(p.errorText === undefined
+                ? {}
+                : { errorText: plain(p.errorText) }),
+            },
+      ),
+    });
     return messages.map((m) => ({
       ...m,
       text: m.role === 'user' ? plain(m.text) : md(m.text),
       bubbles: m.bubbles.map(md),
+      ...(m.activity ? { activity: activity(m.activity) } : {}),
       ...(m.question
         ? {
             question: {
@@ -674,6 +801,7 @@ export function createChatApi(
             change: {
               ...m.change,
               prompt: plain(m.change.prompt),
+              activity: m.change.activity && activity(m.change.activity),
               rounds: m.change.rounds.map((r) => ({
                 ...r,
                 prompt: plain(r.prompt),
@@ -804,6 +932,18 @@ export function createChatApi(
         bubbles,
         at: row.at,
         ...(body.streaming ? { streaming: true } : {}),
+        ...(body.activity
+          ? {
+              activity: {
+                parts: body.activity.parts,
+                // A turn is live until `done` stamps how long it worked.
+                live: body.activity.seconds === undefined,
+                ...(body.activity.seconds === undefined
+                  ? {}
+                  : { seconds: body.activity.seconds }),
+              },
+            }
+          : {}),
         ...(body.change && changes.has(body.change)
           ? { change: changes.get(body.change)! }
           : {}),
@@ -928,9 +1068,10 @@ export function createChatApi(
         )
         .bind(id)
         .run();
-      return r.meta.changes
-        ? Response.json({ ok: true })
-        : fail('Turn already claimed', 409);
+      if (!r.meta.changes) return fail('Turn already claimed', 409);
+      // The turn's reply shows at once as its live activity ("Thinking…"), before the first step.
+      await keepActivity(db, user, id, []);
+      return Response.json({ ok: true });
     }
     if (turn.state !== 'running') return fail('Turn is not running', 409);
     if (body.action === 'done' || body.action === 'fail') {
@@ -946,6 +1087,7 @@ export function createChatApi(
               'Try asking again.',
             ]
           : undefined,
+        body.parts,
       );
       return Response.json({ ok: true });
     }
@@ -955,6 +1097,7 @@ export function createChatApi(
       const bubbles = (body.message?.bubbles ?? [])
         .map((b) => b.replace(/«[^»]*$/, '').trimEnd())
         .filter(Boolean);
+      if (body.parts) await keepActivity(db, user, id, body.parts);
       if (bubbles.length)
         await insert(db, user, 'assistant', id, { bubbles, streaming: true });
       return Response.json({ ok: true });
@@ -1028,9 +1171,9 @@ export function createChatApi(
       )!;
       await db
         .prepare(
-          "UPDATE changes SET state=?, revision=?, step=NULL, activity=NULL, spec=NULL WHERE id=? AND state='preview'",
+          "UPDATE changes SET state=?, revision=?, step=NULL, activity=NULL, spec=NULL, parts=CASE WHEN ?='revising' THEN NULL ELSE parts END WHERE id=? AND state='preview'",
         )
-        .bind(state, revision, current.id)
+        .bind(state, revision, state, current.id)
         .run();
       await insert(db, user, 'assistant', id, message({ change: current.id }));
       if (state === 'discarded') await noteChange(db, current.id);
@@ -1231,7 +1374,10 @@ export function createChatApi(
     });
   }
 
-  /** Ends a turn (`bubbles`: said in its place). Bubbles a step streamed but never posted in the end go. */
+  /**
+   * Ends a turn (`bubbles`: said in its place; `parts`: its steps in the end, else as they are, stamped with how long
+   * it worked). Bubbles a step streamed but never posted in the end go.
+   */
   async function endTurn(
     db: D1Database,
     id: string,
@@ -1239,8 +1385,10 @@ export function createChatApi(
     state: 'done' | 'failed',
     error: string | null,
     bubbles?: string[],
+    parts?: AssistantPart[],
   ) {
     if (bubbles) await insert(db, user, 'assistant', id, { bubbles });
+    await keepActivity(db, user, id, parts, true);
     await db.batch([
       db
         .prepare(

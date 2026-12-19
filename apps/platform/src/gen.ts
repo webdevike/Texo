@@ -12,6 +12,7 @@
 //                                 written once after the app's first migrations
 //   migrations/NNNN_activity.sql  the platform's live builder activity on a change, written once after that
 //   migrations/NNNN_spec.sql      the page spec the builder is writing on a change, written once after that
+//   migrations/NNNN_parts.sql     the builder's steps for a change's latest round (its activity tree), once after that
 import { parse } from 'yaml';
 import {
   existsSync,
@@ -164,7 +165,7 @@ function apiSource(data: DataConfig) {
     "import { createClient } from '@texo/platform/client'",
     "import app from './texo.app'",
     "export type { Me, Query, Sum } from '@texo/platform/client'",
-    "export type { AssistantAction, AssistantChange, AssistantData, AssistantMessage, AssistantProps, AssistantQuestion, AssistantReply, AssistantStep, ChangeState } from '@texo/platform/assistant'",
+    "export type { AssistantAction, AssistantActivity, AssistantChange, AssistantData, AssistantMessage, AssistantPart, AssistantProps, AssistantQuestion, AssistantReply, ChangeState } from '@texo/platform/assistant'",
     "export { href, Link, useNavigate, useParams, usePageTitle, useSearchParam, type LinkProps, type PathParams } from '@texo/platform/client'",
     '',
     ...tables.map(([name, t]) => {
@@ -216,7 +217,7 @@ function writeMigration(name: string, sql: string, same = false) {
 }
 
 /** The platform's own migrations after 0001 (src/<kind>.sql), in order: never edit one, add the next. */
-const platformMigrations = ['assistant', 'activity', 'spec'];
+const platformMigrations = ['assistant', 'activity', 'spec', 'parts'];
 
 /** `NNNN_<kind>.sql`, numbered after every migration in migrations/ (the platform's is 0001). */
 function nextMigration(kind: string) {

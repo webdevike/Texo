@@ -75,6 +75,10 @@ for (const [file, sql] of [
     '0006_spec.sql',
     readFileSync(new URL('./spec.sql', import.meta.url), 'utf8'),
   ],
+  [
+    '0007_parts.sql',
+    readFileSync(new URL('./parts.sql', import.meta.url), 'utf8'),
+  ],
 ])
   writeFileSync(join(dir, 'migrations', file!), sql!);
 const env: Env = {
@@ -326,7 +330,9 @@ test('a clarifying question stays open until the next message answers it', async
   const answered = await turn('owner', 'Per crew');
   const after = await chat('owner');
   expect(after.question).toBeNull();
-  expect(after.messages.at(-2)!.question!.answer).toBe('Per crew');
+  expect(after.messages.findLast((m) => m.question)!.question!.answer).toBe(
+    'Per crew',
+  );
   expect((await call('turns/pending', 'watcher')).json).toBeNull();
   await done(answered);
 });

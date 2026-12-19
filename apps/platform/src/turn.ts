@@ -5,7 +5,9 @@
 // `back` to a round, `decide` publish or discard on the user's words, propose a record `action` (the user confirms it
 // on a card), `ask` one clarifying question, or just answer. The Worker runs every tool as the turn's own user (chat.ts):
 // reads in their scope, actions checked for role and scope. A step's bubbles stream to the Worker as the model writes
-// them (`partial`, at most every `partialEvery` ms), and its final post replaces them.
+// them (`partial`, at most every `partialEvery` ms), and its final post replaces them. What the turn does goes with
+// them as message `parts` (the reply's activity tree): each step's thinking summary as it streams, each query with
+// its row count, each page it read.
 // What the model reads of the rows is the app's `assistant.dataToModel` (privacy.ts): query results, the history and
 // the draft come from the Worker already redacted, and a view the reply shows is built by the Worker from the query
 // (never from values in this process).
@@ -14,6 +16,7 @@ import { dataToModel, type DataToModel, type TexoAppConfig } from './app';
 import type {
   AssistantColumn,
   AssistantFormat,
+  AssistantPart,
   AssistantReply,
 } from './assistant';
 import { claudeJson, partialJson } from './claude';
@@ -81,10 +84,14 @@ export type TurnStep = {
   };
   replies?: string[];
 };
-/** The model: the turn's input in, one step out; `onPartial` gets the step so far while it is written. */
+/**
+ * The model: the turn's input in, one step out; `onPartial` gets the step so far while it is written, `onThinking` its
+ * thinking summary so far.
+ */
 export type TurnModel = (
   input: string,
   onPartial?: (step: TurnStep) => void,
+  onThinking?: (text: string) => void,
 ) => TurnStep | Promise<TurnStep>;
 
 export const maxSteps = 4;
@@ -194,9 +201,10 @@ export const stepSchema = {
 };
 
 /** Claude as for changes (claude.ts): one step as data, streamed. */
-export const claudeTurn: TurnModel = async (input, onPartial) =>
+export const claudeTurn: TurnModel = async (input, onPartial, onThinking) =>
   (await claudeJson(input, stepSchema, {
     timeout: 180000,
+    onThinking,
     onPartial:
       onPartial &&
       ((json) => {
@@ -400,40 +408,101 @@ function pageSource(guard: Guard, user: string, name: string) {
 }
 
 /**
- * A step's bubbles while the model writes them: posted as `partial` at most every `partialEvery` ms, one post at a
- * time and in order. `settle` drops what is not sent yet and waits for the post in flight, so the step's final post
- * always lands last. A partial that fails is only logged: the final post carries the whole text.
+ * What a turn shows while it works: the current step's bubbles as the model writes them and the turn's steps
+ * (`parts`), posted as `partial` at most every `partialEvery` ms, one post at a time and in order, each with only what
+ * changed. `settle` (a step's end) drops the step's bubbles not sent yet, sends the steps and waits for the posts, so
+ * the step's final post always lands last. A partial that fails is only logged: the final post carries the whole text.
  */
-function partials(post: (bubbles: string[]) => Promise<unknown>) {
-  let latest: string[] = [],
-    sent = '[]',
+function partials(
+  post: (body: {
+    message?: { bubbles: string[] };
+    parts?: AssistantPart[];
+  }) => Promise<unknown>,
+) {
+  let bubbles = '[]',
+    parts = '[]',
+    sent = { bubbles, parts },
     at = 0,
     timer: ReturnType<typeof setTimeout> | undefined,
     chain: Promise<unknown> = Promise.resolve();
   const send = () => {
+    clearTimeout(timer);
     timer = undefined;
-    const bubbles = latest,
-      key = JSON.stringify(bubbles);
-    if (key === sent) return;
-    sent = key;
+    if (bubbles === sent.bubbles && parts === sent.parts) return;
+    const body = {
+      ...(bubbles === sent.bubbles
+        ? {}
+        : { message: { bubbles: JSON.parse(bubbles) as string[] } }),
+      ...(parts === sent.parts
+        ? {}
+        : { parts: JSON.parse(parts) as AssistantPart[] }),
+    };
+    sent = { bubbles, parts };
     at = Date.now();
     chain = chain.then(() =>
-      post(bubbles).catch((e: unknown) =>
+      post(body).catch((e: unknown) =>
         console.error('Streaming a reply failed:', reason(e)),
       ),
     );
   };
+  const schedule = () => {
+    timer ??= setTimeout(send, Math.max(0, at + partialEvery - Date.now()));
+  };
   return {
-    push(bubbles: string[]) {
-      latest = bubbles;
-      timer ??= setTimeout(send, Math.max(0, at + partialEvery - Date.now()));
+    /** A new step: its bubbles start empty. */
+    step() {
+      bubbles = sent.bubbles = '[]';
+    },
+    bubbles(next: string[]) {
+      bubbles = JSON.stringify(next);
+      schedule();
+    },
+    parts(next: AssistantPart[]) {
+      parts = JSON.stringify(next);
+      schedule();
     },
     async settle() {
-      clearTimeout(timer);
-      timer = undefined;
+      sent.bubbles = bubbles;
+      send();
       await chain;
     },
   };
+}
+
+/** A query in one line for the user: "fillups: totals by truck, date from 2026-12-01". */
+function queryTitle(q: TurnQuery) {
+  const what =
+    q.kind === 'row'
+      ? `row ${q.id ?? ''}`.trim()
+      : q.kind === 'sum'
+        ? `totals${q.by?.length ? ' by ' + q.by.join(', ') : ''}`
+        : 'list';
+  return [
+    `${q.table}: ${what}`,
+    ...Object.entries(q.filters ?? {}).map(
+      ([k, v]) => `${k.replace(/_/g, ' ')} ${v}`,
+    ),
+    q.sort ? `sorted by ${q.sort}` : '',
+    q.limit ? `first ${q.limit}` : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
+    .slice(0, 300);
+}
+
+/** How many rows a query result (as the Worker gave it to the model) holds: "42 rows", "1 row". */
+function rowsOf(result: unknown) {
+  if (!result || typeof result !== 'object') return '';
+  if ('row' in result) return result.row ? '1 row' : 'no row';
+  const n =
+    'total' in result && typeof result.total === 'number'
+      ? result.total
+      : 'rows' in result && Array.isArray(result.rows)
+        ? result.rows.length
+        : 'rows' in result && typeof result.rows === 'number'
+          ? result.rows
+          : null;
+  return n === null ? '' : `${n} row${n === 1 ? '' : 's'}`;
 }
 
 /** Runs one turn to its end: claims it, calls the model up to `maxSteps` times, posts every bubble, closes it. */
@@ -443,20 +512,43 @@ export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
   const results: string[] = [];
   /** This turn's queries: `show` names one by its number, and the Worker reads it again for the view. */
   const queries: TurnQuery[] = [];
+  /** What the turn did so far, for its activity tree. */
+  const parts: AssistantPart[] = [];
+  const stream = partials((body) =>
+    ctx.post(key, { action: 'partial', ...body }),
+  );
+  /** Adds a step (or sends it again once changed) to the activity tree. */
+  const did = (part?: AssistantPart) => {
+    if (part) parts.push(part);
+    stream.parts(parts);
+  };
   try {
     for (let step = 1; step <= maxSteps; step++) {
       const last = step === maxSteps;
       const input = turnInput(ctx, turn, results, last);
       ctx.onInput(input);
-      const stream = partials((bubbles) =>
-        ctx.post(key, { action: 'partial', message: { bubbles } }),
-      );
+      stream.step();
       let s: TurnStep;
+      let thought: Extract<AssistantPart, { type: 'reasoning' }> | undefined;
       try {
-        s = await ctx.model(input, (partial) =>
-          stream.push(bubblesOf(partial.say)),
+        s = await ctx.model(
+          input,
+          (partial) => stream.bubbles(bubblesOf(partial.say)),
+          (text) => {
+            if (!text.trim()) return;
+            if (thought) thought.text = text;
+            else
+              parts.push(
+                (thought = { type: 'reasoning', text, state: 'streaming' }),
+              );
+            did();
+          },
         );
       } finally {
+        if (thought) {
+          thought.state = 'done';
+          did();
+        }
         await stream.settle();
       }
       const bubbles = bubblesOf(s.say);
@@ -464,20 +556,47 @@ export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
         if (bubbles.length)
           await ctx.post(key, { action: 'say', message: { bubbles } });
         if (s.query) {
+          const call: AssistantPart = {
+            type: 'tool-query',
+            toolCallId: `query-${queries.length + 1}`,
+            state: 'input-available',
+            title: queryTitle(s.query),
+            input: s.query,
+          };
+          did(call);
           let result: unknown;
           try {
             result = await ctx.post(key, { action: 'query', ...s.query });
+            Object.assign(call, {
+              state: 'output-available',
+              output: rowsOf(result),
+            });
           } catch (e) {
             result = { error: reason(e) };
+            Object.assign(call, {
+              state: 'output-error',
+              errorText: reason(e).slice(0, 500),
+            });
           }
+          did();
           queries.push(s.query);
           results.push(
             `[query ${queries.length}] ${JSON.stringify(s.query)} -> ${JSON.stringify(result).slice(0, 8000)}`,
           );
-        } else
-          results.push(
-            `[page ${s.page}] ${pageSource(ctx.guard, turn.user, s.page!)}`,
-          );
+        } else {
+          const source = pageSource(ctx.guard, turn.user, s.page!);
+          const found = !source.startsWith('No page');
+          did({
+            type: 'tool-read',
+            toolCallId: `page-${step}`,
+            state: found ? 'output-available' : 'output-error',
+            title: s.page === 'Assistant' ? 'this chat' : `the ${s.page} page`,
+            ...(found
+              ? { output: `${source.split('\n').length} lines` }
+              : { errorText: source }),
+          });
+          results.push(`[page ${s.page}] ${source}`);
+        }
         continue;
       }
       const query = s.show && queries[s.show.query - 1];
@@ -528,9 +647,15 @@ export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
       }
       break;
     }
-    await ctx.post(key, { action: 'done' });
+    await stream.settle();
+    await ctx.post(key, { action: 'done', parts });
   } catch (e) {
-    await ctx.post(key, { action: 'fail', error: reason(e).slice(0, 300) });
+    await stream.settle();
+    await ctx.post(key, {
+      action: 'fail',
+      error: reason(e).slice(0, 300),
+      parts,
+    });
     throw e;
   }
 }

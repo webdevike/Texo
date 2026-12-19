@@ -251,6 +251,19 @@ test('a page that breaks the guardrails (gap={4}) goes back to the builder; the 
   expect(after.messages.at(-1)!.bubbles[0]).toContain(
     "I caught a break from the app's guardrails on the way and fixed it.",
   );
+  // The card's activity shows the check that failed with what it caught, then the fixed round passing it.
+  const worked = after.messages.findLast((m) => m.change)!.change!.activity!;
+  expect(worked.live).toBe(false);
+  const checks = worked.parts.filter(
+    (p) => p.type === 'tool-check' && p.title === 'the guardrails',
+  );
+  expect(checks).toMatchObject([
+    {
+      state: 'output-error',
+      errorText: expect.stringContaining('texo/no-raw-px'),
+    },
+    { state: 'output-available', output: 'Passed' },
+  ]);
   steps = [{ say: ['Discarded.'], decide: 'discard' }];
   await call('chat', { text: 'Discard it' });
   await watcher.poll();

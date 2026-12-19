@@ -1,5 +1,6 @@
 import {
   TexoActionCard,
+  TexoActivityTree,
   TexoBubbles,
   TexoDataView,
   TexoQuestion,
@@ -60,6 +61,7 @@ export default defineDocs([
     do: [
       'Give one string per bubble; assistant bubbles render markdown, user bubbles plain text.',
       'Put a `TexoDataView`, `TexoQuestion`, `TexoActionCard` or `TexoWorkCard` in `children` so it belongs to the message.',
+      'Put a `TexoActivityTree` of what the assistant did in `activity`; it sits above the bubbles.',
       'Set `streaming` while the last bubble is still arriving and `entering` for messages that arrive live (`useTexoEntrances`).',
     ],
     dont: [
@@ -259,10 +261,10 @@ export default defineDocs([
     name: 'TexoWorkCard',
     category: 'AI chat',
     summary:
-      'A compact live card for work the assistant started: one line with its state, with steps and rounds on demand.',
+      'A compact live card for work the assistant started: one line with its state, the steps it took, and rounds on demand.',
     do: [
       'Set `state` to `working`, `waiting` (needs the person), `done` or `failed`; `status` is the one line beside it.',
-      'Pass `steps` to show progress; pass `rounds` (newest last) for a draft that was revised, and `onBack` to return to an earlier one while `waiting`.',
+      'Pass a `TexoActivityTree` of the real steps as `activity`; pass `rounds` (newest last) for a draft that was revised, and `onBack` to return to an earlier one while `waiting`.',
       'When it failed, say why once in `status` in plain words; pass the technical error as `details` (shown behind a closed Details disclosure).',
     ],
     dont: ['Do not use it to confirm a record change; use `TexoActionCard`.'],
@@ -273,16 +275,27 @@ export default defineDocs([
           title="Add an overdue invoices chart to Overview"
           status="Building it"
           state="working"
-          steps={[
-            { id: 'read', title: 'Read the invoices', status: 'done' },
-            {
-              id: 'chart',
-              title: 'Draw the chart',
-              status: 'running',
-              detail: 'Grouping by supplier',
-            },
-            { id: 'check', title: 'Check the page', status: 'pending' },
-          ]}
+          activity={
+            <TexoActivityTree
+              live
+              parts={[
+                {
+                  type: 'tool-spec',
+                  toolCallId: 'spec',
+                  state: 'output-available',
+                  title: 'the Overview page spec',
+                  input: 'root = Section("Overdue invoices", [chart])',
+                  output: '1 line',
+                },
+                {
+                  type: 'tool-check',
+                  toolCallId: 'page',
+                  state: 'input-available',
+                  title: 'the Overview page in a browser',
+                },
+              ]}
+            />
+          }
         />
       ),
       Failed: () => (
