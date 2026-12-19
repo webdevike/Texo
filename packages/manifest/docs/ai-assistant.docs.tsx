@@ -210,13 +210,17 @@ export default defineDocs([
     name: 'TexoQuestion',
     category: 'AI chat',
     summary:
-      'A clarifying question with tap-to-answer options and a field for another answer, pinned above the input until answered.',
+      'A clarifying question with tap-to-answer options, pinned above the input until answered; another answer is typed in that input.',
     do: [
-      'Put it above the prompt input while it is open; remove it once answered.',
+      'Put it directly above the prompt input while it is open; remove it once answered.',
       'Give two to four options; keys 1 to 4 pick them. Add a one-line `description` when options are close.',
-      '`onAnswer` receives the option label or the typed text; pass `disabled` while it is sent.',
+      '`onAnswer` receives the option label; a typed message answers it too, so the prompt input is the one text field.',
+      'Pass `disabled` while the answer is sent.',
     ],
-    dont: ['Do not ask more than one question at a time.'],
+    dont: [
+      'Do not ask more than one question at a time.',
+      'Do not add a second text field for the answer.',
+    ],
     layout: 'block',
     examples: {
       'Which supplier': () => {
@@ -259,6 +263,7 @@ export default defineDocs([
     do: [
       'Set `state` to `working`, `waiting` (needs the person), `done` or `failed`; `status` is the one line beside it.',
       'Pass `steps` to show progress; pass `rounds` (newest last) for a draft that was revised, and `onBack` to return to an earlier one while `waiting`.',
+      'When it failed, say why once in `status` in plain words; pass the technical error as `details` (shown behind a closed Details disclosure).',
     ],
     dont: ['Do not use it to confirm a record change; use `TexoActionCard`.'],
     layout: 'block',
@@ -278,6 +283,16 @@ export default defineDocs([
             },
             { id: 'check', title: 'Check the page', status: 'pending' },
           ]}
+        />
+      ),
+      Failed: () => (
+        <TexoWorkCard
+          title="Add a techs page"
+          status="I couldn't make that change: the Techs page used code the app doesn't allow."
+          state="failed"
+          details={
+            'Layer guard: "window" is not allowed in users/iowa/Techs.tsx'
+          }
         />
       ),
       'Draft with rounds': () => {

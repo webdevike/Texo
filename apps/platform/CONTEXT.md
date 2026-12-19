@@ -9,6 +9,8 @@ The managed-app engine: one shared base app, one layer per user on top. A user a
 - `src/shell/`: the platform chrome, the Ask AI panel (`assistant.tsx`) and `layer.tsx`, which mounts a user's pages.
 - `src/pages.ts` (`pages.json` per layer), `src/router.tsx` (links, params, navigation), `src/assistant.ts` (Ask AI server side).
 - `src/privacy.ts`: what Ask AI's model may see of the rows (`assistant.dataToModel`, `pii` in tables.yaml); `src/chat.ts` applies it in the Worker.
+- `src/claude.ts`: the one Claude call (no tools, JSON schema, streamed) the chat turns (`turn.ts`) and the builder (`watch.ts`) use; `partialJson` reads an answer still being written.
+- `src/gate.ts`: the quality gate a draft round passes before it is ready (type check, build, render smoke in headless Chromium).
 - `src/layer-guide.md`: what the change agent reads before the app's `base/CONTEXT.md`.
 
 ## Rules

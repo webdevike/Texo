@@ -287,15 +287,25 @@ const empty: Conversation = {
 };
 const ended = ['live', 'failed', 'discarded'];
 
+/** How often the conversation is read while a reply streams in, and while only a change it follows runs (ms). */
+const pollEvery = { turn: 250, change: 1000 };
+
 /**
  * The user's conversation with their assistant, kept by the Worker: fetched on sign-in and after each send, and polled
- * every second while the assistant answers or a change it follows runs. `error` is the last refusal (a send while the
+ * while the assistant answers (`pollEvery.turn`, so a streaming reply fills in) or a change it follows runs. A sent
+ * message shows at once with the typing dots, before the Worker has it. `error` is the last refusal (a send while the
  * assistant is still answering, a confirm that failed).
  */
 export function useConversation(user: string) {
   const [state, setState] = useState<Conversation>(empty);
   const [error, setError] = useState('');
   const [poke, setPoke] = useState(0);
+  /** A message on its way: shown until a read after the Worker took it has a newer message than `after`. */
+  const [sending, setSending] = useState<{
+    message: AssistantMessage;
+    after: string | undefined;
+    posted: boolean;
+  } | null>(null);
   const call = async <T,>(path: string, body?: object): Promise<T> => {
     const res = await fetch('/api/' + path, {
       method: body ? 'POST' : 'GET',
@@ -328,8 +338,12 @@ export function useConversation(user: string) {
           setState((s) =>
             JSON.stringify(s) === JSON.stringify(next) ? s : next,
           );
-          if (next.turn || (next.change && !ended.includes(next.change.state)))
-            timer = window.setTimeout(tick, 1000);
+          setSending((s) =>
+            s?.posted && next.messages.at(-1)?.id !== s.after ? null : s,
+          );
+          if (next.turn) timer = window.setTimeout(tick, pollEvery.turn);
+          else if (next.change && !ended.includes(next.change.state))
+            timer = window.setTimeout(tick, pollEvery.change);
         },
         (e: Error) => {
           if (stop) return;
@@ -345,18 +359,41 @@ export function useConversation(user: string) {
   }, [user, poke, live]);
   const refresh = () => setPoke((p) => p + 1);
   /** Runs `path` and refreshes; a refusal shows in `error`. */
-  const run = (path: string, body: object) => {
+  const run = (path: string, body: object, sent?: () => void) => {
     setError('');
-    call(path, body).then(refresh, (e: Error) => {
-      setError(e.message);
-      refresh();
-    });
+    call(path, body).then(
+      () => {
+        sent?.();
+        refresh();
+      },
+      (e: Error) => {
+        setError(e.message);
+        setSending(null);
+        refresh();
+      },
+    );
   };
   return {
     ...state,
-    thinking: !!state.turn,
+    messages: sending ? [...state.messages, sending.message] : state.messages,
+    thinking: !!state.turn || !!sending,
     error,
-    send: (text: string) => run('chat', { text }),
+    send: (text: string) => {
+      setSending({
+        message: {
+          id: 'sending',
+          role: 'user',
+          text,
+          bubbles: [],
+          at: new Date().toISOString(),
+        },
+        after: state.messages.at(-1)?.id,
+        posted: false,
+      });
+      run('chat', { text }, () =>
+        setSending((s) => s && { ...s, posted: true }),
+      );
+    },
     confirm: (action: string) =>
       run('actions/' + action, { action: 'confirm' }),
     cancel: (action: string) => run('actions/' + action, { action: 'cancel' }),

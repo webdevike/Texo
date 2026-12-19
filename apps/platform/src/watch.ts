@@ -3,7 +3,11 @@
 // (turn.ts), then moves one change. A request runs the agent (default Claude,
 // `claude -p`, no tools), which returns whole files for the requester's layer only (its pages, pages.json, chat page,
 // theme and notes), Prettier-formatted; the Git diff must stay inside users/<id>/ (Promote: base/), then the preview
-// ships. A draft in preview can be refined (`revising`): the agent edits the draft's files, or a step back takes an
+// ships. A round the agent made passes the quality gate first (gate.ts: the app's type check on the files it changed,
+// the build, a render smoke of each changed page in a headless browser); a failed check goes back to the agent with
+// its errors at most `maxFixes` times, then the change fails saying which check failed. While a round is made, the
+// change's card shows what the agent is doing now (`activity`: the file it writes, then each check).
+// A draft in preview can be refined (`revising`): the agent edits the draft's files, or a step back takes an
 // earlier round's files, and the new round ships as the preview. Publish ships the same bytes to production and commits
 // `feat(<layer>): publish <id>` with Request/Requested-by/Build trailers. A Promote whose page filters on its author is
 // rewritten viewer-neutral first.
@@ -13,18 +17,32 @@ import {
   readFileSync,
   readdirSync,
   writeFileSync,
-  mkdtempSync,
   rmSync,
   mkdirSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { tmpdir } from 'node:os';
+import { dirname, resolve } from 'node:path';
 import * as prettier from 'prettier';
 import { isUser, origin, type Stage, type TexoAppConfig } from './app';
-import { assistantPage } from './assistant';
+import { assistantPage, failureText, type ChangeStep } from './assistant';
 import { buildId, buildLayers } from './build';
+import { claudeJson } from './claude';
 import { deployStage, secret } from './deploy';
 import type { DataConfig } from './data';
+import {
+  caught,
+  checkWords,
+  explain,
+  findUp,
+  GateFailure,
+  guardrailErrors,
+  guarded,
+  renderSmoke,
+  sanitize,
+  typeErrors,
+  type GateCheck,
+  type RenderSmoke,
+  type SmokePage,
+} from './gate';
 import { createGuard, type Files, type Guard } from './guard';
 import { hasParams, pagesFile, type PageEntry } from './pages';
 import { claudeTurn, runTurn, type PendingTurn, type TurnModel } from './turn';
@@ -52,11 +70,15 @@ export type AgentResult = {
 };
 /** Where the agent may write: the layer directory and a regex source every returned path must match. */
 export type AgentPaths = { dir: string; pattern: string };
-/** Sends `input` to the agent; it may only return paths matching `paths.pattern`. */
+/**
+ * Sends `input` to the agent; it may only return paths matching `paths.pattern`. `onPartial` gets the answer's JSON
+ * text so far while the agent writes it (the watcher shows progress from it).
+ */
 export type Agent = (
   input: string,
   paths: AgentPaths,
-) => AgentFile[] | AgentResult;
+  onPartial?: (json: string) => void,
+) => AgentFile[] | AgentResult | Promise<AgentFile[] | AgentResult>;
 const filesOf = (out: AgentFile[] | AgentResult) =>
   Array.isArray(out) ? out : out.files;
 
@@ -65,9 +87,9 @@ const git = (...args: string[]) =>
   execFileSync('git', args, { encoding: 'utf8' });
 const log = (msg: string) => console.log(new Date().toISOString(), msg);
 
-/** Claude with no tools, MCP or workspace (an empty temp dir): it sees only `input` and returns files as data. */
-export const claude: Agent = (input, paths) => {
-  const schema = JSON.stringify({
+/** Claude with no tools, MCP or workspace (claude.ts): it sees only `input` and returns files as data, streamed. */
+export const claude: Agent = async (input, paths, onPartial) => {
+  const schema = {
     type: 'object',
     additionalProperties: false,
     required: ['files'],
@@ -87,36 +109,11 @@ export const claude: Agent = (input, paths) => {
         },
       },
     },
-  });
-  const cwd = mkdtempSync(tmpdir() + '/texo-');
-  try {
-    const out = execFileSync(
-      'claude',
-      [
-        '-p',
-        '--tools',
-        '',
-        '--strict-mcp-config',
-        '--output-format',
-        'json',
-        '--json-schema',
-        schema,
-      ],
-      {
-        cwd,
-        encoding: 'utf8',
-        timeout: 300000,
-        stdio: ['pipe', 'pipe', 'pipe'],
-        input,
-      },
-    );
-    const result = JSON.parse(out);
-    if (result.is_error)
-      throw Error('Claude: ' + String(result.result).slice(0, 200));
-    return result.structured_output as AgentResult;
-  } finally {
-    rmSync(cwd, { recursive: true, force: true });
-  }
+  };
+  return (await claudeJson(input, schema, {
+    timeout: 300000,
+    onPartial,
+  })) as AgentResult;
 };
 
 /** What the agent is told about the signed-in user: exactly what `useMe()` returns. */
@@ -142,13 +139,13 @@ export const layerContext = (app: Pick<TexoAppConfig, 'apiModule'>) =>
  * It may add pages (a file plus a pages.json entry); an empty source deletes a file, and a page file of the layer that
  * the new pages.json no longer names is deleted with it (a removed or renamed page).
  */
-export function changeFiles(
+export async function changeFiles(
   app: TexoAppConfig,
   guard: Guard,
   prompt: string,
   user: string,
   agent: Agent = claude,
-): Files {
+): Promise<Files> {
   const dir = guard.layerDir(user);
   const pages = guard.pages(user);
   const effective = [...pages.map((p) => p.file), assistantPage]
@@ -182,7 +179,7 @@ export function changeFiles(
     JSON.stringify(prompt);
   const files: Files = {};
   for (const f of filesOf(
-    agent(input, { dir, pattern: guard.pathPattern(user) }),
+    await agent(input, { dir, pattern: guard.pathPattern(user) }),
   ))
     files[f.path] =
       f.source === '' ? null : guard.checkSource(f.path, f.source);
@@ -266,13 +263,13 @@ export function promoteManifest(
  * A page that already works for every viewer is copied as written; otherwise Claude rewrites it viewer-neutral (two
  * tries), and the result must pass checkSource and checkViewerNeutral. `problems` are those of the page as written.
  */
-export function promoteCandidate(
+export async function promoteCandidate(
   guard: Guard,
   from: string,
   page: string,
   source: string,
   agent: Agent = claude,
-): PromoteResult {
+): Promise<PromoteResult> {
   const target = `base/${page}.tsx`;
   const manifest = promoteManifest(guard, from, page, target);
   const problems = guard.checkViewerNeutral(source, from);
@@ -291,7 +288,7 @@ export function promoteCandidate(
       `\n--- Why it cannot be the team default as written\n${left.join('\n')}` +
       `\n---\n${promoteInstruction(target)}`;
     const rewrite = filesOf(
-      agent(input, { dir: 'base', pattern: `^base/${page}\\.tsx$` }),
+      await agent(input, { dir: 'base', pattern: `^base/${page}\\.tsx$` }),
     ).find((f) => f.path === target)?.source;
     if (!rewrite) {
       left = ['the rewrite returned no page'];
@@ -379,7 +376,14 @@ export type WatchOptions = {
    * of the same change goes to `texo-<id>.input.2.txt`, and so on).
    */
   onAgentInput?(changeId: string, input: string): void;
+  /** The quality gate's render smoke of a round (gate.ts). Default: `renderSmoke`, headless Chromium. */
+  render?: RenderSmoke;
 };
+
+/** How many times the builder gets a failed check back to fix before the round fails. */
+export const maxFixes = 2;
+/** How often the builder's line count goes to the change's card while it writes, at most (ms). */
+const activityEvery = 700;
 
 /**
  * The layer files a change writes, Prettier-formatted with the app's own config (the repository's format gate checks
@@ -401,13 +405,6 @@ export async function formatFiles(files: Files): Promise<Files> {
   }
   return out;
 }
-function findUp(name: string) {
-  for (let dir = process.cwd(); ; dir = dirname(dir)) {
-    if (existsSync(join(dir, name))) return join(dir, name);
-    if (dirname(dir) === dir) return null;
-  }
-}
-
 /** Commits the layer directory with a Conventional Commit; when the commit is refused (a hook), nothing stays staged. */
 export function commitLayer(dir: string, subject: string, body: string) {
   git('add', '-A', '--', dir + '/');
@@ -455,15 +452,70 @@ export function createWatcher(
     });
   /** What the agent said about each change's latest round (summary, next ask), sent with `ready`. */
   const notes = new Map<string, { summary?: string; next?: string }>();
+  /**
+   * The agent for change `id`: its input goes to `onAgentInput`, what it is writing to the change's live activity
+   * (`writing`, prefixed while it fixes a failed check), and its summary to `notes` (not a fix's: the round's summary
+   * stays about the change).
+   */
   const agentFor =
-    (id: string): Agent =>
-    (input, paths) => {
+    (id: string, report: Progress, fixing = ''): Agent =>
+    async (input, paths) => {
       onAgentInput(id, input);
-      const out = agent(input, paths);
-      if (!Array.isArray(out))
+      const out = await agent(input, paths, (json) => {
+        const now = writing(json, paths.dir);
+        if (now) report('planning', fixing + now, true);
+      });
+      if (!Array.isArray(out) && !fixing)
         notes.set(id, { summary: out.summary, next: out.next });
       return out;
     };
+  /** A page of `dir` (a layer) by its file, in plain words: "the Overview page", "your chat", "the theme". */
+  function fileWords(path: string, dir: string) {
+    const name = path.slice(dir.length + 1);
+    if (name === assistantPage + '.tsx') return 'your chat';
+    if (name === pagesFile) return 'the page list';
+    if (name === 'theme.json') return 'the theme';
+    if (name === 'CONTEXT.md') return 'the notes';
+    const file = name.replace(/\.tsx$/, '');
+    const user = dir === 'base' ? 'base' : dir.slice(dir.lastIndexOf('/') + 1);
+    const page = guard.pages(user).find((p) => p.file === file);
+    return `the ${page?.title ?? file} page`;
+  }
+  /** What the builder is writing, from its answer so far: the file and how many lines (null before the first file). */
+  function writing(json: string, dir: string) {
+    const paths = [...json.matchAll(/"path"\s*:\s*"([^"\\]+)"/g)];
+    const last = paths.at(-1);
+    if (!last) return null;
+    const lines = json.slice(last.index).split('\\n').length;
+    return `Writing ${fileWords(last[1]!, dir)} (${lines} lines)`;
+  }
+  type Progress = (
+    step: ChangeStep,
+    activity: string,
+    often?: boolean,
+  ) => Promise<unknown>;
+  /**
+   * Reports where change `id`'s round is and what the builder does now, in order (one post at a time). `often` (the
+   * line count while it writes) goes out at most every `activityEvery` ms.
+   */
+  function progressOf(id: string): Progress {
+    let chain: Promise<unknown> = Promise.resolve(),
+      sent = '',
+      wrote = 0;
+    return (step, activity, often = false) => {
+      const key = step + ' ' + activity;
+      if (key === sent || (often && Date.now() - wrote < activityEvery))
+        return chain;
+      sent = key;
+      wrote = often ? Date.now() : 0;
+      chain = chain.then(() =>
+        api(id, { action: 'step', step, activity }).catch((e: unknown) =>
+          log(`progress: ${e instanceof Error ? e.message : String(e)}`),
+        ),
+      );
+      return chain;
+    };
+  }
   async function api<T>(key: string, body?: object): Promise<T> {
     const response = await fetch(target.origin + '/api/' + key, {
       headers: {
@@ -531,7 +583,42 @@ export function createWatcher(
       return false;
     } // claimed, then failed with the reason
   }
-  async function candidateFor(job: Pending, before: Files): Promise<Files> {
+  /**
+   * The builder's files for `prompt`, made with `on` applied to the checkout (the draft so far, or an attempt that
+   * failed a check) and merged over it; the checkout is put back after.
+   */
+  async function built(
+    job: Pending,
+    prompt: string,
+    on: Files,
+    before: Files,
+    report: Progress,
+    fixing = '',
+  ): Promise<Files> {
+    const original = { ...snapshot(Object.keys(on)), ...before };
+    apply(on);
+    try {
+      return {
+        ...on,
+        ...(await formatFiles(
+          await changeFiles(
+            app,
+            guard,
+            prompt,
+            job.user,
+            agentFor(job.id, report, fixing),
+          ),
+        )),
+      };
+    } finally {
+      apply(original);
+    }
+  }
+  async function candidateFor(
+    job: Pending,
+    before: Files,
+    report: Progress,
+  ): Promise<Files> {
     if (job.state === 'revising') {
       if (!existsSync(draftPath(job.id))) throw Error('No draft to refine');
       const draft = readDraft(job.id);
@@ -544,43 +631,26 @@ export function createWatcher(
         return round;
       }
       // The agent sees the layer as the draft has it, and changes only what the refinement asks.
-      const original = { ...snapshot(Object.keys(draft.files)), ...before };
-      apply(draft.files);
-      try {
-        const refined = await formatFiles(
-          changeFiles(
-            app,
-            guard,
-            `${job.revision ?? ''} (a refinement of the draft "${job.prompt}", round ${draft.rounds.length + 1}: the files above already include the draft; keep the rest of it)`,
-            job.user,
-            agentFor(job.id),
-          ),
-        );
-        const files = { ...draft.files, ...refined };
-        if (same(files, draft.files)) throw Error('That round changed nothing');
-        return files;
-      } finally {
-        apply(original);
-      }
+      const files = await built(
+        job,
+        requested(job, draft.rounds.length + 1),
+        draft.files,
+        before,
+        report,
+      );
+      if (same(files, draft.files)) throw Error('That round changed nothing');
+      return files;
     }
     if (job.state === 'queued') {
       if (job.kind !== 'promote')
-        return formatFiles(
-          changeFiles(
-            app,
-            guard,
-            job.instruction ?? job.prompt,
-            job.user,
-            agentFor(job.id),
-          ),
-        );
+        return built(job, requested(job, 1), {}, before, report);
       const { from, page, source } = promoteSource(job);
-      const result = promoteCandidate(
+      const result = await promoteCandidate(
         guard,
         from,
         page,
         source,
-        agentFor(job.id),
+        agentFor(job.id, report),
       );
       log(
         `promote: ${result.problems.length} viewer-neutral problem(s)${result.rewritten ? ', rewritten by the agent' : ''}`,
@@ -633,6 +703,91 @@ export function createWatcher(
     }
     throw Error('No reviewed draft for this change');
   }
+  /** What the builder is asked for round `n` of a change it makes (`revising`: a refinement of the draft). */
+  const requested = (job: Pending, n: number) =>
+    job.state === 'revising'
+      ? `${job.revision ?? ''} (a refinement of the draft "${job.prompt}", round ${n}: the files above already include the draft; keep the rest of it)`
+      : (job.instruction ?? job.prompt);
+  /** The round's files are the builder's own (a new change or a refinement), so a failed check can go back to it. */
+  const fromBuilder = (job: Pending) =>
+    (job.state === 'queued' && job.kind !== 'promote') ||
+    (job.state === 'revising' && !/^back:/.test(job.revision ?? ''));
+  /** The pages of `user` a round changed, to open in the render smoke (pages with URL params are left out). */
+  function smokePages(user: string, files: Files): SmokePage[] {
+    const dir = guard.layerDir(user);
+    const pages = guard.pages(user);
+    const changed = Object.keys(files).filter((p) => files[p] !== null);
+    const open: SmokePage[] = pages
+      .filter(
+        (p) => changed.includes(`${dir}/${p.file}.tsx`) && !hasParams(p.path),
+      )
+      .map((p) => ({ title: p.title, path: p.path }));
+    const home = pages.find((p) => p.nav && !hasParams(p.path));
+    // A new theme or page list shows on every page: the first one stands for them.
+    if (
+      !open.length &&
+      home &&
+      changed.some((p) => p.endsWith('/theme.json') || p.endsWith(pagesFile))
+    )
+      open.push({ title: home.title, path: home.path });
+    if (home && changed.includes(`${dir}/${assistantPage}.tsx`))
+      open.push({ title: home.title, path: home.path, chat: true });
+    return open;
+  }
+  /**
+   * The quality gate up to the build, with the round's files in the checkout: the app's type check on the files it
+   * changed, then the layer build (`deploy`). Throws a GateFailure. (The guardrails ran before: `guardrails`.)
+   */
+  async function typesAndBuild(
+    stage: Stage,
+    layer: string,
+    files: Files,
+    report: Progress,
+  ) {
+    await report('building', 'Checking types');
+    const errors = typeErrors(
+      Object.keys(files).filter((p) => files[p] !== null && /\.tsx?$/.test(p)),
+    );
+    if (errors === null)
+      log('gate: no tsconfig.json or tsc, type check skipped');
+    else if (errors.length) {
+      const file = /^(.+?)\(\d+,\d+\)/.exec(errors[0]!)?.[1] ?? '';
+      throw new GateFailure('types', errors, subjectOf(layer)(file));
+    }
+    await report('building', 'Building it');
+    // A page the build's layer guard refuses is a guard failure about that page; anything else a build failure.
+    await guarded(subjectOf(layer), () => deploy(stage, layer)).catch(
+      (e: unknown) => {
+        if (e instanceof GateFailure) throw e;
+        throw new GateFailure('build', [
+          sanitize(e instanceof Error ? e.message : String(e)),
+        ]);
+      },
+    );
+  }
+  /**
+   * The app's guardrails (its Oxlint rules) on the `.ts`/`.tsx` files a round writes: a GateFailure on the first file
+   * that breaks one. Every round runs them, a publish too, so no page that fails them ships.
+   */
+  async function guardrails(layer: string, files: Files) {
+    const errors = await guardrailErrors(
+      Object.entries(files).flatMap(([path, source]) =>
+        source !== null && /\.tsx?$/.test(path) ? [{ path, source }] : [],
+      ),
+      app.apiModule,
+    );
+    if (errors.length)
+      throw new GateFailure(
+        'lint',
+        errors,
+        subjectOf(layer)(errors[0]!.slice(0, errors[0]!.indexOf(':'))),
+      );
+  }
+  /** What a file of `layer` is, in the user's words ("the Techs page"), for a failure about it. */
+  const subjectOf = (layer: string) => (file: string) => {
+    const dir = guard.layerDir(layer);
+    return file.startsWith(dir + '/') ? fileWords(file, dir) : null;
+  };
   let turnData = options.data;
   /** Answers the oldest queued assistant turn; false when there is none. */
   async function answerTurn() {
@@ -674,16 +829,116 @@ export function createWatcher(
     }
     const revising = job.state === 'revising';
     const reviewing = job.state === 'queued' || revising;
+    // A round the builder made passes the quality gate (gate.ts) before it is ready; a failed check goes back to it.
+    const gated = reviewing && fromBuilder(job);
+    const report = progressOf(id);
     const before = snapshot(guard.layerFiles(layer));
-    if (revising) await api(id, { action: 'step', step: 'planning' });
+    if (revising) await report('planning', 'Planning the change');
     else await api(id, { action: reviewing ? 'claim' : 'publish' });
     log(
       `${layer}: ${revising ? 'refining the draft' : reviewing ? 'agent editing' : job.kind === 'change' ? 'publishing' : job.kind}: ${revising ? job.revision : job.prompt}`,
     );
     try {
-      const files = await candidateFor(job, before);
-      if (same({ ...before, ...files }, before)) throw Error('No change');
-      clean();
+      const stage = reviewing ? 'preview' : 'prod';
+      let shipped: { build: string; url: string } | undefined;
+      /** The checks it failed and the builder fixed, for the round's summary. */
+      const fixed: GateCheck[] = [];
+      /** The last attempt's files (none when the layer guard refused the builder's answer outright). */
+      let files: Files | undefined;
+      let failed: GateFailure | undefined;
+      for (let fixes = 0; !shipped; fixes++) {
+        if (failed) {
+          // The builder gets its attempt and the errors back, and fixes only that.
+          fixed.push(failed.check);
+          const fixing = `Fixing ${caught[failed.check]} (try ${fixes + 1} of ${maxFixes + 1}): `;
+          await report('planning', fixing.slice(0, -2));
+          const n = revising ? readDraft(id).rounds.length + 1 : 1;
+          files = await guarded(subjectOf(layer), () =>
+            built(
+              job,
+              `${requested(job, n)}\n\n${
+                files
+                  ? 'Your last attempt (the files above include it)'
+                  : 'Your last answer'
+              } did not pass ${checkWords[failed!.check]}:\n${failed!.errors.slice(0, 20).join('\n')}\nFix exactly that and keep the rest of the change. Return the complete files you change.`,
+              files ?? (revising ? readDraft(id).files : {}),
+              before,
+              report,
+              fixing,
+            ),
+          ).catch((e: unknown) => fail(e, fixes));
+          if (!files) continue;
+        } else {
+          files = await (
+            gated
+              ? guarded(subjectOf(layer), () =>
+                  candidateFor(job, before, report),
+                )
+              : candidateFor(job, before, report)
+          ).catch((e: unknown) => fail(e, fixes));
+          if (!files) continue;
+        }
+        if (same({ ...before, ...files }, before)) throw Error('No change');
+        clean();
+        const original = { ...snapshot(Object.keys(files)), ...before }; // a new page file is removed again
+        apply(files);
+        try {
+          if (reviewing) await report('building', 'Checking the guardrails');
+          await guardrails(layer, files);
+          if (gated) await typesAndBuild(stage, layer, files, report);
+          else {
+            if (reviewing) await report('building', 'Building it');
+            await deploy(stage, layer);
+          }
+          if (reviewing) await report('checking', 'Starting the preview');
+          const served = await target.verify(stage);
+          const failure =
+            gated &&
+            (await (options.render ?? renderSmoke)({
+              origin: target.origin,
+              build: served.url,
+              user: layer,
+              pages: smokePages(layer, files),
+              onPage: (p) =>
+                report(
+                  'checking',
+                  p.chat
+                    ? 'Opening your chat in a browser'
+                    : `Opening the ${p.title} page in a browser`,
+                ),
+            }));
+          if (failure) throw failure;
+          if (gated)
+            log(`gate: passed (attempt ${fixes + 1} of ${maxFixes + 1})`);
+          if (!reviewing)
+            commitLayer(
+              guard.layerDir(layer),
+              commitSubject(layer, job.kind, id),
+              `Request: ${job.prompt}\nRequested-by: ${job.who ?? 'Unknown'}\nBuild: ${served.build}`,
+            );
+          shipped = served;
+        } catch (e) {
+          await fail(e, fixes);
+        } finally {
+          if (
+            reviewing ||
+            git('status', '--porcelain', '--', guard.layerDir(layer) + '/')
+          )
+            apply(original);
+        }
+      }
+      /**
+       * A failed check of attempt `fixes`: kept for the next attempt while fixes are left, else the round fails with
+       * it. Anything else (or any failure of a round the builder did not make) fails the round as it is.
+       */
+      async function fail(e: unknown, fixes: number): Promise<undefined> {
+        if (!(e instanceof GateFailure) || !gated) throw e;
+        log(`gate: ${e.message}: ${e.errors[0]?.slice(0, 300) ?? ''}`);
+        if (fixes === maxFixes) throw e.after(maxFixes);
+        failed = e;
+        return undefined;
+      }
+      if (!files) throw Error('No change');
       if (reviewing) {
         const rounds = revising ? readDraft(id).rounds : [];
         writeFileSync(
@@ -695,37 +950,23 @@ export function createWatcher(
           } satisfies Draft),
         );
       }
-      const original = { ...snapshot(Object.keys(files)), ...before }; // a new page file is removed again
-      apply(files);
-      let shipped: { build: string; url: string };
-      try {
-        const stage = reviewing ? 'preview' : 'prod';
-        if (reviewing) await api(id, { action: 'step', step: 'building' });
-        await deploy(stage, layer);
-        if (reviewing) await api(id, { action: 'step', step: 'checking' });
-        shipped = await target.verify(stage);
-        if (!reviewing)
-          commitLayer(
-            guard.layerDir(layer),
-            commitSubject(layer, job.kind, id),
-            `Request: ${job.prompt}\nRequested-by: ${job.who ?? 'Unknown'}\nBuild: ${shipped.build}`,
-          );
-      } finally {
-        if (
-          reviewing ||
-          git('status', '--porcelain', '--', guard.layerDir(layer) + '/')
-        )
-          apply(original);
-      }
       const said = notes.get(id);
       notes.delete(id);
+      const summary = [
+        said?.summary?.trim(),
+        fixed.length
+          ? `I caught ${[...new Set(fixed.map((c) => caught[c]))].join(' and ')} on the way and fixed it.`
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
       await api(
         id,
         reviewing
           ? {
               action: 'ready',
               url: shipped.url,
-              summary: said?.summary?.trim().slice(0, 500) || undefined,
+              summary: summary.slice(0, 500) || undefined,
               next:
                 said?.next && said.next.trim().length <= 60
                   ? said.next.trim()
@@ -741,9 +982,11 @@ export function createWatcher(
       log(reviewing ? 'Preview ready' : 'Live');
     } catch (e) {
       notes.delete(id);
+      // One plain sentence for the user, the technical error (no stack, no absolute paths) behind Details.
+      const plain = explain(e, subjectOf(layer));
       await api(id, {
         action: 'fail',
-        error: e instanceof Error ? e.message : 'Watcher error',
+        error: failureText(plain.text, plain.details),
       });
       throw e;
     }

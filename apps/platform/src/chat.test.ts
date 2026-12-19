@@ -67,6 +67,10 @@ for (const [file, sql] of [
     '0004_assistant.sql',
     readFileSync(new URL('./assistant.sql', import.meta.url), 'utf8'),
   ],
+  [
+    '0005_activity.sql',
+    readFileSync(new URL('./activity.sql', import.meta.url), 'utf8'),
+  ],
 ])
   writeFileSync(join(dir, 'migrations', file!), sql!);
 const env: Env = {
@@ -386,11 +390,14 @@ test('a chat change is a draft refined over rounds, stepped back, then published
   await done(again);
   await watch({ action: 'fail', error: 'Layer guard: red is not a token' });
   last = (await chat('sam')).messages.at(-1)!;
-  expect(last.bubbles).toEqual([
-    'I could not make that round: Layer guard: red is not a token.',
-    'Round 2 is still your draft.',
-  ]);
-  expect(last.change).toMatchObject({ state: 'preview', error: null });
+  // Why it failed is said once, on the card; the bubble only says the draft did not change.
+  expect(last.bubbles).toEqual(['Your draft is unchanged.']);
+  expect(last.change).toMatchObject({
+    state: 'preview',
+    error: 'Layer guard: red is not a token',
+    status:
+      "I couldn't make round 3: Layer guard: red is not a token. Round 2 is still your draft.",
+  });
   expect((await call(change, 'watcher')).json.url).toBe('/v/bbbbbbbbbbbb');
   // Back to round 1, from the card.
   expect(
@@ -401,6 +408,11 @@ test('a chat change is a draft refined over rounds, stepped back, then published
   ]);
   await watch({ action: 'ready', url: '/v/cccccccccccc' });
   last = (await chat('sam')).messages.at(-1)!;
+  // The next round clears the failed one's error.
+  expect(last.change).toMatchObject({
+    error: null,
+    status: 'Ready to compare',
+  });
   expect(last.change!.rounds.map((r) => r.prompt)).toEqual([
     'Hours chart on Overview',
     'Make the chart taller',

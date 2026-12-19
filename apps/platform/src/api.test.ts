@@ -846,3 +846,100 @@ test('updates and deletes by id stay in the scope: a row outside it is not found
     .all<{ id: number }>();
   expect(left.results.map((p) => p.id)).toEqual([1]);
 });
+
+test('created and updated values stay in the scope: no row written for, or moved to, records outside it', async () => {
+  const writers = createTableApi(
+    {
+      ...ledgerApp,
+      users: {
+        west: { ...viewer({ accounts: { office_id: 3 } }), role: 'editor' },
+        owner: { ...viewer({}), role: 'editor' },
+      },
+    },
+    { ...ledger, roles: { editor: ['read', 'write'] } },
+  );
+  const own = memoryD1(appDir);
+  const send = async (
+    user: string,
+    method: string,
+    path: string,
+    body: object,
+  ) => {
+    const res = await writers(
+      new Request('https://app.test/api/t/' + path, {
+        method,
+        headers: { 'X-User': user },
+        body: JSON.stringify(body),
+      }),
+      own,
+      path,
+    );
+    return {
+      status: res.status,
+      ...((await res.json()) as { error?: string }),
+    };
+  };
+  const count = async (table: string) =>
+    (
+      await own
+        .prepare(`SELECT COUNT(*) AS n FROM ${table}`)
+        .first<{ n: number }>()
+    )?.n;
+  const accounts = await count('accounts'),
+    payments = await count('payments');
+  const scope = 'within your scope (accounts you handle)';
+  // A scoped field: only the scope's value; left out of a new row, the row would not be theirs.
+  expect(
+    await send('west', 'POST', 'accounts', { name: 'Zed', office_id: 1 }),
+  ).toEqual({ status: 403, error: `Forbidden: office_id must stay ${scope}` });
+  expect(await send('west', 'POST', 'accounts', { name: 'Zed' })).toEqual({
+    status: 403,
+    error: `Forbidden: office_id must be set ${scope}`,
+  });
+  expect(
+    await send('west', 'PATCH', 'accounts/5', { office_id: 1 }),
+  ).toMatchObject({ status: 403 });
+  expect(
+    await send('west', 'PATCH', 'accounts/5', { office_id: null }),
+  ).toMatchObject({ status: 403 });
+  // A ref: a row in their scope (Ed, 5, is in office 3; Ada, 1, in office 1); null or left out is not theirs.
+  expect(
+    await send('west', 'POST', 'payments', { account_id: 1, amount: 9 }),
+  ).toEqual({
+    status: 403,
+    error: 'Forbidden: account_id 1 is not one of yours (accounts you handle)',
+  });
+  expect(await send('west', 'POST', 'payments', { amount: 9 })).toEqual({
+    status: 403,
+    error: 'Forbidden: account_id must be one of yours (accounts you handle)',
+  });
+  expect(
+    await send('west', 'PATCH', 'payments/5', { account_id: 1 }),
+  ).toMatchObject({ status: 403 });
+  expect(await count('accounts')).toBe(accounts);
+  expect(await count('payments')).toBe(payments);
+  expect(
+    await own
+      .prepare('SELECT office_id FROM accounts WHERE id = 5')
+      .first<{ office_id: number }>(),
+  ).toEqual({ office_id: 3 });
+  // Inside the scope they write as before; an empty scope writes anywhere, but only to rows that exist.
+  expect(
+    await send('west', 'POST', 'accounts', { name: 'Zed', office_id: 3 }),
+  ).toMatchObject({ status: 201 });
+  expect(
+    await send('west', 'POST', 'payments', { account_id: 5, amount: 9 }),
+  ).toMatchObject({ status: 201 });
+  expect(
+    await send('west', 'PATCH', 'accounts/5', { balance: 7 }),
+  ).toMatchObject({ status: 200 });
+  expect(
+    await send('owner', 'POST', 'accounts', { name: 'Yu', office_id: 1 }),
+  ).toMatchObject({ status: 201 });
+  expect(
+    await send('owner', 'POST', 'accounts', { name: 'Yu', office_id: 99 }),
+  ).toEqual({
+    status: 403,
+    error: 'Forbidden: office_id 99 is not one of yours (accounts you handle)',
+  });
+});

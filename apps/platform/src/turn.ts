@@ -4,19 +4,19 @@
 // feed their result into the next call; every other tool ends the turn: start a draft `change`, `revise` it or step
 // `back` to a round, `decide` publish or discard on the user's words, propose a record `action` (the user confirms it
 // on a card), `ask` one clarifying question, or just answer. The Worker runs every tool as the turn's own user (chat.ts):
-// reads in their scope, actions checked for role and scope. Bubbles are posted as each step returns.
+// reads in their scope, actions checked for role and scope. A step's bubbles stream to the Worker as the model writes
+// them (`partial`, at most every `partialEvery` ms), and its final post replaces them.
 // What the model reads of the rows is the app's `assistant.dataToModel` (privacy.ts): query results, the history and
 // the draft come from the Worker already redacted, and a view the reply shows is built by the Worker from the query
 // (never from values in this process).
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { dataToModel, type DataToModel, type TexoAppConfig } from './app';
 import type {
   AssistantColumn,
   AssistantFormat,
   AssistantReply,
 } from './assistant';
+import { claudeJson, partialJson } from './claude';
 import type { DataConfig } from './data';
 import type { Guard } from './guard';
 import { pagesFile } from './pages';
@@ -81,10 +81,15 @@ export type TurnStep = {
   };
   replies?: string[];
 };
-/** The model: the turn's input in, one step out. */
-export type TurnModel = (input: string) => TurnStep;
+/** The model: the turn's input in, one step out; `onPartial` gets the step so far while it is written. */
+export type TurnModel = (
+  input: string,
+  onPartial?: (step: TurnStep) => void,
+) => TurnStep | Promise<TurnStep>;
 
 export const maxSteps = 4;
+/** How often a step's bubbles go to the Worker while they stream, at most (ms). */
+export const partialEvery = 150;
 
 const format = {
   type: 'string',
@@ -188,38 +193,17 @@ export const stepSchema = {
   },
 };
 
-/** Claude with no tools, MCP or workspace (an empty temp dir), as for changes: one step as data. */
-export const claudeTurn: TurnModel = (input) => {
-  const cwd = mkdtempSync(tmpdir() + '/texo-turn-');
-  try {
-    const out = execFileSync(
-      'claude',
-      [
-        '-p',
-        '--tools',
-        '',
-        '--strict-mcp-config',
-        '--output-format',
-        'json',
-        '--json-schema',
-        JSON.stringify(stepSchema),
-      ],
-      {
-        cwd,
-        encoding: 'utf8',
-        timeout: 180000,
-        stdio: ['pipe', 'pipe', 'pipe'],
-        input,
-      },
-    );
-    const result = JSON.parse(out);
-    if (result.is_error)
-      throw Error('Claude: ' + String(result.result).slice(0, 200));
-    return result.structured_output as TurnStep;
-  } finally {
-    rmSync(cwd, { recursive: true, force: true });
-  }
-};
+/** Claude as for changes (claude.ts): one step as data, streamed. */
+export const claudeTurn: TurnModel = async (input, onPartial) =>
+  (await claudeJson(input, stepSchema, {
+    timeout: 180000,
+    onPartial:
+      onPartial &&
+      ((json) => {
+        const step = partialJson(json);
+        if (step && typeof step === 'object') onPartial(step as TurnStep);
+      }),
+  })) as TurnStep;
 
 /** How the model must write and what each tool does: the same for every app. */
 const rules = `How you write (this is a chat, not a document):
@@ -400,6 +384,43 @@ function pageSource(guard: Guard, user: string, name: string) {
   return `${path}:\n${readFileSync(path, 'utf8').slice(0, 12000)}`;
 }
 
+/**
+ * A step's bubbles while the model writes them: posted as `partial` at most every `partialEvery` ms, one post at a
+ * time and in order. `settle` drops what is not sent yet and waits for the post in flight, so the step's final post
+ * always lands last. A partial that fails is only logged: the final post carries the whole text.
+ */
+function partials(post: (bubbles: string[]) => Promise<unknown>) {
+  let latest: string[] = [],
+    sent = '[]',
+    at = 0,
+    timer: ReturnType<typeof setTimeout> | undefined,
+    chain: Promise<unknown> = Promise.resolve();
+  const send = () => {
+    timer = undefined;
+    const bubbles = latest,
+      key = JSON.stringify(bubbles);
+    if (key === sent) return;
+    sent = key;
+    at = Date.now();
+    chain = chain.then(() =>
+      post(bubbles).catch((e: unknown) =>
+        console.error('Streaming a reply failed:', reason(e)),
+      ),
+    );
+  };
+  return {
+    push(bubbles: string[]) {
+      latest = bubbles;
+      timer ??= setTimeout(send, Math.max(0, at + partialEvery - Date.now()));
+    },
+    async settle() {
+      clearTimeout(timer);
+      timer = undefined;
+      await chain;
+    },
+  };
+}
+
 /** Runs one turn to its end: claims it, calls the model up to `maxSteps` times, posts every bubble, closes it. */
 export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
   const key = 'turns/' + turn.id;
@@ -412,7 +433,17 @@ export async function runTurn(ctx: TurnContext, turn: PendingTurn) {
       const last = step === maxSteps;
       const input = turnInput(ctx, turn, results, last);
       ctx.onInput(input);
-      const s = ctx.model(input);
+      const stream = partials((bubbles) =>
+        ctx.post(key, { action: 'partial', message: { bubbles } }),
+      );
+      let s: TurnStep;
+      try {
+        s = await ctx.model(input, (partial) =>
+          stream.push(bubblesOf(partial.say)),
+        );
+      } finally {
+        await stream.settle();
+      }
       const bubbles = bubblesOf(s.say);
       if (!last && (s.query || s.page)) {
         if (bubbles.length)

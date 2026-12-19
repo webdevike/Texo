@@ -76,12 +76,15 @@ for (const mode of [
     };
     /** Every input the audit hook saw (chat turns and the builder), in order. */
     const recorded: { id: string; input: string }[] = [];
-    /** The chat model's next steps; each call takes the next one. */
-    let script: ((input: string) => TurnStep)[] = [];
-    const model: TurnModel = (input) => {
+    /** The chat model's next steps; each call takes the next one (and may stream it first). */
+    let script: ((
+      input: string,
+      onPartial: (step: TurnStep) => void,
+    ) => TurnStep | Promise<TurnStep>)[] = [];
+    const model: TurnModel = (input, onPartial) => {
       const step = script.shift();
       if (!step) throw Error('No scripted step');
-      return step(input);
+      return step(input, onPartial!);
     };
     /** The builder records nothing of its own (the hook did) and stops there: only its input matters. */
     const agent: Agent = () => {
@@ -104,7 +107,7 @@ for (const mode of [
     }
     const chat = () => call<Chat>('chat');
     /** Dana sends `text`; the watcher answers it with `steps`. */
-    async function ask(text: string, steps: ((input: string) => TurnStep)[]) {
+    async function ask(text: string, steps: typeof script) {
       script = steps;
       await call('chat', { text });
       expect(await watcher.poll()).toBe(true);
@@ -225,6 +228,44 @@ for (const mode of [
       // Her own message reads as she typed it.
       expect(after.messages.at(-2)!.text).toBe(
         `What else does ${canary} dispatch?`,
+      );
+    }, 30_000);
+
+    test('a streamed reply: each partial reaches the user with its placeholders filled in, never a raw fragment', async () => {
+      const handle = `«trucks_${id}.dispatcher»`;
+      const seen: AssistantMessage[] = [];
+      const after = await ask('Who dispatches T-99, again?', [
+        async (_input, onPartial) => {
+          // Cut inside the placeholder, then past it.
+          for (const say of [
+            `T-99 is dispatched by ${handle.slice(0, 12)}`,
+            `T-99 is dispatched by ${handle}, who`,
+          ]) {
+            onPartial({ say: [say] });
+            await Bun.sleep(300);
+            seen.push((await chat()).messages.at(-1)!);
+          }
+          return {
+            say: [`T-99 is dispatched by ${handle}, who covers nights.`],
+          };
+        },
+      ]);
+      expect(seen.map((m) => [m.streaming, m.bubbles])).toEqual([
+        [true, ['T-99 is dispatched by']],
+        [true, [`T-99 is dispatched by ${canary}, who`]],
+      ]);
+      // The final reply took the streamed message's place.
+      const reply = after.messages.at(-1)!;
+      expect(reply.id).toBe(seen[0]!.id);
+      expect(reply.streaming).toBeUndefined();
+      expect(reply.bubbles).toEqual([
+        `T-99 is dispatched by ${canary}, who covers nights.`,
+      ]);
+      expect(JSON.stringify([...seen, ...after.messages])).not.toContain('«');
+      // The next turn's history has the reply as stored: its placeholder, not the name (the audit test scans it).
+      await ask('Thanks again', [() => ({ say: ['Any time.'] })]);
+      expect(turnInputs().at(-1)!.input).toContain(
+        `${handle}, who covers nights.`,
       );
     }, 30_000);
 

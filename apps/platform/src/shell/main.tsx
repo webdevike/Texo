@@ -61,7 +61,7 @@ import {
 } from '@tabler/icons-react';
 import app from 'texo:app';
 import { isUser, origin, stageLabel } from '../app';
-import type { AssistantProps, ChangeState } from '../assistant';
+import { failureOf, type AssistantProps, type ChangeState } from '../assistant';
 import type { Overrides } from '../build';
 import { activeNav, matchRoute } from '../pages';
 import { recordGroups, type SearchFound } from '../search';
@@ -567,7 +567,7 @@ function Shell({
     (job &&
       !asked.has(job.id) &&
       (job.state === 'failed'
-        ? `${status.failed}: ${job.error ?? 'check the watcher log'}`
+        ? `${status.failed}: ${job.error ? failureOf(job.error).text : 'check the watcher log'}`
         : status[job.state]));
   useEffect(() => {
     if (!message) return;

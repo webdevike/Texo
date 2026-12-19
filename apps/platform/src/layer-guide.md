@@ -100,8 +100,9 @@ Note: `@mantine/hooks` has no `useState`/`useMemo`; plain `const` computations a
 - Modals: `modals.open({title, children})` from `@mantine/modals`, or `BaseModal` with `useDisclosure`. Notifications: `notifications.show({...})`.
 
 ## Look
-Free layout and style props. The theme is Texo tokens in `theme.json`: a preset plus only the tokens that differ from it,
-every value a name from the lists below (no hex colors, pixel sizes or font stacks; anything else fails the build).
+Free layout and style props, in theme tokens (Guardrails below). The theme is Texo tokens in `theme.json`: a preset
+plus only the tokens that differ from it, every value a name from the lists below (no hex colors, pixel sizes or font
+stacks; anything else fails the build).
 The user's `theme.json` is merged over `base/theme.json` (`{...base, ...user}`), so write only what this user changes.
 - `preset` (required): `"crisp"` (the default) | `"calm"` | `"bold"` | `"fun"` | `"compact"` | `"dark"`
 - `colorScheme`: `"light"` | `"dark"`
@@ -120,6 +121,21 @@ Spacing props take `2xs` | `xs` | `sm` | `md` | `lg` | `xl`; a title and its des
 The app frame is the platform's, not yours: the sidebar (pages, account, light/dark), the top bar (breadcrumbs, ⌘K
 search, History, Ask AI), the Ask AI panel, the Current/New toggle and toasts' position. A page draws only its content.
 
+## Guardrails (the app's Oxlint rules; a round that breaks one comes back to you, and never ships)
+- Sizes are theme tokens, never raw pixels: spacing props (`m*`, `p*`, `gap`, `rowGap`, `columnGap`, `spacing`,
+  `verticalSpacing`, `horizontalSpacing`) take `2xs` | `xs` | `sm` | `md` | `lg` | `xl` (or `-md`), `0`, or `auto` on
+  margins, so `gap="xs"`, not `gap={4}`; `fz` takes `xs`..`xl` (or `h1`..`h6`); `radius` takes `xs`..`xl` or `0`. Other
+  props may be numbers (`w={320}`, chart `h={240}`) but not `px`/`rem`/`em` strings (`w="320px"`). In `style`,
+  `styles` and `sx`: no `px`/`rem`/`em` strings and no bare numbers except `0` and unitless CSS (`zIndex`, `opacity`,
+  `flex`, `fontWeight`, `lineHeight`); `var(--mantine-spacing-md)` is fine.
+- Colors are theme colors: `c="red"`, `color="teal.6"`, `bg="primary"`, `c="dimmed"`, `var(--mantine-color-red-6)`;
+  never hex, `rgb()`/`hsl()`/`oklch()`, nor CSS color names in `style`/`styles`/`sx`.
+- Imports: only the list under Imports (and relative files); no `require()` or `import()`.
+- No raw HTML: no `dangerouslySetInnerHTML`, `innerHTML`, `document.write()`, nor `<script>`, `<iframe>`, `<object>`,
+  `<embed>`, `<link>`, `<meta>`, `<base>`, `<style>` elements.
+- No network of your own: no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `navigator.sendBeacon` or
+  `window.open`; data goes through `{apiModule}`, links through `Anchor` or a button.
+
 ## The Ask AI chat (`Assistant.tsx`)
 The chat inside the Ask AI panel is each user's personal assistant, and a page too: `base/Assistant.tsx`, replaced for
 one user by `users/<id>/Assistant.tsx` ("make my assistant compact", "bigger bubbles", "hide the step list" change this
@@ -133,11 +149,14 @@ the assistant itself; the page only draws it from its props, typed `AssistantPro
   `{kind: 'chart', type: 'bar' | 'line', x, series, rows}`, ready for `TexoDataView`), `question` (`{id, text, options:
   [{label, description?}], answer}`), `action` (a proposed record change: `{id, title, table, op, record, changes:
   [{field, from, to}], state: 'proposed' | 'done' | 'cancelled' | 'failed', error}`), `change` (a change to the app it
-  started: `{id, prompt, state, error, status, steps, rounds: [{n, prompt, summary}]}`), `round` (the draft round it
-  reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest message, and pass a tapped
-  one to `reply`).
-- `name`: the assistant's name. `thinking`: it is answering (show `TexoTyping`; sending waits). `question`: the open
-  clarifying question, shown above the input until answered (any message answers it).
+  started: `{id, prompt, state, error, details, status, steps, rounds: [{n, prompt, summary}]}`; `status` says in one
+  sentence why it failed, so show it once on `TexoWorkCard` and pass `details`, the technical error, as its `details`),
+  `round` (the draft round it reports) and `replies` (next steps `{label, send?, act?}`: show them only under the newest
+  message, and pass a tapped one to `reply`). `streaming: true`: the assistant is still writing its bubbles (they grow
+  on each update): pass it to `TexoBubbles streaming`.
+- `name`: the assistant's name. `thinking`: it is answering (show `TexoTyping` unless the newest message is
+  `streaming`; sending waits). `question`: the open clarifying question, shown above the input until answered (any
+  message answers it, so the input is its only text field).
 - `job`: the change in progress `{id, state, error}` or null. `state`: `queued`, `editing`, `preview` (a draft ready to
   compare), `revising` (its next round is being made), `approved`, `publishing`, then `live`, `failed`, `discarded`.
 - `suggestions`: short asks for an empty chat. `send(text)`: sends a message. `reply(r)`: runs a next step.

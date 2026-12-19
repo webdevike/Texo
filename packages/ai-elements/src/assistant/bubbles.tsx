@@ -2,7 +2,7 @@
 // for messages that arrive while the chat is open (not for history). Interaction patterns follow Relay's chat.
 import { BaseBox, BaseButton, BaseGroup, BaseText } from '@texo/ui';
 import { TexoStreamingMarkdown } from '@texo/markdown';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import classes from './assistant.module.css';
 
@@ -17,7 +17,10 @@ export interface TexoBubblesProps {
   footer?: ReactNode;
   /** Plays the entrance (a message that just arrived; see `useTexoEntrances`). */
   entering?: boolean;
-  /** The last bubble is still arriving. */
+  /**
+   * The bubbles are still being written: pass the whole text so far on every update. New words appear one at a time
+   * (`useTexoReveal`), so text that arrives in chunks reads word by word.
+   */
   streaming?: boolean;
 }
 
@@ -30,14 +33,17 @@ export function TexoBubbles({
   entering = false,
   streaming = false,
 }: TexoBubblesProps) {
+  const shown = useTexoReveal(bubbles, streaming);
+  const writing = shown !== bubbles;
   return (
     <BaseBox
       className={classes.message}
       data-from={from}
       data-texo-turn={from}
       data-entering={entering || undefined}
+      data-streaming={writing || undefined}
     >
-      {bubbles.map((text, i) => (
+      {shown.map((text, i) => (
         <BaseBox key={i} className={classes.bubble} data-from={from}>
           {from === 'user' ? (
             <BaseText size="sm" className={classes.userText}>
@@ -45,7 +51,7 @@ export function TexoBubbles({
             </BaseText>
           ) : (
             <TexoStreamingMarkdown
-              streaming={streaming && i === bubbles.length - 1}
+              streaming={writing && i === shown.length - 1}
             >
               {text}
             </TexoStreamingMarkdown>
@@ -145,6 +151,61 @@ export function TexoReplyChips<T extends TexoReplyChip>({
       ))}
     </BaseGroup>
   );
+}
+
+/** How fast streamed text is revealed: one word per tick, four while more than `far` characters wait. */
+const reveal = { tick: 35, far: 160 };
+
+/** The index just past the next word of `text` after `from` (its trailing space included). */
+function nextWord(text: string, from: number) {
+  const word = /\S+\s*/y;
+  word.lastIndex = Math.min(from, text.length);
+  return word.exec(text) ? word.lastIndex : text.length;
+}
+
+/**
+ * The part of `bubbles` to show while they stream in: a clock adds a word per tick (four when more than `reveal.far`
+ * characters wait), so text that arrives in chunks reads word by word, and finishes the rest once `streaming` ends.
+ * Messages that mount already written (history) and reduced motion show everything at once. Returns `bubbles` itself
+ * once everything shows.
+ */
+export function useTexoReveal(bubbles: string[], streaming: boolean) {
+  const [count, setCount] = useState(() =>
+    streaming &&
+    !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 0
+      : Infinity,
+  );
+  const latest = useRef({ bubbles, streaming });
+  latest.current = { bubbles, streaming };
+  // Mount only: an external clock for a message that started streaming here; it stops once it caught up.
+  useEffect(() => {
+    if (count === Infinity) return;
+    const timer = setInterval(() => {
+      const { bubbles, streaming } = latest.current;
+      const text = bubbles.join('\n');
+      setCount((at) => {
+        let next = at;
+        for (let n = text.length - at > reveal.far ? 4 : 1; n > 0; n--)
+          next = nextWord(text, next);
+        if (!streaming && next >= text.length) {
+          clearInterval(timer);
+          return Infinity;
+        }
+        return next;
+      });
+    }, reveal.tick);
+    return () => clearInterval(timer);
+  }, []);
+  if (count === Infinity) return bubbles;
+  const shown: string[] = [];
+  let left = count;
+  for (const bubble of bubbles) {
+    if (left <= 0) break;
+    shown.push(bubble.slice(0, left));
+    left -= bubble.length + 1; // the '\n' between bubbles
+  }
+  return shown;
 }
 
 /**

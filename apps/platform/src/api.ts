@@ -4,8 +4,8 @@
 //   GET    /api/t/<table>/sum?by=<field>[,<field>]&sort=&limit=&<filters>  group-by totals of numeric + computed fields
 //   GET    /api/t/<table>/<id>                                    one row in the viewer's scope; `null` (200) when
 //                                                                 missing, outside the scope or not an id
-//   POST   /api/t/<table>            write                        create
-//   PATCH  /api/t/<table>/<id>       write                        update
+//   POST   /api/t/<table>            write                        create (its values in the viewer's scope)
+//   PATCH  /api/t/<table>/<id>       write                        update (the row and its new values in the scope)
 //   DELETE /api/t/<table>/<id>       delete                       delete
 // Filters (lists and sums): `mine=1`; `<date field>_from=` / `<date field>_to=` (YYYY-MM-DD, inclusive) bound any
 // date field, plain `from`/`to` the table's first date field; `q=<words>` matches as the ⌘K search does (`matching`,
@@ -29,6 +29,7 @@ import {
   type TexoAppConfig,
   type TexoRecordSearch,
   type TexoScope,
+  type TexoUser,
 } from './app';
 import type { DataConfig, FieldConfig } from './data';
 
@@ -208,6 +209,52 @@ function scopeClauses(
     binds.push(...inner.binds);
   }
   return { clauses, binds };
+}
+
+/**
+ * Why writing `values` to a row of `table` would put it outside `user`'s scope, or null when it stays inside: a scoped
+ * field set to a value outside the scope, or a `ref` to a row the user cannot see (or that does not exist). `create`:
+ * a scoped field or a ref to a scoped table left out counts too, since the new row would not be theirs.
+ */
+export async function outOfScope(
+  db: D1Database,
+  data: DataConfig,
+  user: TexoUser,
+  table: string,
+  values: Record<string, Bind | null>,
+  create: boolean,
+) {
+  const within = `within your scope (${user.scopeLabel})`;
+  for (const [field, allowed] of Object.entries(user.scope[table] ?? {})) {
+    const value = values[field];
+    if (value === undefined) {
+      if (create) return `${field} must be set ${within}`;
+      continue;
+    }
+    const list: readonly Bind[] =
+      typeof allowed === 'object' ? allowed : [allowed];
+    if (value === null || !list.includes(value))
+      return `${field} must stay ${within}`;
+  }
+  for (const [field, f] of Object.entries(data.tables[table]!.fields)) {
+    if (f.type !== 'ref' || !f.table) continue;
+    const scoped = scopeClauses(data, f.table, user.scope, new Set([f.table]));
+    const ref = values[field];
+    if (ref === undefined || ref === null) {
+      if (scoped.clauses.length && (create || ref === null))
+        return `${field} must be one of yours (${user.scopeLabel})`;
+      continue;
+    }
+    const found = await db
+      .prepare(
+        `SELECT 1 FROM ${f.table} WHERE ${['id = ?', ...scoped.clauses].join(' AND ')}`,
+      )
+      .bind(ref, ...scoped.binds)
+      .first();
+    if (!found)
+      return `${field} ${ref} is not one of yours (${user.scopeLabel})`;
+  }
+  return null;
 }
 
 /**
@@ -511,6 +558,16 @@ export function createTableApi(app: TexoAppConfig, data: DataConfig) {
       const row = parsed.data as Record<string, Bind | null>;
       const keys = Object.keys(row);
       if (!keys.length) return fail('Nothing to change');
+      // The values themselves stay in the scope: no row created for, or moved to, someone else's records.
+      const outside = await outOfScope(
+        db,
+        data,
+        user,
+        table,
+        row,
+        req.method === 'POST',
+      );
+      if (outside) return fail('Forbidden: ' + outside, 403);
       if (req.method === 'POST' && !id) {
         const created = await db
           .prepare(

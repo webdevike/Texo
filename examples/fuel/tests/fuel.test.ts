@@ -129,12 +129,14 @@ test("Sam's promoted Invoices (as shipped before the fix) is refused as the team
   expect(problems.some((p) => p.includes(`author's name "Sam"`))).toBe(true);
 });
 
-test('Promote copies a viewer-neutral page as written and sends any other page to the agent for a rewrite', () => {
+test('Promote copies a viewer-neutral page as written and sends any other page to the agent for a rewrite', async () => {
   const fixed = read('base/Invoices.tsx');
   const unused: Agent = () => {
     throw Error('agent called');
   };
-  expect(promoteCandidate(guard, 'sam', 'Invoices', fixed, unused)).toEqual({
+  expect(
+    await promoteCandidate(guard, 'sam', 'Invoices', fixed, unused),
+  ).toEqual({
     files: { 'base/Invoices.tsx': fixed },
     rewritten: false,
     problems: [],
@@ -145,7 +147,7 @@ test('Promote copies a viewer-neutral page as written and sends any other page t
     inputs.push(input);
     return [{ path: 'base/Invoices.tsx', source: fixed }];
   };
-  const result = promoteCandidate(
+  const result = await promoteCandidate(
     guard,
     'sam',
     'Invoices',
@@ -160,12 +162,12 @@ test('Promote copies a viewer-neutral page as written and sends any other page t
   const stubborn: Agent = () => [
     { path: 'base/Invoices.tsx', source: promotedAtHead },
   ];
-  expect(() =>
+  await expect(
     promoteCandidate(guard, 'sam', 'Invoices', promotedAtHead, stubborn),
-  ).toThrow('still filters on its author');
+  ).rejects.toThrow('still filters on its author');
 });
 
-test("the Ask AI chat is a layer page: an ask for it returns the user's own Assistant.tsx, through the guard", () => {
+test("the Ask AI chat is a layer page: an ask for it returns the user's own Assistant.tsx, through the guard", async () => {
   process.chdir(appDir); // changeFiles reads the layer files relative to the app, like the watcher
   const compact = read('base/Assistant.tsx').replace(
     '<TexoSuggestion wrap',
@@ -179,7 +181,7 @@ test("the Ask AI chat is a layer page: an ask for it returns the user's own Assi
     return [{ path: 'users/dana/Assistant.tsx', source: compact }];
   };
   expect(
-    changeFiles(app, guard, 'make my assistant compact', 'dana', agent),
+    await changeFiles(app, guard, 'make my assistant compact', 'dana', agent),
   ).toEqual({ 'users/dana/Assistant.tsx': compact });
   expect(new RegExp(pattern).test('users/dana/Assistant.tsx')).toBe(true);
   // The platform's guide (with the chat contract) comes first for every app, then the app's own CONTEXT.md.
@@ -199,15 +201,15 @@ test("the Ask AI chat is a layer page: an ask for it returns the user's own Assi
       source: "import { useState } from 'react'\n" + compact,
     },
   ];
-  expect(() =>
+  await expect(
     changeFiles(app, guard, 'remember the draft', 'dana', reactImport),
-  ).toThrow('Layer guard: import "react" is not allowed');
+  ).rejects.toThrow('Layer guard: import "react" is not allowed');
   const otherLayer: Agent = () => [
     { path: 'users/sam/Assistant.tsx', source: compact },
   ];
-  expect(() =>
+  await expect(
     changeFiles(app, guard, 'change Sam too', 'dana', otherLayer),
-  ).toThrow('Layer guard: refused diff outside users/dana/');
+  ).rejects.toThrow('Layer guard: refused diff outside users/dana/');
 });
 
 test('every page and chat page of every layer passes the Texo guardrails (Oxlint)', async () => {

@@ -81,9 +81,7 @@ export default function Assistant({
           <TexoPromptInput
             label={`Message ${name}`}
             status={thinking ? 'submitted' : 'ready'}
-            placeholder={
-              question ? 'Or answer in your own words' : `Message ${name}`
-            }
+            placeholder={question ? 'Type your own answer' : `Message ${name}`}
             onSubmit={({ text }) => send(text)}
           />
         </BaseStack>
@@ -104,6 +102,7 @@ export default function Assistant({
                 from={message.role}
                 bubbles={message.role === 'user' ? [message.text] : bubbles}
                 entering={entering.has(message.id)}
+                streaming={message.streaming}
               >
                 {message.data && <TexoDataView data={message.data} />}
                 {action && (
@@ -129,6 +128,7 @@ export default function Assistant({
                     steps={change.steps}
                     rounds={change.rounds}
                     onBack={back}
+                    details={change.details ?? undefined}
                   />
                 )}
                 {message === last && !thinking && message.replies && (
@@ -137,7 +137,9 @@ export default function Assistant({
               </TexoBubbles>
             );
           })}
-          {thinking && <TexoTyping label={`${name} is typing`} />}
+          {thinking && !last?.streaming && (
+            <TexoTyping label={`${name} is typing`} />
+          )}
         </TexoThread>
       )}
     </TexoChat>
